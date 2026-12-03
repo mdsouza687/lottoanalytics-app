@@ -19,6 +19,14 @@ Desktop e celular (`lottoanalytics-participante`) andam na mesma versão (6.1.1 
 Ao subir a versão aqui, subir a do celular também (novidades nos 4 idiomas + manuais).
 Os manuais ficam em `manual/gestor` e `manual/participante` e devem citar a versão nova.
 
+## Backup do instalador (último passo de toda versão nova)
+
+Só quando a versão sobe, e só depois de o release aparecer na aba Releases: em sessão **local** (no computador do usuário),
+rodar `baixar-instalador.ps1` para atualizar `C:\Users\mario\Downloads\LottoAnalytics Instalador` (3 arquivos da versão nova:
+`.exe`, `.exe.blockmap`, `latest.yml`; apaga só os antigos; não mexe nos PNGs de ícone) e conferir os tamanhos contra o release.
+Não existe atualização automática/agendada da pasta: ela só muda quando uma versão sobe. Em sessão na nuvem o disco do
+usuário não é acessível: avisar que o backup ficou pendente.
+
 ## Antes de dizer que "está no ar"
 
 - `git status` limpo e `git log origin/main..HEAD` vazio (nada só local).
