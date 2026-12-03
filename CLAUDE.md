@@ -43,3 +43,8 @@ Não commitar nem dar push sem o usuário pedir.
 - `lottoanalytics-participante`: app do celular (deploy manual no Netlify).
 - `lottoanalytics-backend`: Supabase (funções e migrations; deploy manual).
 - `lottoanalytics-manuais-tools`: ferramentas dos manuais (não é repositório git).
+
+## Onde trabalhar
+
+Tudo deve ser feito em sessão **Local** no computador do usuário (ACER-MARIO, Windows): código, versão, commit, push, deploy e backup do instalador.
+Se a sessão for na nuvem (Linux, sem acesso a `C:\\Users\\mario`), parar no início e avisar para abrir uma sessão Local; não seguir com a tarefa na nuvem.
