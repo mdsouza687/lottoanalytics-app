@@ -1656,6 +1656,11 @@ details[open] > .pt-encerrados-toggle::before{content:'▾ '}
 // de sempre — nunca quebra por falta de changelog).
 // Novidades da versão por idioma (a lista em português é o padrão; idiomas sem tradução caem nela).
 var LA_CHANGELOG_I18N={
+  '6.1.5':{
+    'en-US':["Winning locations now have search and filters: search by lottery shop, city or state, All / In person / Digital buttons and Advanced filters (city or state, prize tier, shop name and bet type: single or pool). Same menu on mobile and Desktop."],
+    'es-ES':["Lugares premiados con búsqueda y filtros: búsqueda por lotería, ciudad o estado, botones Todos / Físico / Digital y Filtros avanzados (ciudad o estado, categoría de premio, nombre de la lotería y tipo de apuesta: simple o peña). Mismo menú en el móvil y en el Desktop."],
+    'it-IT':["Luoghi vincenti con ricerca e filtri: ricerca per ricevitoria, città o stato, pulsanti Tutti / Fisico / Digitale e Filtri avanzati (città o stato, categoria di premio, nome della ricevitoria e tipo di giocata: singola o cassa comune). Stesso menu su mobile e Desktop."]
+  },
   '6.1.4':{
     'en-US':["Version aligned with the mobile app, where the estimated prize in the drawing schedule now appears written out in Portuguese (R$ 96 milhões instead of R$ 96 mi), for all lotteries."],
     'es-ES':["Versión alineada con la app móvil, donde el premio estimado de la agenda de sorteos ahora aparece escrito completo en portugués (R$ 96 milhões en lugar de R$ 96 mi), para todas las loterías."],
@@ -2033,6 +2038,9 @@ var LA_CHANGELOG_I18N={
   }
 };
 var LA_CHANGELOG_DESKTOP={
+  '6.1.5':[
+    "Locais premiados com busca e filtros: busca por lotérica, cidade ou UF, botões Todos, Físico e Digital e Filtros avançados (cidade ou UF, faixa de premiação, nome da lotérica e tipo de aposta: simples ou bolão). Mesmo menu no celular e no Desktop."
+  ],
   '6.1.4':[
     "Versão alinhada com o celular, onde o prêmio estimado da Agenda de sorteios agora aparece por extenso (R$ 96 milhões, em vez de R$ 96 mi), para todas as loterias."
   ],
@@ -2527,7 +2535,7 @@ function _mostrarNovidadesVersao(versao){
          "4.9.9" abaixo só é o que aparece na versão WEB (que não tem
          Electron/contextBridge nenhum) — bumpar manualmente junto com
          "version" do package.json a cada release, só por causa desse caso. -->
-    <div style="text-align:center;font-size:10px;color:var(--text-muted);opacity:.7;margin-top:-4px;margin-bottom:8px"><span data-i18n="geral.versao">Versão</span> <span class="app-versao-num">6.1.4</span></div>
+    <div style="text-align:center;font-size:10px;color:var(--text-muted);opacity:.7;margin-top:-4px;margin-bottom:8px"><span data-i18n="geral.versao">Versão</span> <span class="app-versao-num">6.1.5</span></div>
     <div id="ag-idioma-row" style="display:flex;justify-content:center;gap:6px;margin-bottom:10px"></div>
     <div class="ag-sub" id="ag-sub" data-i18n="ag.sub_default">Entre ou crie sua conta para continuar</div>
     <div class="ag-tabs">
@@ -2903,7 +2911,7 @@ function _mostrarNovidadesVersao(versao){
   <text x="150" y="30" font-family="Arial Black,Arial" font-weight="900" font-size="22" fill="url(#ld-white)" letter-spacing="1">ANALYTICS</text>
   <rect x="142" y="10" width="1.5" height="22" rx="0.5" fill="#d4af37" opacity="0.5"/>
 </svg>
-      <span style="font-size:9px;color:var(--text-muted);opacity:.65;align-self:flex-end;margin-top:1px;margin-right:3px"><span data-i18n="geral.versao">Versão</span> <span class="app-versao-num">6.1.4</span></span>
+      <span style="font-size:9px;color:var(--text-muted);opacity:.65;align-self:flex-end;margin-top:1px;margin-right:3px"><span data-i18n="geral.versao">Versão</span> <span class="app-versao-num">6.1.5</span></span>
     </div>
     <div class="la-pills" id="laPills"></div>
     <div class="theme-switcher">
