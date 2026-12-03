@@ -79,3 +79,12 @@ Quando o `index.html` for atualizado (novas correções), basta substituir o
 arquivo `index.html` dentro desta pasta pelo mais recente e rodar de novo o
 comando `npm run dist:win` (ou `dist:mac`) — gera um novo instalador com a
 versão atualizada.
+
+## Instalador de backup (sempre a versao mais recente)
+
+O instalador oficial e publicado sozinho no GitHub (aba Releases) a cada versao nova,
+e so a versao mais recente fica la. Para manter uma copia local de backup, de duplo clique em
+`baixar-instalador.bat`: ele baixa os 3 arquivos da versao mais recente
+(`LottoAnalytics-Setup-X.exe`, `.blockmap` e `latest.yml`) para
+`Downloads\LottoAnalytics Instalador` e apaga os antigos dessa pasta (so esses arquivos).
+Outra pasta: `powershell -File baixar-instalador.ps1 -Pasta "D:\Backup"`.
