@@ -250,6 +250,15 @@ body.theme-colorful .topbar-tabs-wrap::after{background:linear-gradient(270deg,r
 .win-prize{font-family:var(--font-head);font-size:12.5px;font-weight:800;white-space:nowrap;color:#b91c1c;}
 .res-manual-wrap{background:#fdfdfc;padding:6px 18px 10px;text-align:center;}
 .res-manual-btn{border:1px dashed #d97706;border-radius:7px;padding:6px 12px;font-size:10.5px;font-weight:700;cursor:pointer;background:#fff7ed;color:#b45309;width:100%;}
+.res-nav-btn{flex:0 0 30px;width:30px;height:30px;border-radius:50%;border:1.5px solid currentColor;background:rgba(255,255,255,.18);color:inherit;display:flex;align-items:center;justify-content:center;padding:0;cursor:pointer;position:relative;z-index:1;}
+.res-nav-btn:disabled{opacity:.3;cursor:default;}
+.res-nav-btn:not(:disabled):hover{background:rgba(255,255,255,.34);}
+.res-gan{background:#fdfdfc;padding:8px 18px 8px;text-align:left;border-top:1px solid rgba(0,0,0,.08);}
+.res-gan-tit{font-size:10px;font-weight:800;letter-spacing:.4px;text-transform:uppercase;color:#444;margin-bottom:6px;}
+.res-chip{display:inline-block;padding:2px 9px;border-radius:999px;font-size:11px;font-weight:700;border:1px solid rgba(0,0,0,.18);background:rgba(0,0,0,.04);color:#333;}
+.res-locais-wrap{background:#fdfdfc;padding:6px 18px 12px;text-align:center;}
+.res-locais-btn{display:inline-flex;align-items:center;gap:8px;padding:8px 16px;border:1.5px solid rgba(0,0,0,.18);border-radius:10px;background:#fff;font-size:12.5px;font-weight:700;cursor:pointer;}
+.res-locais-btn:hover{background:#f3f4f6;}
 .res-manual-tag{display:inline-flex;align-items:center;gap:4px;font-size:9px;padding:2px 7px;border-radius:5px;background:#fff3cd;color:#b45309;font-weight:700;letter-spacing:.3px;margin-left:6px;vertical-align:middle;}
 
 /* ══ TOOLTIP MODERNO ══ — substitui o title="" nativo do navegador (sem
@@ -1647,6 +1656,11 @@ details[open] > .pt-encerrados-toggle::before{content:'▾ '}
 // de sempre — nunca quebra por falta de changelog).
 // Novidades da versão por idioma (a lista em português é o padrão; idiomas sem tradução caem nela).
 var LA_CHANGELOG_I18N={
+  '6.1.2':{
+    'en-US':["The Desktop Result screen now matches the mobile app: arrows to see the previous and next drawing, winners of the top tier by state and by online bet, a View winning locations button, the next drawing and Dupla Sena with the prize tiers split into 1st and 2nd draw. Version aligned with the mobile app."],
+    'es-ES':["La pantalla Resultado del Desktop quedó igual a la de la app móvil: flechas para ver el sorteo anterior y el siguiente, ganadores de la categoría principal por estado y por apuesta en línea, botón Ver lugares premiados, próximo sorteo y la Dupla Sena con las categorías separadas en 1.º y 2.º sorteo. Versión alineada con la app móvil."],
+    'it-IT':["La schermata Risultato del Desktop ora è uguale a quella dell’app mobile: frecce per vedere l’estrazione precedente e quella successiva, vincitori della fascia principale per stato e per giocata online, pulsante Vedi luoghi vincenti, prossima estrazione e la Dupla Sena con le fasce divise in 1ª e 2ª estrazione. Versione allineata con l’app mobile."]
+  },
   '6.1.1':{
     'en-US':["On the home page, the Winning Tickets button now takes the place of View predictions. It looks the same as the button on the Pools page, with the trophy, and glows when a new winning ticket comes out. Version aligned with the mobile app."],
     'es-ES':["En la página de inicio, el botón Juegos premiados ocupa ahora el lugar de Ver pronósticos. Tiene el mismo aspecto que el botón de la página Grupos, con el trofeo, y brilla cuando sale un juego premiado nuevo. Versión alineada con la app móvil."],
@@ -2009,6 +2023,9 @@ var LA_CHANGELOG_I18N={
   }
 };
 var LA_CHANGELOG_DESKTOP={
+  '6.1.2':[
+    "A tela Resultado do Desktop ficou igual à do celular: setas para ver o concurso anterior e o seguinte, ganhadores da faixa principal por estado e por aposta online, botão Ver locais premiados, próximo concurso e a Dupla Sena com as faixas separadas em 1º e 2º sorteio. Versão alinhada com o celular."
+  ],
   '6.1.1':[
     "Na página inicial, o botão Jogos Premiados agora ocupa o lugar de Ver previsões. Ele tem o mesmo visual do botão da página Bolões, com o troféu, e brilha quando sai um jogo premiado novo. Versão alinhada com o app do celular."
   ],
@@ -2494,7 +2511,7 @@ function _mostrarNovidadesVersao(versao){
          "4.9.9" abaixo só é o que aparece na versão WEB (que não tem
          Electron/contextBridge nenhum) — bumpar manualmente junto com
          "version" do package.json a cada release, só por causa desse caso. -->
-    <div style="text-align:center;font-size:10px;color:var(--text-muted);opacity:.7;margin-top:-4px;margin-bottom:8px"><span data-i18n="geral.versao">Versão</span> <span class="app-versao-num">6.1.1</span></div>
+    <div style="text-align:center;font-size:10px;color:var(--text-muted);opacity:.7;margin-top:-4px;margin-bottom:8px"><span data-i18n="geral.versao">Versão</span> <span class="app-versao-num">6.1.2</span></div>
     <div id="ag-idioma-row" style="display:flex;justify-content:center;gap:6px;margin-bottom:10px"></div>
     <div class="ag-sub" id="ag-sub" data-i18n="ag.sub_default">Entre ou crie sua conta para continuar</div>
     <div class="ag-tabs">
@@ -2870,7 +2887,7 @@ function _mostrarNovidadesVersao(versao){
   <text x="150" y="30" font-family="Arial Black,Arial" font-weight="900" font-size="22" fill="url(#ld-white)" letter-spacing="1">ANALYTICS</text>
   <rect x="142" y="10" width="1.5" height="22" rx="0.5" fill="#d4af37" opacity="0.5"/>
 </svg>
-      <span style="font-size:9px;color:var(--text-muted);opacity:.65;align-self:flex-end;margin-top:1px;margin-right:3px"><span data-i18n="geral.versao">Versão</span> <span class="app-versao-num">6.1.1</span></span>
+      <span style="font-size:9px;color:var(--text-muted);opacity:.65;align-self:flex-end;margin-top:1px;margin-right:3px"><span data-i18n="geral.versao">Versão</span> <span class="app-versao-num">6.1.2</span></span>
     </div>
     <div class="la-pills" id="laPills"></div>
     <div class="theme-switcher">
@@ -8806,7 +8823,7 @@ function parseResultado(raw,key){
   // pro campo bruto se a loteria não estiver mapeada ali (loterias
   // americanas nem chegam aqui, retornam antes via raw._us).
   const proximoCalculado=_proximaDataSorteio(dataUltimoSorteio,key);
-  return{loteria:key,concurso:String(raw.concurso||raw.numero||'—'),data:dataUltimoSorteio||'—',dezenas,dezenas2,trevos,acumulou:!!raw.acumulou,local:raw.local||'Espaço da Sorte',estimativa:brl(raw.valorEstimadoProximoConcurso),proximoConcurso:proximoCalculado||raw.dataProximoConcurso||null,proximoConcursoNum:raw.proximoConcurso?String(raw.proximoConcurso):null,acumulado:brl(raw.valorAcumulado),acumuladoFinal5:brl(raw.valorAcumuladoEspecialSena5Acertos),acumuladoFinalConcurso:raw.proximoConcurso?String(raw.proximoConcurso):null,acumuladoVirada:brl(raw.valorAcumuladoContestaFinal),arrecadacao:brl(raw.valorArrecadado),timeCoracao:raw.timeCoracao||null,mes:raw.mesSorte||null,ganhadores,updatedAt:Date.now(),premiacoes:raw.premiacoes||[],provisorio:_provisorio};
+  return{loteria:key,concurso:String(raw.concurso||raw.numero||'—'),data:dataUltimoSorteio||'—',dezenas,dezenas2,trevos,acumulou:!!raw.acumulou,local:raw.local||(raw.localSorteio?raw.localSorteio+(raw.nomeMunicipioUFSorteio?' ('+String(raw.nomeMunicipioUFSorteio).replace(/,\s*/,'/')+')':''):'Espaço da Sorte'),estimativa:brl(raw.valorEstimadoProximoConcurso),proximoConcurso:proximoCalculado||raw.dataProximoConcurso||null,proximoConcursoNum:raw.proximoConcurso?String(raw.proximoConcurso):null,acumulado:brl(raw.valorAcumulado),acumuladoFinal5:brl(raw.valorAcumuladoEspecialSena5Acertos),acumuladoFinalConcurso:raw.proximoConcurso?String(raw.proximoConcurso):null,acumuladoVirada:brl(raw.valorAcumuladoContestaFinal),arrecadacao:brl(raw.valorArrecadado),timeCoracao:raw.timeCoracao||null,mes:raw.mesSorte||null,ganhadores,updatedAt:Date.now(),premiacoes:raw.premiacoes||[],provisorio:_provisorio,locaisGanhadores:raw.listaMunicipioUFGanhadores||raw.localGanhadores||null};
 }
 async function atualizarTodas(silencioso=false){
   setDot('loading',t('dash.atualizando'));
@@ -10574,7 +10591,7 @@ async function showLottery(key, abaInicial){
   // trocando --ac/--la-a1/--la-a2 em segundo plano, fazendo as cores do app
   // parecerem mudar "sozinhas" enquanto o usuário já estava em outra tela.
   if(typeof laAutoTimer!=='undefined' && laAutoTimer){ clearInterval(laAutoTimer); laAutoTimer=null; }
-  setOrb(d.orb,d);renderSkel(d);setupMods(d);buildShortcuts(key);limparResultado();
+  setOrb(d.orb,d);renderSkel(d);setupMods(d);buildShortcuts(key);limparResultado();_resDesk.anterior=false;_resDesk.seq++; /* trocou de loteria: volta ao último concurso */
   // Permanece na mesma aba de antes (ver _abaAtivaAntes acima) em vez de
   // sempre resetar pra RESULTADO.
   // abaInicial: quando quem chamou já sabe a aba (ex.: botão Bolões da home), abre DIRETO nela — antes
@@ -10635,9 +10652,14 @@ function setOrb(orb,d){
   }
 }
 function renderSkel(d){document.getElementById('lottery-card').innerHTML=`<div class="card-top" style="background:${d.cor}"><span class="card-top-concurso">...</span><span class="card-top-nome"><span style="display:inline-flex;align-items:center;gap:4px;vertical-align:middle">${iconLoteria(d,18,true)}${d.nome}</span></span><span class="card-top-data">...</span></div><div style="padding:20px;display:flex;flex-direction:column;gap:10px"><div class="skel" style="height:48px;border-radius:12px"></div><div class="skel" style="height:14px;width:60%;margin:0 auto"></div><div class="skel" style="height:14px;width:80%;margin:0 auto"></div></div>`;}
-function _buildResultCardHtml(res,d){
+function _buildResultCardHtml(res,d,nav){
+  // nav (só na tela RESULTADO): setas para o concurso anterior/seguinte, como no app do celular.
+  // nav.atual===false = concurso antigo (sem estimativa do próximo, sem inserção manual).
+  const _hist=!!(nav&&nav.atual===false);
+  const _lk=res.loteria||d.apiKey;
   let h='';
-  h+=`<div class="card-top" style="background:${d.cor};color:${d.corTexto||'#fff'}"><span class="card-top-concurso"># ${res.concurso}</span><span class="card-top-data">${res.data}</span></div>`;
+  if(nav) h+=`<div class="card-top" style="background:${d.cor};color:${d.corTexto||'#fff'};gap:10px">${_resDeskSeta('E',_lk,nav.prev)}<span class="card-top-concurso" style="flex:1"># ${res.concurso}</span><span class="card-top-data">${res.data}</span>${_resDeskSeta('D',_lk,nav.next)}</div>`;
+  else h+=`<div class="card-top" style="background:${d.cor};color:${d.corTexto||'#fff'}"><span class="card-top-concurso"># ${res.concurso}</span><span class="card-top-data">${res.data}</span></div>`;
   // 1º Sorteio (ou único para loterias simples)
   if(d.dupla) h+=`<div style="display:flex;align-items:center;gap:8px;padding:6px 16px 2px"><div style="font-size:9px;font-weight:800;letter-spacing:1px;text-transform:uppercase;color:${corMarca(d)};opacity:.9;border-left:3px solid ${d.cor};padding-left:6px">${t('resultado.primeiro_sorteio_maiusc')}</div></div>`;
   h+=`<div class="balls-wrap" style="${d.dupla?'padding-top:4px;padding-bottom:8px':''}">`;
@@ -10666,7 +10688,9 @@ function _buildResultCardHtml(res,d){
   h+=`</div><div class="card-divider"></div>`;
   h+=`<div class="info-wrap">`;
   h+=`<div class="info-row"><span class="info-lbl">${t('resultado.realizado_em')}</span><div class="info-val-col"><span class="info-val" style="color:${corMarca(d)};font-size:12px">${_localSorteioLocal(res.local)||'—'}</span></div></div>`;
-  if(d.americano){
+  if(_hist){
+    // concurso antigo: a estimativa/acumulado são do concurso seguinte DAQUELA época — não mostra
+  } else if(d.americano){
     // Campos fixos das americanas: Estimated/Annuitized Jackpot + Cash Value
     const _jpLbl=d.apiKey==='megamillions'?t('resultado.jackpot_anualizado_card'):t('resultado.jackpot_estimado_card');
     // Indicador discreto quando o valor exibido vem do fallback estático
@@ -10682,11 +10706,12 @@ function _buildResultCardHtml(res,d){
     h+=`<div class="info-row"><span class="info-lbl">${_jpLbl}</span><div class="info-val-col"><span class="info-val" style="color:${corMarca(d)}">${res.estimativa&&res.estimativa!=='—'?_usdTxt(res.estimativa):'—'}${_fonteTag}</span><span class="info-note">${t('resultado.proximo_dois_pontos')} ${res.proximoConcurso||'—'}</span></div></div>`;
     h+=`<div class="info-row"><span class="info-lbl">CASH VALUE</span><div class="info-val-col"><span class="info-val" style="color:#0a7a3d">${_usdTxt(res.cashValue)||'—'}</span><span class="info-note">${t('resultado.pagamento_a_vista')}</span></div></div>`;
   } else {
-    if(res.estimativa&&res.estimativa!=='—')h+=`<div class="info-row"><span class="info-lbl">${t('resultado.estimativa_do_premio')}</span><div class="info-val-col"><span class="info-val" style="color:${corMarca(d)}">${res.estimativa}</span><span class="info-note">${t('resultado.proximo_dois_pontos')} ${res.proximoConcurso||'—'}</span></div></div>`;
+    if(res.estimativa&&res.estimativa!=='—')h+=`<div class="info-row"><span class="info-lbl">${t('resultado.estimativa_do_premio')}</span><div class="info-val-col"><span class="info-val" style="color:${corMarca(d)}">${res.estimativa}</span><span class="info-note">${t('resultado.proximo_dois_pontos')} ${res.proximoConcursoNum?res.proximoConcursoNum+' · ':''}${res.proximoConcurso||'—'}</span></div></div>`;
   }
-  if(res.acumulado&&res.acumulado!=='—')h+=`<div class="info-row"><span class="info-lbl">${t('resultado.valor_acumulado')}</span><div class="info-val-col"><span class="info-val" style="color:${corMarca(d)}">${res.acumulado}</span></div></div>`;
-  if(res.acumuladoFinal5)h+=`<div class="info-row"><span class="info-lbl">${t('resultado.acum_final_cinco',{n:res.acumuladoFinalConcurso})}</span><div class="info-val-col"><span class="info-val" style="color:${corMarca(d)}">${res.acumuladoFinal5}</span></div></div>`;
-  if(res.acumuladoVirada)h+=`<div class="info-row"><span class="info-lbl">${t('resultado.acum_mega_virada')}</span><div class="info-val-col"><span class="info-val" style="color:${corMarca(d)}">${res.acumuladoVirada}</span></div></div>`;
+  if(!_hist&&res.acumulado&&res.acumulado!=='—')h+=`<div class="info-row"><span class="info-lbl">${t('resultado.valor_acumulado')}</span><div class="info-val-col"><span class="info-val" style="color:${corMarca(d)}">${res.acumulado}</span></div></div>`;
+  if(!_hist&&res.acumuladoFinal5)h+=`<div class="info-row"><span class="info-lbl">${t('resultado.acum_final_cinco',{n:res.acumuladoFinalConcurso})}</span><div class="info-val-col"><span class="info-val" style="color:${corMarca(d)}">${res.acumuladoFinal5}</span></div></div>`;
+  if(!_hist&&res.acumuladoVirada)h+=`<div class="info-row"><span class="info-lbl">${t('resultado.acum_mega_virada')}</span><div class="info-val-col"><span class="info-val" style="color:${corMarca(d)}">${res.acumuladoVirada}</span></div></div>`;
+  if(d.americano&&res.multiplier)h+=`<div class="info-row"><span class="info-lbl">${t('resultado.mult_label',{x:_esc(res.multiplier)})}</span></div>`;
   if(res.arrecadacao&&res.arrecadacao!=='—')h+=`<div class="info-row"><span class="info-lbl">${t('resultado.arrecadacao_total')}</span><div class="info-val-col"><span class="info-val" style="color:${corMarca(d)}">${res.arrecadacao}</span></div></div>`;
   // Dias de sorteio: para as americanas já era fixo; para as loterias da
   // Caixa usa o mesmo LA_DIAS (calendário oficial) já exibido na home.
@@ -10703,36 +10728,259 @@ function _buildResultCardHtml(res,d){
   // "ACUMULOU" (jackpot, também um resultado oficial válido).
   const _temFaixasReais=!!(res.ganhadores&&res.ganhadores.length&&(res.acumulou||res.ganhadores.some(g=>g.valorNum>0)));
   if(_temFaixasReais){
-    let detH='',faiH='';
-    res.ganhadores.forEach(g=>{
-      const isJackpot=g.p==='JACKPOT'||g.valorNum===0;
-      detH+=`<div class="win-row"><div class="win-left"><span class="win-lbl">${_descFaixaLocal(g.f)}</span><span class="win-qtd">${t('admin.n_ganh',{n:g.q})}</span></div></div>`;
-      faiH+=`<div class="win-row">${isJackpot?'<span style="font-size:15px">🏆</span>':''}<span class="win-prize">${isJackpot?t('resultado.jackpot_maiusc_card'):g.p}</span></div>`;
-    });
-    h+=`<div class="win-wrap"><div class="win-col-det"><div class="win-title">${t('resultado.detalhamento_ganhadores')}</div>${detH}</div><div class="win-col-fai"><div class="win-title">${t('resultado.faixas_premiacao')}</div>${faiH}</div></div>`;
+    const _winWrap=(arr)=>{
+      let detH='',faiH='';
+      arr.forEach(g=>{
+        const isJackpot=g.p==='JACKPOT'||g.valorNum===0;
+        detH+=`<div class="win-row"><div class="win-left"><span class="win-lbl">${_descFaixaLocal(g.f)}</span><span class="win-qtd">${t('admin.n_ganh',{n:g.q})}</span></div></div>`;
+        faiH+=`<div class="win-row">${isJackpot?'<span style="font-size:15px">🏆</span>':''}<span class="win-prize">${isJackpot?t('resultado.jackpot_maiusc_card'):g.p}</span></div>`;
+      });
+      return `<div class="win-wrap"><div class="win-col-det"><div class="win-title">${t('resultado.detalhamento_ganhadores')}</div>${detH}</div><div class="win-col-fai"><div class="win-title">${t('resultado.faixas_premiacao')}</div>${faiH}</div></div>`;
+    };
+    // Dupla Sena: uma tabela de faixas por sorteio, cada uma com seu rótulo (igual ao celular)
+    const _dup=(res.dezenas2&&res.dezenas2.length)?_resFaixasDupla(res.ganhadores):[res.ganhadores,null];
+    if(_dup[1]) h+=_resRotSorteio('resultado.primeiro_sorteio',corMarca(d))+_winWrap(_dup[0])+_resRotSorteio('resultado.segundo_sorteio',d.corD||corMarca(d))+_winWrap(_dup[1]);
+    else h+=_winWrap(res.ganhadores);
+    // Quem ganhou a faixa principal: por estado e por aposta online
+    if(!d.americano&&Array.isArray(res.locaisGanhadores)&&res.locaisGanhadores.length){
+      if(_dup[1]) h+=_resGanhadoresHtml(res.locaisGanhadores.filter(l=>Number(l.posicao)!==2),(_dup[0][0]||{}).f,d,t('resultado.primeiro_sorteio'))+_resGanhadoresHtml(res.locaisGanhadores.filter(l=>Number(l.posicao)===2),(_dup[1][0]||{}).f,d,t('resultado.segundo_sorteio'));
+      else h+=_resGanhadoresHtml(res.locaisGanhadores,(res.ganhadores[0]||{}).f,d,'');
+    }
   } else if(res.origem==='manual'){
     h+=`<div class="res-manual-wrap"><div style="font-size:11px;color:#666;padding-bottom:8px">${t('resultado.faixas_nao_sincronizadas_desc')}</div></div>`;
   }
+  if(!d.americano) h+=_resBtnLocaisHtml(_lk,res.concurso,d);
   // Botão de inserção manual: só aparece enquanto o concurso não tiver as
   // informações oficiais completas sincronizadas (sem faixas de premiação
   // com valor real).
-  if(!_temFaixasReais){
+  if(!_temFaixasReais&&!_hist){
     h+=`<div class="res-manual-wrap"><button class="res-manual-btn" onclick="abrirModalResultadoManual()">📝 ${res.origem==='manual'?t('resultado.editar'):t('resultado.inserir')} ${t('resultado.resultado_manual')}</button></div>`;
   }
-  if(d.specialLabel){ h+=`<div style="display:flex;align-items:center;justify-content:center;gap:6px;padding:7px 16px 10px;font-size:11px;color:#a16207;font-weight:600;font-style:italic;background:#fdfdfc">⭐ ${t('resultado.pode_incluir',{label:d.specialLabel})}</div>`; }
+  if(d.specialLabel&&!_hist){ h+=`<div style="display:flex;align-items:center;justify-content:center;gap:6px;padding:7px 16px 10px;font-size:11px;color:#a16207;font-weight:600;font-style:italic;background:#fdfdfc">⭐ ${t('resultado.pode_incluir',{label:d.specialLabel})}</div>`; }
   return h;
 }
 function renderCard(res,d){
-  // Indicador de dados desatualizados (> 6h)
-  const _ageH=res.updatedAt?Math.round((Date.now()-res.updatedAt)/3600000):0;
-  const _staleWarn=_ageH>6?`<div style="font-size:9px;color:#b45309;background:#fff7ed;padding:4px 18px;display:flex;align-items:center;gap:4px">${t('geral.dados_de_nh_atras',{n:_ageH})}</div>`:'';
-  const card=document.getElementById('lottery-card');
-  card.innerHTML=_staleWarn+_buildResultCardHtml(res,d);
+  // Vendo um concurso anterior (setas): atualização em segundo plano não tira a pessoa de lá
+  if(_resDesk.anterior&&_resDesk.loteria===currentKey){ _resDesk.ultimo=res; atualizarBtnDash(currentKey,res); return; }
+  _resDeskPintar(res,d,_resDeskNavInicial(res,currentKey));
   atualizarBtnDash(currentKey,res);
   document.getElementById('print-title').innerHTML=`<span style="display:inline-flex;align-items:center;gap:4px;vertical-align:middle">${iconLoteria(d,14)}${d.nome}</span> — ${t('geral.concurso')} ${res.concurso}`;
   document.getElementById('print-sub').textContent=res.data;
   setTimeout(()=>verificarPremiacaoCard(currentKey), 200);
+  _resDeskCarregarVizinhos(currentKey,res);
 }
+/*LA_RESULTADO_MOBILE_INI*/
+// ═══ Tela RESULTADO no padrão do app do celular (6.1.2) ═══
+// Mesmo conteúdo do modal de resultado do mobile (_resultadoLoteriaHtml): setas para o concurso
+// anterior/seguinte, ganhadores da faixa principal por estado e por aposta online, botão "Ver locais
+// premiados" (tabela locais_premiados, a mesma que o celular lê), próximo concurso e Dupla Sena com as
+// faixas separadas em 1º e 2º sorteio. Os textos vêm das MESMAS chaves resultado.* do celular.
+try{
+  Object.assign(LA_I18N['pt-BR'],{"resultado.ganhadores_titulo": "Ganhadores — {faixa}", "resultado.aposta_online": "Aposta online", "resultado.aposta_online_det": "Aposta online (canal eletrônico)", "resultado.n_ganhador": "{n} ganhador(es)", "resultado.nav_anterior": "Concurso anterior", "resultado.nav_proximo": "Concurso seguinte", "resultado.ganhadores_total": "{n} ganhador(es) em {m} local(is)", "resultado.ver_locais": "Ver locais premiados", "resultado.locais_titulo": "Locais premiados", "resultado.canal_fisico": "Físico", "resultado.canal_digital": "Digital", "resultado.canal_multi": "Multicanal", "resultado.cidade_nao_informada": "Cidade não informada", "resultado.locais_nota": "Mostra todas as faixas de prêmio com local informado pela Caixa, por estado.", "resultado.locais_carregando": "Carregando…", "resultado.locais_vazio": "Os locais deste concurso ainda não estão disponíveis.", "resultado.locais_erro": "Não foi possível carregar agora. Tente novamente em instantes.", "resultado.locais_qtd": "Nº apostados", "resultado.locais_cotas": "Cotas", "resultado.locais_premios": "Prêmios", "resultado.teimosinha_tag": "Teimosinha", "resultado.primeiro_sorteio": "1º SORTEIO", "resultado.segundo_sorteio": "2º SORTEIO", "resultado.nao_disponivel": "Resultado ainda não disponível.", "resultado.carregando": "Carregando resultado…", "resultado.erro_buscar": "Erro ao buscar o resultado: {msg}", "resultado.mult_label": "Multiplicador: {x}x", "resultado.proximo_concurso": "Próximo concurso", "resultado.voltar_ultimo": "Voltar ao último concurso"});
+  Object.assign(LA_I18N['en-US'],{"resultado.ganhadores_titulo": "Winners — {faixa}", "resultado.aposta_online": "Online bet", "resultado.aposta_online_det": "Online bet (electronic channel)", "resultado.n_ganhador": "{n} winner(s)", "resultado.nav_anterior": "Previous drawing", "resultado.nav_proximo": "Next drawing", "resultado.ganhadores_total": "{n} winner(s) in {m} place(s)", "resultado.ver_locais": "View winning locations", "resultado.locais_titulo": "Winning locations", "resultado.canal_fisico": "Physical", "resultado.canal_digital": "Digital", "resultado.canal_multi": "Multichannel", "resultado.cidade_nao_informada": "City not reported", "resultado.locais_nota": "Shows every prize tier with a location reported by Caixa, by state.", "resultado.locais_carregando": "Loading…", "resultado.locais_vazio": "Caixa has not published the locations for this draw yet.", "resultado.locais_erro": "Could not load right now. Please try again shortly.", "resultado.locais_qtd": "Numbers played", "resultado.locais_cotas": "Shares", "resultado.locais_premios": "Prizes", "resultado.teimosinha_tag": "Teimosinha", "resultado.primeiro_sorteio": "1st DRAW", "resultado.segundo_sorteio": "2nd DRAW", "resultado.nao_disponivel": "Result not available yet.", "resultado.carregando": "Loading result…", "resultado.erro_buscar": "Error fetching the result: {msg}", "resultado.mult_label": "Multiplier: {x}x", "resultado.proximo_concurso": "Next drawing", "resultado.voltar_ultimo": "Back to the latest drawing"});
+  Object.assign(LA_I18N['es-ES'],{"resultado.ganhadores_titulo": "Ganadores — {faixa}", "resultado.aposta_online": "Apuesta en línea", "resultado.aposta_online_det": "Apuesta en línea (canal electrónico)", "resultado.n_ganhador": "{n} ganador(es)", "resultado.nav_anterior": "Sorteo anterior", "resultado.nav_proximo": "Sorteo siguiente", "resultado.ganhadores_total": "{n} ganador(es) en {m} lugar(es)", "resultado.ver_locais": "Ver lugares premiados", "resultado.locais_titulo": "Lugares premiados", "resultado.canal_fisico": "Físico", "resultado.canal_digital": "Digital", "resultado.canal_multi": "Multicanal", "resultado.cidade_nao_informada": "Ciudad no informada", "resultado.locais_nota": "Muestra todas las categorías de premio con lugar informado por la Caixa, por estado.", "resultado.locais_carregando": "Cargando…", "resultado.locais_vazio": "La Caixa aún no publicó los lugares de este sorteo.", "resultado.locais_erro": "No se pudo cargar ahora. Inténtalo de nuevo en unos instantes.", "resultado.locais_qtd": "Nº apostados", "resultado.locais_cotas": "Cuotas", "resultado.locais_premios": "Premios", "resultado.teimosinha_tag": "Teimosinha", "resultado.primeiro_sorteio": "1.º SORTEO", "resultado.segundo_sorteio": "2.º SORTEO", "resultado.nao_disponivel": "Resultado aún no disponible.", "resultado.carregando": "Cargando resultado…", "resultado.erro_buscar": "Error al buscar el resultado: {msg}", "resultado.mult_label": "Multiplicador: {x}x", "resultado.proximo_concurso": "Próximo sorteo", "resultado.voltar_ultimo": "Volver al último sorteo"});
+  Object.assign(LA_I18N['it-IT'],{"resultado.ganhadores_titulo": "Vincitori — {faixa}", "resultado.aposta_online": "Giocata online", "resultado.aposta_online_det": "Giocata online (canale elettronico)", "resultado.n_ganhador": "{n} vincitore/i", "resultado.nav_anterior": "Estrazione precedente", "resultado.nav_proximo": "Estrazione successiva", "resultado.ganhadores_total": "{n} vincitore/i in {m} luogo/luoghi", "resultado.ver_locais": "Vedi luoghi vincenti", "resultado.locais_titulo": "Luoghi vincenti", "resultado.canal_fisico": "Fisico", "resultado.canal_digital": "Digitale", "resultado.canal_multi": "Multicanale", "resultado.cidade_nao_informada": "Città non indicata", "resultado.locais_nota": "Mostra tutte le fasce di premio con luogo indicato dalla Caixa, per stato.", "resultado.locais_carregando": "Caricamento…", "resultado.locais_vazio": "La Caixa non ha ancora pubblicato i luoghi di questa estrazione.", "resultado.locais_erro": "Impossibile caricare ora. Riprova tra poco.", "resultado.locais_qtd": "N. giocati", "resultado.locais_cotas": "Quote", "resultado.locais_premios": "Premi", "resultado.teimosinha_tag": "Teimosinha", "resultado.primeiro_sorteio": "1ª ESTRAZIONE", "resultado.segundo_sorteio": "2ª ESTRAZIONE", "resultado.nao_disponivel": "Risultato non ancora disponibile.", "resultado.carregando": "Caricamento del risultato…", "resultado.erro_buscar": "Errore nella ricerca del risultato: {msg}", "resultado.mult_label": "Moltiplicatore: {x}x", "resultado.proximo_concurso": "Prossima estrazione", "resultado.voltar_ultimo": "Torna all'ultima estrazione"});
+}catch(e){}
+
+var _resDesk={loteria:null,ultimo:null,anterior:false,seq:0,viz:{}};
+function _resEsc(x){ return String(x==null?'':x).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+function _resFmtBRL(v){ return 'R$ '+Number(v||0).toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2}); }
+function _tituloCidade(x){
+  return String(x||'').toLowerCase().replace(/(^|[\s\-'])([a-zà-ú])/g,function(m,a,b){ return a+b.toUpperCase(); }).replace(/\b(De|Da|Do|Das|Dos|E)\b/g,function(w){ return w.toLowerCase(); });
+}
+// Dupla Sena: a lista de faixas traz as 4 do 1º sorteio e as 4 do 2º; o 2º começa onde a descrição da 1ª faixa se repete
+// (sem repetição, divide ao meio quando a lista tem tamanho par). Devolve [faixas1, faixas2|null].
+function _resFaixasDupla(gan){
+  var g=gan||[]; if(g.length<2) return [g,null];
+  var corte=-1;
+  for(var i=1;i<g.length;i++){ if(g[i].f===g[0].f){ corte=i; break; } }
+  if(corte<0 && g.length%2===0) corte=g.length/2;
+  return corte>0 ? [g.slice(0,corte),g.slice(corte)] : [g,null];
+}
+function _resRotSorteio(chave,cor){
+  return '<div style="display:flex;align-items:center;gap:8px;padding:8px 18px 2px;background:#fdfdfc"><div style="font-size:9px;font-weight:800;letter-spacing:1px;text-transform:uppercase;color:'+cor+';opacity:.9;border-left:3px solid '+cor+';padding-left:6px">'+t(chave)+'</div></div>';
+}
+// Quem ganhou a faixa principal: nº de ganhadores por UF e quantos foram por aposta online (canal eletrônico).
+function _resGanhadoresHtml(locais, faixaDesc, d, sufixo){
+  if(!Array.isArray(locais) || !locais.length) return '';
+  var online=0, total=0, porUf={}, lugares=0, linhas=[];
+  locais.forEach(function(l){
+    var n=Number(l.ganhadores)||1, uf=String(l.uf||'').trim(), mun=String(l.municipio||'').trim(); total+=n; lugares++;
+    if(/CANAL\s*ELETR/i.test(mun) || uf==='--' || uf===''){ online+=n; linhas.push({online:true,n:n}); }
+    else { porUf[uf]=(porUf[uf]||0)+n; linhas.push({n:n,mun:_tituloCidade(mun),uf:uf}); }
+  });
+  var cor=corMarca(d);
+  var chip=function(txt,destaque){ return '<span class="res-chip"'+(destaque?' style="border-color:'+cor+';color:'+cor+'"':'')+'>'+txt+'</span>'; };
+  var chips=[]; if(online>0) chips.push(chip(_resEsc(t('resultado.aposta_online'))+' · '+online,true));
+  Object.keys(porUf).sort(function(a,b){ return porUf[b]-porUf[a] || (a<b?-1:1); }).forEach(function(uf){ chips.push(chip(_resEsc(uf)+' · '+porUf[uf],false)); });
+  var detalhe = linhas.length<=8 ? linhas.map(function(l){
+    return '<div class="win-row"><span class="win-lbl">'+(l.online?_resEsc(t('resultado.aposta_online_det')):_resEsc(l.mun)+'/'+_resEsc(l.uf))+'</span><span class="win-qtd">'+t('resultado.n_ganhador',{n:l.n})+'</span></div>';
+  }).join('') : '<div style="font-size:11px;color:#555;margin-top:6px">'+t('resultado.ganhadores_total',{n:total,m:lugares})+'</div>';
+  return '<div class="res-gan"><div class="res-gan-tit">'+_resEsc(t('resultado.ganhadores_titulo',{faixa:_descFaixaLocal(faixaDesc||'')+(sufixo?' · '+sufixo:'')}))+'</div>'+
+    '<div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:6px">'+chips.join('')+'</div>'+detalhe+'</div>';
+}
+function _resBtnLocaisHtml(loteria, concurso, d){
+  if(!loteria || !/^\d+$/.test(String(concurso||''))) return '';
+  return '<div class="res-locais-wrap"><button type="button" class="res-locais-btn" style="color:'+corMarca(d)+'" onclick="_abrirLocaisPremiados(\''+loteria+'\',\''+concurso+'\')">'+
+    _ic('pin','1.15em')+' '+_resEsc(t('resultado.ver_locais'))+'</button></div>';
+}
+// ── Setas entre concursos ──
+function _resDeskSeta(lado, loteria, destino){
+  var ativa=destino!=null;
+  var rot=t(lado==='E'?'resultado.nav_anterior':'resultado.nav_proximo');
+  var caminho=lado==='E'?'<path d="M15 5l-7 7 7 7"/>':'<path d="M9 5l7 7-7 7"/>';
+  return '<button type="button" class="res-nav-btn"'+(ativa?' onclick="_resDeskNavegar(\''+loteria+'\','+Number(destino)+')"':' disabled')+' title="'+_resEsc(rot)+'" aria-label="'+_resEsc(rot)+'">'+
+    '<svg viewBox="0 0 24 24" width="18" height="18" style="stroke:currentColor;fill:none;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round;display:block">'+caminho+'</svg></button>';
+}
+// Concurso anterior/seguinte mais próximos que existam no histórico (há buracos na numeração).
+async function _resDeskVizinhos(loteria, n){
+  var chave=loteria+'|'+n;
+  if(_resDesk.viz[chave]) return _resDesk.viz[chave];
+  var sb=_getSbClient(); if(!sb) return {prev:null,next:null,atual:null};
+  var cand=[]; for(var i=1;i<=5;i++){ cand.push(String(n-i)); cand.push(String(n+i)); } cand.push(String(n));
+  var r=await sb.from('historico').select('concurso,dados').eq('loteria',loteria).in('concurso',cand);
+  if(r&&r.error) throw r.error;
+  var linhas=(r&&r.data)||[], prev=null, next=null, atual=null;
+  linhas.forEach(function(x){ var c=parseInt(x.concurso,10); if(isNaN(c)) return;
+    if(c===n) atual=x.dados; else if(c<n){ if(prev==null||c>prev) prev=c; } else if(next==null||c<next) next=c; });
+  var v={prev:prev,next:next,atual:atual};
+  _resDesk.viz[chave]=v;
+  return v;
+}
+// Dado de um concurso antigo (tabela historico) no mesmo formato do resultado atual, para o card desenhar igual.
+function _resHistoricoParaRes(key, dados){
+  var d=CFG[key], raw=JSON.parse(JSON.stringify(dados));
+  if(d.americano){
+    var fx=Array.isArray(raw.faixas)?raw.faixas:[], top=fx[0];
+    var atualRes=resultados[key]||{};
+    return {loteria:key,concurso:String(raw.concurso||'—'),data:raw.data||'—',
+      dezenas:(raw.dezenas||[]).map(function(n){ return parseInt(n); }),dezenas2:null,trevos:null,
+      bolaExtra:raw.bolaExtra!=null?raw.bolaExtra:null,multiplier:raw.multiplier||null,
+      acumulou:top?top.ganhadores===0:false,local:atualRes.local||null,
+      ganhadores:fx.map(function(f){ return {f:f.descricao,q:Number(f.ganhadores||0).toLocaleString('pt-BR'),
+        p:(f.ganhadores===0&&!f.valorPremio)?'JACKPOT':('$ '+Number(f.valorPremio||0).toLocaleString('pt-BR')),valorNum:f.valorPremio||0}; })};
+  }
+  return parseResultado(raw,key);
+}
+function _resDeskPintar(res, d, nav){
+  var card=document.getElementById('lottery-card'); if(!card) return;
+  var ageH=(nav&&nav.atual&&res.updatedAt)?Math.round((Date.now()-res.updatedAt)/3600000):0;
+  var stale=ageH>6?'<div style="font-size:9px;color:#b45309;background:#fff7ed;padding:4px 18px;display:flex;align-items:center;gap:4px">'+t('geral.dados_de_nh_atras',{n:ageH})+'</div>':'';
+  card.innerHTML=stale+_buildResultCardHtml(res,d,nav);
+  card.style.opacity=''; card.style.pointerEvents='';
+}
+function _resDeskNavInicial(res, key){
+  var v=_resDesk.viz[key+'|'+parseInt(res.concurso,10)];
+  return {prev:v?v.prev:null,next:null,atual:true};
+}
+// Chamada a cada renderCard: busca os vizinhos do concurso mostrado e redesenha o card com as setas habilitadas.
+async function _resDeskCarregarVizinhos(key, res){
+  var n=parseInt(res.concurso,10); if(isNaN(n)) return;
+  _resDesk.loteria=key; _resDesk.ultimo=res;
+  if(_resDesk.viz[key+'|'+n]) return;
+  try{
+    await _resDeskVizinhos(key,n);
+    if(currentKey===key && !_resDesk.anterior && resultados[key] && String(resultados[key].concurso)===String(res.concurso)){
+      _resDeskPintar(res,CFG[key],_resDeskNavInicial(res,key));
+    }
+  }catch(e){ console.warn('[resultado vizinhos]',e&&e.message); }
+}
+async function _resDeskNavegar(loteria, n){
+  var d=CFG[loteria], card=document.getElementById('lottery-card'), ult=_resDesk.ultimo;
+  if(!d || !card || !ult || _resDesk.loteria!==loteria) return;
+  var ultNum=parseInt(ult.concurso,10), seq=++_resDesk.seq;
+  card.style.opacity='.55'; card.style.pointerEvents='none';
+  try{
+    var ehUltimo=(n===ultNum);
+    var v=await _resDeskVizinhos(loteria,n);
+    if(seq!==_resDesk.seq || currentKey!==loteria) return;
+    var res=ehUltimo?ult:(v.atual?_resHistoricoParaRes(loteria,v.atual):null);
+    if(!res){ throw new Error(t('resultado.nao_disponivel')); }
+    var prox=ehUltimo?null:((v.next!=null && v.next<=ultNum)?v.next:(n<ultNum?ultNum:null));
+    _resDesk.anterior=!ehUltimo;
+    _resDeskPintar(res,d,{prev:v.prev,next:prox,atual:ehUltimo});
+  }catch(e){
+    if(seq!==_resDesk.seq) return;
+    card.style.opacity=''; card.style.pointerEvents='';
+    card.innerHTML='<div style="padding:26px 18px;text-align:center;font-size:13px;color:#b91c1c">'+t('resultado.erro_buscar',{msg:_resEsc(e&&e.message)})+
+      '<div style="margin-top:12px"><button type="button" class="res-locais-btn" onclick="_resDeskNavegar(\''+loteria+'\','+ultNum+')">'+_resEsc(t('resultado.voltar_ultimo'))+'</button></div></div>';
+  }
+}
+// ═══ Locais premiados (botão "Ver locais premiados"; todas as loterias brasileiras) ═══
+// Dados: tabela locais_premiados (Supabase), a mesma lida pelo app do celular.
+var _locaisPremCache={};
+function _locaisPremRender(d){
+  var cmp=function(a,b){ return String(a).localeCompare(String(b),'pt-BR'); };
+  var rows=(d.rows||[]).map(function(x){ var m=String(x.c||'').match(/^(.*?)\s*\/\s*([A-Za-z]{2})\s*$/); x._uf=m?m[2].toUpperCase():''; x._mun=m?_tituloCidade(m[1]):_tituloCidade(x.c||''); return x; });
+  // 1º nível: faixa do maior para o menor acerto (Dupla Sena: faixa e depois 1º/2º sorteio); 2º nível: estados em ordem alfabética
+  rows.sort(function(a,b){ return (a.f-b.f)||(a.s-b.s)||cmp(a._uf||'ZZ',b._uf||'ZZ')||cmp(a._mun,b._mun)||cmp(a.u,b.u); });
+  var grupos=[], idx={}, secoes=[], idxS={};
+  rows.forEach(function(x){
+    var ks=x.f+'|'+x.s;
+    if(!idxS[ks]){ idxS[ks]={f:x.f,s:x.s,n:0,gs:[]}; secoes.push(idxS[ks]); }
+    var sec=idxS[ks]; sec.n++;
+    var k=ks+'|'+(x._uf||'—');
+    if(!idx[k]){ idx[k]={uf:x._uf||'—',itens:[]}; grupos.push(idx[k]); sec.gs.push(grupos.length-1); }
+    idx[k].itens.push(x);
+  });
+  var canalTxt=function(k){ return /dig|eletr/i.test(k)?t('resultado.canal_digital'):(/multi/i.test(k)?t('resultado.canal_multi'):t('resultado.canal_fisico')); };
+  var card=function(x){
+    var fx=(d.faixas&&d.faixas[x.f])||'';
+    var sort=x.s?' · '+t(x.s===2?'resultado.segundo_sorteio':'resultado.primeiro_sorteio'):'';
+    var nome=x.u||x.r||'—';
+    var tags='<span style="font-size:11px;color:var(--text-dim)">'+_resEsc(canalTxt(x.k))+(x.b?' · '+_resEsc(x.b):'')+'</span>'+
+      (x.t?' <span style="font-size:10px;font-weight:700;color:var(--ac);border:1px solid var(--ac);border-radius:6px;padding:0 5px;margin-left:4px">'+_resEsc(t('resultado.teimosinha_tag'))+'</span>':'');
+    return '<div style="padding:10px 12px;border:1px solid var(--glass-border);border-radius:12px;background:var(--bg3);margin-bottom:6px">'+
+      '<div style="font-size:14px;font-weight:700">'+_resEsc(nome)+'</div>'+
+      '<div style="font-size:12px;color:var(--text-dim);margin-top:1px">'+_resEsc(x._mun+(x._uf?'/'+x._uf:''))+'</div>'+
+      '<div style="margin-top:3px">'+tags+'</div>'+
+      '<div style="font-size:13px;font-weight:800;margin-top:6px">'+_resEsc(fx)+_resEsc(sort)+' · '+_resEsc(_resFmtBRL(x.v))+'</div>'+
+      '<div style="font-size:11px;color:var(--text-dim);margin-top:2px">'+_resEsc(t('resultado.locais_qtd'))+': '+(x.n||'—')+' · '+_resEsc(t('resultado.locais_cotas'))+': '+(x.o||1)+(x.q>1?' · '+_resEsc(t('resultado.locais_premios'))+': '+x.q:'')+'</div></div>';
+  };
+  var html=secoes.map(function(sec){
+    var tit=((d.faixas&&d.faixas[sec.f])||'')+(sec.s?' · '+t(sec.s===2?'resultado.segundo_sorteio':'resultado.primeiro_sorteio'):'');
+    return '<div style="margin-top:16px;padding:6px 10px;border-radius:8px;background:var(--bg3);font-size:13px;font-weight:800;color:var(--ac)">'+_resEsc(tit)+' <span style="font-weight:400;color:var(--text-dim)">('+sec.n+')</span></div>'+
+      sec.gs.map(function(i){ var g=grupos[i];
+        return '<details data-g="'+i+'" style="margin-top:6px"><summary style="cursor:pointer;font-size:13px;font-weight:800;padding:8px 2px;color:var(--text)">'+_resEsc(g.uf)+' <span style="font-weight:400;color:var(--text-dim)">('+g.itens.length+')</span></summary><div class="loc-body"></div></details>'; }).join('');
+  }).join('');
+  return {html:html, grupos:grupos, card:card};
+}
+function _abrirLocaisPremiados(loteria, concurso){
+  if(!loteria || !concurso) return;
+  var old=document.getElementById('modal-locais-premiados'); if(old) old.remove();
+  var nome=(CFG[loteria]&&CFG[loteria].nome)||loteria;
+  var div=document.createElement('div');
+  div.id='modal-locais-premiados';
+  div.style.cssText='position:fixed;inset:0;background:rgba(0,0,0,.7);z-index:100001;display:flex;align-items:center;justify-content:center;padding:20px';
+  div.innerHTML='<div style="background:var(--bg2);color:var(--text);border:1px solid var(--glass-border);border-radius:14px;box-shadow:0 12px 40px rgba(0,0,0,.5);max-width:560px;width:100%;max-height:85vh;overflow-y:auto;padding:18px">'+
+    '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px">'+
+      '<div style="font-weight:800;font-size:15px">'+_resEsc(t('resultado.locais_titulo'))+' · '+_resEsc(nome)+' '+_resEsc(concurso)+'</div>'+
+      '<button onclick="document.getElementById(\'modal-locais-premiados\').remove()" style="background:none;border:none;color:var(--text-dim);font-size:20px;cursor:pointer;line-height:1">'+_ic('fechar','1em')+'</button>'+
+    '</div><div class="loc-corpo" style="font-size:13px;color:var(--text-dim);padding:14px 0;text-align:center">'+_resEsc(t('resultado.locais_carregando'))+'</div>'+
+    '<div style="font-size:10px;color:var(--text-dim);margin-top:12px;text-align:center">'+_resEsc(t('resultado.locais_nota'))+'</div></div>';
+  div.onclick=function(ev){ if(ev.target===div) div.remove(); };
+  document.body.appendChild(div);
+  var corpo=div.querySelector('.loc-corpo');
+  var key=loteria+':'+concurso;
+  var mostrar=function(dd){
+    if(!dd.rows || !dd.rows.length){ corpo.textContent=t('resultado.locais_vazio'); return; }
+    var R=_locaisPremRender(dd);
+    corpo.style.cssText='text-align:left';
+    corpo.innerHTML=R.html;
+    var dets=[].slice.call(corpo.querySelectorAll('details'));
+    var preencher=function(el){ var body=el.querySelector('.loc-body'); if(!body.dataset.ok){ body.dataset.ok='1'; body.innerHTML=R.grupos[Number(el.dataset.g)].itens.map(R.card).join(''); } };
+    dets.forEach(function(el){ el.open=true; el.addEventListener('toggle',function(){ if(el.open) preencher(el); }); });
+    // todos os estados começam abertos (dá para recolher); preenche um estado por vez p/ não travar a tela em concursos grandes
+    var i=0; (function prox(){ if(i>=dets.length || !document.body.contains(div)) return; preencher(dets[i++]); setTimeout(prox,0); })();
+  };
+  if(_locaisPremCache[key]){ mostrar(_locaisPremCache[key]); return; }
+  var sb=_getSbClient();
+  if(!sb){ corpo.textContent=t('resultado.locais_erro'); return; }
+  sb.from('locais_premiados').select('total,faixas,rows').eq('loteria',loteria).eq('concurso',Number(concurso)).maybeSingle()
+    .then(function(r){ if(r.error) throw r.error; var dd=r.data||{rows:[],faixas:[]}; if(dd.rows&&dd.rows.length) _locaisPremCache[key]=dd; if(document.body.contains(div)) mostrar(dd); })
+    .catch(function(){ if(document.body.contains(div)) corpo.textContent=t('resultado.locais_erro'); });
+}
+/*LA_RESULTADO_MOBILE_FIM*/
 async function verificarPremiacaoCard(key){
   const res=resultados[key]; if(!res) return;
   const d=CFG[key];
