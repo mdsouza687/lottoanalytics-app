@@ -34,7 +34,8 @@
     "publish": {
       "provider": "github",
       "owner": "mdsouza687",
-      "repo": "lottoanalytics-app"
+      "repo": "lottoanalytics-app",
+      "releaseType": "release"
     },
     "win": {
       "target": [
