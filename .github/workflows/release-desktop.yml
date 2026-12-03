@@ -1,0 +1,28 @@
+# Gera e publica o instalador do Desktop (Windows) automaticamente.
+# Dispara quando uma tag "v*" (ex.: v6.1.2) é enviada. A tag deve ser igual
+# a "v" + version do package.json. Também pode ser rodado manualmente.
+name: Release Desktop (Windows)
+
+on:
+  push:
+    tags:
+      - "v*"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  release-win:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+      - run: npm ci
+      - name: Build e publicar no GitHub Releases
+        run: npx electron-builder --win --x64 --publish always
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
