@@ -1656,6 +1656,11 @@ details[open] > .pt-encerrados-toggle::before{content:'▾ '}
 // de sempre — nunca quebra por falta de changelog).
 // Novidades da versão por idioma (a lista em português é o padrão; idiomas sem tradução caem nela).
 var LA_CHANGELOG_I18N={
+  '6.1.3':{
+    'en-US':["Desktop manual updated with the Result screen: arrows between drawings, winners by state and by online bet, the View winning locations button and Dupla Sena with the two draws separated. Version aligned with the mobile app."],
+    'es-ES':["Manual del Desktop actualizado con la pantalla Resultado: flechas entre sorteos, ganadores por estado y por apuesta en línea, botón Ver lugares premiados y Dupla Sena con los dos sorteos separados. Versión alineada con la app móvil."],
+    'it-IT':["Manuale del Desktop aggiornato con la schermata Risultato: frecce tra le estrazioni, vincitori per stato e per giocata online, pulsante Vedi luoghi vincenti e Dupla Sena con le due estrazioni separate. Versione allineata con l’app mobile."]
+  },
   '6.1.2':{
     'en-US':["The Desktop Result screen now matches the mobile app: arrows to see the previous and next drawing, winners of the top tier by state and by online bet, a View winning locations button, the next drawing and Dupla Sena with the prize tiers split into 1st and 2nd draw. Version aligned with the mobile app."],
     'es-ES':["La pantalla Resultado del Desktop quedó igual a la de la app móvil: flechas para ver el sorteo anterior y el siguiente, ganadores de la categoría principal por estado y por apuesta en línea, botón Ver lugares premiados, próximo sorteo y la Dupla Sena con las categorías separadas en 1.º y 2.º sorteo. Versión alineada con la app móvil."],
@@ -2023,6 +2028,9 @@ var LA_CHANGELOG_I18N={
   }
 };
 var LA_CHANGELOG_DESKTOP={
+  '6.1.3':[
+    "Manual do Desktop atualizado com a tela Resultado: setas entre concursos, ganhadores por estado e por aposta online, botão Ver locais premiados e Dupla Sena com os dois sorteios separados. Versão alinhada com o celular."
+  ],
   '6.1.2':[
     "A tela Resultado do Desktop ficou igual à do celular: setas para ver o concurso anterior e o seguinte, ganhadores da faixa principal por estado e por aposta online, botão Ver locais premiados, próximo concurso e a Dupla Sena com as faixas separadas em 1º e 2º sorteio. Versão alinhada com o celular."
   ],
@@ -2511,7 +2519,7 @@ function _mostrarNovidadesVersao(versao){
          "4.9.9" abaixo só é o que aparece na versão WEB (que não tem
          Electron/contextBridge nenhum) — bumpar manualmente junto com
          "version" do package.json a cada release, só por causa desse caso. -->
-    <div style="text-align:center;font-size:10px;color:var(--text-muted);opacity:.7;margin-top:-4px;margin-bottom:8px"><span data-i18n="geral.versao">Versão</span> <span class="app-versao-num">6.1.2</span></div>
+    <div style="text-align:center;font-size:10px;color:var(--text-muted);opacity:.7;margin-top:-4px;margin-bottom:8px"><span data-i18n="geral.versao">Versão</span> <span class="app-versao-num">6.1.3</span></div>
     <div id="ag-idioma-row" style="display:flex;justify-content:center;gap:6px;margin-bottom:10px"></div>
     <div class="ag-sub" id="ag-sub" data-i18n="ag.sub_default">Entre ou crie sua conta para continuar</div>
     <div class="ag-tabs">
@@ -2887,7 +2895,7 @@ function _mostrarNovidadesVersao(versao){
   <text x="150" y="30" font-family="Arial Black,Arial" font-weight="900" font-size="22" fill="url(#ld-white)" letter-spacing="1">ANALYTICS</text>
   <rect x="142" y="10" width="1.5" height="22" rx="0.5" fill="#d4af37" opacity="0.5"/>
 </svg>
-      <span style="font-size:9px;color:var(--text-muted);opacity:.65;align-self:flex-end;margin-top:1px;margin-right:3px"><span data-i18n="geral.versao">Versão</span> <span class="app-versao-num">6.1.2</span></span>
+      <span style="font-size:9px;color:var(--text-muted);opacity:.65;align-self:flex-end;margin-top:1px;margin-right:3px"><span data-i18n="geral.versao">Versão</span> <span class="app-versao-num">6.1.3</span></span>
     </div>
     <div class="la-pills" id="laPills"></div>
     <div class="theme-switcher">
