@@ -1656,6 +1656,11 @@ details[open] > .pt-encerrados-toggle::before{content:'▾ '}
 // de sempre — nunca quebra por falta de changelog).
 // Novidades da versão por idioma (a lista em português é o padrão; idiomas sem tradução caem nela).
 var LA_CHANGELOG_I18N={
+  '6.1.6':{
+    'en-US':["Version aligned with the mobile app: winning locations now appear even when our server has not received them yet. If the draw is not in the database, the app asks Caixa directly."],
+    'es-ES':["Versión alineada con la app móvil: los lugares premiados ahora aparecen incluso cuando nuestro servidor aún no los recibió. Si el concurso no está en la base de datos, la app consulta directamente a la Caixa."],
+    'it-IT':["Versione allineata con l’app mobile: i luoghi vincenti ora compaiono anche quando il nostro server non li ha ancora ricevuti. Se l’estrazione non è nel database, l’app interroga direttamente la Caixa."]
+  },
   '6.1.5':{
     'en-US':["Winning locations now have search and filters: search by lottery shop, city or state, All / In person / Digital buttons and Advanced filters (city or state, prize tier, shop name and bet type: single or pool). Same menu on mobile and Desktop."],
     'es-ES':["Lugares premiados con búsqueda y filtros: búsqueda por lotería, ciudad o estado, botones Todos / Físico / Digital y Filtros avanzados (ciudad o estado, categoría de premio, nombre de la lotería y tipo de apuesta: simple o peña). Mismo menú en el móvil y en el Desktop."],
@@ -2038,6 +2043,9 @@ var LA_CHANGELOG_I18N={
   }
 };
 var LA_CHANGELOG_DESKTOP={
+  '6.1.6':[
+    "Versão alinhada com o celular: os locais premiados agora aparecem mesmo quando o servidor ainda não os recebeu. Se o concurso não estiver no banco, o app consulta a Caixa direto."
+  ],
   '6.1.5':[
     "Locais premiados com busca e filtros: busca por lotérica, cidade ou UF, botões Todos, Físico e Digital e Filtros avançados (cidade ou UF, faixa de premiação, nome da lotérica e tipo de aposta: simples ou bolão). Mesmo menu no celular e no Desktop."
   ],
@@ -2535,7 +2543,7 @@ function _mostrarNovidadesVersao(versao){
          "4.9.9" abaixo só é o que aparece na versão WEB (que não tem
          Electron/contextBridge nenhum) — bumpar manualmente junto com
          "version" do package.json a cada release, só por causa desse caso. -->
-    <div style="text-align:center;font-size:10px;color:var(--text-muted);opacity:.7;margin-top:-4px;margin-bottom:8px"><span data-i18n="geral.versao">Versão</span> <span class="app-versao-num">6.1.5</span></div>
+    <div style="text-align:center;font-size:10px;color:var(--text-muted);opacity:.7;margin-top:-4px;margin-bottom:8px"><span data-i18n="geral.versao">Versão</span> <span class="app-versao-num">6.1.6</span></div>
     <div id="ag-idioma-row" style="display:flex;justify-content:center;gap:6px;margin-bottom:10px"></div>
     <div class="ag-sub" id="ag-sub" data-i18n="ag.sub_default">Entre ou crie sua conta para continuar</div>
     <div class="ag-tabs">
@@ -2911,7 +2919,7 @@ function _mostrarNovidadesVersao(versao){
   <text x="150" y="30" font-family="Arial Black,Arial" font-weight="900" font-size="22" fill="url(#ld-white)" letter-spacing="1">ANALYTICS</text>
   <rect x="142" y="10" width="1.5" height="22" rx="0.5" fill="#d4af37" opacity="0.5"/>
 </svg>
-      <span style="font-size:9px;color:var(--text-muted);opacity:.65;align-self:flex-end;margin-top:1px;margin-right:3px"><span data-i18n="geral.versao">Versão</span> <span class="app-versao-num">6.1.5</span></span>
+      <span style="font-size:9px;color:var(--text-muted);opacity:.65;align-self:flex-end;margin-top:1px;margin-right:3px"><span data-i18n="geral.versao">Versão</span> <span class="app-versao-num">6.1.6</span></span>
     </div>
     <div class="la-pills" id="laPills"></div>
     <div class="theme-switcher">
@@ -10933,6 +10941,64 @@ async function _resDeskNavegar(loteria, n){
 // ═══ Locais premiados (botão "Ver locais premiados"; todas as loterias brasileiras) ═══
 // Dados: tabela locais_premiados (Supabase), a mesma lida pelo app do celular.
 var _locaisPremCache={};
+// ─── Plano B: buscar os locais direto na Caixa ───
+// A tabela locais_premiados é abastecida pelo PC do administrador (a Caixa bloqueia IP de servidor). Se ele estiver desligado, o
+// concurso novo fica sem locais no banco. Então, quando o banco não tem o concurso, o próprio aparelho pergunta à Caixa: o endereço
+// aceita chamadas do navegador (Access-Control-Allow-Origin: *) e o celular/PC de quem usa tem IP residencial.
+// Mesma regra de faixas do script lottoanalytics-backend/scripts/buscar-locais.mjs e do bloco igual no celular — se mudar um, mude os três.
+var _LOCAIS_CAIXA_MOD={megasena:'MEGA_SENA',lotofacil:'LOTOFACIL',quina:'QUINA',lotomania:'LOTOMANIA',duplasena:'DUPLA_SENA',timemania:'TIMEMANIA',diasorte:'DIA_DE_SORTE',supersete:'SUPER_7',maismilionaria:'MAIS_MILIONARIA'};
+var _LOCAIS_CAIXA_BASES=['https://servicebus3.caixa.gov.br/portaldeloterias/api','https://servicebus2.caixa.gov.br/portaldeloterias/api'];
+function _locaisCaixaGet(url){
+  // 2 tentativas (a Caixa responde 500 quando aperta ou ainda não publicou); 403/404 não adianta repetir
+  var tentar=function(n){
+    return fetch(url).then(function(r){
+      if(r.ok) return r.json();
+      var e=new Error('HTTP '+r.status); e.status=r.status; throw e;
+    }).catch(function(e){
+      if(n>1 && e.status!==403 && e.status!==404) return new Promise(function(ok){ setTimeout(ok,1200); }).then(function(){ return tentar(n-1); });
+      throw e;
+    });
+  };
+  return tentar(2);
+}
+async function _locaisCaixaTodos(base, mod, concurso){
+  var itens=[], total=Infinity;
+  for(var pg=1; pg<=12 && itens.length<total; pg++){
+    var j=await _locaisCaixaGet(base+'/locais-da-sorte?modalidade='+mod+'&concurso='+concurso+'&pagina='+pg+'&pageSize=1000');
+    var arr=Array.isArray(j.locaisDaSorte)?j.locaisDaSorte:[];
+    total=Number(j.totalRegistros)||arr.length;
+    if(!arr.length) break;
+    Array.prototype.push.apply(itens,arr);
+  }
+  return itens;
+}
+function _locaisCaixaReduzir(itens){
+  var num=function(s){ var m=String(s==null?'':s).replace(/\./g,'').replace(',','.').match(/-?\d+(\.\d+)?/); return m?Number(m[0]):0; };
+  var sorteioDe=function(f){ var m=String(f||'').match(/([12])\s*[º°o]\s*sorteio/i); return m?Number(m[1]):0; };
+  var faixaBase=function(f){ return String(f||'').replace(/[-–·]?\s*[12]\s*[º°o]\s*sorteio/i,'').trim(); };
+  var vetor=function(f){ return (String(f).match(/\d+/g)||[]).map(Number); };
+  var cmpVet=function(a,b){ for(var i=0;i<Math.max(a.length,b.length);i++){ var d=(b[i]==null?-1:b[i])-(a[i]==null?-1:a[i]); if(d) return d; } return 0; };
+  // todas as faixas que a Caixa informa com local, da maior para a menor (a própria Caixa limita quais faixas trazem locais)
+  var bases=[]; itens.forEach(function(i){ var fb=faixaBase(i.faixaAcertos); if(bases.indexOf(fb)<0) bases.push(fb); });
+  bases.sort(function(a,b){ return cmpVet(vetor(a),vetor(b)); });
+  var rows=itens.map(function(i){ return {
+    u:String(i.unidadeLoterica||'').trim(), r:String(i.razaoSocial||'').trim(), c:String(i.cidade||'').trim(),
+    k:String(i.canalVendas||'').trim(), f:bases.indexOf(faixaBase(i.faixaAcertos)), s:sorteioDe(i.faixaAcertos),
+    v:num(i.premioTotal), q:Number(i.quantidadePremiosPorFaixa)||1, n:Number(i.quantidadeNumerosApostados)||0,
+    o:Number(i.numeroCotas)||0, t:/^s/i.test(String(i.teimosinha||'')), b:String(i.tipoAposta||'').trim() }; });
+  return {faixas:bases, rows:rows};
+}
+async function _locaisBuscarNaCaixa(loteria, concurso){
+  var mod=_LOCAIS_CAIXA_MOD[loteria]; if(!mod) return null;
+  var itens=null, erro=null;
+  for(var b=0; b<_LOCAIS_CAIXA_BASES.length && itens===null; b++){
+    try{ itens=await _locaisCaixaTodos(_LOCAIS_CAIXA_BASES[b], mod, concurso); }catch(e){ erro=e; }
+  }
+  if(itens===null) throw erro||new Error('sem resposta da Caixa');
+  if(!itens.length) return {total:0,faixas:[],rows:[]};
+  var red=_locaisCaixaReduzir(itens);
+  return {total:itens.length,faixas:red.faixas,rows:red.rows};
+}
 function _locaisPremRender(d){
   var cmp=function(a,b){ return String(a).localeCompare(String(b),'pt-BR'); };
   var rows=(d.rows||[]).map(function(x){ var m=String(x.c||'').match(/^(.*?)\s*\/\s*([A-Za-z]{2})\s*$/); x._uf=m?m[2].toUpperCase():''; x._mun=m?_tituloCidade(m[1]):_tituloCidade(x.c||''); return x; });
@@ -11083,10 +11149,15 @@ function _abrirLocaisPremiados(loteria, concurso){
     desenharBarra(); desenharLista();
   };
   if(_locaisPremCache[key]){ mostrar(_locaisPremCache[key]); return; }
+  // 1º o banco (rápido, já pronto); se não tiver este concurso (ou o banco falhar), pergunta direto à Caixa — não depende do PC do administrador
   var sb=_getSbClient();
-  if(!sb){ corpo.textContent=t('resultado.locais_erro'); return; }
-  sb.from('locais_premiados').select('total,faixas,rows').eq('loteria',loteria).eq('concurso',Number(concurso)).maybeSingle()
-    .then(function(r){ if(r.error) throw r.error; var dd=r.data||{rows:[],faixas:[]}; if(dd.rows&&dd.rows.length) _locaisPremCache[key]=dd; if(document.body.contains(div)) mostrar(dd); })
+  var doBanco=sb
+    ? sb.from('locais_premiados').select('total,faixas,rows').eq('loteria',loteria).eq('concurso',Number(concurso)).maybeSingle()
+        .then(function(r){ return (r&&!r.error&&r.data&&r.data.rows&&r.data.rows.length)?r.data:null; }, function(){ return null; })
+    : Promise.resolve(null);
+  doBanco
+    .then(function(dd){ return dd||_locaisBuscarNaCaixa(loteria,Number(concurso)); })
+    .then(function(dd){ dd=dd||{rows:[],faixas:[]}; if(dd.rows&&dd.rows.length) _locaisPremCache[key]=dd; if(document.body.contains(div)) mostrar(dd); })
     .catch(function(){ if(document.body.contains(div)) corpo.textContent=t('resultado.locais_erro'); });
 }
 /*LA_RESULTADO_MOBILE_FIM*/
