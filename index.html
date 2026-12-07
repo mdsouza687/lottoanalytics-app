@@ -1656,6 +1656,11 @@ details[open] > .pt-encerrados-toggle::before{content:'▾ '}
 // de sempre — nunca quebra por falta de changelog).
 // Novidades da versão por idioma (a lista em português é o padrão; idiomas sem tradução caem nela).
 var LA_CHANGELOG_I18N={
+  '6.1.7':{
+    'en-US':["Version aligned with the mobile app, which now checks your tickets as soon as the result appears on the Caixa portal (amount “to be confirmed” until the official API validates it). The Desktop’s fast result reading now covers every day from 8:30 pm to 6:30 am (Saturdays and early mornings were left out before) and Sunday from 10:30 am to 3 pm."],
+    'es-ES':["Versión alineada con la app móvil, que ahora comprueba tus juegos en cuanto el resultado aparece en el portal de la Caixa (importe «por confirmar» hasta que la API oficial lo valide). La lectura rápida de resultados del Desktop ahora cubre todos los días de 20:30 a 6:30 (antes quedaban fuera el sábado y la madrugada) y el domingo de 10:30 a 15:00."],
+    'it-IT':["Versione allineata con l’app mobile, che ora controlla le tue giocate appena il risultato compare sul portale della Caixa (importo «da confermare» finché l’API ufficiale non lo convalida). La lettura rapida dei risultati del Desktop ora copre ogni giorno dalle 20:30 alle 6:30 (prima restavano fuori il sabato e la notte) e la domenica dalle 10:30 alle 15:00."]
+  },
   '6.1.6':{
     'en-US':["Version aligned with the mobile app: winning locations now appear even when our server has not received them yet. If the draw is not in the database, the app asks Caixa directly."],
     'es-ES':["Versión alineada con la app móvil: los lugares premiados ahora aparecen incluso cuando nuestro servidor aún no los recibió. Si el concurso no está en la base de datos, la app consulta directamente a la Caixa."],
@@ -2043,6 +2048,9 @@ var LA_CHANGELOG_I18N={
   }
 };
 var LA_CHANGELOG_DESKTOP={
+  '6.1.7':[
+    "Versão alinhada com o celular, que agora confere seus jogos assim que o resultado aparece no portal da Caixa (valor “a confirmar” até a API oficial validar). A leitura rápida de resultados do Desktop passou a cobrir todos os dias das 20h30 às 6h30 (antes ficavam de fora o sábado e a madrugada) e o domingo das 10h30 às 15h."
+  ],
   '6.1.6':[
     "Versão alinhada com o celular: os locais premiados agora aparecem mesmo quando o servidor ainda não os recebeu. Se o concurso não estiver no banco, o app consulta a Caixa direto."
   ],
@@ -2543,7 +2551,7 @@ function _mostrarNovidadesVersao(versao){
          "4.9.9" abaixo só é o que aparece na versão WEB (que não tem
          Electron/contextBridge nenhum) — bumpar manualmente junto com
          "version" do package.json a cada release, só por causa desse caso. -->
-    <div style="text-align:center;font-size:10px;color:var(--text-muted);opacity:.7;margin-top:-4px;margin-bottom:8px"><span data-i18n="geral.versao">Versão</span> <span class="app-versao-num">6.1.6</span></div>
+    <div style="text-align:center;font-size:10px;color:var(--text-muted);opacity:.7;margin-top:-4px;margin-bottom:8px"><span data-i18n="geral.versao">Versão</span> <span class="app-versao-num">6.1.7</span></div>
     <div id="ag-idioma-row" style="display:flex;justify-content:center;gap:6px;margin-bottom:10px"></div>
     <div class="ag-sub" id="ag-sub" data-i18n="ag.sub_default">Entre ou crie sua conta para continuar</div>
     <div class="ag-tabs">
@@ -2919,7 +2927,7 @@ function _mostrarNovidadesVersao(versao){
   <text x="150" y="30" font-family="Arial Black,Arial" font-weight="900" font-size="22" fill="url(#ld-white)" letter-spacing="1">ANALYTICS</text>
   <rect x="142" y="10" width="1.5" height="22" rx="0.5" fill="#d4af37" opacity="0.5"/>
 </svg>
-      <span style="font-size:9px;color:var(--text-muted);opacity:.65;align-self:flex-end;margin-top:1px;margin-right:3px"><span data-i18n="geral.versao">Versão</span> <span class="app-versao-num">6.1.6</span></span>
+      <span style="font-size:9px;color:var(--text-muted);opacity:.65;align-self:flex-end;margin-top:1px;margin-right:3px"><span data-i18n="geral.versao">Versão</span> <span class="app-versao-num">6.1.7</span></span>
     </div>
     <div class="la-pills" id="laPills"></div>
     <div class="theme-switcher">
@@ -16922,8 +16930,8 @@ function agendarVerificacaoPeriodica(){
     setDot('loading',t('dash.verificando_novos_resultados'));
     await atualizarTodas(true);
   }, _INTERVALO_VERIFICACAO_MS);
-  // Ciclo RÁPIDO (2026-10-01) nos horários em que a Caixa sorteia: segunda a sexta a partir das 21h (até 23:59) e
-  // domingo das 11h às 14h, horário de Brasília. A cada 3 min lê o portal; se há concurso mais novo que o exibido,
+  // Ciclo RÁPIDO (2026-10-01) nos horários em que a Caixa sorteia (janela em _emJanelaDeSorteio: todo dia 20:30–06:30 e
+  // domingo 10:30–15:00, horário de Brasília). A cada 3 min lê o portal; se há concurso mais novo que o exibido,
   // roda a atualização completa (que também publica o provisório ao servidor, se este for um administrador).
   setInterval(_cicloRapidoSorteio, 3*60*1000);
   let _ultimoTic=Date.now();
@@ -16931,11 +16939,13 @@ function agendarVerificacaoPeriodica(){
   window.addEventListener('online',()=>_provCatchUp('online'));
   document.addEventListener('visibilitychange',()=>{ if(document.visibilityState==='visible') _provCatchUp('visivel'); });
 }
+// Mesma janela do servidor (atualizar-resultados) e da tarefa do PC (atualizar-portal.mjs) — 2026-12-07: todo dia das 20:30 às 06:30 do
+// dia seguinte e, aos domingos, das 10:30 às 15:00 (horário de Brasília). Antes: seg–sex ≥21:00 e domingo 11:00–14:00 (sábado e a
+// madrugada ficavam de fora). O fim às 06:30 cobre as americanas, cujo resultado só aparece ~4h30 depois do sorteio.
 function _emJanelaDeSorteio(){
   const b=new Date(Date.now()-3*3600000), dow=b.getUTCDay(), min=b.getUTCHours()*60+b.getUTCMinutes();
-  if(dow>=1&&dow<=5) return min>=21*60;
-  if(dow===0) return min>=11*60&&min<=14*60;
-  return false;
+  if(min>=20*60+30||min<=6*60+30) return true;
+  return dow===0&&min>=10*60+30&&min<=15*60;
 }
 let _cicloRapidoBusy=false;
 async function _cicloRapidoSorteio(forcar){
