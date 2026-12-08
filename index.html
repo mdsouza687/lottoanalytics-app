@@ -1656,6 +1656,11 @@ details[open] > .pt-encerrados-toggle::before{content:'▾ '}
 // de sempre — nunca quebra por falta de changelog).
 // Novidades da versão por idioma (a lista em português é o padrão; idiomas sem tradução caem nela).
 var LA_CHANGELOG_I18N={
+  '6.1.9':{
+    'en-US':["Super Sete: the Desktop now also asks the Caixa server that does answer for this lottery (the other one returned an error) to bring the official result with the prize breakdown. Version aligned with the mobile app, where the Finances tab of a pool now shows “Checking Account Balance” instead of “Available Balance”."],
+    'es-ES':["Super Sete: el Desktop ahora también consulta el servidor de la Caixa que sí responde para esta lotería (el otro devolvía error) para traer el resultado oficial con el reparto de premios. Versión alineada con la app móvil, donde la pestaña Finanzas de un grupo ahora muestra «Saldo de cuenta corriente» en lugar de «Saldo disponible»."],
+    'it-IT':["Super Sete: il Desktop ora interroga anche il server della Caixa che risponde per questa lotteria (l’altro restituiva un errore) per ottenere il risultato ufficiale con il riparto dei premi. Versione allineata con l’app mobile, dove la scheda Finanze di un gruppo ora mostra «Saldo conto corrente» invece di «Saldo disponibile»."]
+  },
   '6.1.8':{
     'en-US':["Version aligned with the mobile app, which now rejects repeated or incomplete PIX receipts (screenshots missing the date or the amount) and shows the reason. The participant area on the Desktop also shows this message."],
     'es-ES':["Versión alineada con la app móvil, que ahora rechaza los comprobantes PIX repetidos o incompletos (capturas sin la fecha o sin el valor) y muestra el motivo. El área del participante en el Desktop también muestra este mensaje."],
@@ -2053,6 +2058,9 @@ var LA_CHANGELOG_I18N={
   }
 };
 var LA_CHANGELOG_DESKTOP={
+  '6.1.9':[
+    "Super Sete: o Desktop agora também consulta o servidor da Caixa que responde para essa loteria (o outro devolvia erro) para trazer o resultado oficial com o rateio dos prêmios. Versão alinhada com o celular, onde a aba Financeiro do bolão agora mostra “Saldo Conta Corrente” no lugar de “Saldo disponível”."
+  ],
   '6.1.8':[
     "Versão alinhada com o celular, que agora recusa comprovante PIX repetido ou incompleto (print sem a data ou sem o valor) e mostra o motivo da recusa. A área do participante no Desktop também exibe essa mensagem."
   ],
@@ -2559,7 +2567,7 @@ function _mostrarNovidadesVersao(versao){
          "4.9.9" abaixo só é o que aparece na versão WEB (que não tem
          Electron/contextBridge nenhum) — bumpar manualmente junto com
          "version" do package.json a cada release, só por causa desse caso. -->
-    <div style="text-align:center;font-size:10px;color:var(--text-muted);opacity:.7;margin-top:-4px;margin-bottom:8px"><span data-i18n="geral.versao">Versão</span> <span class="app-versao-num">6.1.8</span></div>
+    <div style="text-align:center;font-size:10px;color:var(--text-muted);opacity:.7;margin-top:-4px;margin-bottom:8px"><span data-i18n="geral.versao">Versão</span> <span class="app-versao-num">6.1.9</span></div>
     <div id="ag-idioma-row" style="display:flex;justify-content:center;gap:6px;margin-bottom:10px"></div>
     <div class="ag-sub" id="ag-sub" data-i18n="ag.sub_default">Entre ou crie sua conta para continuar</div>
     <div class="ag-tabs">
@@ -2935,7 +2943,7 @@ function _mostrarNovidadesVersao(versao){
   <text x="150" y="30" font-family="Arial Black,Arial" font-weight="900" font-size="22" fill="url(#ld-white)" letter-spacing="1">ANALYTICS</text>
   <rect x="142" y="10" width="1.5" height="22" rx="0.5" fill="#d4af37" opacity="0.5"/>
 </svg>
-      <span style="font-size:9px;color:var(--text-muted);opacity:.65;align-self:flex-end;margin-top:1px;margin-right:3px"><span data-i18n="geral.versao">Versão</span> <span class="app-versao-num">6.1.8</span></span>
+      <span style="font-size:9px;color:var(--text-muted);opacity:.65;align-self:flex-end;margin-top:1px;margin-right:3px"><span data-i18n="geral.versao">Versão</span> <span class="app-versao-num">6.1.9</span></span>
     </div>
     <div class="la-pills" id="laPills"></div>
     <div class="theme-switcher">
@@ -8565,7 +8573,7 @@ function fetchComTimeout(url, ms=10000){
 // em vez de adicionar ao array API_BASES (que assume o formato das
 // intermediárias).
 async function fetchCaixaOficial(apiKey, ms=8000){
-  const url=`https://servicebus2.caixa.gov.br/portaldeloterias/api/${apiKey}`;
+  const url=`https://${apiKey==='supersete'?'servicebus3':'servicebus2'}.caixa.gov.br/portaldeloterias/api/${apiKey}`;// Super Sete: o servicebus2 responde 500 (07/12/2026); o servicebus3 responde normal
   let raw=null;
   // Tenta direto primeiro; se falhar (provável CORS, já que é uma API
   // governamental sem cabeçalhos de acesso abertos a qualquer origem),

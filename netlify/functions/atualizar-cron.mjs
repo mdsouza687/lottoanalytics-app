@@ -23,6 +23,7 @@
 const SUPABASE_URL = process.env.SUPABASE_URL;
 const SUPABASE_KEY = process.env.SUPABASE_KEY;
 const CAIXA_BASE = "https://servicebus2.caixa.gov.br/portaldeloterias/api";
+const CAIXA_BASE3 = "https://servicebus3.caixa.gov.br/portaldeloterias/api";
 
 const LOTERIAS = [
   { api: "megasena", key: "megasena" },
@@ -45,6 +46,22 @@ async function fetchJson(url) {
   return r.json();
 }
 
+// API oficial por loteria. Super Sete: o servicebus2 responde HTTP 500 para ele (confirmado em 07/12/2026) e o servicebus3
+// responde normal, então só ele ganha o servicebus3 como plano B (as outras loterias continuam só no servicebus2).
+// `sufixo` = "" (concurso mais recente) ou "/<número>". Se todas as bases falharem, repassa o PRIMEIRO erro (diagnóstico).
+async function fetchCaixa(apiKey, sufixo) {
+  const bases = apiKey === "supersete" ? [CAIXA_BASE, CAIXA_BASE3] : [CAIXA_BASE];
+  let primeiroErro = null;
+  for (const base of bases) {
+    try {
+      return await fetchJson(`${base}/${apiKey}${sufixo}`);
+    } catch (e) {
+      if (!primeiroErro) primeiroErro = e;
+    }
+  }
+  throw primeiroErro;
+}
+
 function dataPassou(dataBR) {
   if (!dataBR) return false;
   const [d, m, y] = dataBR.split("/");
@@ -56,14 +73,14 @@ function dataPassou(dataBR) {
 async function buscarResultado(apiKey, concursoAtual) {
   // 1. Tenta o próximo concurso diretamente
   if (concursoAtual > 0) {
-    const d = await fetchJson(`${CAIXA_BASE}/${apiKey}/${concursoAtual + 1}`).catch(() => null);
+    const d = await fetchCaixa(apiKey, `/${concursoAtual + 1}`).catch(() => null);
     if (d?.numero || d?.concurso) return d;
   }
 
   // 2. Busca o mais recente e confere se já passou de fato — sem engolir o
   // erro aqui (diagnóstico): se a Caixa bloquear/recusar a conexão, o
   // chamador precisa saber a causa exata, não só "sem resposta".
-  const latest = await fetchJson(`${CAIXA_BASE}/${apiKey}`);
+  const latest = await fetchCaixa(apiKey, "");
   if (!latest) return null;
 
   const proxNum = latest.numeroConcursoProximo || latest.proximoConcurso;
@@ -72,7 +89,7 @@ async function buscarResultado(apiKey, concursoAtual) {
   if (proxNum && dataPassou(proxData)) {
     for (let i = 0; i < 5; i++) {
       const alvo = proxNum + i;
-      const d = await fetchJson(`${CAIXA_BASE}/${apiKey}/${alvo}`).catch(() => null);
+      const d = await fetchCaixa(apiKey, `/${alvo}`).catch(() => null);
       if (!d?.numero && !d?.concurso) break;
       const dataNext = d.dataProximoConcurso;
       latest._best = d;
