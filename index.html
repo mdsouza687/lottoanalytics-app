@@ -723,6 +723,13 @@ body.theme-colorful .fc2.he{color:#2a0a33;}
 .seg3d{display:flex;gap:10px;padding-bottom:5px;}
 .op3d{flex:1;display:flex;align-items:center;justify-content:center;gap:7px;margin:0;padding:11px 8px;border-radius:12px;font-family:var(--font-head);font-weight:700;font-size:13.5px;cursor:pointer;white-space:nowrap;background:var(--bg2);border:1px solid var(--glass-border);color:var(--text);transition:background .15s ease,border-color .15s ease,color .15s ease;}
 .op3d:hover{filter:brightness(1.06);}
+/* Seletor Manual/Automático COMPACTO (pílula) — fica na linha de cada faixa, sem ocupar espaço (pedido do usuário, 2026-12-08). */
+.seg-linha{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0 0 6px;}
+.seg-linha>span{font-size:10.5px;font-weight:700;color:var(--text-muted);}
+.segmini{display:inline-flex;flex:none;border:1px solid var(--glass-border);border-radius:999px;overflow:hidden;background:var(--bg2);}
+.opm{margin:0;padding:2px 9px;border:0;border-radius:0;background:transparent;color:var(--text);font-family:var(--font-head);font-weight:700;font-size:10px;line-height:1.3;cursor:pointer;white-space:nowrap;transition:background .15s ease,color .15s ease;}
+.opm:hover{filter:brightness(1.06);}
+.opm.on{background:var(--ac);color:var(--ac-bola-txt,#fff);}
 .op3d.on{background:var(--ac);border-color:var(--ac);color:var(--ac-bola-txt,#fff);}
 .op3d.on .ic{display:none;}
 .op3d.on::before{content:"✓";display:inline-flex;align-items:center;justify-content:center;width:19px;height:19px;border-radius:50%;background:#fff;color:var(--ac-marca,var(--ac));font-size:12.5px;font-weight:900;}
@@ -1656,6 +1663,11 @@ details[open] > .pt-encerrados-toggle::before{content:'▾ '}
 // de sempre — nunca quebra por falta de changelog).
 // Novidades da versão por idioma (a lista em português é o padrão; idiomas sem tradução caem nela).
 var LA_CHANGELOG_I18N={
+  '6.1.10':{
+    'en-US':["Version aligned with the mobile app: the cost of the bets only counts in the pool when the playslip (the proof of purchase) is linked, with the Playslip Photos button. Linking tickets on their own no longer adds anything, and a ticket that was already in the pool starts counting when its playslip arrives, without being duplicated. In the Prize distribution tiers card, each tier now has its own Manual/Automatic selector."],
+    'es-ES':["Versión alineada con la app móvil: el costo de las apuestas solo entra en el grupo cuando se vincula el boleto (el comprobante de la compra), con el botón Boletos. Vincular los juegos por sí solos ya no suma nada, y el juego que ya estaba en el grupo pasa a contar cuando llega el boleto, sin duplicarse. En la tarjeta Tramos de distribución del premio, cada tramo ahora tiene su propio selector Manual/Automático."],
+    'it-IT':["Versione allineata con l’app mobile: il costo delle giocate entra nel gruppo solo quando viene collegato il biglietto (la prova dell’acquisto), con il pulsante Biglietti. Collegare le giocate da sole non somma più nulla, e la giocata già presente nel gruppo inizia a contare quando arriva il biglietto, senza duplicarsi. Nella scheda Fasce di distribuzione del premio, ogni fascia ha ora il proprio selettore Manuale/Automatico."]
+  },
   '6.1.9':{
     'en-US':["Super Sete: the Desktop now also asks the Caixa server that does answer for this lottery (the other one returned an error) to bring the official result with the prize breakdown. Version aligned with the mobile app, where the Finances tab of a pool now shows “Checking Account Balance” instead of “Available Balance”."],
     'es-ES':["Super Sete: el Desktop ahora también consulta el servidor de la Caixa que sí responde para esta lotería (el otro devolvía error) para traer el resultado oficial con el reparto de premios. Versión alineada con la app móvil, donde la pestaña Finanzas de un grupo ahora muestra «Saldo de cuenta corriente» en lugar de «Saldo disponible»."],
@@ -2058,6 +2070,9 @@ var LA_CHANGELOG_I18N={
   }
 };
 var LA_CHANGELOG_DESKTOP={
+  '6.1.10':[
+    "Versão alinhada com o celular: o custo das apostas só entra no bolão quando o bilhete (o comprovante da compra) é vinculado, pelo botão Bilhetes. Vincular os jogos sozinhos não soma mais nada, e o jogo que já estava no bolão passa a valer quando o bilhete chega, sem duplicar. No card Faixas de distribuição do prêmio, cada faixa agora tem o seu próprio seletor Manual/Automático."
+  ],
   '6.1.9':[
     "Super Sete: o Desktop agora também consulta o servidor da Caixa que responde para essa loteria (o outro devolvia erro) para trazer o resultado oficial com o rateio dos prêmios. Versão alinhada com o celular, onde a aba Financeiro do bolão agora mostra “Saldo Conta Corrente” no lugar de “Saldo disponível”."
   ],
@@ -2567,7 +2582,7 @@ function _mostrarNovidadesVersao(versao){
          "4.9.9" abaixo só é o que aparece na versão WEB (que não tem
          Electron/contextBridge nenhum) — bumpar manualmente junto com
          "version" do package.json a cada release, só por causa desse caso. -->
-    <div style="text-align:center;font-size:10px;color:var(--text-muted);opacity:.7;margin-top:-4px;margin-bottom:8px"><span data-i18n="geral.versao">Versão</span> <span class="app-versao-num">6.1.9</span></div>
+    <div style="text-align:center;font-size:10px;color:var(--text-muted);opacity:.7;margin-top:-4px;margin-bottom:8px"><span data-i18n="geral.versao">Versão</span> <span class="app-versao-num">6.1.10</span></div>
     <div id="ag-idioma-row" style="display:flex;justify-content:center;gap:6px;margin-bottom:10px"></div>
     <div class="ag-sub" id="ag-sub" data-i18n="ag.sub_default">Entre ou crie sua conta para continuar</div>
     <div class="ag-tabs">
@@ -2786,7 +2801,6 @@ function _mostrarNovidadesVersao(versao){
 
       <div class="ps-card">
         <div class="ps-card-head" data-i18n="boloes.ps_creditar_premio">💰 Creditar prêmio</div>
-        <div id="premio-saldo-credito-modo" style="margin-bottom:14px"></div>
         <label style="display:block;font-size:11px;font-weight:700;color:var(--text-muted);margin-bottom:4px" data-i18n="boloes.valor_a_creditar">Valor a creditar</label>
         <div style="display:flex;gap:6px;margin-bottom:10px">
           <input id="premio-saldo-valor" type="text" placeholder="0,00" oninput="_pcAtualizarRateioPreview()" style="flex:1;background:var(--bg2,#fff);border:1px solid var(--glass-border);border-radius:10px;padding:8px 11px;color:var(--text);font-size:13px;box-sizing:border-box"/>
@@ -2943,7 +2957,7 @@ function _mostrarNovidadesVersao(versao){
   <text x="150" y="30" font-family="Arial Black,Arial" font-weight="900" font-size="22" fill="url(#ld-white)" letter-spacing="1">ANALYTICS</text>
   <rect x="142" y="10" width="1.5" height="22" rx="0.5" fill="#d4af37" opacity="0.5"/>
 </svg>
-      <span style="font-size:9px;color:var(--text-muted);opacity:.65;align-self:flex-end;margin-top:1px;margin-right:3px"><span data-i18n="geral.versao">Versão</span> <span class="app-versao-num">6.1.9</span></span>
+      <span style="font-size:9px;color:var(--text-muted);opacity:.65;align-self:flex-end;margin-top:1px;margin-right:3px"><span data-i18n="geral.versao">Versão</span> <span class="app-versao-num">6.1.10</span></span>
     </div>
     <div class="la-pills" id="laPills"></div>
     <div class="theme-switcher">
@@ -17068,7 +17082,8 @@ function calcCustoJogo(jogo, d){
 function calcCustoTotal(jogos, d){
   if(!jogos||!jogos.length||!d||!d.precoBase) return null;
   let total=0, ignorados=0;
-  jogos.forEach(jogo=>{const custo=calcCustoJogo(jogo,d); if(custo!==null) total+=custo; else ignorados++;});
+  // Custo só com o bilhete (2026-12-08): jogo vinculado ao bolão SEM bilhete (comprovante) leva _aguardaBilhete e ainda não custou nada.
+  jogos.forEach(jogo=>{ if(jogo&&jogo._aguardaBilhete) return; const custo=calcCustoJogo(jogo,d); if(custo!==null) total+=custo; else ignorados++;});
   if(ignorados>0) console.warn('[calcCustoTotal]',ignorados,'jogo(s) ignorado(s) por dados inválidos.');
   return total;
 }
@@ -18534,6 +18549,9 @@ async function adicionarJogoManual(){
     toast(t('gerador.jogo_ja_adicionado'));return;
   }
 
+  // Custo só com o bilhete (2026-12-08): jogo digitado enquanto a lista já tem jogos LIDOS de um bilhete é correção desse bilhete (o leitor erra ou deixa
+  // jogo incompleto, e a lista não permite editar) — conta como do bilhete. Lista só com jogos digitados: não é bilhete, o custo espera o comprovante.
+  if(_manualJogos.some(j=>j._deBilhete)) jogo._deBilhete=true;
   _manualJogos.push(jogo);
   _manualSel=new Set();
   buildManualVolante();
@@ -18677,8 +18695,12 @@ async function _salvarJogosManuaisImpl(){
   // no schema antigo).
   var totalSalvo=0, totalPulado=0, totalVinculado=0, totalNaoVinculado=0, motivosNaoVinc=[];
   try{
-    for(const lk of ordemLoterias){
-      const jogosDoGrupo=porLoteria[lk];
+    // Custo só com o bilhete (2026-12-08): jogo lido de um bilhete (OCR, _deBilhete) e jogo digitado à mão são salvos e vinculados em lotes SEPARADOS —
+    // só o bilhete (comprovante) faz o custo entrar no bolão; o digitado fica aguardando o bilhete.
+    const _grupos=[];
+    ordemLoterias.forEach(function(k){ [true,false].forEach(function(b){ var js=porLoteria[k].filter(function(j){ return !!j._deBilhete===b; }); if(js.length) _grupos.push({lk:k,jogos:js,comBilhete:b}); }); });
+    for(const _gr of _grupos){
+      const lk=_gr.lk, jogosDoGrupo=_gr.jogos, comBilhete=_gr.comBilhete;
       const d=CFG[lk];
       const nomeLote=multiplas?`${nomeBase} — ${d.nome}`:nomeBase;
       var linhas=await JogosSalvosRepo.salvarDual(lk,jogosDoGrupo,nomeLote);
@@ -18696,7 +18718,7 @@ async function _salvarJogosManuaisImpl(){
         if(vincId && typeof vincularSalvoAoBolao==='function'){
           var _idExiste=await _loteSalvoIgual(lk,jogosDoGrupo);
           if(_idExiste){
-            var _rEx=await _vincularSalvoComMotivo(_idExiste,vincId,{semRefreshModalSalvar:true});
+            var _rEx=await _vincularSalvoComMotivo(_idExiste,vincId,{semRefreshModalSalvar:true,comBilhete:comBilhete});
             if(_rEx.n>0){ totalVinculado+=_rEx.n; totalPulado-=Math.min(totalPulado,_rEx.n); }
             if(_rEx.n<jogosDoGrupo.length){ totalNaoVinculado+=jogosDoGrupo.length-_rEx.n; if(_rEx.motivo) motivosNaoVinc.push(_rEx.motivo); }
           }
@@ -18717,7 +18739,7 @@ async function _salvarJogosManuaisImpl(){
         // sozinho logo abaixo — não usa modal-salvar em nada, então não faz
         // sentido deixar vincularSalvoAoBolao() abrir esse popup por baixo
         // dos panos (mesma causa raiz corrigida no Resultado da Geração).
-        var _rNv=await _vincularSalvoComMotivo(novoId, vincId, {semRefreshModalSalvar:true});
+        var _rNv=await _vincularSalvoComMotivo(novoId, vincId, {semRefreshModalSalvar:true,comBilhete:comBilhete});
         totalVinculado+=_rNv.n;
         if(_rNv.n<_qtdSalva){ totalNaoVinculado+=_qtdSalva-_rNv.n; if(_rNv.motivo) motivosNaoVinc.push(_rNv.motivo); }
       }
@@ -21361,6 +21383,8 @@ function _atualizarCotaUI(){
 /*LA_CUSTO_PELOS_JOGOS*/
 // Custo de um concurso do bolão = o dos JOGOS que existem (mesma conta da tela Financeiro do celular e do servidor, rpc_participante_status_pagamento); sem jogos, usa o valor gravado.
 function _custoConcursoBolao(cc,d){
+  // Só jogos ainda sem bilhete: nada foi cobrado (não cai no valor gravado).
+  if(cc&&cc.jogos&&cc.jogos.length&&cc.jogos.every(function(j){ return j&&j._aguardaBilhete; })) return 0;
   if(d&&cc&&cc.jogos&&cc.jogos.length&&typeof calcCustoTotal==='function'){ var c=calcCustoTotal(cc.jogos,d); if(c) return c; }
   var salvo=Number(cc&&cc.custo);
   return isFinite(salvo)&&salvo>0?salvo:0;
@@ -21368,6 +21392,7 @@ function _custoConcursoBolao(cc,d){
 // Depois de excluir UM jogo de um concurso: abate o custo gravado (e persiste) para o saldo não voltar a depender dos jogos restantes.
 async function _abaterCustoConcursoBolao(g,c,jogo){
   try{
+    if(jogo&&jogo._aguardaBilhete) return; // jogo sem bilhete nunca custou: nada volta ao saldo
     var d=CFG[(c&&c.loteria)||g.loteria||currentKey]||null;
     if(!d||typeof calcCustoJogo!=='function'||!(Number(c.custo)>0)) return;
     var v=calcCustoJogo(jogo,d); if(v==null) return;
@@ -24547,7 +24572,6 @@ function abrirModalPremioSaldo(){
   elDisp.textContent='—';
   elValor.value='';
   elUsarTotal.disabled=true;
-  _renderCreditoModoDesktop();
   _renderFaixasCamposDesktop();
   _carregarResumoFaixa1Desktop(s.editId).then(function(){ _renderFaixasCamposDesktop(); _pcAtualizarRateioPreview(); });
   _renderReservaPixPendentes();
@@ -24629,7 +24653,9 @@ function _renderFaixasCamposDesktop(){
   var _sw=document.getElementById('premio-saldo-faixas-switch'); if(_sw) _sw.innerHTML=_laSwitchHtml('premio-saldo-faixas-ativas',_fxOn,'_pcAlternarFaixasDesktop()');
   var _ex=document.getElementById('premio-saldo-faixas-expl'), _sv=document.getElementById('premio-saldo-faixas-salvar'), _ms=document.getElementById('premio-saldo-faixas-msg');
   if(_ex) _ex.style.display=_fxOn?'':'none'; if(_sv) _sv.style.display=_fxOn?'':'none';
-  if(!_fxOn){ el.innerHTML='<div style="font-size:11px;color:var(--text-muted)">'+t('organizador.faixas_desligadas_nota')+'</div>'; if(_ms) _ms.innerHTML=''; return; }
+  // Seletores Manual/Automático (compactos), um por faixa, cada um independente: Faixa 1 = crédito no saldo; Faixa 2 = reserva para o próximo bolão. A Faixa 3 é só informativa (PIX sempre pelo organizador): sem seletor.
+  var seletorCredito=_segLinhaHtml(t('organizador.faixa_modo_credito'), 'premio-saldo-credito-seg', s.premioCreditoAuto, t('geral.manual'), t('geral.automatico'), '_salvarCreditoAutoDesktop');
+  if(!_fxOn){ el.innerHTML='<div style="font-size:11px;color:var(--text-muted);margin-bottom:8px">'+t('organizador.faixas_desligadas_nota')+'</div>'+seletorCredito; if(_ms) _ms.innerHTML=''; return; }
   var f1de=s.faixa1Inicio==null?0.05:s.faixa1Inicio, f1pct=s.faixa1Percentual==null?25:s.faixa1Percentual;
   var f2ate=s.faixa2Teto==null?2428.80:s.faixa2Teto, f3ate=s.faixa3Fim==null?2000000:s.faixa3Fim;
   var fmt=function(v){ return v.toFixed(2).replace('.',','); };
@@ -24651,9 +24677,10 @@ function _renderFaixasCamposDesktop(){
   var campoTexto=function(txt){
     return '<div style="position:relative;opacity:.55"><input type="text" disabled value="'+_esc(txt)+'" title="'+t('boloes.ps_de_automatico_title')+'" style="'+estiloInp+'"/></div>';
   };
-  var linha=function(cls,titulo,deHtml,ateRotulo,ateHtml){
+  var linha=function(cls,titulo,deHtml,ateRotulo,ateHtml,seletorHtml){
     return '<div class="ps-faixa '+cls+'">'+
       '<div class="ps-faixa-titulo">'+titulo+'</div>'+
+      (seletorHtml||'')+
       '<div style="display:flex;gap:8px;align-items:flex-end">'+
         '<div style="flex:1;min-width:0"><label style="font-size:10px;color:var(--text-muted)">'+t('boloes.ps_de_por_cota')+'</label>'+deHtml+'</div>'+
         '<div style="flex:1;min-width:0"><label style="font-size:10px;color:var(--text-muted)">'+ateRotulo+'</label>'+ateHtml+'</div>'+
@@ -24662,13 +24689,11 @@ function _renderFaixasCamposDesktop(){
   };
   var r=s._faixa1Resumo;
   var dicaF1=r ? '<div style="font-size:10.5px;color:var(--text-muted);margin:-4px 0 10px">'+t('organizador.faixa1_pct_dica',{creditado:_bMoney(r.creditado),teto:_bMoney(r.teto_total),pct:_fmtPctFaixa(f1pct)})+'</div>' : '';
-  var blocoModo='<div class="ps-faixa-titulo" style="margin:14px 0 8px">'+t('organizador.reserva_modo_titulo')+'</div>'+
-    _seg3dHtml('premio-saldo-reserva-modo', s.reservaTransferenciaAuto, t('geral.manual'), t('geral.automatica'), '_seg3dMarcar');
-  el.innerHTML=linha('f1',t('boloes.ps_faixa1_titulo'),campo('premio-saldo-f1-de',f1de,false),t('organizador.faixa1_pct_label'),campoPct('premio-saldo-f1-ate',f1pct))+
+  var seletorReserva=_segLinhaHtml(t('organizador.faixa_modo_reserva'), 'premio-saldo-reserva-modo', s.reservaTransferenciaAuto, t('geral.manual'), t('geral.automatica'), '_seg3dMarcar');
+  el.innerHTML=linha('f1',t('boloes.ps_faixa1_titulo'),campo('premio-saldo-f1-de',f1de,false),t('organizador.faixa1_pct_label'),campoPct('premio-saldo-f1-ate',f1pct),seletorCredito)+
     dicaF1+
-    linha('f2',t('boloes.ps_faixa2_titulo'),(r ? campo('premio-saldo-f2-de',Number(r.teto_total||0)+0.01,true) : campoTexto(t('organizador.faixa2_de_apos_f1'))),t('boloes.ps_ate_por_cota'),campo('premio-saldo-f2-ate',f2ate,false))+
+    linha('f2',t('boloes.ps_faixa2_titulo'),(r ? campo('premio-saldo-f2-de',Number(r.teto_total||0)+0.01,true) : campoTexto(t('organizador.faixa2_de_apos_f1'))),t('boloes.ps_ate_por_cota'),campo('premio-saldo-f2-ate',f2ate,false),seletorReserva)+
     linha('f3',t('boloes.ps_faixa3_titulo'),campo('premio-saldo-f3-de',f2ate+0.01,true),t('boloes.ps_ate_por_cota'),campo('premio-saldo-f3-ate',f3ate,false))+
-    blocoModo+
     _exemploFaixasHtmlDesktop();
 }
 // Chave "Faixas de distribuição do prêmio" (pedido do usuário, 2026-10-09): desligada, o prêmio vai INTEIRO para o saldo e as faixas somem dos documentos do bolão.
@@ -24693,19 +24718,23 @@ function _seg3dHtml(grupoId, auto, rotManual, rotAuto, onclickFn){
 }
 function _seg3dMarcar(grupoId, auto){
   var g=document.getElementById(grupoId); if(!g) return;
-  g.querySelectorAll('.op3d').forEach(function(b){
+  g.querySelectorAll('.op3d,.opm').forEach(function(b){
     var on=(b.getAttribute('data-auto')==='1')===!!auto;
     b.classList.toggle('on',on); b.setAttribute('aria-pressed',on);
   });
 }
 function _seg3dValor(grupoId){
-  var b=document.querySelector('#'+grupoId+' .op3d.on');
+  var b=document.querySelector('#'+grupoId+' .op3d.on, #'+grupoId+' .opm.on');
   return !!(b&&b.getAttribute('data-auto')==='1');
 }
-function _renderCreditoModoDesktop(){
-  var el=document.getElementById('premio-saldo-credito-modo'); if(!el) return;
-  el.innerHTML='<div class="ps-faixa-titulo" style="margin:0 0 8px">'+t('organizador.credito_modo_titulo')+'</div>'+
-    _seg3dHtml('premio-saldo-credito-seg', _boloesState.premioCreditoAuto, t('geral.manual'), t('geral.automatico'), '_salvarCreditoAutoDesktop');
+// Seletor Manual/Automático compacto: rótulo curto à esquerda e pílula à direita, numa linha só (usa _seg3dMarcar/_seg3dValor).
+function _segLinhaHtml(rotulo, grupoId, auto, rotManual, rotAuto, onclickFn){
+  auto=!!auto;
+  var botao=function(ehAuto,rot){
+    var on=ehAuto===auto;
+    return '<button type="button" class="opm'+(on?' on':'')+'" data-auto="'+(ehAuto?1:0)+'" aria-pressed="'+on+'" onclick="'+onclickFn+'(\''+grupoId+'\','+ehAuto+')">'+rot+'</button>';
+  };
+  return '<div class="seg-linha"><span>'+rotulo+'</span><div class="segmini" id="'+grupoId+'" role="group">'+botao(false,rotManual)+botao(true,rotAuto)+'</div></div>';
 }
 async function _salvarCreditoAutoDesktop(grupoId, auto){
   var s=_boloesState; if(!s.editId) return;
@@ -27141,9 +27170,25 @@ async function _vincularSalvoAoBolaoImpl(itemId, bolaoIdOverride, opts){
     // Avisa se algum destes jogos já está vinculado neste bolão (mesmas
     // dezenas) — deixa o usuário decidir se quer duplicar mesmo assim ou
     // vincular só os que ainda não existiam.
-    jogos=_confirmarDuplicadosOuFiltrar(g, jogos, loteriaItem);
-    if(!jogos) return;
-    { var _sgS=_guardaSaldoBolaoDesktop(g, jogos, (typeof CFG!=='undefined')?CFG[loteriaItem]:null); if(_sgS){ toast(_sgS); return; } }
+    // Custo só com o bilhete (2026-12-08): este conjunto veio de um BILHETE (opts.comBilhete)? Então os jogos que o bolão JÁ tem sem bilhete (marcados
+    // _aguardaBilhete, vinculados antes pelo Gerador/Jogos Salvos) deixam de esperar: o marcador sai e o custo entra UMA vez — sem perguntar "incluir
+    // mesmo assim" nem duplicar o jogo. Só o que o bolão ainda não tinha segue o caminho normal (e entra já com custo, pois tem bilhete).
+    var _comBilheteS=!!(opts&&opts.comBilhete);
+    var _sepB={novos:jogos,ativar:[],cobertos:[],idsOrig:[]};
+    if(_comBilheteS){ _sepB=_separarJogosJaAguardandoBilhete(g, jogos, loteriaItem); jogos=_sepB.novos; }
+    if(jogos.length){ jogos=_confirmarDuplicadosOuFiltrar(g, jogos, loteriaItem); if(!jogos) return; }
+    // Só o bilhete gasta: vincular sem bilhete não custa nada, então não há o que travar por saldo.
+    if(_comBilheteS){ var _sgS=_guardaSaldoBolaoDesktop(g, jogos.concat(_sepB.cobertos), (typeof CFG!=='undefined')?CFG[loteriaItem]:null); if(_sgS){ toast(_sgS); return; } }
+    if(!jogos.length){
+      // Todos os jogos do bilhete já estavam no bolão esperando por ele: passam a valer (custo entra); nada novo para inserir.
+      var _nAtivS=await _ativarJogosComBilheteDesktop(g,_sepB.ativar);
+      for(var dA=0;dA<_sepB.idsOrig.length;dA++){ await JogosCommon.excluirDual(_sepB.idsOrig[dA]); }
+      _registrarAuditoria('bilhete_cobre_jogos_do_bolao',{jogoId:itemId,bolaoId:bolaoId,detalhes:_nAtivS+' jogo(s)'});
+      toast('✓ '+t('boloes.bilhete_cobriu_jogos',{n:_nAtivS,nome:g.nome}));
+      _sincronizarBolaoAbertoAposVinculo(g,bolaoId);
+      if(!(opts&&opts.semRefreshModalSalvar)) await openModalSalvar();
+      return _nAtivS;
+    }
     // Bolão "Único" aceita múltiplas vinculações ao longo do tempo (concursos
     // especiais como Quina de São João têm período de vendas longo), mas
     // todas precisam ser para a MESMA loteria e o MESMO concurso já fixado
@@ -27212,7 +27257,7 @@ async function _vincularSalvoAoBolaoImpl(itemId, bolaoIdOverride, opts){
     // bolão for gravada — sem isso, o mesmo jogo apareceria em Jogos
     // Salvos E dentro do bolão ao mesmo tempo (viola o isolamento do
     // schema novo, Doc 2 item 8).
-    var jogoIdsParaExcluir=jogos.map(function(j){return j&&j._jogoId;}).filter(Boolean);
+    var jogoIdsParaExcluir=jogos.map(function(j){return j&&j._jogoId;}).filter(Boolean).concat(_sepB.idsOrig);
     // Teimosinha: se os jogos deste conjunto têm uma lista de concursos
     // consecutivos (jogo._teimosinhaConcursos, vinda da seleção feita ao
     // gerar/salvar), CADA concurso vira sua PRÓPRIA entrada em g.concursos[]
@@ -27220,7 +27265,7 @@ async function _vincularSalvoAoBolaoImpl(itemId, bolaoIdOverride, opts){
     // Auditoria Fase 2.1: bloco extraído para _pushConcursoEntry (era
     // duplicado idêntico aqui e em vincularJogosAoBolao).
     var _qtdConcursosAntes=g.concursos.length;
-    _pushConcursoEntry(g, jogos, {loteria:loteriaItem, custo:_custoS, semana:_semLabelS, dataSorteio:_dataSorteioS, num:_novoNumS});
+    _pushConcursoEntry(g, jogos, {loteria:loteriaItem, custo:_custoS, semana:_semLabelS, dataSorteio:_dataSorteioS, num:_novoNumS, comBilhete:_comBilheteS});
     var _concursosNovos=g.concursos.slice(_qtdConcursosAntes);
     g.jogos=jogos; // backward compat — aponta para jogos do último concurso
     g.concurso=_novoNumS;
@@ -27298,6 +27343,9 @@ async function _vincularSalvoAoBolaoImpl(itemId, bolaoIdOverride, opts){
     if(!_algumConcursoIgualAoOrigem && _faltaramVincular<=0){
       for(var di2=0;di2<jogoIdsParaExcluir.length;di2++){ await JogosCommon.excluirDual(jogoIdsParaExcluir[di2]); }
     }
+    // Jogos do bilhete que o bolão já tinha sem bilhete: agora têm comprovante, o custo entra (uma vez).
+    var _nAtivS2=0;
+    if(_sepB.ativar.length){ _nAtivS2=await _ativarJogosComBilheteDesktop(g,_sepB.ativar); }
     _registrarAuditoria('vincular_jogo_salvo',{jogoId:itemId,bolaoId:bolaoId,detalhes:'concurso '+_novoNumS+(_faltaramVincular>0?(', '+_faltaramVincular+' pulado(s) por duplicidade'):'')});
     if(_faltaramVincular>0){
       // Nada foi apagado de Jogos Salvos neste caso (ver condição acima) —
@@ -27338,7 +27386,7 @@ async function _vincularSalvoAoBolaoImpl(itemId, bolaoIdOverride, opts){
     // biblioteca). Vindo do painel inline (Fase 91), pular evita reabrir
     // o popup mostrando a loteria errada por uma corrida assíncrona.
     if(!(opts&&opts.semRefreshModalSalvar)) await openModalSalvar();
-    return _totalVinculadoOk; // quantos jogos entraram no bolão (0 = nada foi vinculado; o motivo já saiu num aviso)
+    return _totalVinculadoOk+_nAtivS2; // quantos jogos entraram no bolão (0 = nada foi vinculado; o motivo já saiu num aviso); inclui os que já estavam e passaram a ter bilhete
   }catch(e){ console.error(e); toast(t('boloes.erro_ao_vincular',{msg:e.message})); }
 }
 
@@ -27753,6 +27801,7 @@ function abrirRevisaoBilheteOcrDesktop(bolaoId, resultadoOcr){
     // onde a ordem de leitura não importa (é sempre um conjunto de dezenas).
     var arr=d.superSete?(jd.numeros||[]).slice():(jd.numeros||[]).slice().sort(function(a,b){return a-b;});
     arr._loteria=loteria;
+    arr._deBilhete=true; // custo só com o bilhete: jogo lido de comprovante é o que faz o custo entrar no bolão (ver _salvarJogosManuaisImpl)
     // Antes exigia arr.length===7 pra montar _ssCols — uma leitura
     // incompleta (comum: OCR derruba 1 dígito no meio da sequência coluna/
     // valor) caía no fallback de bolinha genérica de 2 dígitos (pad2), que
@@ -28888,7 +28937,7 @@ var JogosCommon = {
   // _clonarJogosComExtras, só remapeado pros nomes de campo do schema novo.
   jogoParaPayload: function(j){
     if(!j) return null;
-    return {
+    var _p={
       loteria: j._loteriaOrigem||null, // preenchido pelo chamador quando necessário
       numeros: Array.isArray(j)?j.slice():[],
       trevos: Array.isArray(j._trevos)?j._trevos.slice():null,
@@ -28911,6 +28960,9 @@ var JogosCommon = {
       // _confirmarDuplicadosOuFiltrar.
       duplicata_num: j._duplicataNum||0
     };
+    // Custo só com o bilhete: o servidor ignora no custo/saldo o jogo marcado até o bilhete (comprovante) ser vinculado.
+    if(j._aguardaBilhete) _p.extras.aguarda_bilhete=true;
+    return _p;
   }
 };
 var JogosSalvosRepo = {
@@ -29486,6 +29538,7 @@ async function _carregarBolaoNovoSchemaPorUuid(novoId){
     var arr=(j.numeros||[]).slice();
     if(j.trevos&&j.trevos.length) arr._trevos=j.trevos.slice();
     if(j.extras){ if(j.extras.extra!=null)arr._extra=j.extras.extra; if(j.extras.mes!=null)arr._mes=j.extras.mes; if(j.extras.time!=null)arr._time=j.extras.time;
+      if(j.extras.aguarda_bilhete) arr._aguardaBilhete=true; // custo só com o bilhete: ainda sem comprovante vinculado
       if(Array.isArray(j.extras.ssCols)&&j.extras.ssCols.length) arr._ssCols=j.extras.ssCols.map(function(c){return c.slice();});
       // CORREÇÃO (2026-07-12, achada ao vivo em produção): cada CONCURSO de
       // uma sequência Teimosinha vira uma linha PRÓPRIA em public.jogos
@@ -29523,7 +29576,8 @@ async function _carregarBolaoNovoSchemaPorUuid(novoId){
     var todos=(chaveT&&gruposTeim[chaveT]&&gruposTeim[chaveT].length>1)?gruposTeim[chaveT].slice().sort(function(a,b){return a-b;}):null;
     var _jogosC=porChave[chave]||[], _custoGravado=parseFloat(c.custo||0);
     var _custoJogosC=(typeof CFG!=='undefined'&&CFG[c.loteria]&&_jogosC.length&&typeof calcCustoTotal==='function')?(calcCustoTotal(_jogosC,CFG[c.loteria])||0):0;
-    return { id:c.id, num:String(c.concurso_ref), data:c.data||'', jogos:_jogosC, custo:(_custoJogosC>0?_custoJogosC:_custoGravado),
+    var _soSemBilhete=_jogosC.length>0&&_jogosC.every(function(j){return j._aguardaBilhete;}); // só jogos ainda sem bilhete: nada cobrado, ignora o valor gravado
+    return { id:c.id, num:String(c.concurso_ref), data:c.data||'', jogos:_jogosC, custo:(_custoJogosC>0?_custoJogosC:(_soSemBilhete?0:_custoGravado)),
       status:c.status, semana:c.semana||'', loteria:c.loteria, savedAt:new Date(c.created_at).getTime(),
       vinculoId:c.vinculo_id||null, teimosinhaOrigem:c.teimosinha_origem||null, teimosinhaTodos:todos,
       fotoBilheteUrl:c.foto_bilhete_url||null, jogosAvisadosEm:c.jogos_avisados_em||null };
@@ -30136,6 +30190,11 @@ function _pushConcursoEntry(g, jogos, opts){
   // também virar R$24 em vez de R$12. Agora cada concurso da lista soma
   // com o que JÁ EXISTIA nele mesmo, individualmente, aqui dentro.
   var loteria=opts.loteria, custoNovosJogos=opts.custo, semana=opts.semana, dataSorteio=opts.dataSorteio, num=opts.num;
+  // Custo só com o bilhete (2026-12-08): vincular o jogo sozinho (Gerar Jogos, Inserir Jogos, Jogos Salvos) NÃO gasta nada — o jogo leva _aguardaBilhete
+  // (gravado em jogos.extras.aguarda_bilhete) e o custo entra quando o bilhete (comprovante) for vinculado. Só opts.comBilhete cobra na hora.
+  var _comBilhete=!!opts.comBilhete;
+  if(!_comBilhete) custoNovosJogos=0;
+  var _marcarSemBilhete=function(lista){ if(!_comBilhete) lista.forEach(function(j){ if(j&&typeof j==='object') j._aguardaBilhete=true; }); return lista; };
   var teimosinhaLista=(jogos[0]&&jogos[0]._teimosinhaConcursos)||null;
   if(teimosinhaLista&&teimosinhaLista.length>1){
     // Teimosinha lida de um comprovante/bilhete antigo (OCR): a sequência
@@ -30167,12 +30226,12 @@ function _pushConcursoEntry(g, jogos, opts){
       // vinculoId: UUID real por concurso (Doc 2, item 1) — substitui o
       // antigo pseudo-ID "Date.now()+idxT" como identidade; savedAt
       // continua existindo só para ordenação cronológica.
-      g.concursos.push(Object.assign({num:numT,data:idxT===0?dataSorteio:'',jogos:_clonarJogosComExtras(jogos),custo:_custoT,status:'Aguardando',semana:semana,savedAt:Date.now()+idxT,loteria:loteria,teimosinhaOrigem:teimosinhaLista[0],vinculoId:_novoId(),jogosAvisadosEm:null},_extrasArraysDeJogos(jogos)));
+      g.concursos.push(Object.assign({num:numT,data:idxT===0?dataSorteio:'',jogos:_marcarSemBilhete(_clonarJogosComExtras(jogos)),custo:_custoT,status:'Aguardando',semana:semana,savedAt:Date.now()+idxT,loteria:loteria,teimosinhaOrigem:teimosinhaLista[0],vinculoId:_novoId(),jogosAvisadosEm:null},_extrasArraysDeJogos(jogos)));
     });
   } else {
     var _existenteUnico=(g.concursos||[]).find(function(c){return String(c.num)===String(num)&&c.loteria===loteria;});
     var _custoUnico=custoNovosJogos+(_existenteUnico?(parseFloat(_existenteUnico.custo)||0):0);
-    g.concursos.push(Object.assign({num:num,data:dataSorteio,jogos:jogos,custo:_custoUnico,status:'Aguardando',semana:semana,savedAt:Date.now(),loteria:loteria,vinculoId:_novoId(),jogosAvisadosEm:null},_extrasArraysDeJogos(jogos)));
+    g.concursos.push(Object.assign({num:num,data:dataSorteio,jogos:_marcarSemBilhete(jogos),custo:_custoUnico,status:'Aguardando',semana:semana,savedAt:Date.now(),loteria:loteria,vinculoId:_novoId(),jogosAvisadosEm:null},_extrasArraysDeJogos(jogos)));
   }
 }
 // Reanexa jogo._mes/_time/_extra/_trevos/_ssCols a partir dos arrays
@@ -30210,6 +30269,7 @@ function _clonarJogosComExtras(jogos){
     var mes=jogoMes(j); if(mes!=null) a._mes=mes;
     var time=jogoTime(j); if(time!=null) a._time=time;
     if(jogoIsEspelho(j)) a._isEspelho=true;
+    if(j&&j._aguardaBilhete) a._aguardaBilhete=true;
     var ssCols=jogoSsCols(j); if(ssCols) a._ssCols=ssCols;
     // _teimosinhaConcursos: SEM isso, vincularJogosAoBolao() nunca via a
     // lista de concursos (ela lê jogos[0]._teimosinhaConcursos do array
@@ -30262,6 +30322,82 @@ try{
   Object.assign(LA_I18N['it-IT'],{'boloes.saldo_insuficiente_vincular':'Saldo insufficiente: queste giocate costano {custo} e il gruppo ha solo {saldo} disponibile. Una volta attivato, il gruppo non può spendere più di quanto ha raccolto. Per continuare, aggiungi credito al gruppo (deposito a parte) e riprova.'});
 }catch(e){}
 /*LA_GUARDA_SALDO_FIM*/
+// ═══ Custo só com o bilhete (2026-12-08, pedido do usuário; mesma regra do app do celular) ═══
+// O custo da rodada só entra quando o BILHETE (comprovante) é vinculado: é ele que prova que a compra aconteceu. Vincular o jogo sozinho não gasta nada.
+// Assinatura de um jogo para casar o jogo do bilhete com o que o bolão já tem sem bilhete (Super Sete: a ordem das colunas importa).
+function _assinaturaJogoBilhete(j, d){
+  var a=(Array.isArray(j)?j:[]).slice(); if(!(d&&d.superSete)) a.sort(function(x,y){return x-y;});
+  var tv=(Array.isArray(j&&j._trevos)?j._trevos:[]).slice().sort(function(x,y){return x-y;});
+  return a.join(',')+'|'+tv.join(',');
+}
+// Separa os jogos do bilhete entre os que o bolão JÁ tem esperando por ele (marcados _aguardaBilhete: um bilhete cobre um jogo) e os novos.
+// Teimosinha: só casa se TODOS os concursos da sequência já estavam no bolão esperando; senão entra como jogo novo.
+// Devolve {novos, ativar:[{c,j}] (jogos do bolão que passam a ter bilhete), cobertos (os jogos do bilhete que casaram), idsOrig (avulsos a apagar)}.
+function _separarJogosJaAguardandoBilhete(g, jogos, loteria){
+  var d=(typeof CFG!=='undefined')?CFG[loteria]:null, fila={};
+  (g.concursos||[]).forEach(function(c){
+    if(c.loteria!==loteria) return;
+    (c.jogos||[]).forEach(function(j){ if(j&&j._aguardaBilhete){ var k=_assinaturaJogoBilhete(j,d); (fila[k]=fila[k]||[]).push({c:c,j:j}); } });
+  });
+  var out={novos:[],ativar:[],cobertos:[],idsOrig:[]};
+  (jogos||[]).forEach(function(jg){
+    var lista=fila[_assinaturaJogoBilhete(jg,d)]||[];
+    var teim=(jg&&jg._teimosinhaConcursos&&jg._teimosinhaConcursos.length>1)?jg._teimosinhaConcursos:null;
+    var achados=[];
+    if(!teim){ if(lista.length) achados=[lista[0]]; }
+    else{
+      var cand=teim.map(function(n){ return lista.find(function(e){ return String(e.c.num)===String(n) && achados.indexOf(e)<0; }); });
+      if(cand.every(Boolean)) achados=cand;
+    }
+    if(!achados.length){ out.novos.push(jg); return; }
+    achados.forEach(function(e){ lista.splice(lista.indexOf(e),1); out.ativar.push(e); });
+    out.cobertos.push(jg);
+    if(jg._jogoId) out.idsOrig.push(jg._jogoId);
+  });
+  return out;
+}
+// Jogos que já estavam no bolão sem bilhete e agora têm: o marcador sai (no banco e na memória) e o custo da rodada passa a contá-los. Devolve quantos.
+async function _ativarJogosComBilheteDesktop(g, ativar){
+  if(!ativar||!ativar.length) return 0;
+  var sb=_getSbClient(); if(!sb) throw new Error(t('boloes.supabase_indisponivel'));
+  var ids=[]; ativar.forEach(function(a){ if(a.j&&a.j._jogoId) ids.push(a.j._jogoId); });
+  if(ids.length){
+    var r=await sb.from('jogos').select('id,extras').in('id',ids);
+    if(r.error) throw new Error(r.error.message);
+    for(var i=0;i<(r.data||[]).length;i++){
+      var row=r.data[i], ex=Object.assign({},row.extras||{}); delete ex.aguarda_bilhete;
+      var u=await sb.from('jogos').update({extras:ex,updated_at:new Date().toISOString()}).eq('id',row.id);
+      if(u.error) throw new Error(u.error.message);
+    }
+  }
+  var tocados=[];
+  ativar.forEach(function(a){ if(a.j) delete a.j._aguardaBilhete; if(tocados.indexOf(a.c)<0) tocados.push(a.c); });
+  for(var k=0;k<tocados.length;k++){
+    var c=tocados[k], dC=(typeof CFG!=='undefined')?CFG[c.loteria]:null;
+    c.custo=(dC&&typeof calcCustoTotal==='function'?calcCustoTotal(c.jogos,dC):0)||0;
+    await BolaoJogosRepo.sincronizarConcursoDual(g._novoSchemaId,{concursoRef:c.num,loteria:c.loteria,data:c.data,custo:c.custo,semana:c.semana,vinculoId:c.vinculoId,teimosinhaOrigem:c.teimosinhaOrigem});
+  }
+  return ativar.length;
+}
+// Se o bolão que acabou de receber os jogos está aberto na tela, atualiza o estado e redesenha (mesmo refresh do fim de _vincularSalvoAoBolaoImpl).
+function _sincronizarBolaoAbertoAposVinculo(g, bolaoId){
+  if(!(_boloesState&&_boloesState.editId===bolaoId)) return;
+  _boloesState.concursos=g.concursos;
+  _boloesState.jogosVinculados=g.concursos.reduce(function(a,c){return a.concat(c.jogos||[]);},[]);
+  if(g.modalidade==='mensal'||g.modalidade==='semanal'){ renderFormBolao(); renderParticipantesBoloes(); } else { _atualizarCotaUI(); }
+}
+try{
+  Object.assign(LA_I18N['pt-BR'],{'boloes.bilhete_cobriu_jogos':'{n} jogo(s) que já estavam no bolão {nome} agora têm bilhete: o custo entrou.'});
+  Object.assign(LA_I18N['en-US'],{'boloes.bilhete_cobriu_jogos':'{n} ticket(s) already in the pool {nome} now have a receipt: the cost has been counted.'});
+  Object.assign(LA_I18N['es-ES'],{'boloes.bilhete_cobriu_jogos':'{n} juego(s) que ya estaban en el grupo {nome} ahora tienen boleto: el costo se ha contabilizado.'});
+  Object.assign(LA_I18N['it-IT'],{'boloes.bilhete_cobriu_jogos':'{n} giocata/e già presenti nel gruppo {nome} ora hanno la ricevuta: il costo è stato conteggiato.'});
+}catch(e){}
+try{
+  Object.assign(LA_I18N['pt-BR'],{'organizador.faixa_modo_credito':'Crédito','organizador.faixa_modo_reserva':'Reserva'});
+  Object.assign(LA_I18N['en-US'],{'organizador.faixa_modo_credito':'Credit','organizador.faixa_modo_reserva':'Reserve'});
+  Object.assign(LA_I18N['es-ES'],{'organizador.faixa_modo_credito':'Crédito','organizador.faixa_modo_reserva':'Reserva'});
+  Object.assign(LA_I18N['it-IT'],{'organizador.faixa_modo_credito':'Accredito','organizador.faixa_modo_reserva':'Riserva'});
+}catch(e){}
 try{
   Object.assign(LA_I18N['pt-BR'],{'gerador.manual_nao_vinculou':'{n} jogo(s) ficaram só em Jogos Salvos e NÃO foram vinculados ao bolão. {motivo}'});
   Object.assign(LA_I18N['en-US'],{'gerador.manual_nao_vinculou':'{n} ticket(s) stayed only in Saved Tickets and were NOT linked to the pool. {motivo}'});
@@ -30311,7 +30447,7 @@ async function _vincularJogosAoBolaoImpl(bolaoId, jogos, wrapId, loteriaOverride
     // vincular só os que ainda não existiam.
     jogos=_confirmarDuplicadosOuFiltrar(g, jogos, loteriaKey);
     if(!jogos) return;
-    { var _sgG=_guardaSaldoBolaoDesktop(g, jogos, d); if(_sgG){ toast(_sgG); return; } }
+    // Sem bilhete o vínculo não custa nada (_pushConcursoEntry marca _aguardaBilhete): não há o que travar por saldo.
     // Bolão "Único" aceita múltiplas vinculações ao longo do tempo (concursos
     // especiais como Quina de São João têm período de vendas longo, então é
     // comum ir adicionando jogos aos poucos) — mas TODAS elas precisam ser
