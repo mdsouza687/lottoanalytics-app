@@ -1,0 +1,318 @@
+import { LitElement, html } from 'lit';
+import { live } from 'lit/directives/live.js';
+import { t, idiomaAtual } from '../lib/i18n.js';
+import { sb } from '../lib/supabase.js';
+import { ir } from '../lib/rotas.js';
+import { aviso, confirmar, alertar } from '../lib/avisos.js';
+import { puro } from '../lib/texto.js';
+import { mascaraCpf, mascaraPix, cpfValido, emailValido } from '../lib/formularios.js';
+import { enviarComprovanteOrganizador } from '../lib/pagamento.js';
+import { botaoPorqueCpf, explicarCpf } from '../lib/cpf.js';
+import { meusBoloesOrganizador } from './organizador.js';
+import { parseMoedaBRL } from './criar-bolao.js';
+import { carregarListas } from './adicionar-participante.js';
+
+// Participantes e Financeiro (renderParticipantesBolaoOrganizador do app ativo, com _pg*, _orgEnviarComprovantePix e os
+// botões de listas _plImportar / _plSalvarLista / _plCarregarLista): adicionar participante; importar planilha, salvar como
+// lista, carregar lista e Minhas listas; comprovantes de PIX (ver, marcar pago, excluir); e, por participante, cotas, valor
+// da cota, pagamento, situação, e-mail, WhatsApp, CPF, endereço, PIX, comprovante em nome dele e remover.
+// CPF obrigatório (09/12): o campo não aceita CPF inválido, e a planilha só importa quem tem CPF válido.
+const norm = s => String(s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/\s+/g, ' ').trim();
+const reais = v => Number(v || 0).toFixed(2).replace('.', ',');
+
+// Leitura de planilha (cópia de _lstAcharCabecalho / _lstParseLinhas / _lstLerArquivo), agora também com a coluna CPF.
+function acharCabecalho(linhas) {
+  for (let i = 0; i < Math.min(linhas.length, 20); i++) {
+    const arr = Array.isArray(linhas[i]) ? linhas[i] : String(linhas[i]).split(/[;,\t]/);
+    let iNome = -1, iEmail = -1, iZap = -1, iCotas = -1, iCpf = -1;
+    arr.forEach((c, k) => {
+      const s = String(c == null ? '' : c).trim().toLowerCase();
+      if (iNome < 0 && /^(nome|name|nombre)/.test(s)) iNome = k;
+      else if (iEmail < 0 && /^(e-?mail|correo|mail)/.test(s)) iEmail = k;
+      else if (iZap < 0 && /(whats|celular|telefone|tel[eé]fono|fone|phone|cell|m[oó]vil)/.test(s)) iZap = k;
+      else if (iCotas < 0 && /^(cotas?|shares?|cuotas?|quot[ae])$/.test(s)) iCotas = k;
+      else if (iCpf < 0 && /^(cpf|documento|doc)$/.test(s)) iCpf = k;
+    });
+    if (iNome >= 0 && iEmail >= 0) return { linha: i, nome: iNome, email: iEmail, whatsapp: iZap >= 0 ? iZap : iEmail + 1, cotas: iCotas, cpf: iCpf };
+  }
+  return null;
+}
+function lerLinhas(linhas) {
+  const cab = acharCabecalho(linhas), out = [];
+  const cel = (arr, i) => String(arr[i] == null ? '' : arr[i]).trim();
+  linhas.forEach((cells, idx) => {
+    if (cab && idx <= cab.linha) return;
+    const arr = Array.isArray(cells) ? cells : String(cells).split(/[;,\t]/);
+    const nome = cel(arr, cab ? cab.nome : 0);
+    if (!nome || /^(nome|name|nombre|participante|participant|partecipante|valor|total|participantes|pgto|pagto|cota|cuota|share|quot|situa)/i.test(nome)) return;
+    const it = { nome, email: cel(arr, cab ? cab.email : 1), whatsapp: cel(arr, cab ? cab.whatsapp : 2), cotas: 1, cpf: cab && cab.cpf >= 0 ? cel(arr, cab.cpf).replace(/\D/g, '') : '' };
+    if (cab && cab.cotas >= 0) { const q = parseInt(arr[cab.cotas], 10); if (q >= 1) it.cotas = q; }
+    out.push(it);
+  });
+  return out;
+}
+const carregarScript = src => new Promise((res, rej) => { const s = document.createElement('script'); s.src = src; s.onload = res; s.onerror = () => rej(new Error('script')); document.head.appendChild(s); });
+async function lerArquivo(file) {
+  const nome = String(file.name || '').toLowerCase();
+  if (/\.(csv|txt)$/.test(nome)) return (await file.text()).split(/\r?\n/).filter(l => l.trim());
+  if (typeof window.XLSX === 'undefined') await carregarScript('https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js');
+  const wb = window.XLSX.read(await file.arrayBuffer(), { type: 'array' });
+  return window.XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]], { header: 1, defval: '' });
+}
+const zapOk = w => { const d = String(w || '').replace(/\D/g, ''); return d.length >= 10; };
+
+class LaParticipantesBolao extends LitElement {
+  static properties = { bolaoId: { type: String, attribute: 'bolao-id' }, _v: { state: true }, _pronto: { state: true }, _erro: { state: true }, _modal: { state: true } };
+  createRenderRoot() { return this; }
+  _att() { this._v = (this._v || 0) + 1; }
+  connectedCallback() { super.connectedCallback(); this._carregar(); }
+
+  async _carregar() {
+    try {
+      const meus = await meusBoloesOrganizador();
+      if (!meus.some(b => b.id === this.bolaoId)) { this._erro = t('organizador.bolao_nao_e_seu'); this._pronto = true; return; }
+      const [b, p, c] = await Promise.all([
+        sb.from('boloes').select('nome,ativado_em').eq('id', this.bolaoId).maybeSingle(),
+        sb.from('bolao_participantes').select('*').eq('bolao_id', this.bolaoId).is('deleted_at', null).order('created_at', { ascending: true }),
+        sb.from('bolao_comprovantes_pix').select('id,foto_url,created_at,bolao_participante_id,enviado_pelo_organizador').eq('bolao_id', this.bolaoId).order('created_at', { ascending: false })
+      ]);
+      if (b.error || p.error) { this._erro = t('boloes.nao_carregou_dados'); this._pronto = true; return; }
+      this.nome = (b.data && b.data.nome) || '';
+      this.ativado = !!(b.data && b.data.ativado_em);
+      this.parts = p.data || [];
+      this.comps = c.data || [];
+      this._erro = ''; this._pronto = true; this._att();
+    } catch (e) { this._erro = e.message; this._pronto = true; }
+  }
+
+  // ── edição de cada participante (cópias de _pgAlterarCotas / _pgAlterarValorCota / _pgAlterarCampo / _pgRemoverParticipante) ──
+  async _cotas(p, v) {
+    const n = parseInt(v, 10);
+    if (!n || n < 1) { aviso(t('organizador.cotas_invalidas')); return this._carregar(); }
+    const { error } = await sb.rpc('rpc_organizador_definir_cotas', { p_bolao_participante_id: p.id, p_cotas: n });
+    aviso(error ? t('organizador.erro_salvar_participante', { msg: error.message }) : t('geral.salvar'));
+    this._carregar();
+  }
+  async _valorCota(p, v) {
+    const n = parseMoedaBRL(v);
+    if (n == null || isNaN(n) || n < 0) { aviso(t('boloes.informe_valor_valido')); return this._carregar(); }
+    const { error } = await sb.from('bolao_participantes').update({ valor_cota: n }).eq('id', p.id);
+    if (error) aviso(t('organizador.erro_salvar_participante', { msg: error.message }));
+    this._carregar();
+  }
+  async _campo(p, campo, valor) {
+    let v = (valor || '').trim() || null;
+    if (campo === 'cpf') {
+      if (!cpfValido(v)) { aviso(t('v7.doc.cpf_participante_obrigatorio')); if (!v) explicarCpf(); return this._carregar(); }
+      v = mascaraCpf(v);
+    }
+    if (campo === 'email' && v && !emailValido(v)) { aviso(t('auth.email_formato_invalido')); return this._carregar(); }
+    if ((p[campo] || null) === v) return;
+    const { error } = await sb.from('bolao_participantes').update({ [campo]: v }).eq('id', p.id);
+    if (error) { aviso(t('organizador.erro_salvar_participante', { msg: error.message })); return this._carregar(); }
+    p[campo] = v;
+    if (campo === 'status_pag' || campo === 'status') this._carregar();
+  }
+  async _remover(p) {
+    if (!(await confirmar(t('organizador.confirma_remover_participante'), t('organizador.remover_participante'), true))) return;
+    const { error } = await sb.rpc('rpc_remover_participante_bolao', { p_participante_id: p.id });
+    aviso(error ? t('organizador.erro_salvar_participante', { msg: error.message }) : puro(t('organizador.participante_removido')));
+    this._carregar();
+  }
+  async _enviarComprovante(p, file) {
+    if (!file) return;
+    try { await enviarComprovanteOrganizador(p.id, p.participante_user_id, this.bolaoId, file); }
+    catch (e) { aviso(t('boloes.erro_enviar_comprovante', { msg: e.message })); }
+    this._carregar();
+  }
+
+  // ── comprovantes (cópias de _pgMarcarComprovantePago / _pgExcluirComprovante) ──
+  async _marcarPago(bpId) {
+    const { error } = await sb.from('bolao_participantes').update({ status_pag: 'pago' }).eq('id', bpId);
+    aviso(error ? t('organizador.erro_salvar_participante', { msg: error.message }) : puro(t('boloes.check_pago')));
+    this._carregar();
+  }
+  async _excluirComprovante(c) {
+    if (!(await confirmar(t('organizador.confirma_excluir_comprovante'), t('organizador.excluir_comprovante'), true))) return;
+    const { error } = await sb.from('bolao_comprovantes_pix').delete().eq('id', c.id);
+    aviso(error ? t('organizador.erro_salvar_participante', { msg: error.message }) : puro(t('organizador.comprovante_excluido')));
+    this._carregar();
+  }
+
+  // ── listas (cópias de _plSalvarLista / _plConfirmaSalvar, _plImportar / _plImportarArquivo / _plConfirmaImportar) ──
+  async _salvarLista() {
+    const ativos = this.parts.filter(p => p.status !== 'inativo');
+    if (!ativos.length) { await alertar(t('listas.salvar_sem_participantes')); return; }
+    let d; try { d = await carregarListas(); } catch (e) { await alertar(t('listas.erro', { msg: e.message })); return; }
+    this._modal = { tipo: 'salvar', n: ativos.length, listas: d.listas, nome: '', modo: 'substituir', erro: '' };
+  }
+  async _confirmarSalvar() {
+    const m = this._modal, nome = m.nome.trim();
+    if (!nome) { m.erro = t('listas.nome_obrigatorio'); this._att(); return; }
+    const existe = m.listas.some(l => norm(l.nome) === norm(nome));
+    const itens = this.parts.filter(p => p.status !== 'inativo').map(p => ({ nome: p.nome, email: p.email, whatsapp: p.whatsapp, cpf: p.cpf, participante_user_id: p.participante_user_id, cotas: p.cotas || 1 }));
+    const r = await sb.rpc('rpc_lista_salvar', { p_lista_id: null, p_nome: nome, p_itens: itens, p_modo: existe ? m.modo : 'substituir', p_origem_bolao_id: this.bolaoId, p_origem_nome: this.nome || null });
+    if (r.error) { m.erro = t('listas.erro', { msg: r.error.message }); this._att(); return; }
+    this._modal = null; aviso(t('listas.salva_ok'));
+  }
+  async _importar(file) {
+    if (!file) return;
+    const m = this._modal; m.msg = t('listas.importar_lendo'); this._att();
+    let itens;
+    try { itens = lerLinhas(await lerArquivo(file)); } catch (e) { m.msg = ''; m.erro = t('listas.importar_erro_arquivo'); this._att(); return; }
+    if (!itens.length) { m.msg = ''; m.erro = t('listas.importar_nada'); this._att(); return; }
+    let d; try { d = await carregarListas(); } catch (e) { d = { avulsos: [] }; }
+    const porNome = {}; (d.avulsos || []).forEach(a => { porNome[norm(a.nome)] = a; });
+    // completa pelo cadastro geral o que faltar na planilha (e-mail, WhatsApp e agora CPF)
+    itens.forEach(it => { const a = porNome[norm(it.nome)]; if (!a) return; if (!it.email && a.email) it.email = a.email; if (!it.whatsapp && a.whatsapp) it.whatsapp = a.whatsapp; if (!it.cpf && a.cpf) it.cpf = String(a.cpf).replace(/\D/g, ''); });
+    itens.forEach(it => { const w = String(it.whatsapp || '').trim(); if (w && w.charAt(0) !== '+' && w.replace(/\D/g, '').length) it.whatsapp = w.replace(/\D/g, ''); if (it.cpf) it.cpf = mascaraCpf(it.cpf); });
+    const ok = it => emailValido(it.email) && zapOk(it.whatsapp) && cpfValido(it.cpf);
+    Object.assign(m, { msg: '', erro: '', validos: itens.filter(ok), rejeitados: itens.filter(it => !ok(it)), lista: '' });
+    this._att();
+  }
+  async _confirmarImportar() {
+    const m = this._modal;
+    const r = await sb.rpc('rpc_bolao_adicionar_participantes', { p_bolao_id: this.bolaoId, p_itens: m.validos });
+    if (r.error) { m.erro = t('listas.erro', { msg: r.error.message }); this._att(); return; }
+    if (m.lista.trim()) {
+      const rl = await sb.rpc('rpc_lista_salvar', { p_lista_id: null, p_nome: m.lista.trim(), p_itens: m.validos, p_modo: 'adicionar' });
+      if (rl.error) aviso(t('listas.erro', { msg: rl.error.message }));
+    }
+    this._modal = null; aviso(t('listas.carregar_ok', { n: (r.data && r.data.adicionados) || 0 }));
+    this._carregar();
+  }
+
+  // Carregar lista salva no bolão (cópia de _plCarregarLista / _plEscolheLista / _plConfirmaCarregar); quem não tem CPF
+  // válido no cadastro fica de fora, com aviso (regra do CPF obrigatório).
+  async _abrirListas() {
+    let d; try { d = await carregarListas(); } catch (e) { await alertar(t('listas.erro', { msg: e.message })); return; }
+    if (!d.listas.length) { if (await confirmar(t('listas.nenhuma_carregar'), t('listas.btn_gerenciar'))) ir('/organizador/listas'); return; }
+    this._modal = { tipo: 'carregar', listas: d.listas };
+  }
+  async _escolherLista(l) {
+    this._modal = null;
+    const nomes = {}, contas = {};
+    this.parts.forEach(p => { nomes[norm(p.nome)] = 1; if (p.participante_user_id) contas[p.participante_user_id] = 1; });
+    let novos = l.membros.filter(m => !nomes[norm(m.avulso.nome)] && !(m.avulso.participante_user_id && contas[m.avulso.participante_user_id]));
+    if (!novos.length) { await alertar(t('listas.carregar_nada')); return; }
+    const semCpf = novos.filter(m => !cpfValido(m.avulso.cpf));
+    if (semCpf.length) { await alertar(t('v7.doc.lista_sem_cpf', { nomes: semCpf.map(m => m.avulso.nome).join(', ') })); novos = novos.filter(m => cpfValido(m.avulso.cpf)); if (!novos.length) return; }
+    const resumo = l.nome + '\n\n' + t('listas.carregar_resumo', { novos: novos.length, ja: l.membros.length - novos.length - semCpf.length }) + '\n\n' + novos.map(m => m.avulso.nome + ' (' + m.cotas + ')').join('\n');
+    if (!(await confirmar(resumo, t('listas.carregar_confirma', { n: novos.length })))) return;
+    const r = await sb.rpc('rpc_bolao_adicionar_participantes', { p_bolao_id: this.bolaoId, p_itens: novos.map(m => ({ avulso_id: m.avulso.id, cotas: m.cotas })) });
+    if (r.error) { await alertar(r.error.message); return; }
+    aviso(t('listas.carregar_ok', { n: (r.data && r.data.adicionados) || 0 }));
+    this._carregar();
+  }
+
+  _f(rotulo, conteudo, cls = '') { return html`<m3e-form-field variant="outlined" class=${cls}><label slot="label">${rotulo}</label>${conteudo}</m3e-form-field>`; }
+
+  _cartao(p) {
+    const pixTipos = { cpf: 'CPF', cnpj: 'CNPJ', telefone: t('geral.telefone'), email: t('geral.email'), aleatoria: t('geral.aleatoria') };
+    const nCots = Number(p.cotas || 1);
+    return html`<section class="painel part-cartao">
+      <div class="part-cab"><h2>${p.nome}${p.is_admin ? html` <m3e-icon name="star" title=${t('boloes.administrador')}></m3e-icon>` : ''}</h2>
+        <span class="tag ${p.status_pag === 'pago' ? 'ok' : 'warn'}">${p.status_pag === 'pago' ? puro(t('boloes.check_pago')) : t('geral.pendente')}</span></div>
+      <div class="part-grade">
+        ${this._f(t('boloes.th_cotas'), html`<input type="number" min="1" .value=${live(String(nCots))} ?disabled=${this.ativado} @change=${e => this._cotas(p, e.target.value)}>`, this.ativado ? 'somente-leitura' : '')}
+        ${this._f(t('boloes.th_valor_barra_cota'), html`<input inputmode="decimal" .value=${live(reais(p.valor_cota))} @change=${e => this._valorCota(p, e.target.value)}>`)}
+        ${this._f(t('boloes.th_pagamento'), html`<select @change=${e => this._campo(p, 'status_pag', e.target.value)}>
+          <option value="pago" ?selected=${p.status_pag === 'pago'}>${puro(t('boloes.check_pago'))}</option>
+          <option value="naopagou" ?selected=${p.status_pag !== 'pago'}>${t('geral.pendente')}</option></select>`)}
+        ${this._f(t('organizador.status_participacao'), html`<select @change=${e => this._campo(p, 'status', e.target.value)}>
+          ${['ativo', 'inativo'].map(v => html`<option value=${v} ?selected=${(p.status || 'ativo') === v}>${t('organizador.status_' + v)}</option>`)}</select>`)}
+      </div>
+      <details class="part-dados">
+        <summary>${t('v7.org.dados_participante')}${!cpfValido(p.cpf) ? html` <span class="tag warn">${t('v7.org.sem_cpf')}</span>` : ''}</summary>
+        ${this._f('CPF', html`<input inputmode="numeric" required placeholder="000.000.000-00" .value=${live(p.cpf || '')} @input=${e => { e.target.value = mascaraCpf(e.target.value); }} @change=${e => this._campo(p, 'cpf', e.target.value)}>`)}
+        ${botaoPorqueCpf()}
+        ${this._f(t('geral.email'), html`<input type="email" .value=${live(p.email || '')} @change=${e => this._campo(p, 'email', e.target.value)}>`)}
+        ${this._f(t('auth.whatsapp_ddd'), html`<input type="tel" inputmode="tel" .value=${live(p.whatsapp || p.telefone || '')} @change=${e => this._campo(p, 'whatsapp', e.target.value)}>`)}
+        ${this._f(t('organizador.endereco'), html`<input .value=${live(p.endereco || '')} @change=${e => this._campo(p, 'endereco', e.target.value)}>`)}
+        <div class="linha-pix">
+          ${this._f('PIX', html`<select @change=${e => this._campo(p, 'pix_tipo', e.target.value)}>
+            ${Object.entries(pixTipos).map(([v, r]) => html`<option value=${v} ?selected=${(p.pix_tipo || 'cpf') === v}>${r}</option>`)}</select>`, 'pix-tipo')}
+          ${this._f(t('perfil.chave_pix'), html`<input .value=${live(p.pix || '')} @input=${e => { e.target.value = mascaraPix(e.target.value, p.pix_tipo || 'cpf'); }} @change=${e => this._campo(p, 'pix', e.target.value)}>`)}
+        </div>
+      </details>
+      <div class="botoes-linha">
+        ${!this.ativado && p.participante_user_id ? html`<label class="botao-arquivo"><m3e-icon name="attach_file"></m3e-icon>${t('organizador.enviar_comprovante_em_nome')}
+          <input type="file" accept="image/*,application/pdf" hidden @change=${e => this._enviarComprovante(p, e.target.files[0])}></label>` : ''}
+        <m3e-button variant="text" class="perigo" @click=${() => this._remover(p)}><m3e-icon slot="icon" name="delete"></m3e-icon>${t('organizador.remover_participante')}</m3e-button>
+      </div>
+    </section>`;
+  }
+
+  _modalHtml() {
+    const m = this._modal; if (!m) return '';
+    const fechar = () => { this._modal = null; };
+    if (m.tipo === 'carregar') return html`<m3e-dialog open @closed=${fechar}><span slot="header">${t('listas.carregar_titulo')}</span>
+      <m3e-action-list>${m.listas.map(l => html`<m3e-list-action @click=${() => this._escolherLista(l)}>
+        <m3e-icon slot="leading" name="folder"></m3e-icon><span class="nm">${l.nome}</span>
+        <span slot="supporting-text" class="sub">${t(l.membros.length === 1 ? 'listas.uma_pessoa' : 'listas.n_pessoas', { n: l.membros.length })}</span></m3e-list-action>`)}</m3e-action-list>
+      <m3e-button slot="actions" variant="text" @click=${fechar}>${t('geral.cancelar')}</m3e-button></m3e-dialog>`;
+    if (m.tipo === 'salvar') {
+      const existe = m.nome.trim() && m.listas.some(l => norm(l.nome) === norm(m.nome));
+      return html`<m3e-dialog open @closed=${fechar}><span slot="header">${t('listas.salvar_titulo')}</span>
+        <div class="modal-corpo"><p>${t('listas.salvar_desc', { n: m.n })}</p>
+          ${this._f(t('listas.nome'), html`<input maxlength="80" list="pl-nomes" placeholder=${t('listas.nome_ph')} .value=${live(m.nome)} @input=${e => { m.nome = e.target.value; this._att(); }}>`)}
+          <datalist id="pl-nomes">${m.listas.map(l => html`<option value=${l.nome}></option>`)}</datalist>
+          ${existe ? html`<p class="meta">${t('listas.salvar_existe')}</p>
+            <label class="radio-linha"><input type="radio" name="pl-modo" .checked=${m.modo === 'substituir'} @change=${() => { m.modo = 'substituir'; }}> ${t('listas.salvar_substituir')}</label>
+            <label class="radio-linha"><input type="radio" name="pl-modo" .checked=${m.modo === 'adicionar'} @change=${() => { m.modo = 'adicionar'; }}> ${t('listas.salvar_acrescentar')}</label>` : ''}
+          ${m.erro ? html`<div class="erro" role="alert"><span>${m.erro}</span></div>` : ''}</div>
+        <div slot="actions" class="botoes-linha"><m3e-button variant="text" @click=${fechar}>${t('geral.cancelar')}</m3e-button>
+          <m3e-button variant="filled" @click=${() => this._confirmarSalvar()}>${t('listas.salvar')}</m3e-button></div>
+      </m3e-dialog>`;
+    }
+    return html`<m3e-dialog open @closed=${fechar}><span slot="header">${t('listas.importar_titulo')}</span>
+      <div class="modal-corpo">
+        ${!m.validos ? html`<p>${t('listas.importar_desc')}</p>
+          <label class="botao-arquivo"><m3e-icon name="upload_file"></m3e-icon>${t('listas.importar_escolher')}
+            <input type="file" accept=".xlsx,.xls,.csv,.txt" hidden @change=${e => this._importar(e.target.files[0])}></label>
+          ${m.msg ? html`<p class="meta">${m.msg}</p>` : ''}` : html`
+          <p>${t('listas.importar_resumo', { n: m.validos.length, sem: m.rejeitados.length })}</p>
+          ${m.rejeitados.length ? html`<p class="meta">${t('listas.importar_rejeitados')} ${m.rejeitados.slice(0, 12).map(r => r.nome).join(', ')}${m.rejeitados.length > 12 ? '…' : ''}</p>` : ''}
+          ${m.validos.length ? this._f(t('listas.importar_tambem'), html`<input maxlength="80" placeholder=${t('listas.nome_ph')} .value=${live(m.lista)} @input=${e => { m.lista = e.target.value; }}>`) : ''}`}
+        ${m.erro ? html`<div class="erro" role="alert"><span>${m.erro}</span></div>` : ''}</div>
+      <div slot="actions" class="botoes-linha"><m3e-button variant="text" @click=${fechar}>${t('geral.cancelar')}</m3e-button>
+        ${m.validos && m.validos.length ? html`<m3e-button variant="filled" @click=${() => this._confirmarImportar()}>${t('listas.importar_confirma', { n: m.validos.length })}</m3e-button>` : ''}</div>
+    </m3e-dialog>`;
+  }
+
+  render() {
+    if (!this._pronto) return html`<div class="centro"><m3e-loading-indicator aria-label=${t('geral.carregando_pontos')}></m3e-loading-indicator></div>`;
+    const voltar = html`<m3e-icon-button aria-label=${t('geral.voltar')} @click=${() => ir('/organizador/bolao/' + this.bolaoId)}><m3e-icon name="arrow_back"></m3e-icon></m3e-icon-button>`;
+    if (this._erro) return html`<div class="tela"><header class="cabeca">${voltar}<div class="cabeca-txt"><h1>${t('boloes.participantes')}</h1></div></header>
+      <div class="erro" role="alert"><span>${this._erro}</span></div></div>`;
+    const nomes = {}; this.parts.forEach(p => { nomes[p.id] = p.nome; });
+    const dh = iso => new Date(iso).toLocaleString(idiomaAtual(), { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' });
+    return html`
+      <div class="tela form-bolao" style="max-width:880px">
+        <header class="cabeca">${voltar}<div class="cabeca-txt"><h1>${puro(t('organizador.participantes_financeiro_titulo'))}</h1><p class="meta">${this.nome}</p></div></header>
+
+        <div class="botoes-linha">
+          <m3e-button variant="filled" @click=${() => ir('/bolao/' + this.bolaoId + '/adicionar-participante')}><m3e-icon slot="icon" name="person_add"></m3e-icon>${t('organizador.adicionar_participante_titulo')}</m3e-button>
+          ${!this.ativado ? html`<m3e-button variant="tonal" @click=${() => { this._modal = { tipo: 'importar' }; }}><m3e-icon slot="icon" name="upload_file"></m3e-icon>${t('listas.btn_importar')}</m3e-button>` : ''}
+          <m3e-button variant="tonal" @click=${() => this._salvarLista()}><m3e-icon slot="icon" name="save"></m3e-icon>${t('listas.btn_salvar')}</m3e-button>
+          ${!this.ativado ? html`<m3e-button variant="tonal" @click=${() => this._abrirListas()}><m3e-icon slot="icon" name="folder_open"></m3e-icon>${t('listas.btn_carregar')}</m3e-button>` : ''}
+          <m3e-button variant="tonal" @click=${() => ir('/organizador/listas')}><m3e-icon slot="icon" name="folder"></m3e-icon>${t('listas.btn_gerenciar')}</m3e-button>
+        </div>
+
+        ${this.comps.length ? html`<section class="painel">
+          <h2><m3e-icon name="attach_file"></m3e-icon> ${t('boloes.comprovantes_pix')}</h2>
+          <ul class="ij-lista comp-lista">${this.comps.map(c => html`<li>
+            ${/\.pdf(\?|$)/i.test(c.foto_url) ? html`<button type="button" class="comp-mini pdf" @click=${() => window.open(c.foto_url, '_blank', 'noopener')}><m3e-icon name="description"></m3e-icon></button>`
+              : html`<img class="comp-mini" src=${c.foto_url} alt="" @click=${() => window.open(c.foto_url, '_blank', 'noopener')}>`}
+            <span><b>${nomes[c.bolao_participante_id] || '—'}</b><small class="meta">${dh(c.created_at)}${c.enviado_pelo_organizador ? ' · ' + t('organizador.enviado_pelo_organizador') : ''}</small></span>
+            <m3e-button variant="tonal" size="small" @click=${() => this._marcarPago(c.bolao_participante_id)}><m3e-icon slot="icon" name="check"></m3e-icon>${puro(t('boloes.pago_maiusc'))}</m3e-button>
+            <m3e-icon-button aria-label=${t('organizador.excluir_comprovante')} @click=${() => this._excluirComprovante(c)}><m3e-icon name="delete"></m3e-icon></m3e-icon-button>
+          </li>`)}</ul></section>` : ''}
+
+        ${!this.parts.length ? html`<section class="painel"><p class="meta">${t('organizador.nenhum_participante_vinculado')}</p></section>`
+          : html`<div class="part-lista">${this.parts.map(p => this._cartao(p))}</div>`}
+        ${this._modalHtml()}
+      </div>`;
+  }
+}
+customElements.define('la-participantes-bolao', LaParticipantesBolao);

@@ -26,3 +26,16 @@ export async function abrirDocumento(tipo, bolaoId, info) {
     if (tipo === 'dossie') return g.abrirDossiePremio(bolaoId);
   } catch (e) { aviso(t('geral.erro_enviar', { msg: e.message })); }
 }
+
+/** Documentos do organizador, como no painel do bolão do app ativo (_rbGerar*):
+ *  'relatorio' | 'constituicao' | 'termos' | 'dossie' | 'dossie-mascarado'. */
+export async function abrirDocumentoOrganizador(tipo, bolaoId) {
+  try {
+    const g = await carregar();
+    if (tipo === 'relatorio') return g._rbGerarRelatorioBolao(bolaoId);
+    if (tipo === 'constituicao') return g._rbGerarTermoConstituicao(bolaoId);
+    if (tipo === 'termos') return g._rbGerarTermosCondicoes(bolaoId);
+    if (tipo === 'dossie') return g._rbGerarDossiePremio(bolaoId);
+    if (tipo === 'dossie-mascarado') return g._rbGerarDossiePremio(bolaoId, true);
+  } catch (e) { aviso(t('geral.erro_enviar', { msg: e.message })); }
+}

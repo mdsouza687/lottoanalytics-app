@@ -20,6 +20,11 @@ import './telas/agenda.js';
 import './telas/lotericas.js';
 import './telas/perfil.js';
 import './telas/adicionar-jogos.js';
+import './telas/organizador.js';
+import './telas/criar-bolao.js';
+import './telas/adicionar-participante.js';
+import './telas/painel-bolao.js';
+import './telas/participantes-bolao.js';
 import './telas/em-breve.js';
 
 // Manual atual (no site do celular) até os manuais novos ficarem prontos.
@@ -68,6 +73,7 @@ class LaApp extends LitElement {
         const p3 = this._rota.partes[2];
         if (sub && !p3) return html`<la-bolao bolao-id=${sub}></la-bolao>`;
         if (sub && p3 === 'palpite') return html`<la-adicionar-jogos bolao-id=${sub} modo="palpite"></la-adicionar-jogos>`;
+        if (sub && p3 === 'adicionar-participante') return html`<la-adicionar-participante bolao-id=${sub}></la-adicionar-participante>`;
         if (sub && p3 === 'adicionar-jogos') return html`<la-adicionar-jogos bolao-id=${sub} modo="inserir"></la-adicionar-jogos>`;
         return breve(t('boloes.bolao_label'));
       }
@@ -76,7 +82,14 @@ class LaApp extends LitElement {
       case 'relatorios': return html`<la-relatorios></la-relatorios>`;
       case 'historico': return html`<la-historico></la-historico>`;
       case 'analises': return breve(t('nav.analises'));
-      case 'organizador': return breve(t('nav.organizador'));
+      case 'organizador':
+        if (!sub) return html`<la-organizador></la-organizador>`;
+        if (sub === 'boloes') return html`<la-organizador-boloes></la-organizador-boloes>`;
+        if (sub === 'criar-bolao') return html`<la-criar-bolao></la-criar-bolao>`;
+        if (sub === 'bolao' && this._rota.partes[2] && !this._rota.partes[3]) return html`<la-painel-bolao bolao-id=${this._rota.partes[2]}></la-painel-bolao>`;
+        if (sub === 'bolao' && this._rota.partes[2] && this._rota.partes[3] === 'participantes') return html`<la-participantes-bolao bolao-id=${this._rota.partes[2]}></la-participantes-bolao>`;
+        if (sub === 'bolao' && this._rota.partes[2] && this._rota.partes[3] === 'editar') return html`<la-criar-bolao bolao-id=${this._rota.partes[2]}></la-criar-bolao>`;
+        return breve(t('nav.organizador'));
       case 'premiados': return html`<la-premiados></la-premiados>`;
       case 'agenda': return html`<la-agenda></la-agenda>`;
       case 'lotericas': return html`<la-lotericas></la-lotericas>`;

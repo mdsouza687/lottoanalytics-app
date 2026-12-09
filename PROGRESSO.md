@@ -22,14 +22,28 @@ Desenvolvimento: `npm run dev` (porta 5200) usa o Supabase de **desenvolvimento*
 - [x] Avisos, Relatórios (com confirmação de recebimento), Histórico, Jogos Premiados
 - [x] Dados Pessoais (foto, CPF, PIX, endereço com CEP)
 - [x] Perfil (Dados Pessoais, status PRO, comprovantes de todos os bolões com envio, tema, idioma, instalar, sair) — biometria e notificações dependem da base
-- [x] Enviar palpite e Inserir jogos (mesma tela, telas/adicionar-jogos.js, rotas #/bolao/<id>/palpite e /adicionar-jogos). Regras do ativo em src/legado/jogos.js (scripts/extrair-legado.mjs jogos) via lib/jogos.js. Testado o modo palpite (Playwright+Edge); modo Inserir jogos (vincular) ainda sem teste com usuário organizador
+- [x] Enviar palpite e Inserir jogos (mesma tela, telas/adicionar-jogos.js, rotas #/bolao/<id>/palpite e /adicionar-jogos). Regras do ativo em src/legado/jogos.js (scripts/extrair-legado.mjs jogos) via lib/jogos.js. Testados os dois modos (Playwright+Edge)
 - [x] Documentos: Termos e Condições, Termo de Constituição, Dossiê do Prêmio — geradores copiados do app ativo por scripts/extrair-legado.mjs documentos (texto jurídico idêntico; rodar de novo quando o texto mudar no ativo)
 - [x] Botão de vídeo explicativo ao lado de cada documento (5 documentos × 5 idiomas, LA_VIDEOS_DOC do ativo) — lib/videos.js; janela com vídeo, Abrir no YouTube, Fechar
 - [x] Botão "Como fazer" (vídeo de visão geral, LA_VIDEO_GERAL) à direita da trilha nas telas de LA_CF_TELAS; liga/desliga no Perfil (la_cf_off). Telas do organizador: acrescentar a rota em TELAS_COMO_FAZER (lib/videos.js)
 - [x] Agenda de sorteios (validada com os resultados copiados da produção em 09/12)
 - [x] Lotéricas próximas (mapa simples, como no ativo sem chave do Google)
 
+- [x] Página Inicial larga (≥1000 px, web e Windows): painel com o conteúdo da home do Desktop (componentes/painel-inicio.js + lib/painel.js) — seletor de loteria sem carrossel, abertura, resumo + último resultado, Previsão (motores reais), Desvio de pausas (histórico real), Histórico 8 sorteios. Análise dinâmica retirada a pedido. Celular inalterado.
+
+- [x] ENTRADA em tela larga (APROVADA 09/12): vitrine (marca, seletor de loteria, cartão com prêmio/acumulou/último resultado, 4 benefícios justificados em DUAS colunas incluindo as análises gráficas; sem botão Jogos Premiados na entrada — versão aprovada pelo usuário por imagem) + formulário à direita. Celular: login inalterado. Criar Conta agora valida o CPF pelos dígitos verificadores
+- [x] Página Inicial larga: bolinhas só contorno na cor da loteria (Timemania contorno amarelo — mais escuro no tema claro — e número verde; Time do Coração/Mês no mesmo estilo); botão Análises na abertura
+
 ## Etapa 3 — Organizador
+- [x] Painel do Organizador (8 atalhos + admin) e Meus Bolões do organizador (telas/organizador.js). Usuário de teste com PRO de teste no DEV até 08/01/2027
+- [x] Criar bolão (telas/criar-bolao.js, rota #/organizador/criar-bolao) — testado no DEV: grava todos os campos, prazo em horário de Brasília, segue para adicionar participante. Inclui (do Desktop) o período do bolão — início automático = segunda da semana atual (domingo ≥12h → semana seguinte), editável, botão de recalcular, fim calculado (início+6 ou 4 semanas no mensal) — e o texto do aviso automático aos devedores (push_encerramento_titulo/corpo, enviado 2h/1h/30/10min antes do prazo) e o Tipo de sorteio (normal + 4 especiais, tabela em lib/especiais.js igual à do Desktop — Virada 2026 cadastrada em 09/12 (concurso 3100, sorteio 01/01/2027, R$ 1 bi, comunicado da Caixa); faltam as próximas Independência/São João/Páscoa quando a Caixa divulgar. O Desktop 6.2.1 ainda não tem a Virada 2026)
+- [x] Inserir jogos (modo organizador da tela de palpite) — testado: vincula com aguarda_bilhete e cria a rodada com custo 0 (custo só com o bilhete)
+- [x] Adicionar participante (telas/adicionar-participante.js): busca no cadastro geral, cadastrar novo, carregar lista, lista do bolão com Convidar — testado no DEV
+- [x] CPF OBRIGATÓRIO (09/12, isenção do ITCMD): administrador (CPF ou CNPJ, validado, tipo salvo em admin_cpf_tipo, como no Desktop) e participantes (novo, do cadastro sem CPF, lista: quem não tem fica de fora com aviso); diálogo "Por que o CPF é obrigatório?" (lib/cpf.js). Dados do admin vêm do último bolão (Desktop). Timestamp = o da assinatura no Termo de Constituição (usuário 09/12) — já existe: coluna Assinatura mostra "assinado em dd/mm/aaaa hh:mm" (termos_aceitos_em) ao lado do CPF
+- [x] Painel do bolão (telas/painel-bolao.js, rota #/organizador/bolao/<id>): resumo (arrecadação, custo com dólar convertido, saldo/déficit, participantes e pagos), os 15 atalhos do ativo, atualização automática (Realtime + checagem a cada 60 s). Documentos do organizador (_rbGerar*) extraídos no preset documentos. DEV: publicação supabase_realtime igualada à produção (boloes, bolao_participantes, bolao_concursos)
+- [x] Editar bolão (mesmo componente do Criar, rota #/organizador/bolao/<id>/editar): todos os campos + palpites (liga/desliga, limite por seção), aviso de prêmio por cota do Desktop (push_limite_premio_cota), cota travada após ativação, período só regravado se mexido; Ativar (remove quem não pagou), Encerrar, Excluir — testado no DEV
+- [x] Participantes e Financeiro (telas/participantes-bolao.js): cotas, valor, pagamento, situação, dados (CPF obrigatório validado), comprovantes (pago/excluir), comprovante em nome, remover; Importar planilha (agora lê coluna CPF e recusa sem CPF), Salvar lista, Carregar lista (sem CPF fica de fora), Minhas listas — testado no DEV
+- [ ] Telas do painel ainda "em breve": Palpites recebidos, Enviar bilhete, Avisar participantes, Prêmio → Saldo, Transferir saldo, Mensagem aos participantes
 - [ ] Painel do Organizador, criar/editar bolão, participantes e listas, cadastro geral, avulsos, convites
 - [ ] Adicionar jogos (gerar, digitar, foto/PDF do bilhete com leitura), Jogos Salvos, bilhetes
 - [ ] Palpites recebidos, ativar/encerrar, avisar, mensagens
@@ -41,7 +55,7 @@ Desenvolvimento: `npm run dev` (porta 5200) usa o Supabase de **desenvolvimento*
 - [ ] Motor de geração completo (hoje só no Desktop)
 
 ## Etapa 5 — Admin, conferência, impressão, backup
-## Etapa 6 — Troca (teste em paralelo → 7.0.0 nos dois), manuais e vídeos
+## Etapa 6 — Troca (teste em paralelo → publicar como 6.2.2 nos dois; a 7.0.0 só depois de bem testada — decisão de 09/12), manuais e vídeos
 
 ## Ambiente de teste (09/12)
 - Banco de teste atualizado: 12 migrations aplicadas (até 20261208191403, igual à produção) por uma pasta isolada ligada só a ele; as 4 de tarefas automáticas (jobs 11 e 13 da produção) não se aplicam ao teste.

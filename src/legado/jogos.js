@@ -1,5 +1,5 @@
 // GERADO por scripts/extrair-legado.mjs jogos a partir do app ativo — NÃO editar à mão.
-// 65 funções e 19 constantes copiadas. O app novo fornece: t, sb, toast, laConfirm, laAlerta, _idiomaAtual, LA_I18N, AN_I18N, SUPABASE_CONFIG, app, navBar, renderHome.
+// 68 funções e 19 constantes copiadas. O app novo fornece: t, sb, toast, laConfirm, laAlerta, _idiomaAtual, LA_I18N, AN_I18N, SUPABASE_CONFIG, app, navBar, renderHome.
 /* eslint-disable */
 export function instalarJogos(amb) {
   var { t, sb, toast, laConfirm, laAlerta, _idiomaAtual, SUPABASE_CONFIG } = amb;
@@ -657,6 +657,22 @@ function loterianome(l){
     maismilionaria:'+Milionária',powerball:'Powerball',megamillions:'Mega Millions'}[l]||l||'—';
 }
 function _bMoney(v){ return 'R$ '+Number(v||0).toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2}); }
+function _ehMoedaUSDPWA(loteria){ var c=LOTERIA_CFG_PWA[loteria]; return !!(c&&c.moeda==='USD'); }
+async function _cambioUsdBrlPWA(){
+  var lerCache=function(){ try{ var c=JSON.parse(localStorage.getItem('la_cambio_cache')||'null'); return (c&&c.rates&&c.rates.BRL)?c:null; }catch(e){ return null; } };
+  var c0=lerCache(); if(c0 && (Date.now()-c0.at)<21600000) return c0.rates.BRL;
+  try{
+    var ctrl=new AbortController(), tm=setTimeout(function(){ ctrl.abort(); },6000);
+    var r=await fetch('https://open.er-api.com/v6/latest/USD',{signal:ctrl.signal}); clearTimeout(tm);
+    var d=await r.json();
+    if(d&&d.result==='success'&&d.rates&&d.rates.BRL){ try{ localStorage.setItem('la_cambio_cache',JSON.stringify({at:Date.now(),rates:{BRL:d.rates.BRL,EUR:d.rates.EUR}})); }catch(e){} return d.rates.BRL; }
+  }catch(e){}
+  var c1=lerCache(); return c1?c1.rates.BRL:null;
+}
+function _custoEmReaisPWA(loteria, custo, taxa){
+  var v=Number(custo||0);
+  return (taxa && _ehMoedaUSDPWA(loteria)) ? Math.round(v*taxa*100)/100 : v;
+}
 function _comboSimples(n,k){ if(k>n||k<0) return 0; if(k===0||k===n) return 1; var r=1; for(var i=0;i<k;i++){ r=r*(n-i)/(i+1); } return Math.round(r); }
 function _aliasResultadoPWA(d){
   if(!d || typeof d!=='object') return d;
@@ -1414,7 +1430,7 @@ function _etPartesPWA(ms){
 function _normEspacoTimeMes(s){
   return s ? s.replace(/\s+\//g,'/').replace(/\s+/g,' ').trim() : null;
 }
-  var todas = { _custoApostaPWA, _calcCustoJogoPWA, _bMoneyLot, _validarDezenasPWA, _teimosinhaOpcoes, _concursoJaRealizadoPWA, _concursoVigenteCachePWA, _ijAvisoAcimaInfo, _ijAvisoAcimaTexto, _palpitesAtivos, bolinhaLoteria, bolinha, _ssColsBolinhasHtml, _mesTimeChipHtml, _gjObterSorteadosCacheadoPWA, _gjCalcFiltrosEstatCacheadoPWA, _gjGerarEstatPWA, _calcularScoreRankingPWA, _topCombosPWA, _gjHistoricoDoCachePWA, _gerarComIAPWA, _gjGerarUrna, _gjSortearExtras, _gjSortearTrevos, _shuffleCryptoPWA, _seedFromStringPWA, _mulberry32PWA, _shuffleSeededPWA, _shuffleArr, loterianome, _bMoney, _comboSimples, _aliasResultadoPWA, _parseDataBR, _concursoVigentePWA, _mesTimeCorRotulo, esc, _historicoBuscarLotePWA, _gjObterSorteadosSetPWA, _calcFiltrosEstatCorePWA, _gerarJogoSimplesPWA, _gerarJogoEstatPWA, _combPWA, _scoreComboPWA, _validarJogoIAPWA, _calcScoreJogoPWA, _cryptoRandomIntPWA, _concursoVigenteUmaVezPWA, nomeTimeCoracao, _historicoRowParaStatsPWA, _getMolduraPWA, _topEntriesPWA, _getPadraoFaixasPWA, _getPadraoModoPWA, _brSeedDe, _topPadroesPWA, _padraoChavePWA, _cryptoSuportadoPWA, _concursoVigenteUSPWA, _sorteioJaFechadoPWA, _proximaDataSorteioPWA, _horaFechamentoApostasPWA, _normalizarResultadoBr, _etPartesPWA, _normEspacoTimeMes };
+  var todas = { _custoApostaPWA, _calcCustoJogoPWA, _bMoneyLot, _validarDezenasPWA, _teimosinhaOpcoes, _concursoJaRealizadoPWA, _concursoVigenteCachePWA, _ijAvisoAcimaInfo, _ijAvisoAcimaTexto, _palpitesAtivos, bolinhaLoteria, bolinha, _ssColsBolinhasHtml, _mesTimeChipHtml, _gjObterSorteadosCacheadoPWA, _gjCalcFiltrosEstatCacheadoPWA, _gjGerarEstatPWA, _calcularScoreRankingPWA, _topCombosPWA, _gjHistoricoDoCachePWA, _gerarComIAPWA, _gjGerarUrna, _gjSortearExtras, _gjSortearTrevos, _shuffleCryptoPWA, _seedFromStringPWA, _mulberry32PWA, _shuffleSeededPWA, _shuffleArr, loterianome, _bMoney, _ehMoedaUSDPWA, _cambioUsdBrlPWA, _custoEmReaisPWA, _comboSimples, _aliasResultadoPWA, _parseDataBR, _concursoVigentePWA, _mesTimeCorRotulo, esc, _historicoBuscarLotePWA, _gjObterSorteadosSetPWA, _calcFiltrosEstatCorePWA, _gerarJogoSimplesPWA, _gerarJogoEstatPWA, _combPWA, _scoreComboPWA, _validarJogoIAPWA, _calcScoreJogoPWA, _cryptoRandomIntPWA, _concursoVigenteUmaVezPWA, nomeTimeCoracao, _historicoRowParaStatsPWA, _getMolduraPWA, _topEntriesPWA, _getPadraoFaixasPWA, _getPadraoModoPWA, _brSeedDe, _topPadroesPWA, _padraoChavePWA, _cryptoSuportadoPWA, _concursoVigenteUSPWA, _sorteioJaFechadoPWA, _proximaDataSorteioPWA, _horaFechamentoApostasPWA, _normalizarResultadoBr, _etPartesPWA, _normEspacoTimeMes };
 
   return Object.assign({ LOTERIA_CFG_PWA, LOTERIA_COR, TREVO_COR, BOLA_EXTRA_COR, MESES_PWA, LA_TIMEMANIA_TIMES, LOTERIA_TEIMOSINHA_IMP }, todas);
 }

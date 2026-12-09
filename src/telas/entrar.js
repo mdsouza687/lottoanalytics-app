@@ -4,10 +4,16 @@ import { sb, rpc } from '../lib/supabase.js';
 import { aviso, confirmar } from '../lib/avisos.js';
 import { temConviteLink, resolverConviteLink } from '../lib/convites.js';
 import { CHAVE_AVISO } from '../lib/inatividade.js';
-import { emailValido, whatsappValido, cpfCompleto, sugerirDominio, mascaraCpf, mascaraPix, mascaraTelefone } from '../lib/formularios.js';
+import { emailValido, whatsappValido, cpfValido, sugerirDominio, mascaraCpf, mascaraPix, mascaraTelefone } from '../lib/formularios.js';
 import '../componentes/marca.js';
 import '../componentes/premios-pagos.js';
 import '../componentes/seletor-idioma.js';
+import '../componentes/vitrine.js';
+
+const LARGA = window.matchMedia('(min-width: 1000px)');
+function irDestinoPendente() {
+  try { const d = sessionStorage.getItem('la7_apos_login'); if (d) { sessionStorage.removeItem('la7_apos_login'); location.hash = '#' + d; } } catch (e) { /* ok */ }
+}
 
 // Tela de abertura, com tudo o que a atual tem:
 // idioma no topo · ícone e marca · frase · prêmios recebidos · aviso de convite ·
@@ -37,6 +43,7 @@ class LaEntrar extends LitElement {
     if (error) return this._erro(!navigator.onLine ? t('v7.auth.sem_rede') : error.message === 'Invalid login credentials' ? t('auth.email_senha_incorretos') : error.message);
     await resolverConviteLink().catch(() => null);
     saudar();
+    irDestinoPendente();
   }
 
   async _criar() {
@@ -48,7 +55,7 @@ class LaEntrar extends LitElement {
     if (sug && !(await confirmar(t('auth.email_suspeito_confirma', { atual: /@([^\s@]+)$/.exec(email)[1], sugestao: sug }), t('auth.usar_mesmo_assim')))) return;
     if (senha.length < 6) return this._erro(t('auth.senha_minimo_caracteres'));
     if (!whatsappValido(whatsapp)) return this._erro(t('auth.informe_whatsapp_ddd'));
-    if (!cpfCompleto(cpf)) return this._erro(t('auth.informe_cpf'));
+    if (!cpfValido(cpf)) return this._erro(t('auth.informe_cpf'));
     this._enviando = true;
     const { data, error } = await sb.auth.signUp({ email, password: senha, options: { data: { nome_completo: nome, whatsapp: whatsapp.replace(/\D/g, '') } } }).catch(e => ({ error: e }));
     this._enviando = false;
@@ -57,6 +64,7 @@ class LaEntrar extends LitElement {
       try { await rpc('rpc_participante_salvar_perfil_inicial', { p_cpf: cpf, p_pix: pix, p_pix_tipo: this._pixTipo }); } catch (e) {}
       if (!temConviteLink()) { try { await rpc('rpc_solicitar_teste_organizador'); } catch (e) {} }
       await resolverConviteLink().catch(() => null);
+      irDestinoPendente();
     } else { this._msg = t('auth.conta_criada'); this._ok = true; }
   }
 
@@ -153,18 +161,50 @@ class LaEntrar extends LitElement {
       ${!criar ? html`<m3e-button variant="text" class="largo" @click=${() => this._mudar('esqueci')}>${t('auth.esqueci_senha')}</m3e-button>` : ''}`;
   }
 
+  connectedCallback() {
+    super.connectedCallback();
+    this._larga = LARGA.matches;
+    this._mq = ev => { this._larga = ev.matches; this.requestUpdate(); };
+    LARGA.addEventListener('change', this._mq);
+    // Botões da vitrine que pedem login (ex.: Jogos Premiados, como no Desktop): mostra o motivo, guarda o destino e
+    // leva o foco ao e-mail; depois de entrar, o app abre o destino.
+    this.addEventListener('la-pedir-login', ev => {
+      try { sessionStorage.setItem('la7_apos_login', ev.detail.destino); } catch (x) { /* ok */ }
+      if (this._modo !== 'entrar') this._mudar('entrar');
+      this._msg = ev.detail.msg; this._ok = true; this.requestUpdate();
+      this.updateComplete.then(() => { const i = this.querySelector('#au-email'); if (i) i.focus(); });
+    });
+  }
+  disconnectedCallback() { super.disconnectedCallback(); LARGA.removeEventListener('change', this._mq); }
+
+  _form() {
+    return html`<form class="abertura-form" novalidate @submit=${e => this._enviar(e)}
+          @keydown=${e => { if (e.key === 'Enter' && e.target.tagName === 'INPUT') { e.preventDefault(); this._enviar(e); } }}>
+          ${this._formulario()}
+          ${this._msg ? html`<p class="entrar-aviso ${this._ok ? 'ok' : 'erro'}" role=${this._ok ? 'status' : 'alert'}>${this._msg}</p>` : ''}
+        </form>`;
+  }
+
   render() {
+    const versao = html`<p class="abertura-versao">${t('perfil.versao_n', { n: __VERSAO__ })} · ${t('geral.desde_ano', { ano: '2026' })}</p>`;
+    // Tela larga (web e Windows): vitrine com dados reais à esquerda e o formulário à direita (conceito revisto em 09/12).
+    if (this._larga) return html`
+      <div class="entrada-larga">
+        <la-vitrine></la-vitrine>
+        <div class="entrada-coluna">
+          <div class="abertura-topo"><la-seletor-idioma></la-seletor-idioma></div>
+          <la-premios-pagos></la-premios-pagos>
+          ${this._form()}
+          ${versao}
+        </div>
+      </div>`;
     return html`
       <div class="abertura">
         <div class="abertura-topo"><la-seletor-idioma></la-seletor-idioma></div>
         <la-marca></la-marca>
         <la-premios-pagos></la-premios-pagos>
-        <form class="abertura-form" novalidate @submit=${e => this._enviar(e)}
-          @keydown=${e => { if (e.key === 'Enter' && e.target.tagName === 'INPUT') { e.preventDefault(); this._enviar(e); } }}>
-          ${this._formulario()}
-          ${this._msg ? html`<p class="entrar-aviso ${this._ok ? 'ok' : 'erro'}" role=${this._ok ? 'status' : 'alert'}>${this._msg}</p>` : ''}
-        </form>
-        <p class="abertura-versao">${t('perfil.versao_n', { n: __VERSAO__ })} · ${t('geral.desde_ano', { ano: '2026' })}</p>
+        ${this._form()}
+        ${versao}
       </div>`;
   }
 }

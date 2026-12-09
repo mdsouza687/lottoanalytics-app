@@ -25,6 +25,7 @@ export async function carregarConta() {
   ]);
   estado.nome = ((u.user_metadata && u.user_metadata.nome_completo) || (perfil && perfil.nome_completo) || '').trim();
   estado.admin = !!(perfil && (perfil.is_admin || perfil.super_admin));
+  estado.superAdmin = !!(perfil && perfil.super_admin);
   estado.organizador = !(perfil && perfil.bloqueio_organizador) && (proprios > 0 || acessoOrganizador(perfil));
   estado.naoLidas = (notifs || []).filter(n => !n.lido_em).length;
   estado.carregado = true;

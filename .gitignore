@@ -12,3 +12,6 @@ instalador/
 # Endereços e chaves do Supabase por ambiente (ficam só no computador)
 .env
 .env.*
+
+# Imagens de exemplo geradas nos testes
+teste/exemplo-*.png

@@ -1,5 +1,5 @@
 // GERADO por scripts/extrair-legado.mjs documentos a partir do app ativo — NÃO editar à mão.
-// 82 funções e 22 constantes copiadas. O app novo fornece: t, sb, toast, laConfirm, laAlerta, _idiomaAtual, LA_I18N, AN_I18N, SUPABASE_CONFIG, app, navBar, renderHome.
+// 94 funções e 22 constantes copiadas. O app novo fornece: t, sb, toast, laConfirm, laAlerta, _idiomaAtual, LA_I18N, AN_I18N, SUPABASE_CONFIG, app, navBar, renderHome.
 /* eslint-disable */
 export function instalarDocumentos(amb) {
   var { t, sb, toast, laConfirm, laAlerta, _idiomaAtual, SUPABASE_CONFIG } = amb;
@@ -346,208 +346,6 @@ async function abrirDossiePremio(bolaoId){
     '</body></html>';
   _abrirDocumento(html);
 }
-function esc(s){ return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];}); }
-function _ic(nome, tamanho, cor){
-  tamanho = tamanho || 18;
-  var svg = LA_ICONES[nome];
-  if(!svg) return '';
-  return '<svg viewBox="0 0 24 24" width="'+tamanho+'" height="'+tamanho+'" style="stroke:'+(cor||'currentColor')+';fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;vertical-align:middle;flex-shrink:0">'+svg+'</svg>';
-}
-function _clausulaTaxaAdministrativa(info){
-  var tipo = info.tipo_organizacao;
-  if(tipo==='percentual'){
-    var pct = info.admin_percentual_premio==null?10:info.admin_percentual_premio;
-    return '<p>'+t('termos.taxa_percentual',{pct:pct})+'</p>';
-  }
-  if(tipo==='cotas'){
-    var qtd = info.admin_cotas==null?1:info.admin_cotas;
-    return '<p>'+t('termos.taxa_cotas',{qtd:qtd,s:qtd>1?'s':''})+'</p>';
-  }
-  if(tipo==='fixo'){
-    return '<p>'+t('termos.taxa_fixo',{valor:_bMoney(info.valor_fixo_organizacao)})+'</p>';
-  }
-  return '<p>'+t('termos.taxa_nenhuma')+'</p>';
-}
-function _fmtPctPWA(v){ var n=Number(v==null?25:v); return String(Math.round(n*100)/100).replace('.',','); }
-function _docRodapeVersaoHtml(){
-  return '<div style="margin-top:14px;padding-top:6px;border-top:1px solid #ccc;font-size:9px;color:#777;line-height:1.4">'+
-    _docEsc(t('termos.doc_versao_linha',{v:LA_DOC_VERSAO,rev:LA_DOC_REVISAO,app:_docAppVersao()||'—',quando:_docDataHora(new Date())}))+'</div>';
-}
-function _abrirDocumento(html){
-  // Achado ao vivo (2026-09-24, pedido do usuário): window.open('','_blank')
-  // não é confiável no PWA instalado no celular — em modo standalone, o
-  // navegador pode bloquear/ignorar o popup sem nem mostrar aviso, e o botão
-  // "Imprimir" simplesmente parecia não fazer nada. Troca pra um overlay em
-  // tela cheia com um <iframe> isolado (mesmo documento HTML completo, CSS
-  // isolado do resto do app) — sem depender de nova aba/janela, funciona
-  // igual em navegador comum e no app instalado. Cada documento já embute
-  // seu próprio "print-bar" com botão Imprimir/Fechar; window.close() não
-  // faz nada dentro de um iframe, então religamos ele pra fechar o overlay.
-  var antigo=document.getElementById('doc-print-overlay'); if(antigo) antigo.remove();
-  var overlay=document.createElement('div');
-  overlay.id='doc-print-overlay';
-  overlay.style.cssText='position:fixed;inset:0;z-index:99999;background:#fff;';
-  var frame=document.createElement('iframe');
-  frame.style.cssText='border:0;width:100%;height:100%;display:block;';
-  overlay.appendChild(frame);
-  document.body.appendChild(overlay);
-  var doc=frame.contentWindow.document;
-  doc.open(); doc.write(html); doc.close();
-  try{ _iconizaDOM(doc.body); }catch(e){}
-  frame.contentWindow.close=function(){ overlay.remove(); };
-}
-function fmtData(iso){
-  if(!iso) return '';
-  var d=new Date(iso);
-  return d.toLocaleDateString('pt-BR')+' '+d.toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'});
-}
-function _bMoney(v){ return 'R$ '+Number(v||0).toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2}); }
-function loterianome(l){
-  return {megasena:'Mega-Sena',lotofacil:'Lotofácil',quina:'Quina',lotomania:'Lotomania',
-    duplasena:'Dupla Sena',diasorte:'Dia de Sorte',supersete:'Super Sete',timemania:'Timemania',
-    maismilionaria:'+Milionária',powerball:'Powerball',megamillions:'Mega Millions'}[l]||l||'—';
-}
-function _exemploFaixasHtmlEstatico(faixa1, faixa2, precoCota, reservaAuto, pct){
-  faixa1=Number(faixa1)||15; faixa2=Number(faixa2)||2428.80; precoCota=Number(precoCota)||0;
-  var v1=Math.max(1,Math.round(faixa1*0.6));
-  var v2=Math.round(faixa1+Math.max(1,precoCota*0.6));
-  var v3=Math.round(Math.min(faixa2, Math.max(faixa1+precoCota+Math.max(10,precoCota), faixa1+precoCota*3)));
-  var v4=Math.round(faixa2*2+1000);
-  var valores=[v1,v2,v3,v4];
-  var cenarios=valores.map(function(v){
-    var fx=_calcFaixasPremioPorCota(v,faixa1,faixa2,precoCota);
-    var tituloKey = (!(fx.reserva>0)&&!(fx.pix>0)) ? 'c1' : (!(fx.pix>0) ? 'c2' : (v>faixa2 ? 'c4' : 'c3'));
-    return { titulo:t('organizador.faixas_exemplo_'+tituloKey+'_titulo'), notif:_montarCorpoNotifPremio(fx.credito,fx.reserva,fx.pix,reservaAuto) };
-  });
-  return '<div style="font-size:10.5px;color:#555;margin-bottom:6px">'+t('organizador.reserva_modo_linha',{modo:t(reservaAuto?'organizador.reserva_modo_auto':'organizador.reserva_modo_manual')})+'</div>'+
-    '<div style="font-size:10.5px;color:#555;margin-bottom:6px">'+t('organizador.faixas_exemplo_titulo_dinamico',{pct:_fmtPctPWA(pct),faixa1:faixa1.toLocaleString('pt-BR',{minimumFractionDigits:2}),faixa2:faixa2.toLocaleString('pt-BR',{minimumFractionDigits:2}),cota:precoCota.toLocaleString('pt-BR',{minimumFractionDigits:2})})+'</div>'+
-    cenarios.map(function(c){
-      return '<div style="font-size:11px;font-weight:700;margin-bottom:3px">'+c.titulo+'</div>'+
-        '<div class="box" style="white-space:pre-line;font-size:11px;margin-bottom:8px">'+esc(c.notif)+'</div>';
-    }).join('');
-}
-function _faixa1PorCotaEstimada(pct, precoCota){
-  var p=Number(precoCota||0), v=Number(pct==null?25:pct)/100*p;
-  return v>0 ? v : (p>0 ? 0.01 : 15);
-}
-function _acharParticipanteQueEhAdmin(lista,cpfAdmin,nomeAdmin,getCpf,getNome){
-  var cpfN=(cpfAdmin||'').replace(/\D/g,'');
-  if(cpfN){
-    var porCpf=(lista||[]).filter(function(p){ return (getCpf(p)||'').replace(/\D/g,'')===cpfN; })[0];
-    if(porCpf) return porCpf;
-  }
-  var nomeN=(nomeAdmin||'').trim().toLowerCase();
-  if(!nomeN) return null;
-  return (lista||[]).filter(function(p){ return (getNome(p)||'').trim().toLowerCase()===nomeN; })[0]||null;
-}
-function _htmlLinhasAssinaturas(itens){
-  var linhas=[];
-  for(var i=0;i<itens.length;i+=2){
-    var par=itens.slice(i,i+2);
-    linhas.push('<div class="assinaturas-linha">'+
-      par.map(function(it){
-        return '<div class="assinatura">'+
-          (it.png
-            ? '<img src="'+esc(it.png)+'" style="max-height:34px;max-width:60%;display:block;margin:32px auto 4px"/>'+
-              '<div class="linha" style="border-top:none;margin-top:0;padding-top:0">'+esc(it.nome)+' <span style="color:#888;font-size:9px">(assinado digitalmente'+(it.data?' em '+it.data:'')+')</span></div>'
-            : '<div class="linha">'+esc(it.nome)+'</div>')+
-        '</div>';
-      }).join('')+
-    '</div>');
-  }
-  return linhas.join('');
-}
-async function _buildHtmlJogosPremiados(bolaoId){
-  var info=_ultimoInfoBolao||{};
-  var lista={participantes:[]};
-  try{
-    var r=await sb.rpc('rpc_participante_lista_bolao',{p_bolao_id:bolaoId});
-    if(!r.error && r.data) lista=r.data;
-  }catch(e){ console.warn('[_buildHtmlJogosPremiados lista]',e.message); }
-  var fonte={
-    bolao:{ nome:info.bolao_nome||'', modalidade:info.modalidade||lista.modalidade||null, ativado_em:info.ativado_em||null, arrecadacao_total:info.arrecadacao_total||0,
-      tipo_organizacao:info.tipo_organizacao||null, admin_nome:info.admin_nome||null, admin_telefone:info.admin_telefone||null, admin_pix:info.admin_pix||null, admin_pix_tipo:info.admin_pix_tipo||null,
-      admin_cotas:info.admin_cotas==null?null:info.admin_cotas, admin_percentual_premio:info.admin_percentual_premio==null?null:info.admin_percentual_premio,
-      valor_fixo_organizacao:info.valor_fixo_organizacao||0, semana_inicio:info.semana_inicio||lista.semana_inicio||null, semana_fim:info.semana_fim||lista.semana_fim||null },
-    participantes:lista.participantes||[]
-  };
-  var rel=await _rbGerarRelatorioBolao(bolaoId, true, true, fonte);
-  if(!rel) throw new Error(t('organizador.erro_gerar_relatorio',{msg:'—'}));
-  return rel;
-}
-async function _buildHtmlComprovantes(bolaoId){
-  var {data,error}=await sb.rpc('rpc_participante_comprovantes_bolao',{p_bolao_id:bolaoId});
-  var lista=(!error&&data)?data:[];
-  if(!lista.length){ var _fb=await _dossComprovantesViaTabela(sb,bolaoId); if(_fb.length) lista=_fb; }
-  var gradeHtml=lista.length ? await _dossComprovantesGrade(lista.map(function(c){
-    return {url:c.foto_url, nome:(c.nome||'—'), quando:new Date(c.created_at).toLocaleString('pt-BR',{day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit'})};
-  }), esc) : '';
-  var corpo='<h1>'+t('termos.comprovantes_de_deposito_titulo')+'</h1>'+
-    '<div class="sub">'+t('termos.n_comprovante_anexado_bolao',{n:lista.length,s:lista.length!==1?'s':''})+'</div>'+
-    (await _dossSaldoTransferidoHtml(sb,bolaoId,esc))+
-    (lista.length ? gradeHtml : '<p style="color:#999">'+t('termos.nenhum_comprovante_deposito_anexado')+'</p>');
-  return {titulo:t('termos.comprovantes_de_deposito_titulo'), corpo:corpo};
-}
-async function _dossSecaoSegura(dadosFn, escFn, perguntar, progresso) {
-  try { var d = await dadosFn(); return (await _dossBilhetesSecao(d.bilhetes, d.jogos, escFn, perguntar, progresso)).corpo; }
-  catch (e) { console.warn('[dossiê] bilhetes', e && e.message); return '<h1 style="font-size:18px;margin:0 0 4px">' + escFn(t('dossie.h1')) + '</h1><p style="color:#a00">' + escFn(t('dossie.erro')) + '</p>'; }
-}
-async function _dossDadosAoVivo(sbCli, bolaoId) {
-  var sess = await sbCli.auth.getSession(), token = sess && sess.data && sess.data.session && sess.data.session.access_token;
-  if (!token) throw new Error('Sessão expirada — entre de novo.');
-  var r = await _dossTimeout(fetch(_fnAoVivoUrl(), { method: 'POST', headers: { 'Authorization': 'Bearer ' + token, 'Content-Type': 'application/json' }, body: JSON.stringify({ bolao_id: bolaoId }) }), 30000, 'servidor demorou demais');
-  if (!r.ok) throw new Error('Servidor respondeu ' + r.status);
-  var d = await r.json(); return { jogos: d.jogos || [], bilhetes: d.bilhetes || [] };
-}
-function _dossieCssJogos(){
-  return '.sec-jogos h1{margin:0 0 2px;font-size:18px}'+
-    '.sec-jogos h2{font-size:13px;margin:16px 0 4px}'+
-    '.sec-jogos .sub{color:#666;font-size:11px;margin-bottom:14px}'+
-    '.sec-jogos table{width:100%;border-collapse:collapse;font-size:11px;margin:6px 0 14px}'+
-    '.sec-jogos th{background:#f0f0f0;text-align:left;padding:5px 7px;border-bottom:1px solid #999}'+
-    '.sec-jogos td{padding:5px 7px;border-bottom:1px solid #ddd}'+
-    '.sec-jogos tfoot td{font-weight:700;border-top:2px solid #999}'+
-    '.sec-jogos .fin{background:#f7f7f5;border:1px solid #e0e0dc;border-radius:6px;padding:8px 12px}'+
-    '.sec-jogos .fin .row{display:flex;justify-content:space-between;padding:3px 0}'+
-    '.sec-jogos .admin-box{background:#f4f6f8;border-radius:6px;padding:6px 12px;margin-bottom:10px;font-size:11px}'+
-    '.sec-jogos .grupo-loteria{font-weight:700;font-size:10px;color:#666;margin:10px 0 4px}'+
-    '.sec-jogos .linha-jogo{display:flex;flex-wrap:wrap;align-items:center;gap:2px;padding:6px 8px;border:1px solid #ddd;border-radius:6px;margin-bottom:5px}';
-}
-function _docEsc(s){ return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
-function _docAppVersao(){ try{ if(typeof APP_BUILD!=='undefined') return APP_BUILD; var el=document.querySelector('.app-versao-num'); return el?String(el.textContent||'').trim():''; }catch(e){ return ''; } }
-function _docDataHora(v){ if(!v) return '—'; var d=(v instanceof Date)?v:new Date(v); if(isNaN(d.getTime())) return '—'; return d.toLocaleDateString('pt-BR')+' '+d.toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'}); }
-function _iconizaDOM(raiz){
-  if(!raiz) return;
-  if(raiz.nodeType===3){ _iconizaNoTexto(raiz); return; }
-  if(raiz.nodeType!==1&&raiz.nodeType!==9&&raiz.nodeType!==11) return;
-  var doc=raiz.ownerDocument||raiz;
-  var alvo=raiz.nodeType===9?raiz.body:raiz;
-  if(!alvo) return;
-  if(!_LA_EMOJI_TESTE.test(alvo.textContent||'')) return;
-  var w=doc.createTreeWalker(alvo,4,null), lista=[], n;
-  while((n=w.nextNode())){ if(_LA_EMOJI_TESTE.test(n.nodeValue)) lista.push(n); }
-  for(var i=0;i<lista.length;i++) _iconizaNoTexto(lista[i]);
-}
-function _calcFaixasPremioPorCota(valorPorCota, faixa1Teto, faixa2Teto, precoCota){
-  var f1=Math.min(valorPorCota, faixa1Teto);
-  var f2Fatia=Math.max(Math.min(valorPorCota, faixa2Teto)-faixa1Teto, 0);
-  var f2Reserva=Math.min(f2Fatia, precoCota||0);
-  var f2Pix=f2Fatia-f2Reserva;
-  var f3Pix=Math.max(valorPorCota-faixa2Teto, 0);
-  return {credito:f1, reserva:f2Reserva, pix:f2Pix+f3Pix};
-}
-function _montarCorpoNotifPremio(valorCredito, valorReserva, valorPix, reservaAuto){
-  var fmt=function(v){ return (v||0).toLocaleString('pt-BR',{minimumFractionDigits:2}); };
-  if(!(valorReserva>0) && !(valorPix>0)){
-    return t('boloes.notif_premio_corpo_simples',{valor:fmt(valorCredito)});
-  }
-  var linhas=[t('boloes.notif_premio_intro_dividido',{valor:fmt((valorCredito||0)+(valorReserva||0)+(valorPix||0))})];
-  // Faixa 1 acumulada: com o teto já atingido, nada vai ao saldo — não mostra a linha de crédito zerada.
-  if(valorCredito>0) linhas.push(t('boloes.notif_premio_linha_credito',{valor:fmt(valorCredito)}));
-  if(valorReserva>0) linhas.push(t(reservaAuto?'boloes.notif_premio_linha_reserva_auto':'boloes.notif_premio_linha_reserva',{valor:fmt(valorReserva)}));
-  if(valorPix>0) linhas.push(t('boloes.notif_premio_linha_pix',{valor:fmt(valorPix)}));
-  return linhas.join('\n');
-}
 async function _rbGerarRelatorioBolao(bolaoId, retornarHtml, soPremiados, fonte){
   if(!retornarHtml) toast(t('geral.carregando_pontos'));
   try{
@@ -852,93 +650,404 @@ async function _rbGerarRelatorioBolao(bolaoId, retornarHtml, soPremiados, fonte)
     _abrirDocumento(html);
   }catch(e){ toast(t('organizador.erro_gerar_relatorio',{msg:e.message})); }
 }
-async function _dossComprovantesViaTabela(sbCli, bolaoId) {
-  try {
-    var a = await sbCli.from('bolao_comprovantes_pix').select('foto_url,created_at,bolao_participante_id').eq('bolao_id', bolaoId).order('created_at', { ascending: true });
-    var b = await sbCli.from('bolao_participantes').select('id,nome').eq('bolao_id', bolaoId), n = {};
-    ((b && b.data) || []).forEach(function (p) { n[p.id] = p.nome; });
-    return ((a && a.data) || []).map(function (c) { return { foto_url: c.foto_url, created_at: c.created_at, nome: n[c.bolao_participante_id] || '—', bolao_participante_id: c.bolao_participante_id }; });
-  } catch (e) { return []; }
+async function _rbGerarTermoConstituicao(bolaoId, retornarHtml){
+  toast(t('geral.carregando_pontos'));
+  try{
+    var [bolaoResp, participantesResp, concursosResp] = await Promise.all([
+      sb.from('boloes').select('nome,admin_nome,admin_cpf,admin_cpf_tipo,tipo_organizacao,admin_cotas,semana_inicio,semana_fim,faixa1_teto,faixa1_percentual,faixa2_teto,preco_cota,reserva_transferencia_auto,faixas_ativas,ativado_em,data_hora_encerramento').eq('id',bolaoId).maybeSingle(),
+      sb.from('bolao_participantes').select('nome,cpf,cotas,valor_cota,termos_assinatura_png,termos_aceitos_em').eq('bolao_id',bolaoId).eq('status','ativo').is('deleted_at',null).order('created_at',{ascending:true}),
+      sb.from('bolao_concursos').select('loteria,concurso_ref,data').eq('bolao_id',bolaoId)
+    ]);
+    if(bolaoResp.error||!bolaoResp.data) throw new Error(bolaoResp.error?bolaoResp.error.message:'—');
+    var info=bolaoResp.data;
+    var participantes=participantesResp.data||[];
+    var concursos=concursosResp.data||[];
+    var totalCotas=participantes.reduce(function(a,p){ return a+(p.cotas||1); },0)
+      + (info.tipo_organizacao==='cotas' ? (info.admin_cotas==null?1:info.admin_cotas) : 0);
+    var pct=function(cotas){ return totalCotas>0?((cotas/totalCotas)*100).toFixed(2):'0,00'; };
+    var v=function(x){ return x?esc(x):'<span style="color:#999">—</span>'; };
+    var linhasParticipantes = participantes.map(function(p){
+      var celAssinatura = p.termos_assinatura_png
+        ? '<td style="text-align:center;padding:2px 7px"><img src="'+esc(p.termos_assinatura_png)+'" style="max-height:30px;max-width:120px"/><div style="font-size:8px;color:#888">'+t('termos.assinado_em',{data:fmtData(p.termos_aceitos_em)})+'</div></td>'
+        : '<td style="border-bottom:1px solid #333;height:36px"></td>';
+      return '<tr><td>'+esc(p.nome)+'</td><td>'+v(p.cpf)+'</td><td style="text-align:center">'+(p.cotas||1)+'</td>'+
+        '<td style="text-align:center">'+pct(p.cotas||1)+'%</td><td style="text-align:right">'+_bMoney(p.valor_cota)+'</td>'+
+        celAssinatura+'</tr>';
+    }).join('');
+    var concursosVinc = concursos.map(function(c){
+      return esc(loterianome(c.loteria))+' — Concurso '+esc(c.concurso_ref)+(c.data?' ('+esc(c.data)+')':'');
+    });
+    var dataEmissao = new Date().toLocaleDateString('pt-BR');
+    var headStyle='<html><head><meta charset="utf-8"><title>'+t('termos.titulo_doc_termo_constituicao',{nome:esc(info.nome||t('boloes.bolao_fallback'))})+'</title>'+
+      '<style>@page{size:A4;margin:14mm}'+
+      'body{font-family:Georgia,\'Times New Roman\',serif;color:#111;padding:0;line-height:1.55;font-size:12.5px}'+
+      'h1{font-size:16px;text-align:center;letter-spacing:.03em;margin:0 0 4px}'+
+      '.sub{text-align:center;color:#666;font-size:10px;margin-bottom:18px}'+
+      'h2{font-size:12.5px;margin:16px 0 6px;border-bottom:1px solid #ccc;padding-bottom:2px}'+
+      'table{width:100%;border-collapse:collapse;font-size:11px;margin-top:4px}'+
+      'th{background:#f0f0f0;text-align:left;padding:5px 7px;border-bottom:1px solid #999}'+
+      'td{padding:5px 7px;border-bottom:1px solid #ddd}'+
+      '.box{background:#f7f7f5;border:1px solid #e0e0dc;border-radius:5px;padding:8px 12px;margin-bottom:6px}'+
+      '.assinaturas-linha{display:flex;justify-content:center;margin-top:34px}'+
+      '.assinatura{flex:0 0 45%;text-align:center}'+
+      '.assinatura+.assinatura{margin-left:10mm}'+
+      '.assinatura .linha{border-top:1px solid #333;margin-top:32px;padding-top:4px;font-size:10.5px}'+
+      '@media print{#print-bar{display:none!important}#print-spacer{display:none!important}}</style></head><body>';
+    var printBar='<div id="print-bar" style="position:fixed;top:0;left:0;right:0;background:#1a1f2e;color:#fff;padding:10px 16px;display:flex;align-items:center;gap:12px;z-index:9999;box-shadow:0 2px 8px rgba(0,0,0,.3)">'+
+        '<button onclick="window.print()" style="border:none;border-radius:11px;padding:9px 20px;background:#16a34a;color:#fff;font-size:14px;font-weight:700;cursor:pointer">'+_ic('impressora',16)+' '+t('geral.imprimir')+'</button>'+
+        '<span style="font-size:12px;color:#ccc">'+t('termos.documento_governanca_aviso')+'</span>'+
+        '<button onclick="window.close()" style="margin-left:auto;border:1px solid #444;border-radius:11px;padding:9px 16px;background:transparent;color:#fff;font-size:13px;font-weight:600;cursor:pointer">'+t('geral.fechar')+'</button>'+
+      '</div><div id="print-spacer" style="height:52px"></div>';
+    var corpo='<h1>'+t('termos.termo_constituicao_titulo_maiusc')+'</h1>'+
+      '<div class="sub">'+t('termos.sub_nome_emitido_em',{nome:esc(info.nome||t('boloes.bolao_fallback')),data:dataEmissao})+
+        (info.semana_inicio&&info.semana_fim?t('termos.dot_periodo_bolao',{inicio:esc(info.semana_inicio),fim:esc(info.semana_fim)}):'')+
+      '</div>'+
+      '<p>'+t('termos.p_constituicao_intro')+'</p>'+
+      '<h2>'+t('termos.h2_administrador_do_bolao')+'</h2>'+
+      '<div class="box">'+t('termos.box_admin_nome_doc',{nome:v(info.admin_nome),tipoDoc:(info.admin_cpf_tipo||'cpf')==='cnpj'?'CNPJ':'CPF',doc:v(info.admin_cpf)})+'</div>'+
+      '<h2>'+t('boloes.participantes')+'</h2>'+
+      '<table><thead><tr><th>'+t('geral.nome')+'</th><th>'+t('termos.th_cpf')+'</th><th style="text-align:center">'+t('termos.th_cotas')+'</th><th style="text-align:center">'+t('termos.th_percentual')+'</th><th style="text-align:right">'+t('termos.th_valor_pago')+'</th><th>'+t('termos.th_assinatura')+'</th></tr></thead>'+
+      '<tbody>'+linhasParticipantes+'</tbody></table>'+
+      '<div style="font-size:9.5px;color:#555;margin:3px 0 8px">'+t('termos.nota_valor_pago')+'</div>'+
+      _docRegistroDatasHtml({aceites:participantes.map(function(p){ return p.termos_aceitos_em; }), totalParticipantes:participantes.length, prazo:info.data_hora_encerramento, ativadoEm:info.ativado_em})+
+      '<h2>'+t('termos.h2_objeto')+'</h2>'+
+      '<p>'+t('termos.p_objeto_a')+
+      (concursosVinc.length?t('termos.nos_seguintes_concursos',{lista:esc(concursosVinc.join('; '))}):'.')+'</p>'+
+      '<h2>'+t('termos.h2_responsabilidade_administrador')+'</h2>'+
+      '<p>'+t('termos.p_responsabilidade_administrador')+'</p>'+
+      '<h2>'+t('termos.h2_divisao_dos_premios')+'</h2>'+
+      '<p>'+t(info.faixas_ativas===false?'termos.p_divisao_dos_premios_sem_faixas':'termos.p_divisao_dos_premios')+'</p>'+
+      (info.faixas_ativas===false?'':_exemploFaixasHtmlEstatico(_faixa1PorCotaEstimada(info.faixa1_percentual,info.preco_cota),info.faixa2_teto,info.preco_cota,info.reserva_transferencia_auto,info.faixa1_percentual))+
+      '<h2>'+t('termos.h2_declaracao_consentimento')+'</h2>'+
+      '<p>'+t('termos.p_declaracao_consentimento')+'</p>'+
+      '<h2>'+t('termos.h2_data_e_assinaturas')+'</h2>'+
+      '<p>'+esc(info.nome||t('boloes.bolao_fallback'))+', '+dataEmissao+'.</p>'+
+      (function(){
+        var _pAdmin=_acharParticipanteQueEhAdmin(participantes, info.admin_cpf, info.admin_nome, function(p){ return p.cpf; }, function(p){ return p.nome; });
+        return _htmlLinhasAssinaturas([{
+          nome:(info.admin_nome||t('boloes.administrador'))+t('termos.administrador_parentese'),
+          png:_pAdmin?(_pAdmin.termos_assinatura_png||null):null,
+          data:_pAdmin&&_pAdmin.termos_aceitos_em?fmtData(_pAdmin.termos_aceitos_em):null
+        }].concat(participantes.map(function(p){
+          return {nome:p.nome, png:p.termos_assinatura_png||null, data:p.termos_aceitos_em?fmtData(p.termos_aceitos_em):null};
+        })));
+      })();
+    corpo+=_docRodapeVersaoHtml();
+    if(retornarHtml) return {titulo:t('termos.titulo_doc_termo_constituicao',{nome:info.nome||t('boloes.bolao_fallback')}), corpo:corpo};
+    var html=headStyle+printBar+corpo+'</body></html>';
+    _abrirDocumento(html);
+  }catch(e){ toast(t('geral.nao_carregou_termo_constituicao_x',{msg:e.message})); }
 }
-async function _dossComprovantesGrade(lista, escFn) {
-  // lista: [{url, nome, quando}]
-  var itens = [];
-  for (var i = 0; i < lista.length; i++) {
-    var c = lista[i], pdf = _dossEhPdf(c.url), m = await _dossMidiaHtml(c.url, escFn);
-    itens.push('<div style="' + (pdf ? 'grid-column:1/-1;' : '') + 'border:1px solid #ddd;border-radius:4px;padding:4px;break-inside:avoid;page-break-inside:avoid">' + m + '<div style="font-size:9px;color:#444;text-align:center;margin-top:3px;line-height:1.3">' + escFn(c.nome || '—') + '<br>' + escFn(c.quando || '') + '</div></div>');
+async function _rbGerarTermosCondicoes(bolaoId){
+  toast(t('geral.carregando_pontos'));
+  var { data:info, error } = await sb.from('boloes')
+    .select('nome,admin_nome,admin_cpf,admin_cpf_tipo,data_hora_encerramento,tipo_organizacao,admin_percentual_premio,admin_cotas,valor_fixo_organizacao,faixa1_teto,faixa1_percentual,faixa2_teto,faixas_ativas')
+    .eq('id',bolaoId).maybeSingle();
+  if(error || !info){ toast(t('organizador.erro_gerar_relatorio',{msg:error?error.message:'—'})); return; }
+  info.bolao_nome = info.nome;
+  var v=function(x){ return x?esc(x):'<span style="color:#999">'+t('termos.a_preencher')+'</span>'; };
+  var html='<html><head><meta charset="utf-8"><title>'+t('termos.titulo_doc',{nome:esc(info.bolao_nome||t('boloes.bolao_fallback'))})+'</title>'+
+    '<style>@page{size:A4;margin:14mm}'+
+    'body{font-family:Arial,Helvetica,sans-serif;color:#111;line-height:1.55;font-size:12px}'+
+    'h1{font-size:17px;margin:0 0 4px}h2{font-size:12.5px;margin:16px 0 4px;color:#1a1a1a}'+
+    '.sub{color:#666;font-size:10px;margin-bottom:16px}'+
+    'ul{margin:4px 0;padding-left:20px}li{margin-bottom:2px}'+
+    'p{margin:4px 0 10px}'+
+    '@media print{#print-bar{display:none!important}#print-spacer{display:none!important}}</style></head><body>'+
+    '<div id="print-bar" style="position:fixed;top:0;left:0;right:0;background:#1a1f2e;color:#fff;padding:10px 16px;display:flex;align-items:center;gap:12px;z-index:9999;box-shadow:0 2px 8px rgba(0,0,0,.3)">'+
+      '<button onclick="window.print()" style="border:none;border-radius:11px;padding:9px 20px;background:#16a34a;color:#fff;font-size:14px;font-weight:700;cursor:pointer">'+_ic('impressora',16)+' '+t('geral.imprimir')+'</button>'+
+      '<span style="font-size:12px;color:#ccc">'+t('termos.modelo_padrao_aviso')+'</span>'+
+      '<button onclick="window.close()" style="margin-left:auto;border:1px solid #444;border-radius:11px;padding:9px 16px;background:transparent;color:#fff;font-size:13px;font-weight:600;cursor:pointer">'+t('geral.fechar')+'</button>'+
+    '</div><div id="print-spacer" style="height:52px"></div>'+
+    '<h1>'+t('termos.h1')+'</h1>'+
+    '<div class="sub">'+t('termos.sub',{nome:esc(info.bolao_nome||t('boloes.bolao_fallback')),admNome:v(info.admin_nome),tipoDoc:(info.admin_cpf_tipo||'cpf')==='cnpj'?'CNPJ':'CPF',admCpf:v(info.admin_cpf)})+'</div>'+
+    '<p>'+t('termos.intro')+'</p>'+
+    '<h2>'+t('termos.h2_1')+'</h2>'+
+    '<p>'+t('termos.p_1',{tipoPessoa:(info.admin_cpf_tipo||'cpf')==='cnpj'?t('termos.pessoa_juridica'):t('termos.pessoa_fisica'),admNome:v(info.admin_nome),tipoDoc:(info.admin_cpf_tipo||'cpf')==='cnpj'?'CNPJ':'CPF',admCpf:v(info.admin_cpf)})+'</p>'+
+    '<h2>'+t('termos.h2_2')+'</h2>'+
+    '<p>'+t('termos.p_2')+'</p>'+
+    t('termos.p_2_lista')+
+    '<h2>'+t('termos.h2_3')+'</h2>'+
+    '<p>'+t('termos.p_3')+'</p>'+
+    '<h2>'+t('termos.h2_4')+'</h2>'+
+    '<p>'+t('termos.p_4_a')+
+    (info.data_hora_encerramento ? t('termos.p_4_encerramento',{data:new Date(info.data_hora_encerramento).toLocaleDateString('pt-BR'),hora:new Date(info.data_hora_encerramento).toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'})}) : '')+
+    t('termos.p_4_b')+'</p>'+
+    '<h2>'+t('termos.h2_5')+'</h2>'+
+    '<p>'+t('termos.p_5')+'</p>'+
+    '<h2>'+t('termos.h2_6')+'</h2>'+
+    '<p>'+t('termos.p_6')+'</p>'+
+    '<h2>'+t('termos.h2_7')+'</h2>'+
+    _clausulaTaxaAdministrativa(info)+
+    '<h2>'+t('termos.h2_8')+'</h2>'+
+    '<p>'+t(info.faixas_ativas===false?'termos.p_8_sem_faixas':'termos.p_8',{pct:_fmtPctPWA(info.faixa1_percentual),faixa2:(info.faixa2_teto==null?2428.80:info.faixa2_teto).toFixed(2).replace('.',',')})+'</p>'+
+    '<h2>'+t('termos.h2_9')+'</h2>'+
+    '<p>'+t('termos.p_9')+'</p>'+
+    '<h2>'+t('termos.h2_10')+'</h2>'+
+    '<p>'+t('termos.p_10')+'</p>'+
+    '<h2>'+t('termos.h2_11')+'</h2>'+
+    '<p>'+t('termos.p_11')+'</p>'+
+    '<h2>'+t('termos.h2_12')+'</h2>'+
+    '<p>'+t('termos.p_12')+'</p>'+
+    '<h2>'+t('termos.h2_13')+'</h2>'+
+    '<p>'+t('termos.p_13')+'</p>'+
+    '<h2>'+t('termos.h2_14')+'</h2>'+
+    '<p>'+t('termos.p_14')+'</p>'+
+    '<h2>'+t('termos.h2_15')+'</h2>'+
+    '<p>'+t('termos.p_15')+'</p>'+
+    '<h2>'+t('termos.h2_16')+'</h2>'+
+    '<p>'+t('termos.p_16')+'</p>'+
+    '<h2>'+t('termos.h2_17')+'</h2>'+
+    '<p>'+t('termos.p_17')+'</p>'+
+    '<h2>'+t('termos.h2_18')+'</h2>'+
+    '<p>'+t('termos.p_18')+'</p>'+
+    '<h2>'+t('termos.h2_19')+'</h2>'+
+    '<p>'+t('termos.p_19')+'</p>'+
+    '<h2>'+t('termos.h2_20')+'</h2>'+
+    '<p>'+t('termos.p_20')+'</p>'+
+    '<h2>'+t('termos.h2_21')+'</h2>'+
+    '<p>'+t('termos.p_21')+'</p>'+
+    '<h2>'+t('termos.h2_22')+'</h2>'+
+    '<p>'+t('termos.p_22')+'</p>'+
+    '<h2>'+t('termos.h2_23')+'</h2>'+
+    '<p>'+t('termos.p_23')+'</p>'+
+    '<h2>'+t('termos.h2_24')+'</h2>'+
+    '<p>'+t('termos.p_24')+'</p>'+
+    '<h2>'+t('termos.h2_25')+'</h2>'+
+    '<p>'+t('termos.p_25')+'</p>'+
+    '<h2>'+t('termos.h2_26')+'</h2>'+
+    '<p>'+t('termos.p_26')+'</p>'+
+    '<h2>'+t('termos.h2_27')+'</h2>'+
+    '<p>'+t('termos.p_27')+'</p>'+
+    '<h2>'+t('termos.h2_28')+'</h2>'+
+    '<p>'+t('termos.p_28')+'</p>'+_docRodapeVersaoHtml()+
+  '</body></html>';
+  _abrirDocumento(html);
+}
+async function _rbGerarDossiePremio(bolaoId, mascarado){
+  toast(t('boloes.gerando_dossie'));
+  var termo, relatorio, comprovantes;
+  try{
+    termo=await _rbGerarTermoConstituicao(bolaoId, true);
+    // soPremiados=true: mesma diferença do Dossiê do Desktop — a ficha
+    // financeira/tabelas por loteria saem completas, só a listagem de
+    // jogos no fim mostra apenas os premiados (padrão confirmado
+    // comparando "dossie do premio.pdf" com o relatório standalone).
+    relatorio=await _rbGerarRelatorioBolao(bolaoId, true, true);
+    comprovantes=await _rbGerarComprovantesBolao(bolaoId, true);
+  }catch(e){ toast(t('boloes.erro_gerar_dossie_x',{msg:e.message})); return; }
+  var bolaoResp = await sb.from('boloes').select('nome').eq('id',bolaoId).maybeSingle();
+  var nomeBolao=(bolaoResp.data&&bolaoResp.data.nome)||t('boloes.bolao_fallback');
+  var bilhetesCorpo=mascarado ? _docAnexosOmitidosHtml((relatorio.resumo&&relatorio.resumo.nBilhetes)||0,'bilhete(s)') : await _dossSecaoSegura(function(){ return _dossDadosAoVivo(sb, bolaoId); }, esc, function(m){ return laConfirm(m, t('geral.confirmar')); });
+  var secoes=[
+    '<div class="dossie-sec sec-capa">'+_docCapaConferenciaHtml(Object.assign({}, relatorio.resumo||{}, {nComprovantes:comprovantes.n}))+'</div>',
+    '<div class="dossie-sec sec-termo">'+(termo?termo.corpo:'<h1>'+t('termos.termo_constituicao_h1')+'</h1><p style="color:#999">'+t('geral.indisponivel_ponto')+'</p>')+'</div>',
+    '<div class="dossie-sec sec-jogos">'+relatorio.corpo+'</div>',
+    '<div class="dossie-sec sec-premios">'+_docTabelaPremiosHtml(relatorio.premiados)+'</div>',
+    '<div class="dossie-sec sec-comprovantes">'+(mascarado?_docAnexosOmitidosHtml(comprovantes.n||0,'comprovante(s) de depósito'):comprovantes.corpo)+'</div>',
+    '<div class="dossie-sec sec-bilhetes">'+bilhetesCorpo+'</div>'
+  ];
+  var html='<html><head><meta charset="utf-8"><title>'+t('boloes.titulo_dossie_premio_x',{nome:esc(nomeBolao)})+'</title>'+
+    '<style>@page{size:A4;margin:12mm}'+
+    '*{-webkit-print-color-adjust:exact!important;print-color-adjust:exact!important;color-adjust:exact!important}'+
+    'body{padding:0;margin:0;font-family:Arial,sans-serif;color:#111}'+
+    '.dossie-sec{padding:10px 14px;page-break-before:always}.dossie-sec:first-child{page-break-before:auto}'+
+    '.sec-termo{font-family:Georgia,\'Times New Roman\',serif;line-height:1.55;font-size:12.5px}'+
+    '.sec-termo h1{font-size:16px;text-align:center;letter-spacing:.03em;margin:0 0 4px}'+
+    '.sec-termo .sub{text-align:center;color:#666;font-size:10px;margin-bottom:18px}'+
+    '.sec-termo h2{font-size:12.5px;margin:16px 0 6px;border-bottom:1px solid #ccc;padding-bottom:2px}'+
+    '.sec-termo table{width:100%;border-collapse:collapse;font-size:11px;margin-top:4px}'+
+    '.sec-termo th{background:#f0f0f0;text-align:left;padding:5px 7px;border-bottom:1px solid #999}'+
+    '.sec-termo td{padding:5px 7px;border-bottom:1px solid #ddd}'+
+    '.sec-termo .box{background:#f7f7f5;border:1px solid #e0e0dc;border-radius:5px;padding:8px 12px;margin-bottom:6px}'+
+    '.sec-termo .assinaturas-linha{display:flex;justify-content:center;margin-top:34px}'+
+    '.sec-termo .assinatura{flex:0 0 45%;text-align:center}'+
+    '.sec-termo .assinatura+.assinatura{margin-left:10mm}'+
+    '.sec-termo .assinatura .linha{border-top:1px solid #333;margin-top:32px;padding-top:4px;font-size:10.5px}'+
+    _dossieCssJogos()+
+    '.sec-comprovantes h1{margin:0 0 2px;font-size:18px}'+
+    '.sec-comprovantes .sub{color:#555;font-size:11px;margin-bottom:10px}'+
+    '.sec-comprovantes .grid{display:grid;grid-template-columns:repeat(4,1fr);gap:5mm}'+
+    '.sec-comprovantes .item{border:1px solid #ddd;border-radius:4px;padding:3px;break-inside:avoid;page-break-inside:avoid}'+
+    '.sec-comprovantes .item img{width:100%;height:58mm;object-fit:contain;display:block}'+
+    '.sec-comprovantes .item-pdf{height:58mm;display:flex;align-items:center;justify-content:center;text-align:center;font-size:9px;color:#555;padding:4px}'+
+    '.sec-comprovantes .cap{font-size:8px;color:#555;text-align:center;margin-top:2px;line-height:1.3}'+
+    '@media print{#print-bar{display:none!important}#print-spacer{display:none!important}}</style></head><body>'+
+    '<div id="print-bar" style="position:fixed;top:0;left:0;right:0;background:#1a1f2e;color:#fff;padding:10px 16px;display:flex;align-items:center;gap:12px;z-index:9999;box-shadow:0 2px 8px rgba(0,0,0,.3)">'+
+      '<button onclick="window.print()" style="border:none;border-radius:11px;padding:9px 20px;background:#16a34a;color:#fff;font-size:14px;font-weight:700;cursor:pointer">'+_ic('impressora',16)+' '+t('geral.imprimir')+'</button>'+
+      '<span style="font-size:12px;color:#ccc">'+t('boloes.termo_relatorio_comprovantes_documento_so')+'</span>'+
+      '<button onclick="window.close()" style="margin-left:auto;border:1px solid #444;border-radius:11px;padding:9px 16px;background:transparent;color:#fff;font-size:13px;font-weight:600;cursor:pointer">'+t('geral.fechar')+'</button>'+
+    '</div><div id="print-spacer" style="height:52px"></div>'+
+    secoes.join('')+
+    '</body></html>';
+  _abrirDocumento(mascarado?_docMascararHtml(html):html);
+}
+function esc(s){ return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];}); }
+function _ic(nome, tamanho, cor){
+  tamanho = tamanho || 18;
+  var svg = LA_ICONES[nome];
+  if(!svg) return '';
+  return '<svg viewBox="0 0 24 24" width="'+tamanho+'" height="'+tamanho+'" style="stroke:'+(cor||'currentColor')+';fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;vertical-align:middle;flex-shrink:0">'+svg+'</svg>';
+}
+function _clausulaTaxaAdministrativa(info){
+  var tipo = info.tipo_organizacao;
+  if(tipo==='percentual'){
+    var pct = info.admin_percentual_premio==null?10:info.admin_percentual_premio;
+    return '<p>'+t('termos.taxa_percentual',{pct:pct})+'</p>';
   }
-  return '<div style="display:grid;grid-template-columns:repeat(2,1fr);gap:6mm">' + itens.join('') + '</div>';
+  if(tipo==='cotas'){
+    var qtd = info.admin_cotas==null?1:info.admin_cotas;
+    return '<p>'+t('termos.taxa_cotas',{qtd:qtd,s:qtd>1?'s':''})+'</p>';
+  }
+  if(tipo==='fixo'){
+    return '<p>'+t('termos.taxa_fixo',{valor:_bMoney(info.valor_fixo_organizacao)})+'</p>';
+  }
+  return '<p>'+t('termos.taxa_nenhuma')+'</p>';
 }
-async function _dossSaldoTransferidoHtml(cli, bolaoId, escFn){
+function _fmtPctPWA(v){ var n=Number(v==null?25:v); return String(Math.round(n*100)/100).replace('.',','); }
+function _docRodapeVersaoHtml(){
+  return '<div style="margin-top:14px;padding-top:6px;border-top:1px solid #ccc;font-size:9px;color:#777;line-height:1.4">'+
+    _docEsc(t('termos.doc_versao_linha',{v:LA_DOC_VERSAO,rev:LA_DOC_REVISAO,app:_docAppVersao()||'—',quando:_docDataHora(new Date())}))+'</div>';
+}
+function _abrirDocumento(html){
+  // Achado ao vivo (2026-09-24, pedido do usuário): window.open('','_blank')
+  // não é confiável no PWA instalado no celular — em modo standalone, o
+  // navegador pode bloquear/ignorar o popup sem nem mostrar aviso, e o botão
+  // "Imprimir" simplesmente parecia não fazer nada. Troca pra um overlay em
+  // tela cheia com um <iframe> isolado (mesmo documento HTML completo, CSS
+  // isolado do resto do app) — sem depender de nova aba/janela, funciona
+  // igual em navegador comum e no app instalado. Cada documento já embute
+  // seu próprio "print-bar" com botão Imprimir/Fechar; window.close() não
+  // faz nada dentro de um iframe, então religamos ele pra fechar o overlay.
+  var antigo=document.getElementById('doc-print-overlay'); if(antigo) antigo.remove();
+  var overlay=document.createElement('div');
+  overlay.id='doc-print-overlay';
+  overlay.style.cssText='position:fixed;inset:0;z-index:99999;background:#fff;';
+  var frame=document.createElement('iframe');
+  frame.style.cssText='border:0;width:100%;height:100%;display:block;';
+  overlay.appendChild(frame);
+  document.body.appendChild(overlay);
+  var doc=frame.contentWindow.document;
+  doc.open(); doc.write(html); doc.close();
+  try{ _iconizaDOM(doc.body); }catch(e){}
+  frame.contentWindow.close=function(){ overlay.remove(); };
+}
+function fmtData(iso){
+  if(!iso) return '';
+  var d=new Date(iso);
+  return d.toLocaleDateString('pt-BR')+' '+d.toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'});
+}
+function _bMoney(v){ return 'R$ '+Number(v||0).toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2}); }
+function loterianome(l){
+  return {megasena:'Mega-Sena',lotofacil:'Lotofácil',quina:'Quina',lotomania:'Lotomania',
+    duplasena:'Dupla Sena',diasorte:'Dia de Sorte',supersete:'Super Sete',timemania:'Timemania',
+    maismilionaria:'+Milionária',powerball:'Powerball',megamillions:'Mega Millions'}[l]||l||'—';
+}
+function _exemploFaixasHtmlEstatico(faixa1, faixa2, precoCota, reservaAuto, pct){
+  faixa1=Number(faixa1)||15; faixa2=Number(faixa2)||2428.80; precoCota=Number(precoCota)||0;
+  var v1=Math.max(1,Math.round(faixa1*0.6));
+  var v2=Math.round(faixa1+Math.max(1,precoCota*0.6));
+  var v3=Math.round(Math.min(faixa2, Math.max(faixa1+precoCota+Math.max(10,precoCota), faixa1+precoCota*3)));
+  var v4=Math.round(faixa2*2+1000);
+  var valores=[v1,v2,v3,v4];
+  var cenarios=valores.map(function(v){
+    var fx=_calcFaixasPremioPorCota(v,faixa1,faixa2,precoCota);
+    var tituloKey = (!(fx.reserva>0)&&!(fx.pix>0)) ? 'c1' : (!(fx.pix>0) ? 'c2' : (v>faixa2 ? 'c4' : 'c3'));
+    return { titulo:t('organizador.faixas_exemplo_'+tituloKey+'_titulo'), notif:_montarCorpoNotifPremio(fx.credito,fx.reserva,fx.pix,reservaAuto) };
+  });
+  return '<div style="font-size:10.5px;color:#555;margin-bottom:6px">'+t('organizador.reserva_modo_linha',{modo:t(reservaAuto?'organizador.reserva_modo_auto':'organizador.reserva_modo_manual')})+'</div>'+
+    '<div style="font-size:10.5px;color:#555;margin-bottom:6px">'+t('organizador.faixas_exemplo_titulo_dinamico',{pct:_fmtPctPWA(pct),faixa1:faixa1.toLocaleString('pt-BR',{minimumFractionDigits:2}),faixa2:faixa2.toLocaleString('pt-BR',{minimumFractionDigits:2}),cota:precoCota.toLocaleString('pt-BR',{minimumFractionDigits:2})})+'</div>'+
+    cenarios.map(function(c){
+      return '<div style="font-size:11px;font-weight:700;margin-bottom:3px">'+c.titulo+'</div>'+
+        '<div class="box" style="white-space:pre-line;font-size:11px;margin-bottom:8px">'+esc(c.notif)+'</div>';
+    }).join('');
+}
+function _faixa1PorCotaEstimada(pct, precoCota){
+  var p=Number(precoCota||0), v=Number(pct==null?25:pct)/100*p;
+  return v>0 ? v : (p>0 ? 0.01 : 15);
+}
+function _acharParticipanteQueEhAdmin(lista,cpfAdmin,nomeAdmin,getCpf,getNome){
+  var cpfN=(cpfAdmin||'').replace(/\D/g,'');
+  if(cpfN){
+    var porCpf=(lista||[]).filter(function(p){ return (getCpf(p)||'').replace(/\D/g,'')===cpfN; })[0];
+    if(porCpf) return porCpf;
+  }
+  var nomeN=(nomeAdmin||'').trim().toLowerCase();
+  if(!nomeN) return null;
+  return (lista||[]).filter(function(p){ return (getNome(p)||'').trim().toLowerCase()===nomeN; })[0]||null;
+}
+function _htmlLinhasAssinaturas(itens){
   var linhas=[];
-  try{ var r=await cli.rpc('rpc_bolao_saldos_transferidos',{p_bolao_id:bolaoId}); if(!r.error && r.data) linhas=r.data; }catch(e){ console.warn('[dossie saldo transferido]',e.message); }
-  if(!linhas.length) return '';
-  var f=function(x){ return 'R$ '+Number(x||0).toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2}); };
-  var th='style="background:#f0f0f0;text-align:left;padding:5px 7px;border-bottom:1px solid #999"', td='padding:5px 7px;border-bottom:1px solid #ddd';
-  return '<h2 style="font-size:13px;margin:6px 0 2px">'+t('boloes.dossie_saldo_titulo')+'</h2>'+
-    '<div style="color:#555;font-size:11px;margin-bottom:6px">'+t('boloes.dossie_saldo_sub')+'</div>'+
-    '<table style="width:100%;border-collapse:collapse;font-size:11px;margin:0 0 14px"><thead><tr>'+
-      '<th '+th+'>'+t('boloes.dossie_saldo_th_nome')+'</th><th '+th+'>'+t('boloes.dossie_saldo_th_cotas')+'</th><th '+th+'>'+t('boloes.dossie_saldo_th_integral')+'</th><th '+th+'>'+t('boloes.dossie_saldo_th_saldo')+'</th><th '+th+'>'+t('boloes.dossie_saldo_th_proc')+'</th><th '+th+'>'+t('boloes.dossie_saldo_th_pix')+'</th>'+
-    '</tr></thead><tbody>'+linhas.map(function(l){
-      return '<tr><td style="'+td+'">'+escFn(l.nome)+'</td><td style="'+td+';text-align:center">'+escFn(String(l.cotas))+'</td><td style="'+td+'">'+f(l.valor_integral)+'</td>'+
-        '<td style="'+td+'">'+f(l.saldo_recebido)+'</td><td style="'+td+'">'+_dossProcedenciaHtml(l.procedencia,escFn)+'</td><td style="'+td+'">'+f(l.pix_esperado)+'</td></tr>';
-    }).join('')+'</tbody></table>';
+  for(var i=0;i<itens.length;i+=2){
+    var par=itens.slice(i,i+2);
+    linhas.push('<div class="assinaturas-linha">'+
+      par.map(function(it){
+        return '<div class="assinatura">'+
+          (it.png
+            ? '<img src="'+esc(it.png)+'" style="max-height:34px;max-width:60%;display:block;margin:32px auto 4px"/>'+
+              '<div class="linha" style="border-top:none;margin-top:0;padding-top:0">'+esc(it.nome)+' <span style="color:#888;font-size:9px">(assinado digitalmente'+(it.data?' em '+it.data:'')+')</span></div>'
+            : '<div class="linha">'+esc(it.nome)+'</div>')+
+        '</div>';
+      }).join('')+
+    '</div>');
+  }
+  return linhas.join('');
 }
-async function _dossBilhetesSecao(bilhetes, jogos, escFn, perguntar, progresso) {
-  var premiados = (jogos || []).filter(function (j) { return j && j.premiado; }), corpo = '<h1 style="font-size:18px;margin:0 0 4px">' + escFn(t('dossie.h1')) + '</h1>';
-  if (!premiados.length) return { corpo: corpo + '<p style="color:#999">' + escFn(t('dossie.semPremio')) + '</p>' };
-  if (!(bilhetes || []).length) return { corpo: corpo + '<p style="color:#999">' + escFn(t('dossie.semBilhete')) + '</p>' };
-  var ident = [], nao = [], i, res = new Array(bilhetes.length), feitos = 0, prox = 0;
-  // Lê o texto de cada PDF em paralelo (6 por vez); o resultado fica na posição do bilhete, então a ordem final não muda.
-  async function trabalha() {
-    while (prox < bilhetes.length) {
-      var k = prox++, bk = bilhetes[k], uk = bk.fotoUrl || bk.foto_url, hk = [];
-      if (_dossEhPdf(uk)) { try { var tx = await _dossPdfTexto(uk); if (tx && tx.replace(/\s/g, '').length > 20) hk = _dossCasa(tx, premiados); else hk = null; } catch (e) { hk = null; } } else hk = null;
-      res[k] = hk; feitos++;
-      if (progresso) { try { progresso(feitos, bilhetes.length); } catch (e) {} }
-    }
-  }
-  var pool = []; for (i = 0; i < Math.min(6, bilhetes.length); i++) pool.push(trabalha());
-  await Promise.all(pool);
-  for (i = 0; i < bilhetes.length; i++) {
-    var b = bilhetes[i], url = b.fotoUrl || b.foto_url, quando = b.criadoEm || b.created_at, hits = res[i];
-    if (hits && hits.length) ident.push({ url: url, quando: quando, hits: hits }); else if (hits === null) nao.push({ url: url, quando: quando }); // PDF sem texto/foto: não dá pra conferir
-  }
-  var incluirNao = false;
-  if (nao.length) { try { incluirNao = !!(await perguntar(t('dossie.pergunta', { n: nao.length }))); } catch (e) { incluirNao = false; } }
-  var q = function (iso) { try { return new Date(iso).toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' }); } catch (e) { return ''; } };
-  corpo += '<div style="color:#555;font-size:11px;margin-bottom:10px">' + escFn(t('dossie.ident', { n: ident.length })) + (nao.length ? '. ' + escFn(t('dossie.naoIdent', { n: nao.length }) + (incluirNao ? t('dossie.incluidosTodos') : t('dossie.omitidos'))) + '.' : '') + '</div>';
-  if (!ident.length && !(nao.length && incluirNao)) corpo += '<p style="color:#999">' + escFn(t('dossie.nenhumIdent')) + '</p>';
-  for (i = 0; i < ident.length; i++) {
-    var it = ident[i], m = await _dossMidiaHtml(it.url, escFn);
-    corpo += '<div style="' + _dossQuebra(i) + 'border:1px solid #ccc;border-radius:5px;padding:5px;page-break-inside:avoid;break-inside:avoid">' + m + '<div style="font-size:10px;color:#222;margin-top:4px"><b>' + escFn(t('dossie.contem', { l: it.hits.map(_dossRotuloJogo).join(' · ') })) + '</b><br><span style="color:#666">' + escFn(t('dossie.enviado', { q: q(it.quando) })) + '</span></div></div>';
-  }
-  if (incluirNao) for (i = 0; i < nao.length; i++) {
-    var nb = nao[i], m2 = await _dossMidiaHtml(nb.url, escFn);
-    corpo += '<div style="' + _dossQuebra(ident.length + i) + 'border:1px dashed #aaa;border-radius:5px;padding:5px;page-break-inside:avoid;break-inside:avoid">' + m2 + '<div style="font-size:10px;color:#666;margin-top:4px">' + escFn(t('dossie.naoConf')) + '<br>' + escFn(t('dossie.enviado', { q: q(nb.quando) })) + '</div></div>';
-  }
-  return { corpo: corpo };
+async function _buildHtmlJogosPremiados(bolaoId){
+  var info=_ultimoInfoBolao||{};
+  var lista={participantes:[]};
+  try{
+    var r=await sb.rpc('rpc_participante_lista_bolao',{p_bolao_id:bolaoId});
+    if(!r.error && r.data) lista=r.data;
+  }catch(e){ console.warn('[_buildHtmlJogosPremiados lista]',e.message); }
+  var fonte={
+    bolao:{ nome:info.bolao_nome||'', modalidade:info.modalidade||lista.modalidade||null, ativado_em:info.ativado_em||null, arrecadacao_total:info.arrecadacao_total||0,
+      tipo_organizacao:info.tipo_organizacao||null, admin_nome:info.admin_nome||null, admin_telefone:info.admin_telefone||null, admin_pix:info.admin_pix||null, admin_pix_tipo:info.admin_pix_tipo||null,
+      admin_cotas:info.admin_cotas==null?null:info.admin_cotas, admin_percentual_premio:info.admin_percentual_premio==null?null:info.admin_percentual_premio,
+      valor_fixo_organizacao:info.valor_fixo_organizacao||0, semana_inicio:info.semana_inicio||lista.semana_inicio||null, semana_fim:info.semana_fim||lista.semana_fim||null },
+    participantes:lista.participantes||[]
+  };
+  var rel=await _rbGerarRelatorioBolao(bolaoId, true, true, fonte);
+  if(!rel) throw new Error(t('organizador.erro_gerar_relatorio',{msg:'—'}));
+  return rel;
 }
-function _dossTimeout(p, ms, msg) { return new Promise(function (res, rej) { var t0 = setTimeout(function () { rej(new Error(msg || "tempo esgotado")); }, ms); Promise.resolve(p).then(function (v) { clearTimeout(t0); res(v); }, function (e) { clearTimeout(t0); rej(e); }); }); }
-function _fnAoVivoUrl(){ return SUPABASE_CONFIG.url+'/functions/v1/publicar-resultados-automatico?forceFunctionRegion=us-west-2'; }
-function _iconizaNoTexto(no){
-  var pai=no.parentNode;
-  if(!pai||pai.nodeType!==1) return;
-  if(_LA_ICONIZA_PULA[pai.nodeName]) return;
-  if(pai.namespaceURI!=='http://www.w3.org/1999/xhtml') return;
-  if(pai.isContentEditable) return;
-  var txt=no.nodeValue;
-  if(!_LA_EMOJI_TESTE.test(txt)) return;
-  var html='', ult=0, m;
-  _LA_EMOJI_RE.lastIndex=0;
-  while((m=_LA_EMOJI_RE.exec(txt))){
-    html+=_laEscHtml(txt.slice(ult,m.index))+_ic(LA_EMOJI_ICONE[m[1]],'1.15em');
-    ult=m.index+m[0].length;
-  }
-  html+=_laEscHtml(txt.slice(ult));
-  var doc=no.ownerDocument, r=doc.createRange();
-  r.selectNode(no);
-  pai.replaceChild(r.createContextualFragment(html),no);
+async function _buildHtmlComprovantes(bolaoId){
+  var {data,error}=await sb.rpc('rpc_participante_comprovantes_bolao',{p_bolao_id:bolaoId});
+  var lista=(!error&&data)?data:[];
+  if(!lista.length){ var _fb=await _dossComprovantesViaTabela(sb,bolaoId); if(_fb.length) lista=_fb; }
+  var gradeHtml=lista.length ? await _dossComprovantesGrade(lista.map(function(c){
+    return {url:c.foto_url, nome:(c.nome||'—'), quando:new Date(c.created_at).toLocaleString('pt-BR',{day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit'})};
+  }), esc) : '';
+  var corpo='<h1>'+t('termos.comprovantes_de_deposito_titulo')+'</h1>'+
+    '<div class="sub">'+t('termos.n_comprovante_anexado_bolao',{n:lista.length,s:lista.length!==1?'s':''})+'</div>'+
+    (await _dossSaldoTransferidoHtml(sb,bolaoId,esc))+
+    (lista.length ? gradeHtml : '<p style="color:#999">'+t('termos.nenhum_comprovante_deposito_anexado')+'</p>');
+  return {titulo:t('termos.comprovantes_de_deposito_titulo'), corpo:corpo};
+}
+async function _dossSecaoSegura(dadosFn, escFn, perguntar, progresso) {
+  try { var d = await dadosFn(); return (await _dossBilhetesSecao(d.bilhetes, d.jogos, escFn, perguntar, progresso)).corpo; }
+  catch (e) { console.warn('[dossiê] bilhetes', e && e.message); return '<h1 style="font-size:18px;margin:0 0 4px">' + escFn(t('dossie.h1')) + '</h1><p style="color:#a00">' + escFn(t('dossie.erro')) + '</p>'; }
+}
+async function _dossDadosAoVivo(sbCli, bolaoId) {
+  var sess = await sbCli.auth.getSession(), token = sess && sess.data && sess.data.session && sess.data.session.access_token;
+  if (!token) throw new Error('Sessão expirada — entre de novo.');
+  var r = await _dossTimeout(fetch(_fnAoVivoUrl(), { method: 'POST', headers: { 'Authorization': 'Bearer ' + token, 'Content-Type': 'application/json' }, body: JSON.stringify({ bolao_id: bolaoId }) }), 30000, 'servidor demorou demais');
+  if (!r.ok) throw new Error('Servidor respondeu ' + r.status);
+  var d = await r.json(); return { jogos: d.jogos || [], bilhetes: d.bilhetes || [] };
+}
+function _dossieCssJogos(){
+  return '.sec-jogos h1{margin:0 0 2px;font-size:18px}'+
+    '.sec-jogos h2{font-size:13px;margin:16px 0 4px}'+
+    '.sec-jogos .sub{color:#666;font-size:11px;margin-bottom:14px}'+
+    '.sec-jogos table{width:100%;border-collapse:collapse;font-size:11px;margin:6px 0 14px}'+
+    '.sec-jogos th{background:#f0f0f0;text-align:left;padding:5px 7px;border-bottom:1px solid #999}'+
+    '.sec-jogos td{padding:5px 7px;border-bottom:1px solid #ddd}'+
+    '.sec-jogos tfoot td{font-weight:700;border-top:2px solid #999}'+
+    '.sec-jogos .fin{background:#f7f7f5;border:1px solid #e0e0dc;border-radius:6px;padding:8px 12px}'+
+    '.sec-jogos .fin .row{display:flex;justify-content:space-between;padding:3px 0}'+
+    '.sec-jogos .admin-box{background:#f4f6f8;border-radius:6px;padding:6px 12px;margin-bottom:10px;font-size:11px}'+
+    '.sec-jogos .grupo-loteria{font-weight:700;font-size:10px;color:#666;margin:10px 0 4px}'+
+    '.sec-jogos .linha-jogo{display:flex;flex-wrap:wrap;align-items:center;gap:2px;padding:6px 8px;border:1px solid #ddd;border-radius:6px;margin-bottom:5px}';
 }
 async function _buscarDadosBolaoAoVivo(bolaoId){
   var { data: sessionData } = await sb.auth.getSession();
@@ -1057,42 +1166,214 @@ function _dataContabilVinculo(ts, inicioStr, fimStr){
   return dia;
 }
 function _docNotaConciliacaoHtml(){ return '<div style="font-size:9.5px;color:#555;margin:6px 0 12px;line-height:1.45">'+t('termos.rel_nota_conciliacao')+'</div>'; }
-function _dossEhPdf(url) { return /\.pdf(\?|$)/i.test(url || ''); }
-async function _dossMidiaHtml(url, escFn) {
-  if (!_dossEhPdf(url)) return '<img src="' + escFn(url) + '" style="width:100%;max-width:186mm;height:auto;max-height:235mm;object-fit:contain;display:block;margin:0 auto"/>';
+function _docRegistroDatasHtml(o){
+  var aceites=(o.aceites||[]).filter(Boolean).map(function(x){ return new Date(x); }).filter(function(d){ return !isNaN(d.getTime()); }).sort(function(a,b){ return a-b; });
+  var txtAceites=aceites.length
+    ? _docDataHora(aceites[0])+(aceites.length>1?' → '+_docDataHora(aceites[aceites.length-1]):'')+' ('+aceites.length+(o.totalParticipantes?'/'+o.totalParticipantes:'')+')'
+    : t('termos.rd_sem_aceites');
+  var linhas=[
+    [t('termos.rd_aceites'), txtAceites],
+    [t('termos.rd_prazo'), o.prazo?_docDataHora(o.prazo):'—'],
+    [t('termos.rd_ativacao'), o.ativadoEm?_docDataHora(o.ativadoEm):t('termos.rd_nao_ativado')],
+    [t('termos.rd_emissao'), _docDataHora(new Date())]
+  ];
+  return '<h2>'+t('termos.rd_titulo')+'</h2>'+
+    '<table><tbody>'+linhas.map(function(l){ return '<tr><td style="width:46%"><b>'+l[0]+'</b></td><td>'+_docEsc(l[1])+'</td></tr>'; }).join('')+'</tbody></table>'+
+    '<div style="font-size:9.5px;color:#666;margin-top:3px">'+t('termos.rd_nota')+'</div>';
+}
+async function _rbGerarComprovantesBolao(bolaoId, retornarHtml){
+  var [comprovantesResp, participantesResp] = await Promise.all([
+    sb.from('bolao_comprovantes_pix').select('id,foto_url,created_at,bolao_participante_id').eq('bolao_id',bolaoId).order('created_at',{ascending:false}),
+    sb.from('bolao_participantes').select('id,nome').eq('bolao_id',bolaoId).is('deleted_at',null)
+  ]);
+  var lista=comprovantesResp.data||[];
+  var nomesPorPart={};
+  (participantesResp.data||[]).forEach(function(p){ nomesPorPart[p.id]=p.nome; });
+  if(!lista.length){ var _fb=await _dossComprovantesViaRpc(sb,bolaoId); if(_fb.length) lista=_fb; }
+  var gradeHtml=lista.length ? await _dossComprovantesGrade(lista.map(function(c){
+    return {url:c.foto_url, nome:(nomesPorPart[c.bolao_participante_id]||c.nome||'—'), quando:new Date(c.created_at).toLocaleString('pt-BR',{day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit'})};
+  }), esc) : '';
+  var corpo='<h1>'+t('termos.comprovantes_de_deposito_titulo')+'</h1>'+
+    '<div class="sub">'+t('termos.n_comprovante_anexado_bolao',{n:lista.length,s:lista.length!==1?'s':''})+'</div>'+
+    (await _dossSaldoTransferidoHtml(sb,bolaoId,esc))+
+    (lista.length ? gradeHtml : '<p style="color:#999">'+t('termos.nenhum_comprovante_deposito_anexado')+'</p>');
+  if(retornarHtml) return {titulo:t('termos.comprovantes_de_deposito_titulo'), corpo:corpo, n:lista.length};
+  var html='<html><head><meta charset="utf-8"><title>'+t('termos.comprovantes_de_deposito_titulo')+'</title>'+
+    '<style>@page{size:A4;margin:12mm} body{font-family:Arial,sans-serif;color:#111;padding:0;margin:0}'+
+    'h1{font-size:18px;margin:0 0 2px}.sub{color:#555;font-size:11px;margin-bottom:10px}'+
+    '.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:5mm}'+
+    '.item{border:1px solid #ddd;border-radius:4px;padding:3px;break-inside:avoid;page-break-inside:avoid}'+
+    '.item img{width:100%;height:58mm;object-fit:contain;display:block}'+
+    '.item-pdf{height:58mm;display:flex;align-items:center;justify-content:center;text-align:center;font-size:9px;color:#555;padding:4px}'+
+    '.cap{font-size:8px;color:#555;text-align:center;margin-top:2px;line-height:1.3}'+
+    '@media print{#print-bar{display:none!important}#print-spacer{display:none!important}}</style></head><body>'+
+    '<div id="print-bar" style="position:fixed;top:0;left:0;right:0;background:#1a1f2e;color:#fff;padding:10px 16px;display:flex;align-items:center;gap:12px;z-index:9999">'+
+      '<button onclick="window.print()" style="border:none;border-radius:11px;padding:9px 20px;background:#16a34a;color:#fff;font-size:14px;font-weight:700;cursor:pointer">'+_ic('impressora',16)+' '+t('geral.imprimir')+'</button>'+
+      '<button onclick="window.close()" style="margin-left:auto;border:1px solid #444;border-radius:11px;padding:9px 16px;background:transparent;color:#fff;font-size:13px;font-weight:600;cursor:pointer">'+t('geral.fechar')+'</button>'+
+    '</div><div id="print-spacer" style="height:52px"></div>'+corpo+'</body></html>';
+  _abrirDocumento(html);
+}
+function _docAnexosOmitidosHtml(n,tipo){ return '<div style="font-family:Arial,sans-serif;color:#555;font-size:12px;border:1px dashed #bbb;border-radius:8px;padding:14px;margin-top:6px">'+_docEsc(t('termos.anexos_omitidos',{n:n,tipo:tipo}))+'</div>'; }
+function _docCapaConferenciaHtml(r){
+  r=r||{};
+  var linhas=[
+    [t('termos.capa_l_bolao'), r.nome||'—'],
+    [t('termos.capa_l_periodo'), (r.semanaInicio&&r.semanaFim)?(r.semanaInicio+' a '+r.semanaFim):'—'],
+    [t('termos.capa_l_prazo'), r.prazo?_docDataHora(r.prazo):'—'],
+    [t('termos.capa_l_ativacao'), r.ativadoEm?_docDataHora(r.ativadoEm):t('termos.rd_nao_ativado')],
+    [t('termos.capa_l_participantes'), r.nParticipantes!=null?r.nParticipantes:'—'],
+    [t('termos.capa_l_pagos'), r.nPagos!=null?r.nPagos:'—'],
+    [t('termos.capa_l_cotas'), r.cotasTotal!=null?r.cotasTotal:'—'],
+    [t('termos.capa_l_contribuicoes'), _docMoney(r.contribuicoes)],
+    [t('termos.capa_l_arrecadacao'), _docMoney(r.arrecadacao)],
+    [t('termos.capa_l_custo'), _docMoney(r.custo)],
+    [t('termos.capa_l_saldo'), _docMoney(r.saldo)],
+    [t('termos.capa_l_premiados'), r.nPremiados!=null?r.nPremiados:'—'],
+    [t('termos.capa_l_premio'), _docMoney(r.totalPremio)],
+    [t('termos.capa_l_anexos'), (r.nComprovantes!=null?r.nComprovantes:'—')+' comprovante(s) de depósito · '+(r.nBilhetes!=null?r.nBilhetes:'—')+' bilhete(s)']
+  ];
+  return '<div style="font-family:Arial,sans-serif;color:#111">'+
+    '<h1 style="font-size:20px;margin:0 0 4px">'+t('termos.capa_titulo')+'</h1>'+
+    '<div style="color:#666;font-size:11px;margin-bottom:14px">'+_docEsc(r.nome||'')+' · '+_docDataHora(new Date())+'</div>'+
+    '<table style="width:100%;border-collapse:collapse;font-size:12px">'+linhas.map(function(l){ return '<tr><td style="padding:6px 8px;border-bottom:1px solid #ddd;width:52%"><b>'+l[0]+'</b></td><td style="padding:6px 8px;border-bottom:1px solid #ddd;text-align:right">'+_docEsc(l[1])+'</td></tr>'; }).join('')+'</table>'+
+    '<p style="font-size:11px;color:#444;margin-top:14px;line-height:1.5">'+t('termos.capa_leia')+'</p>'+
+    _docRodapeVersaoHtml()+'</div>';
+}
+function _docTabelaPremiosHtml(jogos){
+  var lista=(jogos||[]).filter(function(j){ return j; });
+  var cab='<h1 style="font-size:18px;margin:0 0 4px">'+t('termos.tp_titulo')+'</h1>';
+  if(!lista.length) return '<div style="font-family:Arial,sans-serif;color:#111">'+cab+'<p style="color:#999">'+t('termos.tp_nenhum')+'</p></div>';
+  var total=lista.reduce(function(a,j){ return a+(Number(j.valor)||0); },0);
+  var fmtNums=function(a){ return (a||[]).map(function(n){ return String(n).padStart(2,'0'); }).join(' '); };
+  return '<div style="font-family:Arial,sans-serif;color:#111">'+cab+
+    '<table style="width:100%;border-collapse:collapse;font-size:10.5px;margin-top:6px"><thead><tr style="background:#f0f0f0">'+
+      ['tp_col_loteria','tp_col_concurso','tp_col_jogo','tp_col_resultado','tp_col_acertos','tp_col_premio'].map(function(k,i){ return '<th style="padding:5px 6px;text-align:'+(i>=4?'right':'left')+';border-bottom:1px solid #999">'+t('termos.'+k)+'</th>'; }).join('')+
+    '</tr></thead><tbody>'+
+    lista.map(function(j){
+      return '<tr><td style="padding:5px 6px;border-bottom:1px solid #ddd">'+_docEsc(_docNomeLoteria(j.loteria))+'</td>'+
+        '<td style="padding:5px 6px;border-bottom:1px solid #ddd">'+_docEsc(j.concurso!=null?j.concurso:'—')+(j.data?' <span style="color:#888">('+_docEsc(j.data)+')</span>':'')+'</td>'+
+        '<td style="padding:5px 6px;border-bottom:1px solid #ddd;font-family:monospace">'+_docEsc(fmtNums(j.numeros))+'</td>'+
+        '<td style="padding:5px 6px;border-bottom:1px solid #ddd;font-family:monospace">'+(j.resultado&&j.resultado.length?_docEsc(fmtNums(j.resultado)):'—')+'</td>'+
+        '<td style="padding:5px 6px;border-bottom:1px solid #ddd;text-align:right">'+(j.acertos!=null?j.acertos:'—')+'</td>'+
+        '<td style="padding:5px 6px;border-bottom:1px solid #ddd;text-align:right;font-weight:700">'+_docMoney(j.valor)+'</td></tr>';
+    }).join('')+
+    '</tbody><tfoot><tr><td colspan="5" style="padding:6px;border-top:2px solid #999;font-weight:700">'+t('termos.tp_total')+' ('+lista.length+')</td><td style="padding:6px;border-top:2px solid #999;text-align:right;font-weight:700">'+_docMoney(total)+'</td></tr></tfoot></table>'+
+    '<p style="font-size:10px;color:#555;margin-top:10px;line-height:1.5">'+t('termos.tp_nota')+'</p>'+_docRodapeVersaoHtml()+'</div>';
+}
+function _docMascararHtml(html){
+  var s=String(html);
+  s=s.replace(/<img\b[^>]*>/gi,'<span style="color:#999;font-size:9px">[imagem omitida]</span>');
+  s=s.replace(/\b(\d{3})\.(\d{3})\.(\d{3})-(\d{2})\b/g,'***.$2.***-**');
+  s=s.replace(/\b(\d{2})\.(\d{3})\.(\d{3})\/(\d{4})-(\d{2})\b/g,'**.$2.***/****-**');
+  s=s.replace(/([A-Za-z0-9._%+-])[A-Za-z0-9._%+-]*@([A-Za-z0-9-])[A-Za-z0-9.-]*(\.[A-Za-z]{2,})/g,'$1***@$2***$3');
+  s=s.replace(/(\(\d{2}\)\s?)\d{4,5}-(\d{4})/g,'$1*****-$2');
+  var aviso='<div style="background:#fff3cd;border:1px solid #e0c36a;border-radius:6px;padding:8px 12px;margin:8px 0;font-family:Arial,sans-serif;font-size:11px;color:#664d03;font-weight:700">'+_docEsc(t('termos.copia_mascarada_aviso'))+'</div>';
+  return s.replace(/(<div id="print-spacer"[^>]*><\/div>)/,'$1'+aviso);
+}
+function _docEsc(s){ return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+function _docAppVersao(){ try{ if(typeof APP_BUILD!=='undefined') return APP_BUILD; var el=document.querySelector('.app-versao-num'); return el?String(el.textContent||'').trim():''; }catch(e){ return ''; } }
+function _docDataHora(v){ if(!v) return '—'; var d=(v instanceof Date)?v:new Date(v); if(isNaN(d.getTime())) return '—'; return d.toLocaleDateString('pt-BR')+' '+d.toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'}); }
+function _iconizaDOM(raiz){
+  if(!raiz) return;
+  if(raiz.nodeType===3){ _iconizaNoTexto(raiz); return; }
+  if(raiz.nodeType!==1&&raiz.nodeType!==9&&raiz.nodeType!==11) return;
+  var doc=raiz.ownerDocument||raiz;
+  var alvo=raiz.nodeType===9?raiz.body:raiz;
+  if(!alvo) return;
+  if(!_LA_EMOJI_TESTE.test(alvo.textContent||'')) return;
+  var w=doc.createTreeWalker(alvo,4,null), lista=[], n;
+  while((n=w.nextNode())){ if(_LA_EMOJI_TESTE.test(n.nodeValue)) lista.push(n); }
+  for(var i=0;i<lista.length;i++) _iconizaNoTexto(lista[i]);
+}
+function _calcFaixasPremioPorCota(valorPorCota, faixa1Teto, faixa2Teto, precoCota){
+  var f1=Math.min(valorPorCota, faixa1Teto);
+  var f2Fatia=Math.max(Math.min(valorPorCota, faixa2Teto)-faixa1Teto, 0);
+  var f2Reserva=Math.min(f2Fatia, precoCota||0);
+  var f2Pix=f2Fatia-f2Reserva;
+  var f3Pix=Math.max(valorPorCota-faixa2Teto, 0);
+  return {credito:f1, reserva:f2Reserva, pix:f2Pix+f3Pix};
+}
+function _montarCorpoNotifPremio(valorCredito, valorReserva, valorPix, reservaAuto){
+  var fmt=function(v){ return (v||0).toLocaleString('pt-BR',{minimumFractionDigits:2}); };
+  if(!(valorReserva>0) && !(valorPix>0)){
+    return t('boloes.notif_premio_corpo_simples',{valor:fmt(valorCredito)});
+  }
+  var linhas=[t('boloes.notif_premio_intro_dividido',{valor:fmt((valorCredito||0)+(valorReserva||0)+(valorPix||0))})];
+  // Faixa 1 acumulada: com o teto já atingido, nada vai ao saldo — não mostra a linha de crédito zerada.
+  if(valorCredito>0) linhas.push(t('boloes.notif_premio_linha_credito',{valor:fmt(valorCredito)}));
+  if(valorReserva>0) linhas.push(t(reservaAuto?'boloes.notif_premio_linha_reserva_auto':'boloes.notif_premio_linha_reserva',{valor:fmt(valorReserva)}));
+  if(valorPix>0) linhas.push(t('boloes.notif_premio_linha_pix',{valor:fmt(valorPix)}));
+  return linhas.join('\n');
+}
+async function _dossComprovantesViaTabela(sbCli, bolaoId) {
   try {
-    var r = await _dossPdfImagens(url, 4, 1.8), h = '';
-    r.imagens.forEach(function (src, i) { h += '<img src="' + src + '" style="width:auto;height:auto;max-width:min(100%,186mm);max-height:228mm;display:block;margin:0 auto 2mm;border:1px solid #ddd;break-inside:avoid"/>' + (r.total > 1 ? '<div style="font-size:8px;color:#777;text-align:center;margin-bottom:3mm">' + t('dossie.pagina', { i: i + 1, n: r.total }) + '</div>' : ''); });
-    if (r.total > r.imagens.length) h += '<div style="font-size:9px;color:#555;text-align:center">' + t('dossie.maisPag', { n: r.total - r.imagens.length }) + '</div>';
-    return h;
-  } catch (e) { console.warn('[dossiê] PDF não renderizado', e && e.message); return '<div style="padding:10px;font-size:11px;color:#a00;text-align:center">' + escFn(t('dossie.falha')) + '</div>'; }
+    var a = await sbCli.from('bolao_comprovantes_pix').select('foto_url,created_at,bolao_participante_id').eq('bolao_id', bolaoId).order('created_at', { ascending: true });
+    var b = await sbCli.from('bolao_participantes').select('id,nome').eq('bolao_id', bolaoId), n = {};
+    ((b && b.data) || []).forEach(function (p) { n[p.id] = p.nome; });
+    return ((a && a.data) || []).map(function (c) { return { foto_url: c.foto_url, created_at: c.created_at, nome: n[c.bolao_participante_id] || '—', bolao_participante_id: c.bolao_participante_id }; });
+  } catch (e) { return []; }
 }
-function _dossProcedenciaHtml(itens, escFn){
-  if(!itens || !itens.length) return '—';
-  return itens.map(function(it){
-    var d=it.em?new Date(it.em).toLocaleDateString('pt-BR'):'';
-    return '<div>'+t('boloes.dossie_saldo_de',{bolao:escFn(it.bolao||'—')})+'<span style="color:#555"> · R$ '+Number(it.valor||0).toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2})+(d?' · '+d:'')+'</span></div>';
-  }).join('');
+async function _dossComprovantesGrade(lista, escFn) {
+  // lista: [{url, nome, quando}]
+  var itens = [];
+  for (var i = 0; i < lista.length; i++) {
+    var c = lista[i], pdf = _dossEhPdf(c.url), m = await _dossMidiaHtml(c.url, escFn);
+    itens.push('<div style="' + (pdf ? 'grid-column:1/-1;' : '') + 'border:1px solid #ddd;border-radius:4px;padding:4px;break-inside:avoid;page-break-inside:avoid">' + m + '<div style="font-size:9px;color:#444;text-align:center;margin-top:3px;line-height:1.3">' + escFn(c.nome || '—') + '<br>' + escFn(c.quando || '') + '</div></div>');
+  }
+  return '<div style="display:grid;grid-template-columns:repeat(2,1fr);gap:6mm">' + itens.join('') + '</div>';
 }
-async function _dossPdfTexto(url) {
-  var pdf = await _dossAbrirPdf(url), partes = [], i;
-  for (i = 1; i <= pdf.numPages; i++) { var pg = await pdf.getPage(i), tc = await pg.getTextContent(); partes.push(tc.items.map(function (it) { return it.str; }).join(' ')); }
-  return partes.join(' ');
+async function _dossSaldoTransferidoHtml(cli, bolaoId, escFn){
+  var linhas=[];
+  try{ var r=await cli.rpc('rpc_bolao_saldos_transferidos',{p_bolao_id:bolaoId}); if(!r.error && r.data) linhas=r.data; }catch(e){ console.warn('[dossie saldo transferido]',e.message); }
+  if(!linhas.length) return '';
+  var f=function(x){ return 'R$ '+Number(x||0).toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2}); };
+  var th='style="background:#f0f0f0;text-align:left;padding:5px 7px;border-bottom:1px solid #999"', td='padding:5px 7px;border-bottom:1px solid #ddd';
+  return '<h2 style="font-size:13px;margin:6px 0 2px">'+t('boloes.dossie_saldo_titulo')+'</h2>'+
+    '<div style="color:#555;font-size:11px;margin-bottom:6px">'+t('boloes.dossie_saldo_sub')+'</div>'+
+    '<table style="width:100%;border-collapse:collapse;font-size:11px;margin:0 0 14px"><thead><tr>'+
+      '<th '+th+'>'+t('boloes.dossie_saldo_th_nome')+'</th><th '+th+'>'+t('boloes.dossie_saldo_th_cotas')+'</th><th '+th+'>'+t('boloes.dossie_saldo_th_integral')+'</th><th '+th+'>'+t('boloes.dossie_saldo_th_saldo')+'</th><th '+th+'>'+t('boloes.dossie_saldo_th_proc')+'</th><th '+th+'>'+t('boloes.dossie_saldo_th_pix')+'</th>'+
+    '</tr></thead><tbody>'+linhas.map(function(l){
+      return '<tr><td style="'+td+'">'+escFn(l.nome)+'</td><td style="'+td+';text-align:center">'+escFn(String(l.cotas))+'</td><td style="'+td+'">'+f(l.valor_integral)+'</td>'+
+        '<td style="'+td+'">'+f(l.saldo_recebido)+'</td><td style="'+td+'">'+_dossProcedenciaHtml(l.procedencia,escFn)+'</td><td style="'+td+'">'+f(l.pix_esperado)+'</td></tr>';
+    }).join('')+'</tbody></table>';
 }
-function _dossCasa(texto, premiados) {
-  var toks = {}; (texto.match(/\b\d{1,2}\b/g) || []).forEach(function (x) { toks[parseInt(x, 10)] = 1; });
-  return premiados.filter(function (p) {
-    var nums = _dossNums(p); if (!nums.length) return false;
-    if (p.loteria === 'supersete') { if (!_dossCasaSuperSete(texto, nums)) return false; }
-    else if (!nums.every(function (n) { return toks[n]; })) return false;
-    // Teimosinha: o bilhete cita só o 1º concurso (ex.: "Concurso: 3061", "Teimosinha: Sim (3)"), mas o app guarda um jogo por concurso (3061, 3062, 3063).
-    var c = String(p.concurso || ''), cands = [c].concat(((p.extras && p.extras.teimosinhaConcursos) || []).map(String)).filter(function (x) { return /^\d{3,}$/.test(x); });
-    if (cands.length && !cands.some(function (x) { return new RegExp('(^|\\D)' + x + '(\\D|$)').test(texto); })) return false;
-    return true;
-  });
+async function _dossBilhetesSecao(bilhetes, jogos, escFn, perguntar, progresso) {
+  var premiados = (jogos || []).filter(function (j) { return j && j.premiado; }), corpo = '<h1 style="font-size:18px;margin:0 0 4px">' + escFn(t('dossie.h1')) + '</h1>';
+  if (!premiados.length) return { corpo: corpo + '<p style="color:#999">' + escFn(t('dossie.semPremio')) + '</p>' };
+  if (!(bilhetes || []).length) return { corpo: corpo + '<p style="color:#999">' + escFn(t('dossie.semBilhete')) + '</p>' };
+  var ident = [], nao = [], i, res = new Array(bilhetes.length), feitos = 0, prox = 0;
+  // Lê o texto de cada PDF em paralelo (6 por vez); o resultado fica na posição do bilhete, então a ordem final não muda.
+  async function trabalha() {
+    while (prox < bilhetes.length) {
+      var k = prox++, bk = bilhetes[k], uk = bk.fotoUrl || bk.foto_url, hk = [];
+      if (_dossEhPdf(uk)) { try { var tx = await _dossPdfTexto(uk); if (tx && tx.replace(/\s/g, '').length > 20) hk = _dossCasa(tx, premiados); else hk = null; } catch (e) { hk = null; } } else hk = null;
+      res[k] = hk; feitos++;
+      if (progresso) { try { progresso(feitos, bilhetes.length); } catch (e) {} }
+    }
+  }
+  var pool = []; for (i = 0; i < Math.min(6, bilhetes.length); i++) pool.push(trabalha());
+  await Promise.all(pool);
+  for (i = 0; i < bilhetes.length; i++) {
+    var b = bilhetes[i], url = b.fotoUrl || b.foto_url, quando = b.criadoEm || b.created_at, hits = res[i];
+    if (hits && hits.length) ident.push({ url: url, quando: quando, hits: hits }); else if (hits === null) nao.push({ url: url, quando: quando }); // PDF sem texto/foto: não dá pra conferir
+  }
+  var incluirNao = false;
+  if (nao.length) { try { incluirNao = !!(await perguntar(t('dossie.pergunta', { n: nao.length }))); } catch (e) { incluirNao = false; } }
+  var q = function (iso) { try { return new Date(iso).toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' }); } catch (e) { return ''; } };
+  corpo += '<div style="color:#555;font-size:11px;margin-bottom:10px">' + escFn(t('dossie.ident', { n: ident.length })) + (nao.length ? '. ' + escFn(t('dossie.naoIdent', { n: nao.length }) + (incluirNao ? t('dossie.incluidosTodos') : t('dossie.omitidos'))) + '.' : '') + '</div>';
+  if (!ident.length && !(nao.length && incluirNao)) corpo += '<p style="color:#999">' + escFn(t('dossie.nenhumIdent')) + '</p>';
+  for (i = 0; i < ident.length; i++) {
+    var it = ident[i], m = await _dossMidiaHtml(it.url, escFn);
+    corpo += '<div style="' + _dossQuebra(i) + 'border:1px solid #ccc;border-radius:5px;padding:5px;page-break-inside:avoid;break-inside:avoid">' + m + '<div style="font-size:10px;color:#222;margin-top:4px"><b>' + escFn(t('dossie.contem', { l: it.hits.map(_dossRotuloJogo).join(' · ') })) + '</b><br><span style="color:#666">' + escFn(t('dossie.enviado', { q: q(it.quando) })) + '</span></div></div>';
+  }
+  if (incluirNao) for (i = 0; i < nao.length; i++) {
+    var nb = nao[i], m2 = await _dossMidiaHtml(nb.url, escFn);
+    corpo += '<div style="' + _dossQuebra(ident.length + i) + 'border:1px dashed #aaa;border-radius:5px;padding:5px;page-break-inside:avoid;break-inside:avoid">' + m2 + '<div style="font-size:10px;color:#666;margin-top:4px">' + escFn(t('dossie.naoConf')) + '<br>' + escFn(t('dossie.enviado', { q: q(nb.quando) })) + '</div></div>';
+  }
+  return { corpo: corpo };
 }
-function _dossQuebra(i) { return i > 0 ? 'page-break-before:always;break-before:page;' : ''; }
-function _laEscHtml(s){ return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+function _dossTimeout(p, ms, msg) { return new Promise(function (res, rej) { var t0 = setTimeout(function () { rej(new Error(msg || "tempo esgotado")); }, ms); Promise.resolve(p).then(function (v) { clearTimeout(t0); res(v); }, function (e) { clearTimeout(t0); rej(e); }); }); }
+function _fnAoVivoUrl(){ return SUPABASE_CONFIG.url+'/functions/v1/publicar-resultados-automatico?forceFunctionRegion=us-west-2'; }
 function _ehMoedaUSDPWA(loteria){ var c=LOTERIA_CFG_PWA[loteria]; return !!(c&&c.moeda==='USD'); }
 async function _cambioUsdBrlPWA(){
   var lerCache=function(){ try{ var c=JSON.parse(localStorage.getItem('la_cambio_cache')||'null'); return (c&&c.rates&&c.rates.BRL)?c:null; }catch(e){ return null; } };
@@ -1136,34 +1417,65 @@ function _parseDataBR(str){
   var dt=new Date(+m[3],+m[2]-1,+m[1]);
   return isNaN(dt.getTime())?null:dt;
 }
-async function _dossPdfImagens(url, maxPag, escala) {
-  var pdf = await _dossAbrirPdf(url), n = Math.min(pdf.numPages, maxPag || 4), out = [], i;
-  for (i = 1; i <= n; i++) {
-    var page = await pdf.getPage(i), vp = page.getViewport({ scale: escala || 1.8 }), cv = document.createElement('canvas');
-    cv.width = Math.floor(vp.width); cv.height = Math.floor(vp.height);
-    await page.render({ canvasContext: cv.getContext('2d'), viewport: vp }).promise;
-    out.push(cv.toDataURL('image/jpeg', 0.88));
+async function _dossComprovantesViaRpc(sbCli, bolaoId) {
+  try { var r = await sbCli.rpc('rpc_participante_comprovantes_bolao', { p_bolao_id: bolaoId }); return (r && r.data) || []; } catch (e) { return []; }
+}
+function _docMoney(v){ return 'R$ '+(Number(v)||0).toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2}); }
+function _docNomeLoteria(l){ try{ if(typeof loterianome==='function') return loterianome(l); if(typeof CFG!=='undefined'&&CFG[l]) return CFG[l].nome; }catch(e){} return String(l||'—'); }
+function _iconizaNoTexto(no){
+  var pai=no.parentNode;
+  if(!pai||pai.nodeType!==1) return;
+  if(_LA_ICONIZA_PULA[pai.nodeName]) return;
+  if(pai.namespaceURI!=='http://www.w3.org/1999/xhtml') return;
+  if(pai.isContentEditable) return;
+  var txt=no.nodeValue;
+  if(!_LA_EMOJI_TESTE.test(txt)) return;
+  var html='', ult=0, m;
+  _LA_EMOJI_RE.lastIndex=0;
+  while((m=_LA_EMOJI_RE.exec(txt))){
+    html+=_laEscHtml(txt.slice(ult,m.index))+_ic(LA_EMOJI_ICONE[m[1]],'1.15em');
+    ult=m.index+m[0].length;
   }
-  return { imagens: out, total: pdf.numPages };
+  html+=_laEscHtml(txt.slice(ult));
+  var doc=no.ownerDocument, r=doc.createRange();
+  r.selectNode(no);
+  pai.replaceChild(r.createContextualFragment(html),no);
 }
-async function _dossAbrirPdf(url) {
-  if (typeof pdfjsLib === 'undefined') {
-    if (!_dossLib || (_dossLibFalhou && Date.now() - _dossLibFalhou > 60000)) {
-      _dossLibFalhou = 0;
-      _dossLib = _dossTimeout(_dossCarregaScript('https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js'), 20000, 'pdf.js não carregou').then(function () { pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js'; });
-      _dossLib.catch(function () { _dossLibFalhou = Date.now(); });
-    }
-    await _dossLib;
-  }
-  if (!_dossPdfs[url]) { _dossPdfs[url] = _dossTimeout((async function () { var buf = await (await fetch(url)).arrayBuffer(); return pdfjsLib.getDocument({ data: buf }).promise; })(), 30000, 'PDF demorou demais'); _dossPdfs[url].catch(function () { delete _dossPdfs[url]; }); }
-  return _dossPdfs[url];
+function _dossEhPdf(url) { return /\.pdf(\?|$)/i.test(url || ''); }
+async function _dossMidiaHtml(url, escFn) {
+  if (!_dossEhPdf(url)) return '<img src="' + escFn(url) + '" style="width:100%;max-width:186mm;height:auto;max-height:235mm;object-fit:contain;display:block;margin:0 auto"/>';
+  try {
+    var r = await _dossPdfImagens(url, 4, 1.8), h = '';
+    r.imagens.forEach(function (src, i) { h += '<img src="' + src + '" style="width:auto;height:auto;max-width:min(100%,186mm);max-height:228mm;display:block;margin:0 auto 2mm;border:1px solid #ddd;break-inside:avoid"/>' + (r.total > 1 ? '<div style="font-size:8px;color:#777;text-align:center;margin-bottom:3mm">' + t('dossie.pagina', { i: i + 1, n: r.total }) + '</div>' : ''); });
+    if (r.total > r.imagens.length) h += '<div style="font-size:9px;color:#555;text-align:center">' + t('dossie.maisPag', { n: r.total - r.imagens.length }) + '</div>';
+    return h;
+  } catch (e) { console.warn('[dossiê] PDF não renderizado', e && e.message); return '<div style="padding:10px;font-size:11px;color:#a00;text-align:center">' + escFn(t('dossie.falha')) + '</div>'; }
 }
-function _dossNums(j) { return (j.numeros || []).map(function (x) { return parseInt(x, 10); }).filter(function (x) { return !isNaN(x); }); }
-function _dossCasaSuperSete(texto, nums) {
-  var re = /1\s+2\s+3\s+4\s+5\s+6\s+7\s+(\d)\s+(\d)\s+(\d)\s+(\d)\s+(\d)\s+(\d)\s+(\d)(?!\d)/g, m;
-  while ((m = re.exec(texto))) { var seq = m.slice(1).map(Number); if (seq.length === nums.length && seq.every(function (d, i) { return d === nums[i]; })) return true; }
-  return false;
+function _dossProcedenciaHtml(itens, escFn){
+  if(!itens || !itens.length) return '—';
+  return itens.map(function(it){
+    var d=it.em?new Date(it.em).toLocaleDateString('pt-BR'):'';
+    return '<div>'+t('boloes.dossie_saldo_de',{bolao:escFn(it.bolao||'—')})+'<span style="color:#555"> · R$ '+Number(it.valor||0).toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2})+(d?' · '+d:'')+'</span></div>';
+  }).join('');
 }
+async function _dossPdfTexto(url) {
+  var pdf = await _dossAbrirPdf(url), partes = [], i;
+  for (i = 1; i <= pdf.numPages; i++) { var pg = await pdf.getPage(i), tc = await pg.getTextContent(); partes.push(tc.items.map(function (it) { return it.str; }).join(' ')); }
+  return partes.join(' ');
+}
+function _dossCasa(texto, premiados) {
+  var toks = {}; (texto.match(/\b\d{1,2}\b/g) || []).forEach(function (x) { toks[parseInt(x, 10)] = 1; });
+  return premiados.filter(function (p) {
+    var nums = _dossNums(p); if (!nums.length) return false;
+    if (p.loteria === 'supersete') { if (!_dossCasaSuperSete(texto, nums)) return false; }
+    else if (!nums.every(function (n) { return toks[n]; })) return false;
+    // Teimosinha: o bilhete cita só o 1º concurso (ex.: "Concurso: 3061", "Teimosinha: Sim (3)"), mas o app guarda um jogo por concurso (3061, 3062, 3063).
+    var c = String(p.concurso || ''), cands = [c].concat(((p.extras && p.extras.teimosinhaConcursos) || []).map(String)).filter(function (x) { return /^\d{3,}$/.test(x); });
+    if (cands.length && !cands.some(function (x) { return new RegExp('(^|\\D)' + x + '(\\D|$)').test(texto); })) return false;
+    return true;
+  });
+}
+function _dossQuebra(i) { return i > 0 ? 'page-break-before:always;break-before:page;' : ''; }
 function _normalizarResultadoBr(dd){
   var ambig = _normEspacoTimeMes(dd.nomeTimeCoracaoMesSorte);
   var faixasCaixa = Array.isArray(dd.listaRateioPremio) ? dd.listaRateioPremio.map(function(f){
@@ -1292,7 +1604,35 @@ function renderJogosAgrupados(jogos){
   }
   return html;
 }
-function _dossCarregaScript(src) { return new Promise(function (res, rej) { var s = document.createElement('script'); s.src = src; s.onload = res; s.onerror = function () { rej(new Error('Falha ao carregar ' + src)); }; document.head.appendChild(s); }); }
+function _laEscHtml(s){ return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+async function _dossPdfImagens(url, maxPag, escala) {
+  var pdf = await _dossAbrirPdf(url), n = Math.min(pdf.numPages, maxPag || 4), out = [], i;
+  for (i = 1; i <= n; i++) {
+    var page = await pdf.getPage(i), vp = page.getViewport({ scale: escala || 1.8 }), cv = document.createElement('canvas');
+    cv.width = Math.floor(vp.width); cv.height = Math.floor(vp.height);
+    await page.render({ canvasContext: cv.getContext('2d'), viewport: vp }).promise;
+    out.push(cv.toDataURL('image/jpeg', 0.88));
+  }
+  return { imagens: out, total: pdf.numPages };
+}
+async function _dossAbrirPdf(url) {
+  if (typeof pdfjsLib === 'undefined') {
+    if (!_dossLib || (_dossLibFalhou && Date.now() - _dossLibFalhou > 60000)) {
+      _dossLibFalhou = 0;
+      _dossLib = _dossTimeout(_dossCarregaScript('https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js'), 20000, 'pdf.js não carregou').then(function () { pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js'; });
+      _dossLib.catch(function () { _dossLibFalhou = Date.now(); });
+    }
+    await _dossLib;
+  }
+  if (!_dossPdfs[url]) { _dossPdfs[url] = _dossTimeout((async function () { var buf = await (await fetch(url)).arrayBuffer(); return pdfjsLib.getDocument({ data: buf }).promise; })(), 30000, 'PDF demorou demais'); _dossPdfs[url].catch(function () { delete _dossPdfs[url]; }); }
+  return _dossPdfs[url];
+}
+function _dossNums(j) { return (j.numeros || []).map(function (x) { return parseInt(x, 10); }).filter(function (x) { return !isNaN(x); }); }
+function _dossCasaSuperSete(texto, nums) {
+  var re = /1\s+2\s+3\s+4\s+5\s+6\s+7\s+(\d)\s+(\d)\s+(\d)\s+(\d)\s+(\d)\s+(\d)\s+(\d)(?!\d)/g, m;
+  while ((m = re.exec(texto))) { var seq = m.slice(1).map(Number); if (seq.length === nums.length && seq.every(function (d, i) { return d === nums[i]; })) return true; }
+  return false;
+}
 function _normEspacoTimeMes(s){
   return s ? s.replace(/\s+\//g,'/').replace(/\s+/g,' ').trim() : null;
 }
@@ -1339,6 +1679,7 @@ function _renderGrupoJogos(g){
   return '<div style="font-size:10px;font-weight:700;color:var(--text-dim);margin:8px 0 2px">'+t('boloes.concurso_esc_loteria',{nome:esc(loterianome(g.loteria)),n:esc(g.concurso)})+'</div>'+
     g.itens.map(function(j,idx){ return renderJogo(j,idx); }).join('');
 }
+function _dossCarregaScript(src) { return new Promise(function (res, rej) { var s = document.createElement('script'); s.src = src; s.onload = res; s.onerror = function () { rej(new Error('Falha ao carregar ' + src)); }; document.head.appendChild(s); }); }
 function _mesTimeChipHtml(loteria, extras, j){
   var d=_mesTimeCorRotulo(loteria, extras, j);
   if(!d) return '';
@@ -1425,7 +1766,7 @@ function _acertosTxtHtml(n,um,varios,extraTxt,loteria){
   var c=LOTERIA_COR[loteria]||{bg:'#3a9b4e',fg:'#fff'};
   return '<span style="display:inline-block;background:'+c.bg+';color:'+(c.fg||'#fff')+';padding:1px 9px;border-radius:999px;font-weight:800">'+n+' '+esc(n===1?t(um):t(varios))+'</span>'+(extraTxt||'');
 }
-  var todas = { abrirTermosCondicoes, abrirTermoConstituicao, abrirDossiePremio, esc, _ic, _clausulaTaxaAdministrativa, _fmtPctPWA, _docRodapeVersaoHtml, _abrirDocumento, fmtData, _bMoney, loterianome, _exemploFaixasHtmlEstatico, _faixa1PorCotaEstimada, _acharParticipanteQueEhAdmin, _htmlLinhasAssinaturas, _buildHtmlJogosPremiados, _buildHtmlComprovantes, _dossSecaoSegura, _dossDadosAoVivo, _dossieCssJogos, _docEsc, _docAppVersao, _docDataHora, _iconizaDOM, _calcFaixasPremioPorCota, _montarCorpoNotifPremio, _rbGerarRelatorioBolao, _dossComprovantesViaTabela, _dossComprovantesGrade, _dossSaldoTransferidoHtml, _dossBilhetesSecao, _dossTimeout, _fnAoVivoUrl, _iconizaNoTexto, _buscarDadosBolaoAoVivo, _buscarPremiosTodos, _ssColsResolver, _duplaSorteios, _ssColsBolinhasHtml, _bolinhasDuplaHtml, bolinhaLoteria, bolinha, _mesTimeCorRotulo, _jogoProvisorioChip, _iconizaTexto, _dataContabilVinculo, _docNotaConciliacaoHtml, _dossEhPdf, _dossMidiaHtml, _dossProcedenciaHtml, _dossPdfTexto, _dossCasa, _dossQuebra, _laEscHtml, _ehMoedaUSDPWA, _cambioUsdBrlPWA, _custoEmReaisPWA, _fmtBRL, _duplaBuscarHist, nomeTimeCoracao, _parseDataBR, _dossPdfImagens, _dossAbrirPdf, _dossNums, _dossCasaSuperSete, _normalizarResultadoBr, _filtrarSecaoJogos, renderJogosAgrupados, _dossCarregaScript, _normEspacoTimeMes, _assinaturaAposta, _renderFamiliaTeimosinha, _renderGrupoJogos, _mesTimeChipHtml, _statusConcursoHtml, _vincEmHtml, _jbLixeiraHtml, renderJogo, statusJogoChip, _acertosLinhaHtml, _acertosTxtHtml };
+  var todas = { abrirTermosCondicoes, abrirTermoConstituicao, abrirDossiePremio, _rbGerarRelatorioBolao, _rbGerarTermoConstituicao, _rbGerarTermosCondicoes, _rbGerarDossiePremio, esc, _ic, _clausulaTaxaAdministrativa, _fmtPctPWA, _docRodapeVersaoHtml, _abrirDocumento, fmtData, _bMoney, loterianome, _exemploFaixasHtmlEstatico, _faixa1PorCotaEstimada, _acharParticipanteQueEhAdmin, _htmlLinhasAssinaturas, _buildHtmlJogosPremiados, _buildHtmlComprovantes, _dossSecaoSegura, _dossDadosAoVivo, _dossieCssJogos, _buscarDadosBolaoAoVivo, _buscarPremiosTodos, _ssColsResolver, _duplaSorteios, _ssColsBolinhasHtml, _bolinhasDuplaHtml, bolinhaLoteria, bolinha, _mesTimeCorRotulo, _jogoProvisorioChip, _iconizaTexto, _dataContabilVinculo, _docNotaConciliacaoHtml, _docRegistroDatasHtml, _rbGerarComprovantesBolao, _docAnexosOmitidosHtml, _docCapaConferenciaHtml, _docTabelaPremiosHtml, _docMascararHtml, _docEsc, _docAppVersao, _docDataHora, _iconizaDOM, _calcFaixasPremioPorCota, _montarCorpoNotifPremio, _dossComprovantesViaTabela, _dossComprovantesGrade, _dossSaldoTransferidoHtml, _dossBilhetesSecao, _dossTimeout, _fnAoVivoUrl, _ehMoedaUSDPWA, _cambioUsdBrlPWA, _custoEmReaisPWA, _fmtBRL, _duplaBuscarHist, nomeTimeCoracao, _parseDataBR, _dossComprovantesViaRpc, _docMoney, _docNomeLoteria, _iconizaNoTexto, _dossEhPdf, _dossMidiaHtml, _dossProcedenciaHtml, _dossPdfTexto, _dossCasa, _dossQuebra, _normalizarResultadoBr, _filtrarSecaoJogos, renderJogosAgrupados, _laEscHtml, _dossPdfImagens, _dossAbrirPdf, _dossNums, _dossCasaSuperSete, _normEspacoTimeMes, _assinaturaAposta, _renderFamiliaTeimosinha, _renderGrupoJogos, _dossCarregaScript, _mesTimeChipHtml, _statusConcursoHtml, _vincEmHtml, _jbLixeiraHtml, renderJogo, statusJogoChip, _acertosLinhaHtml, _acertosTxtHtml };
   // Todas as funções ficam também na janela: os documentos gerados têm botões que as chamam pelo nome.
   Object.keys(todas).forEach(function (k) { window[k] = todas[k]; });
   return Object.assign({ definirInfo: function (info) { _ultimoInfoBolao = info; } }, todas);

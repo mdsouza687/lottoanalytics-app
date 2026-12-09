@@ -57,12 +57,15 @@ for (const m of fonte.matchAll(/(?:^|\n)var\s+([A-Za-z_$][\w$]*)\s*=\s*/g)) {
 const DO_APP_NOVO = new Set(['t', 'sb', 'toast', 'laConfirm', 'laAlerta', '_idiomaAtual', 'LA_I18N', 'AN_I18N', 'SUPABASE_CONFIG', 'app', 'navBar', 'renderHome']);
 const PARAR = new Set(['entrar','sair','criarConta','tentarAceitarConvite','auMsg','_resolverConvitePendente','_saudarLogin','_limparNavegacao','_renderBreadcrumb','_idiomaDropdownHtml','auTogglePwd','_auMaskCpf','_auMaskPix','_carregarPremiosAbertura','_obterMeuNomeCompleto']);
 const PRESETS = {
-  documentos: { raizes: ['abrirTermosCondicoes', 'abrirTermoConstituicao', 'abrirDossiePremio'], vars: [], instalar: 'instalarDocumentos', janela: true, extra: "var _ultimoInfoBolao = null;", api: "definirInfo: function (info) { _ultimoInfoBolao = info; }" },
+  documentos: { raizes: ['abrirTermosCondicoes', 'abrirTermoConstituicao', 'abrirDossiePremio',
+      // versões do organizador (painel do bolão): relatório, termo, termos, dossiê e dossiê com dados mascarados
+      '_rbGerarRelatorioBolao', '_rbGerarTermoConstituicao', '_rbGerarTermosCondicoes', '_rbGerarDossiePremio'], vars: [], instalar: 'instalarDocumentos', janela: true, extra: "var _ultimoInfoBolao = null;", api: "definirInfo: function (info) { _ultimoInfoBolao = info; }" },
   jogos: { raizes: ['_custoApostaPWA', '_calcCustoJogoPWA', '_bMoneyLot', '_validarDezenasPWA', '_teimosinhaOpcoes', '_concursoJaRealizadoPWA',
       '_concursoVigenteCachePWA', '_ijAvisoAcimaInfo', '_ijAvisoAcimaTexto', '_palpitesAtivos', 'bolinhaLoteria', 'bolinha', '_ssColsBolinhasHtml',
       '_mesTimeChipHtml', '_gjObterSorteadosCacheadoPWA', '_gjCalcFiltrosEstatCacheadoPWA', '_gjGerarEstatPWA', '_calcularScoreRankingPWA',
       '_topCombosPWA', '_gjHistoricoDoCachePWA', '_gerarComIAPWA', '_gjGerarUrna', '_gjSortearExtras', '_gjSortearTrevos', '_shuffleCryptoPWA',
-      '_seedFromStringPWA', '_mulberry32PWA', '_shuffleSeededPWA', '_shuffleArr', 'loterianome', '_bMoney'],
+      '_seedFromStringPWA', '_mulberry32PWA', '_shuffleSeededPWA', '_shuffleArr', 'loterianome', '_bMoney',
+      '_ehMoedaUSDPWA', '_cambioUsdBrlPWA', '_custoEmReaisPWA'],
     vars: ['LOTERIA_CFG_PWA', 'LOTERIA_COR', 'TREVO_COR', 'BOLA_EXTRA_COR', 'MESES_PWA', 'LA_TIMEMANIA_TIMES', 'LOTERIA_TEIMOSINHA_IMP'],
     instalar: 'instalarJogos', janela: false, extra: '', api: '' }
 };

@@ -10,10 +10,10 @@ import { rico } from '../lib/texto.js';
 // a partir do último e do próximo concurso de cada loteria, projeta os sorteios da semana (as da Caixa pulam
 // feriados nacionais, fixos e móveis pela Páscoa); dias em abas, aviso de feriado, prêmio estimado curto,
 // "hora de Nova York" nas americanas (com Cash), 4 semanas para frente; tocar abre o resultado da loteria.
-const ORDEM = ['megasena', 'lotofacil', 'quina', 'lotomania', 'duplasena', 'diasorte', 'supersete', 'timemania', 'maismilionaria', 'powerball', 'megamillions'];
-const DIAS = { megasena: [2, 4, 0], lotofacil: [1, 2, 3, 4, 5, 0], quina: [1, 2, 3, 4, 5, 0], lotomania: [1, 3, 5], duplasena: [1, 3, 5],
+export const ORDEM = ['megasena', 'lotofacil', 'quina', 'lotomania', 'duplasena', 'diasorte', 'supersete', 'timemania', 'maismilionaria', 'powerball', 'megamillions'];
+export const DIAS = { megasena: [2, 4, 0], lotofacil: [1, 2, 3, 4, 5, 0], quina: [1, 2, 3, 4, 5, 0], lotomania: [1, 3, 5], duplasena: [1, 3, 5],
   diasorte: [1, 2, 3, 4, 5, 0], supersete: [1, 3, 5], timemania: [2, 4, 0], maismilionaria: [3, 5], powerball: [1, 3, 6], megamillions: [2, 5] };
-const AMERICANA = { powerball: true, megamillions: true };
+export const AMERICANA = { powerball: true, megamillions: true };
 const dia = (d, n) => new Date(d.getFullYear(), d.getMonth(), d.getDate() + n);
 const hoje = () => { const n = new Date(); return new Date(n.getFullYear(), n.getMonth(), n.getDate()); };
 const segunda = d => dia(d, d.getDay() === 0 ? -6 : 1 - d.getDay());
@@ -41,7 +41,7 @@ function sorteios(k, b, h, fim) {
   return out.filter(s => s.data <= fim);
 }
 
-function premioCurto(est, k) {
+export function premioCurto(est, k) {
   if (AMERICANA[k]) return typeof est === 'string' ? est : '';
   const v = Number(est); if (!(v > 0)) return '';
   const f = x => x.toLocaleString(idiomaAtual(), { maximumFractionDigits: 1 });
@@ -51,7 +51,8 @@ function premioCurto(est, k) {
 }
 
 let cacheBase = null, cacheEm = 0;
-async function base() {
+/** Último e próximo concurso, prêmio estimado e se acumulou, por loteria (cache de 5 min). */
+export async function base() {
   if (cacheBase && Date.now() - cacheEm < 300000) return cacheBase;
   const [br, us] = await Promise.all([sb.from('resultados').select('loteria,dados'), sb.from('us_jackpots').select('loteria,jackpot,cash')]);
   if (br.error) throw br.error;
@@ -63,7 +64,7 @@ async function base() {
     if (!d.dataApuracao && d.data) d.dataApuracao = d.data;
     if (d.numeroConcursoProximo == null && d.proximoConcurso != null) d.numeroConcursoProximo = d.proximoConcurso;
     const est = Number(d.valorEstimadoProximoConcurso);
-    out[x.loteria] = { ultNum: parseInt(d.numero, 10) || 0, ultData: parseDataBR(d.dataApuracao), proxNum: parseInt(d.numeroConcursoProximo, 10) || 0, proxData: parseDataBR(d.dataProximoConcurso), est: est > 0 ? est : null };
+    out[x.loteria] = { ultNum: parseInt(d.numero, 10) || 0, ultData: parseDataBR(d.dataApuracao), proxNum: parseInt(d.numeroConcursoProximo, 10) || 0, proxData: parseDataBR(d.dataProximoConcurso), est: est > 0 ? est : null, acumulou: !!d.acumulado };
   });
   (us.data || []).forEach(x => { if (out[x.loteria]) { out[x.loteria].est = x.jackpot || null; out[x.loteria].cash = x.cash || null; } });
   cacheBase = out; cacheEm = Date.now();

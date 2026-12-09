@@ -67,7 +67,7 @@ export const VIDEO_GERAL = { 'pt-BR': 'https://youtu.be/v-76Y-1VbCw', 'es-ES': '
 
 // Rotas do app novo que correspondem às telas de LA_CF_TELAS (participante). Telas do organizador entram aqui
 // quando forem portadas (painel, criar/editar bolão, participantes, jogos, bilhete, palpites, prêmio→saldo, transferir…).
-export const TELAS_COMO_FAZER = new Set(['boloes', 'bolao', 'premiados', 'avisos', 'relatorios', 'historico', 'perfil']);
+export const TELAS_COMO_FAZER = new Set(['boloes', 'bolao', 'premiados', 'avisos', 'relatorios', 'historico', 'perfil', 'organizador']);
 
 const ouvintesCf = new Set();
 export function comoFazerLigado() { try { return localStorage.getItem('la_cf_off') !== '1'; } catch (e) { return true; } }

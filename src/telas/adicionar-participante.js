@@ -1,0 +1,258 @@
+import { LitElement, html } from 'lit';
+import { live } from 'lit/directives/live.js';
+import { t } from '../lib/i18n.js';
+import { sb } from '../lib/supabase.js';
+import { ir } from '../lib/rotas.js';
+import { aviso, confirmar, alertar, pedirTexto } from '../lib/avisos.js';
+import { puro } from '../lib/texto.js';
+import { botaoPorqueCpf, explicarCpf } from '../lib/cpf.js';
+import { parseMoedaBRL } from './criar-bolao.js';
+import { mascaraCpf, cpfValido } from '../lib/formularios.js';
+
+// Adicionar participante a um bolão (renderVincularParticipanteBolao do app ativo, com _vpb*, _apbConvidar e
+// "Carregar lista" (_plCarregarLista/_plEscolheLista/_plConfirmaCarregar)): busca no cadastro geral do organizador,
+// escolhe a pessoa e define cotas, valor da cota e pagamento; ou cadastra alguém novo (nome, país + WhatsApp, e-mail);
+// ou carrega uma lista salva inteira. Embaixo, quem já está no bolão, com o botão de convite para quem ainda não tem conta.
+const norm = s => String(s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/\s+/g, ' ').trim();
+const porNome = (a, b) => String(a.nome || '').localeCompare(String(b.nome || ''), 'pt-BR', { sensitivity: 'base' });
+/** Cópia de _normalizarWhatsappPais. */
+export function whatsappPais(raw, pais) {
+  let d = (raw || '').replace(/\D/g, '');
+  if (!d) return '';
+  if (pais === 'US') { if (d.length === 10) d = '1' + d; return '+' + d; }
+  if (pais === 'outro') return '+' + d;
+  return d;
+}
+// Endereço do app para o link de convite: o próprio site; no Windows (arquivo local) e em testes locais, o site publicado.
+const SITE = 'https://lottoanalytics-participante.netlify.app';
+const baseConvite = () => (/^https:/.test(location.origin) ? location.origin : SITE);
+
+/** Gera o convite e abre o compartilhamento / WhatsApp (cópia de _apbConvidar). Devolve true se já tinha conta. */
+export async function convidarParticipante(p) {
+  let whatsapp = p.whatsapp;
+  if (!whatsapp) {
+    whatsapp = ((await pedirTexto(puro(t('boloes.whatsapp_prompt', { nome: p.nome })), 'tel')) || '').trim().replace(/\D/g, '');
+    if (!whatsapp) { aviso(t('boloes.whatsapp_necessario')); return false; }
+  }
+  const { data, error } = await sb.rpc('rpc_criar_convite', { p_participante_id: p.id, p_canal: 'link', p_telefone: null, p_whatsapp: whatsapp, p_email: p.email || null });
+  if (error) throw error;
+  if (data.auto_vinculado) { aviso(puro(t('boloes.ja_tem_conta', { nome: p.nome }))); return true; }
+  const link = baseConvite() + '/?convite=' + data.token;
+  const msg = t('boloes.whatsapp_convite_msg', { nome: p.nome, link });
+  if (navigator.share) await navigator.share({ title: puro(t('organizador.adicionar_participante_titulo')), text: msg, url: link }).catch(() => {});
+  else {
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(link).catch(() => {});
+    const d = whatsapp.charAt(0) === '+' ? whatsapp.replace(/\D/g, '') : (whatsapp.length <= 11 ? '55' + whatsapp : whatsapp);
+    window.open('https://wa.me/' + d + '?text=' + encodeURIComponent(msg), '_blank');
+  }
+  return false;
+}
+
+/** Listas do organizador com os membros (cópia de _lstCarregar). */
+export async function carregarListas() {
+  const r = await Promise.all([
+    sb.from('listas_participantes').select('id,nome,updated_at,origem_bolao_id,origem_nome').is('deleted_at', null),
+    sb.from('lista_participantes_itens').select('lista_id,avulso_id,cotas'),
+    sb.from('participantes_avulsos').select('*').is('deleted_at', null)
+  ]);
+  for (const x of r) if (x.error) throw x.error;
+  const avulsos = {}; (r[2].data || []).forEach(a => { avulsos[a.id] = a; });
+  const listas = (r[0].data || []).map(l => ({ id: l.id, nome: l.nome, origemId: l.origem_bolao_id || null, origemNome: l.origem_nome || '', membros: [] })).sort(porNome);
+  const porId = {}; listas.forEach(l => { porId[l.id] = l; });
+  (r[1].data || []).forEach(i => { const l = porId[i.lista_id], a = avulsos[i.avulso_id]; if (l && a) l.membros.push({ avulso: a, cotas: i.cotas || 1 }); });
+  listas.forEach(l => l.membros.sort((x, y) => porNome(x.avulso, y.avulso)));
+  return { listas, avulsos: Object.values(avulsos).sort(porNome) };
+}
+
+class LaAdicionarParticipante extends LitElement {
+  static properties = { bolaoId: { type: String, attribute: 'bolao-id' }, _v: { state: true }, _pronto: { state: true }, _erro: { state: true } };
+  createRenderRoot() { return this; }
+  constructor() {
+    super();
+    this.modo = 'busca'; this.busca = ''; this.sel = null;
+    this.novo = { nome: '', pais: 'BR', whatsapp: '', email: '', cpf: '' };
+    this.vinc = { cotas: '1', valor: '', status: 'naopagou', cpf: '' };
+    this.listasModal = null;
+  }
+  _att() { this._v = (this._v || 0) + 1; }
+  connectedCallback() { super.connectedCallback(); this._carregar(); }
+
+  async _carregar() {
+    const [av, part, b] = await Promise.all([
+      sb.from('participantes_avulsos').select('*').is('deleted_at', null).order('created_at', { ascending: false }),
+      sb.from('bolao_participantes').select('*').eq('bolao_id', this.bolaoId).is('deleted_at', null).order('created_at', { ascending: false }),
+      sb.from('boloes').select('nome').eq('id', this.bolaoId).maybeSingle()
+    ]);
+    this.avulsos = (av.data || []).sort(porNome);
+    this.participantes = part.data || [];
+    this.nome = (b.data && b.data.nome) || '';
+    if (this.sel && !this.avulsos.find(x => x.id === this.sel.id)) this.sel = null;
+    this._pronto = true; this._att();
+  }
+
+  _sugestoes() {
+    const q = norm(this.busca), jaNomes = {}, jaContas = {};
+    this.participantes.forEach(x => { jaNomes[norm(x.nome)] = 1; if (x.participante_user_id) jaContas[x.participante_user_id] = 1; });
+    return this.avulsos.filter(p => p.nome && !jaNomes[norm(p.nome)] && !(p.participante_user_id && jaContas[p.participante_user_id]) && (!q || norm(p.nome).includes(q)));
+  }
+
+  async _cadastrarNovo() {
+    this._erro = '';
+    const nome = this.novo.nome.trim();
+    if (!nome) { this._erro = t('boloes.nome_obrigatorio'); return; }
+    // CPF obrigatório para todo participante (isenção do ITCMD — pedido do usuário, 09/12).
+    if (!cpfValido(this.novo.cpf)) { this._erro = t('v7.doc.cpf_participante_obrigatorio'); if (!this.novo.cpf.replace(/\D/g, '')) explicarCpf(); return; }
+    try {
+      const { data: u } = await sb.auth.getUser();
+      const uid = u && u.user && u.user.id;
+      const { data: novo, error } = await sb.from('participantes_avulsos').insert({ gestor_id: uid, nome, whatsapp: whatsappPais(this.novo.whatsapp, this.novo.pais) || null, email: this.novo.email.trim() || null, cpf: this.novo.cpf }).select().single();
+      if (error) throw error;
+      this.modo = 'busca'; this.novo = { nome: '', pais: 'BR', whatsapp: '', email: '', cpf: '' };
+      await this._carregar();
+      this.sel = this.avulsos.find(x => x.id === novo.id) || novo; this._att();
+    } catch (e) { this._erro = t('geral.erro_enviar', { msg: e.message }); }
+  }
+
+  async _vincular() {
+    this._erro = '';
+    const cotas = parseInt(this.vinc.cotas, 10) || 1;
+    const valor = parseMoedaBRL(this.vinc.valor) || 0;
+    try {
+      // Quem está no cadastro sem CPF precisa ganhar um antes de entrar no bolão (o CPF é copiado do cadastro para o bolão).
+      if (!cpfValido(this.sel.cpf)) {
+        if (!cpfValido(this.vinc.cpf)) { this._erro = t('v7.doc.cpf_participante_obrigatorio'); this._att(); if (!this.vinc.cpf.replace(/\D/g, '')) explicarCpf(); return; }
+        const u = await sb.from('participantes_avulsos').update({ cpf: this.vinc.cpf }).eq('id', this.sel.id);
+        if (u.error) throw u.error;
+        this.sel.cpf = this.vinc.cpf;
+      }
+      const { data: novo, error } = await sb.rpc('rpc_add_participante_bolao_de_avulso', {
+        p_bolao_id: this.bolaoId, p_participante_avulso_id: this.sel.id, p_cotas: cotas, p_valor_cota: valor, p_status_pag: this.vinc.status
+      });
+      if (error) throw error;
+      if (!novo.participante_user_id && (novo.whatsapp || novo.email)) {
+        const { error: e2 } = await sb.rpc('rpc_criar_convite', { p_participante_id: novo.id, p_canal: 'link', p_telefone: null, p_whatsapp: novo.whatsapp || null, p_email: novo.email || null });
+        if (e2) console.warn('[adicionar participante]', e2.message);
+      }
+      this.sel = null; this.vinc = { cotas: '1', valor: '', status: 'naopagou', cpf: '' };
+      aviso(t('v7.org.participante_adicionado'));
+      await this._carregar();
+    } catch (e) { this._erro = t('geral.erro_enviar', { msg: e.message }); this._att(); }
+  }
+
+  async _convidar(p) {
+    try { await convidarParticipante(p); await this._carregar(); }
+    catch (e) { aviso(t('boloes.erro_gerar_convite')); console.warn('[convite]', e.message); }
+  }
+
+  // Carregar lista salva (cópia de _plCarregarLista → _plEscolheLista → _plConfirmaCarregar).
+  async _abrirListas() {
+    let d; try { d = await carregarListas(); } catch (e) { await alertar(t('listas.erro', { msg: e.message })); return; }
+    if (!d.listas.length) { if (await confirmar(t('listas.nenhuma_carregar'), t('listas.btn_gerenciar'))) ir('/organizador/listas'); return; }
+    this.listasModal = d.listas; this._att();
+  }
+  async _escolherLista(l) {
+    this.listasModal = null; this._att();
+    const nomes = {}, contas = {};
+    this.participantes.forEach(p => { nomes[norm(p.nome)] = 1; if (p.participante_user_id) contas[p.participante_user_id] = 1; });
+    let novos = l.membros.filter(m => !nomes[norm(m.avulso.nome)] && !(m.avulso.participante_user_id && contas[m.avulso.participante_user_id]));
+    if (!novos.length) { await alertar(t('listas.carregar_nada')); return; }
+    // Sem CPF válido no cadastro, a pessoa não entra (isenção do ITCMD): avisa quem ficou de fora.
+    const semCpf = novos.filter(m => !cpfValido(m.avulso.cpf));
+    if (semCpf.length) { await alertar(t('v7.doc.lista_sem_cpf', { nomes: semCpf.map(m => m.avulso.nome).join(', ') })); novos = novos.filter(m => cpfValido(m.avulso.cpf)); if (!novos.length) return; }
+    const resumo = l.nome + '\n\n' + t('listas.carregar_resumo', { novos: novos.length, ja: l.membros.length - novos.length }) + '\n\n' + novos.map(m => m.avulso.nome + ' (' + m.cotas + ')').join('\n');
+    if (!(await confirmar(resumo, t('listas.carregar_confirma', { n: novos.length })))) return;
+    const r = await sb.rpc('rpc_bolao_adicionar_participantes', { p_bolao_id: this.bolaoId, p_itens: novos.map(m => ({ avulso_id: m.avulso.id, cotas: m.cotas })) });
+    if (r.error) { await alertar(r.error.message); return; }
+    aviso(t('listas.carregar_ok', { n: (r.data && r.data.adicionados) || 0 }));
+    this._carregar();
+  }
+
+  _campo(rotulo, conteudo, cls = '') { return html`<m3e-form-field variant="outlined" class=${cls}><label slot="label">${rotulo}</label>${conteudo}</m3e-form-field>`; }
+
+  _cartaoTopo() {
+    if (this.modo === 'novo') {
+      const n = this.novo, set = k => e => { n[k] = e.target.value; this._att(); };
+      return html`<section class="painel">
+        <h2><m3e-icon name="person_add"></m3e-icon> ${t('organizador.cadastrar_novo_titulo')}</h2>
+        ${this._campo(t('boloes.nome'), html`<input .value=${live(n.nome)} @input=${set('nome')} autocomplete="off">`)}
+        <div class="linha-pix">
+          ${this._campo(t('v7.org.pais'), html`<select @change=${set('pais')}>
+            <option value="BR" ?selected=${n.pais === 'BR'}>+55</option><option value="US" ?selected=${n.pais === 'US'}>+1</option>
+            <option value="outro" ?selected=${n.pais === 'outro'}>${t('boloes.pais_outro')}</option></select>`)}
+          ${this._campo('WhatsApp', html`<input type="tel" inputmode="tel" .value=${live(n.whatsapp)} @input=${set('whatsapp')}>`)}
+        </div>
+        ${this._campo('CPF', html`<input inputmode="numeric" required placeholder="000.000.000-00" .value=${live(n.cpf)} @input=${e => { e.target.value = mascaraCpf(e.target.value); n.cpf = e.target.value; this._att(); }}>`)}
+        ${this._campo('E-mail', html`<input type="email" .value=${live(n.email)} @input=${set('email')} autocomplete="off">`)}
+        ${botaoPorqueCpf()}
+        <div class="botoes-linha">
+          <m3e-button variant="filled" @click=${() => this._cadastrarNovo()}>${t('geral.continuar')}</m3e-button>
+          <m3e-button variant="text" @click=${() => { this.modo = 'busca'; this._erro = ''; this._att(); }}>${t('geral.cancelar')}</m3e-button>
+        </div>
+      </section>`;
+    }
+    if (this.sel) {
+      const v = this.vinc, set = k => e => { v[k] = e.target.value; this._att(); };
+      return html`<section class="painel">
+        <div><h2>${this.sel.nome}</h2><p class="meta">${this.sel.whatsapp || this.sel.email || '—'}${cpfValido(this.sel.cpf) ? ' · CPF ' + mascaraCpf(this.sel.cpf) : ''}</p></div>
+        ${!cpfValido(this.sel.cpf) ? html`${this._campo('CPF', html`<input inputmode="numeric" required placeholder="000.000.000-00" .value=${live(v.cpf)} @input=${e => { e.target.value = mascaraCpf(e.target.value); v.cpf = e.target.value; this._att(); }}>`)}
+          ${botaoPorqueCpf()}` : ''}
+        <div class="ij-linha">
+          ${this._campo(t('boloes.th_cotas'), html`<input type="number" min="1" .value=${live(v.cotas)} @input=${set('cotas')}>`)}
+          ${this._campo(t('boloes.th_valor_barra_cota'), html`<input inputmode="decimal" placeholder="0,00" .value=${live(v.valor)} @input=${set('valor')}>`)}
+        </div>
+        ${this._campo(t('boloes.th_pagamento'), html`<select @change=${set('status')}>
+          <option value="naopagou" ?selected=${v.status === 'naopagou'}>${t('geral.pendente')}</option>
+          <option value="pago" ?selected=${v.status === 'pago'}>${puro(t('boloes.check_pago'))}</option></select>`)}
+        <div class="botoes-linha">
+          <m3e-button variant="filled" @click=${() => this._vincular()}><m3e-icon slot="icon" name="check"></m3e-icon>${puro(t('organizador.confirmar_vinculo'))}</m3e-button>
+          <m3e-button variant="text" @click=${() => { this.sel = null; this._erro = ''; this._att(); }}>${t('geral.cancelar')}</m3e-button>
+        </div>
+      </section>`;
+    }
+    const sug = this._sugestoes();
+    return html`<section class="painel">
+      ${this._campo(t('organizador.buscar_participante_placeholder'), html`<input type="search" autocomplete="off" .value=${live(this.busca)} @input=${e => { this.busca = e.target.value; this._att(); }}>`)}
+      ${!sug.length ? html`<p class="meta">${t('organizador.nenhum_avulso_encontrado')}</p>` : html`
+        <m3e-action-list class="lista-sugestoes">${sug.map(p => html`<m3e-list-action @click=${() => { this.sel = p; this._att(); }}>
+          <m3e-icon slot="leading" name="person"></m3e-icon><span class="nm">${p.nome}</span>
+          <span slot="supporting-text" class="sub">${p.whatsapp || p.email || '—'}</span></m3e-list-action>`)}</m3e-action-list>`}
+      <div class="botoes-linha">
+        <m3e-button variant="tonal" @click=${() => { this.modo = 'novo'; this._att(); }}><m3e-icon slot="icon" name="person_add"></m3e-icon>${t('organizador.cadastrar_novo_titulo')}</m3e-button>
+        <m3e-button variant="tonal" @click=${() => this._abrirListas()}><m3e-icon slot="icon" name="folder_open"></m3e-icon>${t('listas.btn_carregar')}</m3e-button>
+      </div>
+    </section>`;
+  }
+
+  render() {
+    if (!this._pronto) return html`<div class="centro"><m3e-loading-indicator aria-label=${t('geral.carregando_pontos')}></m3e-loading-indicator></div>`;
+    return html`
+      <div class="tela form-bolao" style="max-width:720px">
+        <header class="cabeca">
+          <m3e-icon-button aria-label=${t('geral.voltar')} @click=${() => ir('/bolao/' + this.bolaoId)}><m3e-icon name="arrow_back"></m3e-icon></m3e-icon-button>
+          <div class="cabeca-txt"><h1>${puro(t('organizador.vincular_participante_titulo'))}</h1><p class="meta">${this.nome}</p></div>
+        </header>
+        <p class="meta">${t('organizador.vincular_participante_desc')}</p>
+        ${this._cartaoTopo()}
+        ${this._erro ? html`<div class="erro" role="alert"><span>${this._erro}</span></div>` : ''}
+
+        <section class="painel">
+          <h2>${t('v7.org.no_bolao', { n: this.participantes.length })}</h2>
+          ${!this.participantes.length ? html`<p class="meta">${t('organizador.nenhum_participante_vinculado')}</p>` : html`
+            <ul class="ij-lista">${this.participantes.map(p => html`<li>
+              <span><b>${p.nome}</b><small class="meta">${p.whatsapp || p.email || '—'} · ${p.cotas} ${p.cotas === 1 ? t('boloes.cota_singular') : t('boloes.cotas_plural')}</small></span>
+              ${p.participante_user_id ? html`<span class="tag ok"><m3e-icon name="verified"></m3e-icon>${t('boloes.status_aceito')}</span>`
+                : html`<m3e-button variant="tonal" size="small" @click=${() => this._convidar(p)}><m3e-icon slot="icon" name="mail"></m3e-icon>${t('v7.org.convidar')}</m3e-button>`}
+            </li>`)}</ul>`}
+        </section>
+
+        ${this.listasModal ? html`<m3e-dialog open @closed=${() => { this.listasModal = null; this._att(); }}>
+          <span slot="header">${t('listas.carregar_titulo')}</span>
+          <m3e-action-list>${this.listasModal.map(l => html`<m3e-list-action @click=${() => this._escolherLista(l)}>
+            <m3e-icon slot="leading" name="folder"></m3e-icon><span class="nm">${l.nome}</span>
+            <span slot="supporting-text" class="sub">${t(l.membros.length === 1 ? 'listas.uma_pessoa' : 'listas.n_pessoas', { n: l.membros.length })}</span></m3e-list-action>`)}</m3e-action-list>
+          <m3e-button slot="actions" variant="text" @click=${() => { this.listasModal = null; this._att(); }}>${t('geral.cancelar')}</m3e-button>
+        </m3e-dialog>` : ''}
+      </div>`;
+  }
+}
+customElements.define('la-adicionar-participante', LaAdicionarParticipante);

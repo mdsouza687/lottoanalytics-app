@@ -108,3 +108,21 @@ export async function aceitarTermos(bpId, png) {
   const ip = await meuIp();
   return rpc('rpc_participante_aceitar_termos', { p_bolao_participante_id: bpId, p_assinatura_png: png, p_ip_address: ip, p_user_agent: navigator.userAgent });
 }
+
+/** Organizador envia o comprovante de PIX em nome do participante (cópia de _orgEnviarComprovantePix): sem a conferência
+ *  automática que roda quando o próprio participante envia; fica marcado como enviado pelo organizador. */
+export async function enviarComprovanteOrganizador(bpId, participanteUserId, bolaoId, file) {
+  aviso(t('boloes.enviando_comprovante'));
+  const pdf = file.type === 'application/pdf';
+  const blob = pdf ? file : await reduzirImagem(file, 1600);
+  const { data: { user } } = await sb.auth.getUser();
+  if (!user) { aviso(t('geral.sessao_expirada')); return false; }
+  const caminho = user.id + '/' + bolaoId + '/' + Date.now() + '-' + Math.random().toString(36).slice(2, 8) + '.' + (pdf ? 'pdf' : 'jpg');
+  const up = await sb.storage.from('comprovantes').upload(caminho, blob, { contentType: pdf ? 'application/pdf' : 'image/jpeg' });
+  if (up.error) throw up.error;
+  const url = sb.storage.from('comprovantes').getPublicUrl(caminho).data.publicUrl + '?v=' + Date.now();
+  const { error } = await sb.from('bolao_comprovantes_pix').insert({ bolao_id: bolaoId, bolao_participante_id: bpId, participante_user_id: participanteUserId, foto_url: url, enviado_pelo_organizador: true });
+  if (error) throw error;
+  aviso(t('boloes.comprovante_enviado_toast'));
+  return true;
+}

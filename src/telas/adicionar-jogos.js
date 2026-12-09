@@ -6,7 +6,7 @@ import { ir } from '../lib/rotas.js';
 import { aviso, confirmar } from '../lib/avisos.js';
 import { nomeLoteria } from '../lib/loterias.js';
 import { puro } from '../lib/texto.js';
-import { regras, R, gerarSurpresinha, concursoVigente, corLoteria, MOTORES, QTDS_SURPRESINHA } from '../lib/jogos.js';
+import { regras, R, gerarSurpresinha, concursoVigente, estiloLot, MOTORES, QTDS_SURPRESINHA } from '../lib/jogos.js';
 
 // Enviar palpite (participante) e Inserir jogos (organizador) — a mesma tela do app ativo
 // (_renderInserirJogoOrganizadorBase + _ij*), com o mesmo volante de cada loteria, Surpresinha (6 motores), Teimosinha
@@ -402,7 +402,7 @@ class LaAdicionarJogos extends LitElement {
     const L = R(), cfg = this.cfg, p = this.palpite, total = this.pendentes.reduce((a, x) => a + x.custoUnico * x.concursos.length, 0);
     const u = this.uso, exc = this._excedeu();
     return html`
-      <div class="tela ij" style="--cor-lot:${corLoteria(this.loteria)}">
+      <div class="tela ij" style=${estiloLot(this.loteria)}>
         <header class="cabeca">
           <m3e-icon-button aria-label=${t('geral.voltar')} @click=${() => this._voltar()}><m3e-icon name="arrow_back"></m3e-icon></m3e-icon-button>
           <div class="cabeca-txt"><h1>${sem(t(p ? 'palpite.titulo' : 'organizador.inserir_jogos_titulo'))}</h1><p class="meta">${this.nome || ''}</p></div>

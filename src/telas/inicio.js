@@ -11,6 +11,10 @@ import '../componentes/marca.js';
 import '../componentes/premios-pagos.js';
 import '../componentes/seletor-idioma.js';
 import '../componentes/seletor-tema.js';
+import '../componentes/painel-inicio.js';
+
+// Tela larga (web e Windows): painel com o conteúdo da Página Inicial do Desktop; celular: como o app ativo do celular.
+const LARGA = window.matchMedia('(min-width: 1000px)');
 
 // Página Inicial, com tudo o que a atual tem:
 // topo (idioma, tema, avatar → menu: Perfil, Dados Pessoais, Quero ser PRO, Sair) ·
@@ -19,15 +23,18 @@ import '../componentes/seletor-tema.js';
 const iniciais = n => (n || '?').trim().split(/\s+/).slice(0, 2).map(p => p[0]).join('').toUpperCase();
 
 class LaInicio extends LitElement {
-  static properties = { _convites: { state: true }, _brilho: { state: true }, _v: { state: true } };
+  static properties = { _convites: { state: true }, _brilho: { state: true }, _v: { state: true }, _larga: { state: true } };
   createRenderRoot() { return this; }
 
   connectedCallback() {
     super.connectedCallback();
     this._off = aoMudarConta(() => { this._v = (this._v || 0) + 1; });
+    this._larga = LARGA.matches;
+    this._mq = e => { this._larga = e.matches; };
+    LARGA.addEventListener('change', this._mq);
     this._carregar();
   }
-  disconnectedCallback() { super.disconnectedCallback(); this._off && this._off(); }
+  disconnectedCallback() { super.disconnectedCallback(); this._off && this._off(); LARGA.removeEventListener('change', this._mq); }
 
   async _carregar() {
     carregarConta().catch(() => {});
@@ -98,7 +105,7 @@ class LaInicio extends LitElement {
     const c = conta();
     const premiados = t('boloes.trofeu_jogos_premiados').replace(/<[^>]+>/g, '').trim();
     return html`
-      <div class="inicio">
+      <div class="inicio ${this._larga ? 'larga' : ''}">
         <div class="inicio-topo">
           <la-seletor-idioma></la-seletor-idioma>
           <la-seletor-tema></la-seletor-tema>
@@ -117,6 +124,13 @@ class LaInicio extends LitElement {
 
         ${this._convitesHtml()}
 
+        ${this._larga ? html`
+        <la-painel-inicio ?brilho=${this._brilho}></la-painel-inicio>
+        <div class="atalhos p-rodape">
+          <m3e-button variant="outlined" @click=${() => ir('/agenda')}><m3e-icon slot="icon" name="calendar_month"></m3e-icon>${t('home.atalho_agenda')}</m3e-button>
+          <m3e-button variant="outlined" @click=${() => ir('/lotericas')}><m3e-icon slot="icon" name="location_on"></m3e-icon>${t('home.atalho_lotericas')}</m3e-button>
+        </div>
+        <p class="aviso-garantia">${t('home.aviso_garantia')}</p>` : html`
         <div class="inicio-centro">
           <la-marca></la-marca>
           <la-premios-pagos></la-premios-pagos>
@@ -129,7 +143,7 @@ class LaInicio extends LitElement {
             <m3e-button variant="outlined" @click=${() => ir('/lotericas')}><m3e-icon slot="icon" name="location_on"></m3e-icon>${t('home.atalho_lotericas')}</m3e-button>
           </div>
           <p class="aviso-garantia">${t('home.aviso_garantia')}</p>
-        </div>
+        </div>`}
       </div>`;
   }
 }

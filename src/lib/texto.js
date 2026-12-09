@@ -23,4 +23,5 @@ export function rico(s) {
 export const tr = (chave, vars) => rico(t(chave, vars));
 
 /** Texto puro (sem marcação, sem emoji), para títulos, rótulos e atributos. */
-export const puro = s => String(s == null ? '' : s).replace(SVG, '').replace(/<[^>]+>/g, '').replace(RE, '').replace(/\s+/g, ' ').trim();
+export const puro = s => String(s == null ? '' : s).replace(SVG, '').replace(/<[^>]+>/g, '').replace(RE, '')
+  .replace(/[\p{Extended_Pictographic}\u{1F1E6}-\u{1F1FF}][\u{FE0F}\u{200D}]?/gu, '').replace(/\s+/g, ' ').trim();
