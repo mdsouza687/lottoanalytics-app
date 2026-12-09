@@ -546,3 +546,24 @@ la-painel-inicio .p-desvio-item .bola { box-shadow: 0 0 14px color-mix(in srgb, 
 .comp-mini { width: 44px; height: 44px; object-fit: cover; border-radius: 12px; cursor: pointer; flex: none; border: 0; display: grid; place-items: center; background: var(--md-sys-color-surface-container-high); }
 .modal-corpo { display: flex; flex-direction: column; gap: 10px; min-width: min(420px, 80vw); }
 .radio-linha { display: flex; align-items: center; gap: 8px; font-size: 14px; }
+/* Entrada em telas grandes: amplia tudo na mesma proporção (o layout aprovado foi desenhado em ~1440 px) */
+.entrada-larga { --z: 1; zoom: var(--z); min-height: calc((100dvh - 40px) / var(--z)); }
+@media (min-width: 1600px) { .entrada-larga { --z: 1.18; } }
+@media (min-width: 1880px) { .entrada-larga { --z: 1.3; } }
+@media (min-width: 2400px) { .entrada-larga { --z: 1.6; } }
+/* Benefícios da vitrine: alinhados à esquerda e em no máximo duas linhas (pedido do usuário, 09/12) */
+.vitrine-beneficios { gap: 14px 22px; }
+.vitrine-beneficios li { gap: 10px; font-size: 12.5px; line-height: 18px; }
+.vitrine .vitrine-beneficios li > span:last-child { text-align: left; hyphens: manual; -webkit-hyphens: manual; }
+.vitrine-beneficios .vb-ico { width: 34px; height: 34px; border-radius: 12px; }
+.vitrine-beneficios .vb-ico m3e-icon { font-size: 20px; }
+.vitrine-beneficios li { font-size: 12px; line-height: 17px; gap: 9px; }
+.vitrine-beneficios .vb-ico { width: 32px; height: 32px; }
+@media (max-width: 1279px) { .vitrine-beneficios { grid-template-columns: minmax(0, 1fr); gap: 10px; } }
+/* Página Inicial no computador: ocupa a largura toda da tela, com margem pequena, como a web e o Desktop atuais
+   (referência do usuário em 09/12: em 1920 px o painel vai de ~30 px a ~1890 px, sem bloco estreito no meio) */
+.principal:has(.inicio.larga) { max-width: none; padding-left: 32px; padding-right: 32px; }
+.inicio.larga { width: 100%; }
+/* Título da abertura cresce com a tela, até o tamanho do "ANÁLISE DE LOTERIAS" do Desktop em 1920 px (~64 px) */
+.p-titulo { font-size: clamp(30px, 3.3vw, 64px); }
+.p-sub { font-size: clamp(15px, 1vw, 19px); }

@@ -27,9 +27,14 @@ import { M3eSnackbar } from '@m3e/web/snackbar';
 import { iniciarTema } from './lib/tema.js';
 import { iniciarIdioma } from './lib/i18n.js';
 import { registrarSW } from './lib/pwa.js';
+import { instalarImpressaoWindows, imprimirVolantes } from './lib/impressao.js';
+import { AMBIENTE } from './lib/supabase.js';
 import './app-shell.js';
 
 window.M3eSnackbar = M3eSnackbar;
 iniciarTema();
 iniciarIdioma();
 registrarSW();
+instalarImpressaoWindows(); // no Windows, imprimir sai como PDF (igual ao Desktop)
+// Só fora da produção: atalho para os testes automáticos de impressão.
+if (AMBIENTE !== 'producao') window.__laTeste = { imprimirVolantes };

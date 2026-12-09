@@ -31,8 +31,16 @@ ipcMain.handle('imprimir-html', async (_e, dados) => {
       'new Promise(function(res){img.addEventListener("load",res,{once:true});img.addEventListener("error",res,{once:true});});})),' +
       'new Promise(function(res){setTimeout(res,4000);})])');
     const pdf = await janela.webContents.printToPDF({ printBackground: true, preferCSSPageSize: true, margins: { marginType: 'none' } });
-    const arquivo = path.join(app.getPath('temp'), String(titulo).replace(/[\\/:*?"<>|]+/g, '-').trim() + '.pdf');
-    fs.writeFileSync(arquivo, pdf);
+    const nome = String(titulo).replace(/[\\/:*?"<>|]+/g, '-').trim();
+    let arquivo = path.join(app.getPath('temp'), nome + '.pdf');
+    // Se o PDF anterior com o mesmo nome ainda estiver aberto no visualizador, o Windows não deixa sobrescrever
+    // (EBUSY/EPERM): grava com a hora no nome em vez de falhar.
+    try { fs.writeFileSync(arquivo, pdf); }
+    catch (e) {
+      if (!e || !/EBUSY|EPERM|EACCES/.test(e.code || e.message)) throw e;
+      arquivo = path.join(app.getPath('temp'), nome + ' ' + new Date().toTimeString().slice(0, 8).replace(/:/g, '-') + '.pdf');
+      fs.writeFileSync(arquivo, pdf);
+    }
     const erro = await shell.openPath(arquivo);
     return erro ? { ok: false, erro } : { ok: true };
   } catch (e) {

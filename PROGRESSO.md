@@ -54,6 +54,9 @@ Desenvolvimento: `npm run dev` (porta 5200) usa o Supabase de **desenvolvimento*
 - [ ] As 9 análises + Padrões/Estatísticas/Backtest
 - [ ] Motor de geração completo (hoje só no Desktop)
 
+- [x] IMPRESSÃO (09/12): volantes oficiais com as mesmas imagens e coordenadas do Desktop (as marcações saem nas mesmas posições nas 11 loterias, comparado rodando os dois códigos); lib/impressao.js + src/legado/impressao.js (preset impressao). No Windows TODA impressão (documentos, Relatório, Dossiê, volantes) sai como PDF aberto no visualizador, como o Desktop (gancho instalarImpressaoWindows corrige <base> e endereços das imagens; PDF com nome em uso ganha a hora no nome). Testado no app do Windows: PDF 438 KB com o volante, janela principal segue respondendo. FALTA: os botões de imprimir nas telas que ainda não existem (Gerar Jogos, Conferir, lista de jogos)
+- Extrator: código copiado roda em modo solto (como no ativo); entende const/let, vários nomes por linha e funções passadas como argumento
+
 ## Etapa 5 — Admin, conferência, impressão, backup
 ## Etapa 6 — Troca (teste em paralelo → publicar como 6.2.2 nos dois; a 7.0.0 só depois de bem testada — decisão de 09/12), manuais e vídeos
 

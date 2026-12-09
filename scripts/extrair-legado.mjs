@@ -38,19 +38,25 @@ function fechar(s, ini) {
 }
 
 // Funções e variáveis declaradas no nível de cima (a última declaração vence, como no navegador).
-const funcoes = new Map(), vars = new Map(), posVar = new Map(); // posVar: ordem original das constantes
+const funcoes = new Map(), vars = new Map(), posVar = new Map(), apelido = new Map(); // posVar: ordem original das constantes
 for (const m of fonte.matchAll(/(?:^|\n)(async\s+)?function\s+([A-Za-z_$][\w$]*)\s*\(/g)) {
   const ini = m.index + (m[0].startsWith('\n') ? 1 : 0);
   const corpo = fonte.indexOf('{', fonte.indexOf(')', fonte.indexOf('(', ini)));
   funcoes.set(m[2], fonte.slice(ini, fechar(fonte, corpo)));
 }
-for (const m of fonte.matchAll(/(?:^|\n)var\s+([A-Za-z_$][\w$]*)\s*=\s*/g)) {
+// var, const e let no nível de cima (const/let viram var no módulo gerado — o escopo é a função instalar*)
+for (const m of fonte.matchAll(/(?:^|\n)(?:var|const|let)\s+([A-Za-z_$][\w$]*)\s*=\s*/g)) {
   const ini = m.index + (m[0].startsWith('\n') ? 1 : 0), val = m.index + m[0].length;
   let fim;
   if ('{[('.includes(fonte[val])) fim = fechar(fonte, val);
   else { fim = val; let aspas = null; for (; fim < fonte.length; fim++) { const c = fonte[fim]; if (aspas) { if (c === '\\') { fim++; continue; } if (c === aspas) aspas = null; continue; } if (c === '"' || c === "'" || c === '`') { aspas = c; continue; } if (c === ';' || c === '\n') break; } }
-  vars.set(m[1], fonte.slice(ini, fim).replace(/;?\s*$/, '') + ';');
+  vars.set(m[1], fonte.slice(ini, fim).replace(/;?\s*$/, '').replace(/^(?:const|let)\s/, 'var ') + ';');
   posVar.set(m[1], ini);
+  // mais de um nome na mesma linha (ex.: const A = 1, B = 2;): os outros nomes apontam para a mesma declaração
+  if (!'{[('.includes(fonte[val])) {
+    const resto = fonte.slice(val, fim).replace(/'(?:\\.|[^'\\])*'|"(?:\\.|[^"\\])*"/g, "''");
+    for (const x of resto.matchAll(/,\s*([A-Za-z_$][\w$]*)\s*=/g)) apelido.set(x[1], m[1]);
+  }
 }
 
 // Fornecidos pelo app novo (não copiar): conexão, idioma, avisos e o dicionário.
@@ -60,6 +66,10 @@ const PRESETS = {
   documentos: { raizes: ['abrirTermosCondicoes', 'abrirTermoConstituicao', 'abrirDossiePremio',
       // versões do organizador (painel do bolão): relatório, termo, termos, dossiê e dossiê com dados mascarados
       '_rbGerarRelatorioBolao', '_rbGerarTermoConstituicao', '_rbGerarTermosCondicoes', '_rbGerarDossiePremio'], vars: [], instalar: 'instalarDocumentos', janela: true, extra: "var _ultimoInfoBolao = null;", api: "definirInfo: function (info) { _ultimoInfoBolao = info; }" },
+  // impressão dos volantes oficiais da Caixa e dos EUA (mesmas imagens e coordenadas do Desktop — conferido em 09/12:
+  // as marcações saem nas mesmas posições nas 11 loterias)
+  impressao: { raizes: ['_gjImprimirVolantes'], vars: [], instalar: 'instalarImpressao', janela: false,
+    extra: '', api: "definirJogos: function (j) { _gjJogosGerados = j || []; }" },
   jogos: { raizes: ['_custoApostaPWA', '_calcCustoJogoPWA', '_bMoneyLot', '_validarDezenasPWA', '_teimosinhaOpcoes', '_concursoJaRealizadoPWA',
       '_concursoVigenteCachePWA', '_ijAvisoAcimaInfo', '_ijAvisoAcimaTexto', '_palpitesAtivos', 'bolinhaLoteria', 'bolinha', '_ssColsBolinhasHtml',
       '_mesTimeChipHtml', '_gjObterSorteadosCacheadoPWA', '_gjCalcFiltrosEstatCacheadoPWA', '_gjGerarEstatPWA', '_calcularScoreRankingPWA',
@@ -72,12 +82,18 @@ const PRESETS = {
 const P = PRESETS[PRESET]; if (!P) throw new Error('preset desconhecido: ' + PRESET);
 const RAIZES = P.raizes;
 const incluidas = new Set(), varsIncl = new Set(), fila = [...RAIZES];
+// Inclui uma constante, as funções que ela chama ao ser criada e as outras constantes que ela usa.
+function incluirVar(id) {
+  if (!vars.has(id) || varsIncl.has(id) || DO_APP_NOVO.has(id)) return;
+  varsIncl.add(id);
+  const v = vars.get(id).replace(/'(?:\\.|[^'\\])*'|"(?:\\.|[^"\\])*"/g, "''");
+  for (const m of v.matchAll(/(?<![\w$.])([A-Za-z_$][\w$]*)\s*\(/g)) if (funcoes.has(m[1]) && !DO_APP_NOVO.has(m[1]) && !PARAR.has(m[1])) fila.push(m[1]);
+  for (const x of new Set(v.match(/[A-Za-z_$][\w$]*/g))) if (x !== id) incluirVar(apelido.get(x) || x);
+}
 // Constantes pedidas pelo preset (e as funções que elas chamam ao serem criadas).
 for (const v of P.vars) {
   if (!vars.has(v)) throw new Error('constante não achada: ' + v);
-  varsIncl.add(v);
-  const semTexto = vars.get(v).replace(/'(?:\\.|[^'\\])*'|"(?:\\.|[^"\\])*"/g, "''");
-  for (const m of semTexto.matchAll(/(?<![\w$.])([A-Za-z_$][\w$]*)\s*\(/g)) if (funcoes.has(m[1])) fila.push(m[1]);
+  incluirVar(v);
 }
 for (const r of RAIZES) if (!funcoes.has(r)) throw new Error('função não achada: ' + r);
 while (fila.length) {
@@ -89,28 +105,33 @@ while (fila.length) {
   // entrada ficam de fora — o app novo tem os seus.
   const semTexto = src.replace(/'(?:\\.|[^'\\])*'|"(?:\\.|[^"\\])*"/g, "''");
   const chamadas = new Set([...semTexto.matchAll(/(?<![\w$.])([A-Za-z_$][\w$]*)\s*\(/g)].map(m => m[1]));
+  // funções passadas como argumento, ex.: jogos.map(_gjParaFormatoVolantePWA)
+  for (const m of semTexto.matchAll(/[(,]\s*([A-Za-z_$][\w$]*)\s*(?=[),])/g)) chamadas.add(m[1]);
   for (const id of new Set(semTexto.match(/[A-Za-z_$][\w$]*/g))) {
     if (DO_APP_NOVO.has(id) || PARAR.has(id) || (/^render[A-Z]/.test(id) && !['renderJogosAgrupados','renderJogo'].includes(id))) continue;
     if (funcoes.has(id) && !incluidas.has(id) && chamadas.has(id)) fila.push(id);
-    if (vars.has(id) && !varsIncl.has(id)) {
-      varsIncl.add(id);
-      const v = vars.get(id).replace(/'(?:\\.|[^'\\])*'|"(?:\\.|[^"\\])*"/g, "''");
-      for (const m of v.matchAll(/(?<![\w$.])([A-Za-z_$][\w$]*)\s*\(/g)) if (funcoes.has(m[1]) && !DO_APP_NOVO.has(m[1]) && !PARAR.has(m[1])) fila.push(m[1]);
-    }
+    incluirVar(apelido.get(id) || id);
   }
 }
 
-const saida = `// GERADO por scripts/extrair-legado.mjs ${PRESET} a partir do app ativo — NÃO editar à mão.
-// ${incluidas.size} funções e ${varsIncl.size} constantes copiadas. O app novo fornece: ${[...DO_APP_NOVO].join(', ')}.
-/* eslint-disable */
-export function ${P.instalar}(amb) {
-  var { t, sb, toast, laConfirm, laAlerta, _idiomaAtual, SUPABASE_CONFIG } = amb;
+// O corpo roda em "modo solto" (new Function), como no app ativo, onde o código roda num <script> comum: um módulo
+// ES é sempre estrito, e o código antigo tem atalhos que o modo estrito recusa (ex.: variável atribuída sem var,
+// como `k=..., g=_VOL_TIME_GRADE` na Timemania — achado em 09/12). Assim o comportamento fica idêntico ao do ativo.
+const corpo = `  var { t, sb, toast, laConfirm, laAlerta, _idiomaAtual, SUPABASE_CONFIG } = amb;
   ${P.extra}
 ${[...varsIncl].sort((x, y) => posVar.get(x) - posVar.get(y)).filter(v => v !== '_ultimoInfoBolao').map(v => v === 'APP_BUILD' ? '  var APP_BUILD = amb.versao; // versão do app novo nos documentos' : vars.get(v)).join('\n')}
 ${[...incluidas].map(f => funcoes.get(f)).join('\n')}
   var todas = { ${[...incluidas].join(', ')} };
 ${P.janela ? '  // Todas as funções ficam também na janela: os documentos gerados têm botões que as chamam pelo nome.\n  Object.keys(todas).forEach(function (k) { window[k] = todas[k]; });' : ''}
   return Object.assign({ ${P.api}${P.api && P.vars.length ? ', ' : ''}${P.vars.join(', ')} }, todas);
+`;
+new Function('amb', corpo); // falha aqui (na extração) se o código copiado tiver erro de sintaxe
+const saida = `// GERADO por scripts/extrair-legado.mjs ${PRESET} a partir do app ativo — NÃO editar à mão.
+// ${incluidas.size} funções e ${varsIncl.size} constantes copiadas. O app novo fornece: ${[...DO_APP_NOVO].join(', ')}.
+/* eslint-disable */
+const CODIGO = ${JSON.stringify(corpo)};
+export function ${P.instalar}(amb) {
+  return new Function('amb', CODIGO)(amb); // modo solto, como no app ativo
 }
 `;
 const destino = path.resolve('src/legado/' + PRESET + '.js');
