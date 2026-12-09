@@ -84,7 +84,7 @@ export function pedirTexto(mensagem, tipo = 'text') {
     acoes.append(btn(t('geral.cancelar'), 'nao', 'text'), btn(t('geral.continuar'), 'sim', 'filled'));
     d.append(p, campo, acoes);
     (document.querySelector('m3e-theme') || document.body).appendChild(d);
-    inp.addEventListener('keydown', e => { if (e.key === 'Enter') { d.returnValue = 'sim'; d.close(); } });
+    inp.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); d.hide('sim'); } });
     d.addEventListener('closed', () => { resolve(d.returnValue === 'sim' ? inp.value : null); d.remove(); });
     requestAnimationFrame(() => { d.show(); setTimeout(() => inp.focus(), 50); });
   });

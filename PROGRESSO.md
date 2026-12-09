@@ -43,10 +43,11 @@ Desenvolvimento: `npm run dev` (porta 5200) usa o Supabase de **desenvolvimento*
 - [x] Painel do bolão (telas/painel-bolao.js, rota #/organizador/bolao/<id>): resumo (arrecadação, custo com dólar convertido, saldo/déficit, participantes e pagos), os 15 atalhos do ativo, atualização automática (Realtime + checagem a cada 60 s). Documentos do organizador (_rbGerar*) extraídos no preset documentos. DEV: publicação supabase_realtime igualada à produção (boloes, bolao_participantes, bolao_concursos)
 - [x] Editar bolão (mesmo componente do Criar, rota #/organizador/bolao/<id>/editar): todos os campos + palpites (liga/desliga, limite por seção), aviso de prêmio por cota do Desktop (push_limite_premio_cota), cota travada após ativação, período só regravado se mexido; Ativar (remove quem não pagou), Encerrar, Excluir — testado no DEV
 - [x] Participantes e Financeiro (telas/participantes-bolao.js): cotas, valor, pagamento, situação, dados (CPF obrigatório validado), comprovantes (pago/excluir), comprovante em nome, remover; Importar planilha (agora lê coluna CPF e recusa sem CPF), Salvar lista, Carregar lista (sem CPF fica de fora), Minhas listas — testado no DEV
-- [ ] Telas do painel ainda "em breve": Palpites recebidos, Enviar bilhete, Avisar participantes, Prêmio → Saldo, Transferir saldo, Mensagem aos participantes
+- [x] Palpites recebidos (09/12): geral + por bolão, limite por seção, por pessoa, Vincular todos, completar time/mês, Vincular/Recusar com motivo, histórico — testado no DEV
+- [ ] Telas do painel ainda "em breve": Enviar bilhete, Avisar participantes, Prêmio → Saldo, Transferir saldo, Mensagem aos participantes
 - [ ] Painel do Organizador, criar/editar bolão, participantes e listas, cadastro geral, avulsos, convites
 - [ ] Adicionar jogos (gerar, digitar, foto/PDF do bilhete com leitura), Jogos Salvos, bilhetes
-- [ ] Palpites recebidos, ativar/encerrar, avisar, mensagens
+- [ ] Ativar/encerrar, avisar, mensagens
 - [ ] Prêmio → Saldo (faixas), depósito avulso, transferir saldo, reservas, relatório do bolão
 
 ## Etapa 4 — Resultados e análises

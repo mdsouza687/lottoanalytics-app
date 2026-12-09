@@ -567,3 +567,12 @@ la-painel-inicio .p-desvio-item .bola { box-shadow: 0 0 14px color-mix(in srgb, 
 /* Título da abertura cresce com a tela, até o tamanho do "ANÁLISE DE LOTERIAS" do Desktop em 1920 px (~64 px) */
 .p-titulo { font-size: clamp(30px, 3.3vw, 64px); }
 .p-sub { font-size: clamp(15px, 1vw, 19px); }
+/* Palpites recebidos */
+.palpites-rec .painel h2 { margin: 4px 0 8px; font-size: 13px; letter-spacing: .03em; text-transform: uppercase; color: var(--md-sys-color-on-surface-variant); }
+.palpites-rec .painel h2 + .linhas + h2 { margin-top: 14px; }
+.palpite { display: flex; flex-direction: column; gap: 6px; padding: 12px 0; border-top: 1px solid var(--md-sys-color-outline-variant); }
+.palpite-cab { display: flex; justify-content: space-between; gap: 8px; align-items: baseline; }
+.palpite .meta { margin: 0; }
+.palpite-compl { display: flex; gap: 8px; align-items: center; } .palpite-compl m3e-form-field { flex: 1; }
+.palpite-acoes { display: flex; gap: 8px; flex-wrap: wrap; } .palpite-acoes m3e-button { flex: 1; min-width: 140px; }
+.palpite .bolas { display: flex; flex-wrap: wrap; gap: 4px; align-items: center; }

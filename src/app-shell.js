@@ -25,6 +25,7 @@ import './telas/criar-bolao.js';
 import './telas/adicionar-participante.js';
 import './telas/painel-bolao.js';
 import './telas/participantes-bolao.js';
+import './telas/palpites-recebidos.js';
 import './telas/em-breve.js';
 
 // Manual atual (no site do celular) até os manuais novos ficarem prontos.
@@ -74,6 +75,7 @@ class LaApp extends LitElement {
         if (sub && !p3) return html`<la-bolao bolao-id=${sub}></la-bolao>`;
         if (sub && p3 === 'palpite') return html`<la-adicionar-jogos bolao-id=${sub} modo="palpite"></la-adicionar-jogos>`;
         if (sub && p3 === 'adicionar-participante') return html`<la-adicionar-participante bolao-id=${sub}></la-adicionar-participante>`;
+        if (sub && p3 === 'palpites') return html`<la-palpites-recebidos bolao-id=${sub}></la-palpites-recebidos>`;
         if (sub && p3 === 'adicionar-jogos') return html`<la-adicionar-jogos bolao-id=${sub} modo="inserir"></la-adicionar-jogos>`;
         return breve(t('boloes.bolao_label'));
       }
@@ -88,6 +90,8 @@ class LaApp extends LitElement {
         if (sub === 'criar-bolao') return html`<la-criar-bolao></la-criar-bolao>`;
         if (sub === 'bolao' && this._rota.partes[2] && !this._rota.partes[3]) return html`<la-painel-bolao bolao-id=${this._rota.partes[2]}></la-painel-bolao>`;
         if (sub === 'bolao' && this._rota.partes[2] && this._rota.partes[3] === 'participantes') return html`<la-participantes-bolao bolao-id=${this._rota.partes[2]}></la-participantes-bolao>`;
+        if (sub === 'palpites') return html`<la-palpites-recebidos></la-palpites-recebidos>`;
+        if (sub === 'bolao' && this._rota.partes[2] && this._rota.partes[3] === 'palpites') return html`<la-palpites-recebidos bolao-id=${this._rota.partes[2]}></la-palpites-recebidos>`;
         if (sub === 'bolao' && this._rota.partes[2] && this._rota.partes[3] === 'editar') return html`<la-criar-bolao bolao-id=${this._rota.partes[2]}></la-criar-bolao>`;
         return breve(t('nav.organizador'));
       case 'premiados': return html`<la-premiados></la-premiados>`;
