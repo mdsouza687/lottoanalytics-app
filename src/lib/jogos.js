@@ -77,7 +77,8 @@ export async function concursoVigente(loteria) {
 }
 
 /** Cor da loteria (volante e bolinhas), como no app ativo. */
-export const corLoteria = l => (L.LOTERIA_COR[l] && L.LOTERIA_COR[l].bg) || '#3a9b4e';
+// Antes das regras carregarem (primeiro desenho de uma tela), usa a cor padrão em vez de quebrar.
+export const corLoteria = l => (L && L.LOTERIA_COR[l] && L.LOTERIA_COR[l].bg) || '#3a9b4e';
 
 /** Cor do texto sobre a cor da loteria: escuro nas loterias de cor clara (Super Sete, Dia de Sorte…), branco nas demais. */
 export function corTextoLoteria(l) {
@@ -89,7 +90,7 @@ export function corTextoLoteria(l) {
 /** Variáveis CSS da loteria para style="": --cor-lot e --cor-lot-txt. */
 /** Cor do número quando a bolinha é só contorno: a cor de texto da loteria no app ativo (fg — Timemania verde, Dia de
  *  Sorte e Super Sete mais escuras) ou a própria cor da loteria. */
-export const corNumeroLoteria = l => (L.LOTERIA_COR[l] && L.LOTERIA_COR[l].fg) || corLoteria(l);
+export const corNumeroLoteria = l => (L && L.LOTERIA_COR[l] && L.LOTERIA_COR[l].fg) || corLoteria(l);
 // No tema claro, o amarelo da Timemania (#FFF200) some no fundo marfim: usa um amarelo mais escuro (pedido do usuário, 09/12).
 const COR_CLARO = { timemania: '#C9B600' };
 export const estiloLot = l => '--cor-lot:' + corLoteria(l) + ';--cor-lot-txt:' + corTextoLoteria(l) + ';--cor-lot-num:' + corNumeroLoteria(l)

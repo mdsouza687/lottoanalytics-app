@@ -5,6 +5,7 @@ arrow_drop_down
 attach_file
 auto_awesome
 badge
+balance
 block
 bolt
 bookmark
@@ -37,7 +38,9 @@ flip
 folder
 folder_open
 folder_shared
+format_list_numbered
 forum
+functions
 groups
 help
 home
@@ -58,9 +61,11 @@ payments
 person
 person_add
 photo_camera
+pie_chart
 pix
 play_arrow
 published_with_changes
+query_stats
 receipt_long
 redeem
 restart_alt
@@ -70,12 +75,14 @@ schedule
 send
 settings
 shield
+show_chart
 smart_display
 smart_toy
 star
 stars
 summarize
 sync_alt
+tag
 target
 trending_up
 trophy

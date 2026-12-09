@@ -318,6 +318,11 @@ class LaGerarJogos extends LitElement {
               ${this.boloes.map(b => html`<option value=${b.id} ?selected=${b.id === this.destino}>${b.nome}</option>`)}</select></m3e-form-field>
           <m3e-button variant="filled" ?disabled=${this.ocupado} @click=${() => this._vincular()}><m3e-icon slot="icon" name="link"></m3e-icon>${sem(t('organizador.vincular_ao_bolao'))}</m3e-button>` : ''}
         ${!this.vinculado ? html`<m3e-button variant="tonal" ?disabled=${this.ocupado} @click=${() => this._salvarConferencia()}><m3e-icon slot="icon" name="bookmark"></m3e-icon>${sem(t('organizador.salvar_conferencia_btn'))}</m3e-button>` : ''}
+        <div class="gj-ferr">
+          <m3e-button variant="text" @click=${() => ir('/ferramentas/estatisticas/' + P.loteria)}><m3e-icon slot="icon" name="query_stats"></m3e-icon>${sem(t('v7.fx.estatisticas'))}</m3e-button>
+          <m3e-button variant="text" @click=${() => ir('/ferramentas/mais-sorteados/' + P.loteria)}><m3e-icon slot="icon" name="format_list_numbered"></m3e-icon>${sem(t('v7.fx.mais_sorteados'))}</m3e-button>
+          <m3e-button variant="text" @click=${() => ir('/ferramentas/padroes/' + P.loteria)}><m3e-icon slot="icon" name="pie_chart"></m3e-icon>${sem(t('v7.fx.padroes'))}</m3e-button>
+        </div>
         <m3e-button variant="outlined" @click=${() => ir('/conferir/' + P.loteria)}><m3e-icon slot="icon" name="fact_check"></m3e-icon>${sem(t('v7.conf.titulo'))}</m3e-button>
         <m3e-button variant="outlined" @click=${() => this._imprimir()}><m3e-icon slot="icon" name="print"></m3e-icon>${sem(t('organizador.imprimir_volantes'))}</m3e-button>
         <m3e-button variant="text" @click=${() => { this.previa = null; this.vinculado = false; this._att(); }}><m3e-icon slot="icon" name="delete_sweep"></m3e-icon>${sem(t('organizador.limpar_jogos_gerados'))}</m3e-button>

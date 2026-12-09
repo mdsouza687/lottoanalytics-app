@@ -759,3 +759,17 @@ m3e-theme { --card: var(--md-sys-color-surface-container-low); --bg2: var(--md-s
 .conferir .bola.errou { border: 1.5px solid var(--md-sys-color-outline-variant); }
 .conferir .bola.acerto, .conferir .bola.lot-cheia { box-shadow: none; border: 1.5px solid var(--cor-lot); }
 .conferir .res-tit { flex-wrap: wrap; } .conferir .res-tit small { flex-basis: 100%; margin-left: 32px; font-size: 12px; font-weight: 600; }
+/* Ferramentas (Estatísticas, Mais Sorteados, Padrões) */
+.fx-abas, .gj-ferr { display: flex; gap: 6px; flex-wrap: wrap; }
+.fx-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(72px, 1fr)); gap: 8px; margin-bottom: 10px; }
+.fx-cards > div, .fx-faixas > div { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 10px 6px; border-radius: 14px; background: var(--md-sys-color-surface-container-high); text-align: center; }
+.fx-cards m3e-icon { font-size: 18px; color: var(--md-sys-color-on-surface-variant); } .fx-cards b, .fx-faixas b { font-size: 16px; color: var(--cor-lot-num, var(--cor-lot)); } .fx-cards small, .fx-faixas small { font-size: 10px; color: var(--md-sys-color-on-surface-variant); }
+.fx-faixas { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 10px; } .fx-faixas > div { flex: 1; min-width: 60px; }
+.fx-tabela-wrap { overflow-x: auto; }
+.fx-tabela { width: 100%; border-collapse: collapse; font-size: 13px; font-variant-numeric: tabular-nums; }
+.fx-tabela th { font-size: 10px; font-weight: 700; letter-spacing: .03em; text-transform: uppercase; color: var(--md-sys-color-on-surface-variant); text-align: left; padding: 0 6px 6px; border-bottom: 1px solid var(--md-sys-color-outline-variant); white-space: nowrap; }
+.fx-tabela td { padding: 4px 6px; border-bottom: 1px solid var(--md-sys-color-outline-variant); white-space: nowrap; }
+.fx-tabela .bola.lot-cheia { width: 28px; height: 28px; font-size: 12px; background: var(--cor-lot); color: var(--cor-lot-txt, #fff); border-color: var(--cor-lot); }
+.fx-cor { color: var(--cor-lot-num, var(--cor-lot)); } .fx-quente { color: #d9661a; font-weight: 700; } .fx-frio { color: #3d7fc4; font-weight: 700; }
+.fx-top td { color: var(--cor-lot-num, var(--cor-lot)); font-weight: 800; } .fx-baixo td { color: var(--md-sys-color-on-surface-variant); }
+.fx-barra { height: 8px; border-radius: 4px; background: var(--md-sys-color-surface-container-high); min-width: 60px; overflow: hidden; } .fx-barra i { display: block; height: 100%; background: var(--cor-lot); border-radius: 4px; }
