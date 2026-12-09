@@ -29,6 +29,8 @@ import './telas/palpites-recebidos.js';
 import './telas/enviar-bilhete.js';
 import './telas/avisar-participantes.js';
 import './telas/premio-saldo.js';
+import './telas/transferir-saldo.js';
+import './telas/enviar-mensagem.js';
 import './telas/em-breve.js';
 
 // Manual atual (no site do celular) até os manuais novos ficarem prontos.
@@ -78,6 +80,7 @@ class LaApp extends LitElement {
         if (sub && !p3) return html`<la-bolao bolao-id=${sub}></la-bolao>`;
         if (sub && p3 === 'palpite') return html`<la-adicionar-jogos bolao-id=${sub} modo="palpite"></la-adicionar-jogos>`;
         if (sub && p3 === 'adicionar-participante') return html`<la-adicionar-participante bolao-id=${sub}></la-adicionar-participante>`;
+        if (sub && p3 === 'mensagem') return html`<la-enviar-mensagem bolao-id=${sub}></la-enviar-mensagem>`;
         if (sub && p3 === 'avisar') return html`<la-avisar-participantes bolao-id=${sub}></la-avisar-participantes>`;
         if (sub && p3 === 'bilhete') return html`<la-enviar-bilhete bolao-id=${sub}></la-enviar-bilhete>`;
         if (sub && p3 === 'palpites') return html`<la-palpites-recebidos bolao-id=${sub}></la-palpites-recebidos>`;
@@ -95,8 +98,10 @@ class LaApp extends LitElement {
         if (sub === 'criar-bolao') return html`<la-criar-bolao></la-criar-bolao>`;
         if (sub === 'bolao' && this._rota.partes[2] && !this._rota.partes[3]) return html`<la-painel-bolao bolao-id=${this._rota.partes[2]}></la-painel-bolao>`;
         if (sub === 'bolao' && this._rota.partes[2] && this._rota.partes[3] === 'participantes') return html`<la-participantes-bolao bolao-id=${this._rota.partes[2]}></la-participantes-bolao>`;
+        if (sub === 'enviar-mensagem') return html`<la-enviar-mensagem></la-enviar-mensagem>`;
         if (sub === 'testar-bilhete') return html`<la-enviar-bilhete></la-enviar-bilhete>`;
         if (sub === 'palpites') return html`<la-palpites-recebidos></la-palpites-recebidos>`;
+        if (sub === 'bolao' && this._rota.partes[2] && this._rota.partes[3] === 'transferir') return html`<la-transferir-saldo bolao-id=${this._rota.partes[2]}></la-transferir-saldo>`;
         if (sub === 'bolao' && this._rota.partes[2] && this._rota.partes[3] === 'premio-saldo') return html`<la-premio-saldo bolao-id=${this._rota.partes[2]}></la-premio-saldo>`;
         if (sub === 'bolao' && this._rota.partes[2] && this._rota.partes[3] === 'palpites') return html`<la-palpites-recebidos bolao-id=${this._rota.partes[2]}></la-palpites-recebidos>`;
         if (sub === 'bolao' && this._rota.partes[2] && this._rota.partes[3] === 'editar') return html`<la-criar-bolao bolao-id=${this._rota.partes[2]}></la-criar-bolao>`;
