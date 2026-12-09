@@ -721,3 +721,15 @@ body { padding-top: env(safe-area-inset-top, 0px); }
 .bar { padding-bottom: env(safe-area-inset-bottom, 0px); padding-left: env(safe-area-inset-left, 0px); padding-right: env(safe-area-inset-right, 0px);
   background: var(--md-sys-color-surface-container); box-sizing: border-box; }
 @media (max-width: 839px) { .principal { padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); } }
+.pe-card small.meta { font-size: 11px; } .pe-card:disabled { opacity: .6; cursor: progress; }
+.pe-atualizar { align-items: center; justify-content: center; text-align: center; border-left-color: var(--md-sys-color-primary); }
+.pe-atualizar m3e-icon { color: var(--md-sys-color-primary); } .girando { animation: girar 1s linear infinite; } @keyframes girar { to { transform: rotate(360deg); } }
+.pe-especial { background: color-mix(in srgb, var(--cor-lot) 10%, var(--md-sys-color-surface-container-low)); } .pe-especial .pe-nome m3e-icon { font-size: 16px; color: var(--cor-lot-num, var(--cor-lot)); }
+.rel-atual { display: flex; flex-direction: column; gap: 6px; min-width: min(420px, 80vw); }
+.rel-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 6px; }
+.rel-stats > div { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 10px; border-radius: 14px; background: var(--md-sys-color-surface-container-high); }
+.rel-stats b { font-size: 18px; } .rel-stats small { font-size: 11px; color: var(--md-sys-color-on-surface-variant); }
+.rel-linha { display: flex; align-items: center; gap: 8px; padding: 8px 10px; border-radius: 12px; background: var(--md-sys-color-surface-container-high); font-size: 13px; }
+.rel-linha.falha { outline: 1px solid var(--erro); } .rel-nome { flex: 1; display: flex; flex-direction: column; min-width: 0; }
+.rel-linha .p-ponto { width: 8px; height: 8px; border-radius: 50%; background: var(--cor-lot); flex: none; }
+.rel-atual .ok { color: var(--ok); } .rel-atual .warn { color: var(--warn); } .rel-atual .perigo { color: var(--erro); }

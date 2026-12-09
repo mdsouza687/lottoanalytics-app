@@ -1,32 +1,124 @@
-import { LitElement, html } from 'lit';
-import { t } from '../lib/i18n.js';
+import { LitElement, html, render } from 'lit';
+import { t, idiomaAtual } from '../lib/i18n.js';
 import { ir } from '../lib/rotas.js';
 import { puro } from '../lib/texto.js';
-import { regras, estiloLot } from '../lib/jogos.js';
+import { aviso, alertar } from '../lib/avisos.js';
+import { regras, R, estiloLot } from '../lib/jogos.js';
+import { atualizarResultados, textoSemNovidade } from '../lib/resultados.js';
+import { SORTEIOS_ESPECIAIS, CONCURSOS_ESPECIAIS_DATA, CONCURSOS_ESPECIAIS_PREMIO } from '../lib/especiais.js';
 
-// Prêmios estimados (_secaoPremiosEstimadosHtml / _premioAtualHtml do app ativo, embaixo de Meus Bolões): um cartão por
-// loteria com o prêmio estimado (Cash nas americanas); tocar abre o resultado do último concurso (#/resultado/<loteria>).
+// Prêmios estimados (_secaoPremiosEstimadosHtml do app ativo, embaixo de Meus Bolões): um cartão por loteria com o
+// prêmio estimado (Cash nas americanas) que abre o resultado; o botão Atualizar ao lado da Mega-Sena (portal da Caixa
+// pelo administrador + função atualizar-resultados) com o Relatório de Atualização e o aviso quando nada mudou; e os
+// cartões dos concursos especiais (estrela) do cadastro de especiais, do anúncio até 3 dias depois do sorteio — antes
+// do sorteio mostram o prêmio oficial, depois convidam a ver o resultado daquele concurso exato.
 const sem = s => puro(String(s || '').replace(/<[^>]+>/g, '')).trim();
+const nomeEspecial = l => { const s = SORTEIOS_ESPECIAIS.find(x => x.loteria === l); return s ? sem(t('boloes.sorteio_' + s.valor)) : ''; };
+
+// Especiais vigentes: data conhecida e hoje até 3 dias depois do sorteio (_concursosEspeciaisAtivosHoje).
+function especiaisAtivos() {
+  const hoje = new Date(), out = []; hoje.setHours(0, 0, 0, 0);
+  Object.entries(CONCURSOS_ESPECIAIS_DATA).forEach(([l, datas]) => Object.entries(datas).forEach(([conc, dataBR]) => {
+    const [d, m, a] = dataBR.split('/').map(Number), sorteio = new Date(a, m - 1, d), limite = new Date(a, m - 1, d + 3, 23, 59, 59);
+    if (hoje <= limite) out.push({ l, concurso: Number(conc), data: dataBR, jaSorteou: hoje >= sorteio, premio: (CONCURSOS_ESPECIAIS_PREMIO[l] || {})[conc] });
+  }));
+  return out;
+}
 
 class LaPremiosEstimados extends LitElement {
-  static properties = { _itens: { state: true } };
+  static properties = { _itens: { state: true }, _atualizando: { state: true } };
   createRenderRoot() { return this; }
-  async connectedCallback() {
-    super.connectedCallback();
+  connectedCallback() { super.connectedCallback(); this._carregar(); }
+  async _carregar() {
     const L = await regras();
     const itens = await Promise.all(L.LOTERIAS_HOME.map(l => L._buscarPremioAtual(l).then(p => ({ l, p }), () => ({ l, p: null }))));
     this._itens = itens.map(x => ({ ...x, nome: L.loterianome(x.l) }));
   }
+
+  async _atualizar() {
+    this._atualizando = true;
+    aviso(sem(t('geral.atualizando_resultados')));
+    try {
+      const r = await atualizarResultados();
+      if (!r) return;
+      this._relatorio(r);
+      if (!r.houveNovidade) alertar(sem(textoSemNovidade(r.semSorteioHoje)));
+      this._itens = null; this._carregar();
+    } catch (e) { aviso(sem(t('geral.erro_atualizar_resultados', { msg: e.message }))); }
+    finally { this._atualizando = false; }
+  }
+
+  // Relatório de Atualização (_abrirRelatorioAtualizacaoMobile): atualizadas · com erro · tempo, e uma linha por loteria
+  // com o último concurso, a data e "acumulou" ou quantos ganhadores, marcando "novo resultado" e falhas.
+  _relatorio({ rel, porLoteria, duracao }) {
+    const L = R(); let ok = 0, erros = 0;
+    const linhas = L.LOTERIAS_HOME.filter(k => rel && Object.prototype.hasOwnProperty.call(rel, k)).map(k => {
+      const st = L._statusRelatorioLinha(rel[k] || ''); if (st.ok) ok++; else if (st.erro) erros++;
+      const dados = porLoteria[k]; let sub = '—', dir = '';
+      if (dados) {
+        if (L.LOTERIA_AMERICANA[k]) {
+          sub = sem(t('resultado.concurso_n', { n: dados.concurso })) + (dados.data ? ' · ' + dados.data : '');
+          const top = Array.isArray(dados.faixas) ? dados.faixas[0] : null;
+          if (top) dir = top.ganhadores === 0 ? ['warn', sem(t('resultado.acumulou'))] : ['ok', sem(t('resultado.ganh_abrev', { n: top.ganhadores }))];
+        } else {
+          const rn = L._normalizarResultadoBr(dados), top = Array.isArray(rn.faixas) ? rn.faixas[0] : null;
+          sub = sem(t('resultado.concurso_n', { n: rn.concurso })) + (rn.data ? ' · ' + rn.data : '');
+          if (rn.acumulado) dir = ['warn', sem(t('resultado.acumulou'))]; else if (top) dir = ['ok', sem(t('resultado.ganh_abrev', { n: top.ganhadores }))];
+        }
+      }
+      if (st.erro && !dados) dir = ['perigo', sem(t('geral.falha'))];
+      return { k, nome: L.loterianome(k), sub, novo: st.ok, falha: st.erro && !dados, dir };
+    });
+    const d = document.createElement('m3e-dialog');
+    render(html`<span slot="header">${sem(t('geral.relatorio_atualizacao'))}</span>
+      <div class="rel-atual">
+        <div class="rel-stats">
+          <div><m3e-icon name="check_circle" class="ok"></m3e-icon><b>${ok}</b><small>${sem(t('geral.atualizadas'))}</small></div>
+          <div><m3e-icon name="warning" class=${erros ? 'warn' : ''}></m3e-icon><b>${erros}</b><small>${sem(t('geral.com_erro'))}</small></div>
+          <div><m3e-icon name="schedule"></m3e-icon><b>${duracao}s</b><small>${sem(t('geral.tempo'))}</small></div>
+        </div>
+        <p class="rotulo-campo">${sem(t('geral.detalhes_por_loteria'))}</p>
+        ${linhas.map(x => html`<div class="rel-linha ${x.falha ? 'falha' : ''}" style=${estiloLot(x.k)}><span class="p-ponto"></span>
+          <div class="rel-nome"><b>${x.nome}</b><small class="meta">${x.sub}${x.novo ? html` · <span class="ok">${sem(t('geral.novo_resultado'))}</span>` : ''}</small></div>
+          ${x.dir ? html`<b class=${x.dir[0]}>${x.dir[1]}</b>` : ''}</div>`)}
+      </div>
+      <div slot="actions"><m3e-button variant="filled"><m3e-dialog-action return-value="ok">OK</m3e-dialog-action></m3e-button></div>`, d);
+    (document.querySelector('m3e-theme') || document.body).appendChild(d);
+    d.addEventListener('closed', () => d.remove());
+    requestAnimationFrame(() => d.show());
+  }
+
+  _cartao({ l, p, nome }) {
+    return html`<button type="button" class="pe-card" style=${estiloLot(l)} title=${sem(t('geral.ver_resultado_ultimo'))} @click=${() => ir('/resultado/' + l)}>
+      <span class="pe-nome"><span class="p-ponto"></span>${nome}</span>
+      <small class="meta">${sem(t('geral.premio_estimado')).replace(/:$/, '')}</small>
+      <b class="num">${(p && p.estimativa) || '—'}</b>
+      ${p && p.cash ? html`<small class="meta">Cash ${p.cash}</small>` : ''}
+    </button>`;
+  }
+
+  _especial(e) {
+    const valor = e.premio ? 'R$ ' + (e.premio >= 1e9 ? (e.premio / 1e9).toLocaleString(idiomaAtual()) + ' ' + sem(t('v7.pe.bilhao')) : (e.premio / 1e6).toLocaleString(idiomaAtual()) + ' ' + sem(t('v7.pe.milhoes'))) : '—';
+    return html`<button type="button" class="pe-card pe-especial" style=${estiloLot(e.l)} @click=${() => ir('/resultado/' + e.l + (e.jaSorteou ? '/' + e.concurso : ''))}>
+      <span class="pe-nome"><m3e-icon name="star"></m3e-icon>${nomeEspecial(e.l) || R().loterianome(e.l)}</span>
+      ${e.jaSorteou ? html`<small class="meta">${sem(t('resultado.concurso_n', { n: e.concurso }))}</small><b>${sem(t('geral.ver_resultado_ultimo'))} →</b>`
+        : html`<small class="meta">${sem(t('geral.premio_estimado')).replace(/:$/, '')} · ${e.data}</small><b class="num">${valor}</b>`}
+    </button>`;
+  }
+
   render() {
     if (!this._itens) return '';
+    const [primeiro, ...resto] = this._itens;
     return html`<section class="premios-est">
-      <h2>${sem(t('geral.premio_estimado'))}</h2>
-      <div class="pe-grade">${this._itens.map(({ l, p, nome }) => html`
-        <button type="button" class="pe-card" style=${estiloLot(l)} title=${sem(t('geral.ver_resultado_ultimo'))} @click=${() => ir('/resultado/' + l)}>
-          <span class="pe-nome"><span class="p-ponto"></span>${nome}</span>
-          <b class="num">${(p && p.estimativa) || '—'}</b>
-          ${p && p.cash ? html`<small class="meta">Cash ${p.cash}</small>` : ''}
-        </button>`)}</div>
+      <h2>${sem(t('geral.premio_estimado')).replace(/:$/, '')}</h2>
+      <div class="pe-grade">
+        ${primeiro ? this._cartao(primeiro) : ''}
+        <button type="button" class="pe-card pe-atualizar" ?disabled=${this._atualizando} @click=${() => this._atualizar()}>
+          <m3e-icon name="sync" class=${this._atualizando ? 'girando' : ''}></m3e-icon><b>${sem(t('v7.pe.atualizar'))}</b><small class="meta">${sem(t('v7.pe.atualizar_sub'))}</small>
+        </button>
+        ${especiaisAtivos().map(e => this._especial(e))}
+        ${resto.map(x => this._cartao(x))}
+      </div>
     </section>`;
   }
 }

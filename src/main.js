@@ -29,6 +29,7 @@ import { iniciarTema } from './lib/tema.js';
 import { iniciarIdioma } from './lib/i18n.js';
 import { registrarSW } from './lib/pwa.js';
 import { instalarImpressaoWindows, imprimirVolantes } from './lib/impressao.js';
+import { instalarPortalAdministrador } from './lib/resultados.js';
 import { AMBIENTE } from './lib/supabase.js';
 import './app-shell.js';
 
@@ -37,6 +38,7 @@ iniciarTema();
 iniciarIdioma();
 registrarSW();
 instalarImpressaoWindows(); // no Windows, imprimir sai como PDF (igual ao Desktop)
+instalarPortalAdministrador(); // aparelho do administrador publica o resultado provisório do portal da Caixa (igual ao ativo)
 // Campo com lista (select): o rótulo fica sempre em cima. Com a opção vazia ("Escolha…") o rótulo descia e ficava por
 // cima do texto da opção. Vale para todas as telas, inclusive as que ainda vão nascer.
 const rotuloSempreEmCima = raiz => raiz.querySelectorAll && raiz.querySelectorAll('m3e-form-field:not([float-label])').forEach(c => { if (c.querySelector(':scope > select')) c.setAttribute('float-label', 'always'); });

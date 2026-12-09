@@ -85,7 +85,9 @@ const PRESETS = {
       // Gerar Jogos (motor completo do celular: fechamento proporcional, score de cada jogo, limite do gestor, concurso vigente)
       '_gjFechamentoProporcionalPWA', '_calcScoreJogoPWA', '_gerarJogoSimplesPWA', '_obterTetoJogosGeracaoPWA', '_concursoVigentePWA',
       // Resultados e Locais premiados (dados: normalização dos 2 formatos, prêmio atual, locais do banco ou direto da Caixa, filtros)
-      '_normalizarResultadoBr', '_aliasResultadoPWA', '_buscarPremioAtual', '_locaisBuscarNaCaixa', '_locaisFiltrar', '_tituloCidade', '_fmtBRL', '_usd'],
+      '_normalizarResultadoBr', '_aliasResultadoPWA', '_buscarPremioAtual', '_locaisBuscarNaCaixa', '_locaisFiltrar', '_tituloCidade', '_fmtBRL', '_usd',
+      // Atualizar resultados: portal da Caixa pelo aparelho do administrador (provisório) + status do relatório
+      '_publicarResultadosDoPortal', '_algumaCaixaSorteiaHoje', '_statusRelatorioLinha'],
     vars: ['LOTERIA_CFG_PWA', 'LOTERIA_COR', 'TREVO_COR', 'BOLA_EXTRA_COR', 'MESES_PWA', 'LA_TIMEMANIA_TIMES', 'LOTERIA_TEIMOSINHA_IMP', '_LOCAL_US', '_DIAS_SORTEIO_US', 'LOTERIA_AMERICANA', 'LOTERIAS_HOME'],
     instalar: 'instalarJogos', janela: false, extra: '', api: '' }
 };
