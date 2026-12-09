@@ -3,7 +3,7 @@
 //  escuro = gerado do dourado do ícone (#face4b, variante fidelity): fundo quase-preto quente, creme e dourado.
 export const PALETA = {
   light: { cor: '#272e3e', variante: 'tonal-spot', barra: '#272e3e' },
-  dark: { cor: '#face4b', variante: 'fidelity', barra: '#2a416f' }
+  dark: { cor: '#face4b', variante: 'fidelity', barra: '#16130b' }
 };
 const ouvintes = new Set();
 

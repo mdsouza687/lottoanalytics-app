@@ -25,16 +25,6 @@
   --md-sys-color-surface: #fbfaf7; --md-sys-color-surface-container-low: #f4f2ec;
   --md-sys-color-surface-container: #efede6; --md-sys-color-surface-container-high: #e9e6de;
 }
-/* Tema escuro: fundo azul-petróleo do tema colorido do app em produção (--bg #2a416f, --bg2 #324c81, --card #325183),
-   no lugar do marrom gerado do dourado (pedido do usuário, 09/12). */
-:root[data-s='dark'] m3e-theme { background: #2a416f; }
-:root[data-s='dark'] m3e-theme > * {
-  --md-sys-color-surface: #2a416f; --md-sys-color-surface-dim: #2a416f; --md-sys-color-background: #2a416f;
-  --md-sys-color-surface-container-lowest: #243a66; --md-sys-color-surface-container-low: #2e4878;
-  --md-sys-color-surface-container: #324c81; --md-sys-color-surface-container-high: #365288;
-  --md-sys-color-surface-container-highest: #3b5890; --md-sys-color-surface-bright: #3f5d96;
-  --md-sys-color-surface-variant: #365288; --md-sys-color-outline-variant: #4c669a;
-}
 * { box-sizing: border-box; }
 html, body { margin: 0; }
 body {
