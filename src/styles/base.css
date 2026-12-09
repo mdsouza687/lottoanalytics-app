@@ -34,6 +34,8 @@
   --md-sys-color-surface-container: #324c81; --md-sys-color-surface-container-high: #365288;
   --md-sys-color-surface-container-highest: #3b5890; --md-sys-color-surface-bright: #3f5d96;
   --md-sys-color-surface-variant: #365288; --md-sys-color-outline-variant: #4c669a;
+  /* destaques (chip selecionado, botões tonais): grafite em vez do marrom-dourado (pedido do usuário, 09/12) */
+  --md-sys-color-secondary-container: #4a4f58; --md-sys-color-on-secondary-container: #f4f1ea;
 }
 * { box-sizing: border-box; }
 html, body { margin: 0; }
