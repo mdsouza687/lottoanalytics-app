@@ -36,5 +36,9 @@ iniciarTema();
 iniciarIdioma();
 registrarSW();
 instalarImpressaoWindows(); // no Windows, imprimir sai como PDF (igual ao Desktop)
+// Campo com lista (select): o rótulo fica sempre em cima. Com a opção vazia ("Escolha…") o rótulo descia e ficava por
+// cima do texto da opção. Vale para todas as telas, inclusive as que ainda vão nascer.
+const rotuloSempreEmCima = raiz => raiz.querySelectorAll && raiz.querySelectorAll('m3e-form-field:not([float-label])').forEach(c => { if (c.querySelector(':scope > select')) c.setAttribute('float-label', 'always'); });
+new MutationObserver(ms => ms.forEach(m => m.addedNodes.forEach(n => { if (n.nodeType === 1) { rotuloSempreEmCima(n); if (n.matches && n.matches('m3e-form-field')) rotuloSempreEmCima(n.parentNode); } }))).observe(document.body, { childList: true, subtree: true });
 // Só fora da produção: atalho para os testes automáticos de impressão.
 if (AMBIENTE !== 'producao') window.__laTeste = { imprimirVolantes };

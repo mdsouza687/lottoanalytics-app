@@ -6,7 +6,7 @@ import { ir } from '../lib/rotas.js';
 import { aviso, confirmar } from '../lib/avisos.js';
 import { nomeLoteria } from '../lib/loterias.js';
 import { puro } from '../lib/texto.js';
-import { regras, R, gerarSurpresinha, concursoVigente, estiloLot, MOTORES, QTDS_SURPRESINHA } from '../lib/jogos.js';
+import { regras, R, gerarSurpresinha, concursoVigente, estiloLot, MOTORES, QTDS_SURPRESINHA, garantirAguardaBilhete } from '../lib/jogos.js';
 
 // Enviar palpite (participante) e Inserir jogos (organizador) — a mesma tela do app ativo
 // (_renderInserirJogoOrganizadorBase + _ij*), com o mesmo volante de cada loteria, Surpresinha (6 motores), Teimosinha
@@ -361,6 +361,7 @@ class LaAdicionarJogos extends LitElement {
         pend.forEach(p => { p.itens.forEach(it => todos.push(Object.assign({}, it, { extras: Object.assign({}, it.extras, { aguarda_bilhete: true }) }))); esperada += p.qtd; }); // custo só entra com o bilhete
         const { data, error } = await sb.rpc('rpc_vincular_jogos_bolao', { p_jogos: todos, p_bolao_id: this.bolaoId });
         if (error) throw error;
+        await garantirAguardaBilhete(data);
         const recebida = (data || []).length;
         aviso(recebida < esperada ? t('organizador.jogo_ja_existia_parcial', { n: esperada - recebida }) : t('organizador.jogos_vinculados'));
         for (const p of pend) for (const c of p.concursos) await this._upsertRodada(p.loteria, c, user.id);

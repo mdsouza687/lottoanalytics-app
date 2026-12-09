@@ -79,7 +79,7 @@ class LaPainelInicio extends LitElement {
       <h1 class="p-titulo">${rico(t('v7.dash.titulo'))}</h1>
       <p class="p-sub">${t('v7.dash.sub')}</p>
       <div class="p-hero-botoes">
-        <m3e-button variant="filled" @click=${() => ir('/analises')}><m3e-icon slot="icon" name="casino"></m3e-icon>${t('hero.gerar_jogos')}</m3e-button>
+        <m3e-button variant="filled" @click=${() => ir('/gerar')}><m3e-icon slot="icon" name="casino"></m3e-icon>${t('hero.gerar_jogos')}</m3e-button>
         <m3e-button variant="tonal" @click=${() => ir('/analises')}><m3e-icon slot="icon" name="insights"></m3e-icon>${t('nav.analises')}</m3e-button>
         <m3e-button variant="tonal" @click=${() => ir('/boloes')}><m3e-icon slot="icon" name="groups"></m3e-icon>${t('hero.boloes')}</m3e-button>
       </div>

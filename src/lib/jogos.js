@@ -61,6 +61,16 @@ export async function gerarSurpresinha(loteria, numDez, qty, motor, semente) {
   };
 }
 
+/** Jogos devolvidos por rpc_vincular_jogos_bolao sem a marca aguarda_bilhete ganham a marca. O servidor reaproveita o
+ *  jogo que já estava em "salvos" (mesmas dezenas) sem atualizar o extras: sem isto o custo nunca entraria com o bilhete. */
+export async function garantirAguardaBilhete(linhas) {
+  for (const r of linhas || []) {
+    if (!r || !r.id || (r.extras && r.extras.aguarda_bilhete)) continue;
+    const { error } = await sb.from('jogos').update({ extras: Object.assign({}, r.extras || {}, { aguarda_bilhete: true }) }).eq('id', r.id);
+    if (error) throw error;
+  }
+}
+
 /** Concurso vigente (número) da loteria, ou null. */
 export async function concursoVigente(loteria) {
   try { const v = await L._concursoVigenteCachePWA(loteria); return v && v.concursoNum ? Number(v.concursoNum) : null; } catch (e) { return null; }

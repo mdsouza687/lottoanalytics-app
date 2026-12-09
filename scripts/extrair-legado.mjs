@@ -81,7 +81,9 @@ const PRESETS = {
       '_parseDezenasTexto', '_matchTimeCoracaoIdx', '_lerBilheteOcrPWA', '_redimensionarImagem',
       // Prêmio → Saldo (faixas: prévia do rateio, exemplos, aviso individual e aviso de faixas alteradas; quem grava é o servidor)
       '_fmtPctPWA', '_faixa1PorCotaEstimada', '_calcFaixasPremioPorCota', '_montarCorpoNotifPremio', '_paramsPremioIndividual',
-      '_calcExemplosFaixasPWA', '_notificarFaixasAlteradas', '_parseMoedaBRL'],
+      '_calcExemplosFaixasPWA', '_notificarFaixasAlteradas', '_parseMoedaBRL',
+      // Gerar Jogos (motor completo do celular: fechamento proporcional, score de cada jogo, limite do gestor, concurso vigente)
+      '_gjFechamentoProporcionalPWA', '_calcScoreJogoPWA', '_gerarJogoSimplesPWA', '_obterTetoJogosGeracaoPWA', '_concursoVigentePWA'],
     vars: ['LOTERIA_CFG_PWA', 'LOTERIA_COR', 'TREVO_COR', 'BOLA_EXTRA_COR', 'MESES_PWA', 'LA_TIMEMANIA_TIMES', 'LOTERIA_TEIMOSINHA_IMP'],
     instalar: 'instalarJogos', janela: false, extra: '', api: '' }
 };

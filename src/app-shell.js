@@ -35,6 +35,7 @@ import './telas/cadastro-geral.js';
 import './telas/minhas-listas.js';
 import './telas/mensagens-organizador.js';
 import './telas/jogos-salvos.js';
+import './telas/gerar-jogos.js';
 import './telas/em-breve.js';
 
 // Manual atual (no site do celular) até os manuais novos ficarem prontos.
@@ -84,6 +85,7 @@ class LaApp extends LitElement {
         if (sub && !p3) return html`<la-bolao bolao-id=${sub}></la-bolao>`;
         if (sub && p3 === 'palpite') return html`<la-adicionar-jogos bolao-id=${sub} modo="palpite"></la-adicionar-jogos>`;
         if (sub && p3 === 'adicionar-participante') return html`<la-adicionar-participante bolao-id=${sub}></la-adicionar-participante>`;
+        if (sub && p3 === 'gerar') return html`<la-gerar-jogos bolao-id=${sub}></la-gerar-jogos>`;
         if (sub && p3 === 'mensagem') return html`<la-enviar-mensagem bolao-id=${sub}></la-enviar-mensagem>`;
         if (sub && p3 === 'avisar') return html`<la-avisar-participantes bolao-id=${sub}></la-avisar-participantes>`;
         if (sub && p3 === 'bilhete') return html`<la-enviar-bilhete bolao-id=${sub}></la-enviar-bilhete>`;
@@ -114,6 +116,7 @@ class LaApp extends LitElement {
         if (sub === 'bolao' && this._rota.partes[2] && this._rota.partes[3] === 'palpites') return html`<la-palpites-recebidos bolao-id=${this._rota.partes[2]}></la-palpites-recebidos>`;
         if (sub === 'bolao' && this._rota.partes[2] && this._rota.partes[3] === 'editar') return html`<la-criar-bolao bolao-id=${this._rota.partes[2]}></la-criar-bolao>`;
         return breve(t('nav.organizador'));
+      case 'gerar': return html`<la-gerar-jogos></la-gerar-jogos>`;
       case 'premiados': return html`<la-premiados></la-premiados>`;
       case 'agenda': return html`<la-agenda></la-agenda>`;
       case 'lotericas': return html`<la-lotericas></la-lotericas>`;
