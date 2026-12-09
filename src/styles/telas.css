@@ -733,3 +733,14 @@ body { padding-top: env(safe-area-inset-top, 0px); }
 .rel-linha.falha { outline: 1px solid var(--erro); } .rel-nome { flex: 1; display: flex; flex-direction: column; min-width: 0; }
 .rel-linha .p-ponto { width: 8px; height: 8px; border-radius: 50%; background: var(--cor-lot); flex: none; }
 .rel-atual .ok { color: var(--ok); } .rel-atual .warn { color: var(--warn); } .rel-atual .perigo { color: var(--erro); }
+/* Análises gráficas (módulo do app ativo): as cores do celular viram os tokens do tema M3E, e as classes comuns
+   que o módulo usa (cartão, voltar, carregando, vazio, erro, botão principal) ganham o visual do app novo. */
+m3e-theme { --card: var(--md-sys-color-surface-container-low); --bg2: var(--md-sys-color-surface-container-high); --border: var(--md-sys-color-outline-variant);
+  --text: var(--md-sys-color-on-surface); --text-dim: var(--md-sys-color-on-surface-variant); --accent: var(--md-sys-color-primary); --accent-text: var(--md-sys-color-on-primary); --err: var(--erro); }
+.an-area .card { background: var(--card); border: 1px solid var(--border); border-radius: 18px; padding: 14px; margin-bottom: 12px; }
+.an-area .backlink { display: inline-flex; align-items: center; gap: 4px; cursor: pointer; color: var(--accent); font-weight: 700; margin: 0 0 10px; }
+.an-area .topbar { display: flex; align-items: center; margin: 0 0 6px; }
+.an-area .spinner, .an-area .empty { text-align: center; padding: 24px 8px; color: var(--text-dim); font-size: 14px; }
+.an-area .msg.err { color: var(--erro); background: color-mix(in srgb, var(--erro) 12%, transparent); border-radius: 12px; padding: 10px 12px; }
+.an-area button.primary { border: none; border-radius: 999px; padding: 10px 18px; background: var(--accent); color: var(--accent-text); font: inherit; font-weight: 700; cursor: pointer; margin-top: 10px; }
+.an-area { color: var(--text); } .an-area select { font-family: inherit; }

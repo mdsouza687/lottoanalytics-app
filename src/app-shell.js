@@ -38,6 +38,7 @@ import './telas/jogos-salvos.js';
 import './telas/gerar-jogos.js';
 import './telas/resultado.js';
 import './telas/locais-premiados.js';
+import './telas/analises.js';
 import './telas/em-breve.js';
 
 // Manual atual (no site do celular) até os manuais novos ficarem prontos.
@@ -99,7 +100,7 @@ class LaApp extends LitElement {
       case 'avisos': return html`<la-avisos></la-avisos>`;
       case 'relatorios': return html`<la-relatorios></la-relatorios>`;
       case 'historico': return html`<la-historico></la-historico>`;
-      case 'analises': return breve(t('nav.analises'));
+      case 'analises': return html`<la-analises ferr=${sub || ''}></la-analises>`;
       case 'organizador':
         if (!sub) return html`<la-organizador></la-organizador>`;
         if (sub === 'boloes') return html`<la-organizador-boloes></la-organizador-boloes>`;

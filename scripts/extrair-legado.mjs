@@ -89,10 +89,27 @@ const PRESETS = {
       // Atualizar resultados: portal da Caixa pelo aparelho do administrador (provisório) + status do relatório
       '_publicarResultadosDoPortal', '_algumaCaixaSorteiaHoje', '_statusRelatorioLinha'],
     vars: ['LOTERIA_CFG_PWA', 'LOTERIA_COR', 'TREVO_COR', 'BOLA_EXTRA_COR', 'MESES_PWA', 'LA_TIMEMANIA_TIMES', 'LOTERIA_TEIMOSINHA_IMP', '_LOCAL_US', '_DIAS_SORTEIO_US', 'LOTERIA_AMERICANA', 'LOTERIAS_HOME'],
-    instalar: 'instalarJogos', janela: false, extra: '', api: '' }
+    instalar: 'instalarJogos', janela: false, extra: '', api: '' },
+  // Análises gráficas: o módulo inteiro do celular (/*LA_ANALISES_INI*/ … /*LA_ANALISES_FIM*/) — motor de cálculo e as 8
+  // telas em SVG. Raízes e constantes = tudo o que o bloco declara; o app novo fornece a área da tela (app), a barra
+  // (navBar, vazia) e o caminho "enviar como palpite" (renderInserirJogoOrganizador e os _ij* da tela de palpite).
+  analises: { bloco: ['/*LA_ANALISES_INI*/', '/*LA_ANALISES_FIM*/'], instalar: 'instalarAnalises', janela: true, api: '',
+    fornecidos: ['app', 'navBar', 'renderInserirJogoOrganizador', '_ijTrocarLoteria', '_ijSelSet', '_ijRenderGrade', '_ijAtualizarPreview'] }
 };
 const P = PRESETS[PRESET]; if (!P) throw new Error('preset desconhecido: ' + PRESET);
+if (P.bloco) {
+  const i0 = fonte.indexOf(P.bloco[0]), i1 = fonte.indexOf(P.bloco[1]);
+  if (i0 < 0 || i1 < 0) throw new Error('bloco não achado');
+  const bl = fonte.slice(i0, i1);
+  P.raizes = [...bl.matchAll(/(?:^|\n)(?:async\s+)?function\s+([A-Za-z_$][\w$]*)\s*\(/g)].map(m => m[1]);
+  P.vars = [...bl.matchAll(/(?:^|\n)var\s+([A-Za-z_$][\w$]*)\s*=/g)].map(m => m[1]).filter(v => !DO_APP_NOVO.has(v)); // AN_I18N: os textos já estão no dicionário do app novo
+  // instruções soltas do bloco (não são função nem var): o <style> das análises e a última loteria/período usados
+  const est = bl.search(/\(function \(\) \{\r?\n\s*var css/), estFim = bl.indexOf('})();', est) + 5;
+  const pref = (bl.match(/\ntry \{ var _anS[^\n]*/) || [''])[0];
+  P.extra = (P.fornecidos || []).map(n => 'var ' + n + ' = amb.' + n + ';').join(' ') + '\n' + (est >= 0 ? bl.slice(est, estFim) : '') + pref;
+}
 const RAIZES = P.raizes;
+for (const n of (P.fornecidos || [])) DO_APP_NOVO.add(n);
 const incluidas = new Set(), varsIncl = new Set(), fila = [...RAIZES];
 // Inclui uma constante, as funções que ela chama ao ser criada e as outras constantes que ela usa.
 function incluirVar(id) {

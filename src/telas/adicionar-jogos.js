@@ -131,11 +131,11 @@ class LaAdicionarJogos extends LitElement {
     const mes = esp ? this.espMes : this.mes, time = esp ? this.espTime : this.time;
     return html`
       ${cfg.temMes ? html`<m3e-form-field variant="outlined"><label slot="label">${t('organizador.mes_da_sorte')}</label>
-        <select .value=${mes} @change=${e => { esp ? this.espMes = e.target.value : this.mes = e.target.value; this._att(); }}>
+        <select id=${esp ? '' : 'ij-mes'} .value=${mes} @change=${e => { esp ? this.espMes = e.target.value : this.mes = e.target.value; this._att(); }}>
           <option value="">${t(this.palpite ? 'palpite.escolha_mes' : 'geral.aleatoria')}</option>
           ${L.MESES_PWA.map((m, i) => html`<option value=${String(i + 1)} ?selected=${mes === String(i + 1)}>${m}</option>`)}</select></m3e-form-field>` : ''}
       ${cfg.temTime ? html`<m3e-form-field variant="outlined"><label slot="label">${t('organizador.time_do_coracao')}</label>
-        <select .value=${time} @change=${e => { esp ? this.espTime = e.target.value : this.time = e.target.value; this._att(); }}>
+        <select id=${esp ? '' : 'ij-time'} .value=${time} @change=${e => { esp ? this.espTime = e.target.value : this.time = e.target.value; this._att(); }}>
           <option value="">${t(this.palpite ? 'palpite.escolha_time' : 'geral.aleatoria')}</option>
           ${L.LA_TIMEMANIA_TIMES.map((n, i) => html`<option value=${String(i)} ?selected=${time === String(i)}>${n}</option>`)}</select></m3e-form-field>` : ''}
       <p class="rotulo-campo">${t('organizador.selecione_dezenas_cartao')}</p>
@@ -416,7 +416,7 @@ class LaAdicionarJogos extends LitElement {
           <p class="meta">${t(p ? 'palpite.desc' : 'organizador.inserir_jogos_desc')}</p>
           <div class="ij-linha">
             <m3e-form-field variant="outlined"><label slot="label">${t('organizador.selecione_loteria')}</label>
-              <select .value=${live(this.loteria)} @change=${e => this._trocarLoteria(e.target.value)}>
+              <select id="ij-loteria" .value=${live(this.loteria)} @change=${e => this._trocarLoteria(e.target.value)}>
                 ${Object.keys(L.LOTERIA_CFG_PWA).map(l => html`<option value=${l} ?selected=${l === this.loteria}>${L.loterianome(l)}</option>`)}</select></m3e-form-field>
             <m3e-form-field variant="outlined"><label slot="label">${t('organizador.numero_concurso')}</label>
               <input type="number" inputmode="numeric" .value=${this.concurso} @input=${e => { this.concurso = e.target.value; }}></m3e-form-field>
