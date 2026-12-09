@@ -576,3 +576,13 @@ la-painel-inicio .p-desvio-item .bola { box-shadow: 0 0 14px color-mix(in srgb, 
 .palpite-compl { display: flex; gap: 8px; align-items: center; } .palpite-compl m3e-form-field { flex: 1; }
 .palpite-acoes { display: flex; gap: 8px; flex-wrap: wrap; } .palpite-acoes m3e-button { flex: 1; min-width: 140px; }
 .palpite .bolas { display: flex; flex-wrap: wrap; gap: 4px; align-items: center; }
+/* Enviar bilhete / revisão da leitura */
+.bilhete .painel h2 { margin: 6px 0 4px; font-size: 13px; letter-spacing: .03em; text-transform: uppercase; color: var(--md-sys-color-on-surface-variant); }
+.bilhete-botoes { display: flex; gap: 8px; flex-wrap: wrap; } .bilhete-botoes m3e-button { flex: 1; min-width: 150px; }
+.bilhete-status { display: flex; gap: 10px; align-items: center; font-size: 14px; }
+.bil-item { position: relative; display: flex; flex-direction: column; gap: 2px; align-items: center; }
+.bil-item img, .bil-item .comp-pdf { width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: 12px; cursor: pointer; }
+.bil-excluir { position: absolute; top: 2px; right: 2px; --m3e-icon-button-container-color: rgba(0,0,0,.55); color: #fff; }
+.bil-grupo-cab { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+.bil-jogo { display: flex; gap: 6px; align-items: center; } .bil-jogo m3e-form-field { flex: 1; }
+.bil-texto { white-space: pre-wrap; font-size: 11px; background: var(--md-sys-color-surface-container-high); padding: 8px; border-radius: 12px; max-height: 160px; overflow: auto; margin: 0; }

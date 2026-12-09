@@ -1,0 +1,338 @@
+import { LitElement, html } from 'lit';
+import { live } from 'lit/directives/live.js';
+import { t, idiomaAtual } from '../lib/i18n.js';
+import { sb } from '../lib/supabase.js';
+import { ir } from '../lib/rotas.js';
+import { aviso, confirmar } from '../lib/avisos.js';
+import { puro } from '../lib/texto.js';
+import { regras, R, concursoVigente } from '../lib/jogos.js';
+import { meusBoloesOrganizador } from './organizador.js';
+
+// Enviar bilhete (organizador) e Testar bilhete (sem bolão) — renderEnviarBilheteOrganizador + renderRevisaoBilheteOcrPWA
+// do app ativo. Fotos/PDFs (vários de uma vez) ou câmera → cada arquivo sobe para o Storage, é lido pela função
+// ler-bilhete-ocr e vira um "bilhete" no carrinho da revisão (vários bilhetes, de loterias diferentes, antes de confirmar).
+// A foto só vira registro em bolao_bilhetes quando "Vincular ao bolão" é confirmado; em qualquer outra saída é apagada.
+// O custo entra com o bilhete, uma vez por jogo (custo só com bilhete, 08/12), e o bolão ativado não gasta mais do que
+// arrecadou (trava de saldo). Regras copiadas do app ativo (lib/jogos.js → legado).
+const sem = s => puro(String(s || '').replace(/<[^>]+>/g, '')).trim();
+
+let carrinho = null; // { bolaoId, grupos: [{ loteria, concurso, teimAtiva, teimTipo, teimN, jogos:[{texto,numeros}], mes, time, timeLido, trevos, confianca, textoOriginal, verTexto, caminho, fotoUrl }] }
+
+class LaEnviarBilhete extends LitElement {
+  static properties = { bolaoId: { type: String, attribute: 'bolao-id' }, _pronto: { state: true }, _v: { state: true } };
+  createRenderRoot() { return this; }
+  constructor() { super(); this._v = 0; this.revisao = false; this.bilhetes = []; this.erro = ''; this.erroLista = ''; this.ocupado = false; this.boloes = []; this.destino = ''; }
+  _att() { this._v++; }
+
+  async connectedCallback() {
+    super.connectedCallback();
+    await regras();
+    this.boloes = await meusBoloesOrganizador().catch(() => []);
+    this.destino = this.bolaoId || '';
+    await this._carregarBilhetes();
+    this._pronto = true;
+  }
+
+  // Saiu da tela por outro caminho (menu, trilha) sem Vincular nem Salvar: as fotos pendentes somem, como no "Voltar".
+  disconnectedCallback() {
+    super.disconnectedCallback();
+    if (carrinho && carrinho.bolaoId === (this.bolaoId || '')) { this._limparPendentes(); carrinho = null; }
+  }
+
+  async _carregarBilhetes() {
+    if (!this.bolaoId) return;
+    const r = await sb.from('bolao_bilhetes').select('id,foto_url,created_at').eq('bolao_id', this.bolaoId).order('created_at', { ascending: false });
+    this.erroLista = r.error ? sem(t('organizador.erro_carregar_bilhetes', { msg: r.error.message })) : '';
+    this.bilhetes = (r.data || []).map(b => ({ id: b.id, fotoUrl: b.foto_url, criadoEm: b.created_at }));
+    this._att();
+  }
+
+  _voltarDestino() { return !this.bolaoId ? '/organizador' : '/organizador/bolao/' + this.bolaoId; }
+
+  async _excluirBilhete(id) {
+    if (!(await confirmar(t('organizador.confirma_excluir_bilhete'), sem(t('geral.remover')), true))) return;
+    const { error } = await sb.from('bolao_bilhetes').delete().eq('id', id);
+    if (error) { aviso(sem(t('organizador.erro_excluir_bilhete', { msg: error.message }))); return; }
+    aviso(sem(t('organizador.bilhete_excluido')));
+    this._carregarBilhetes();
+  }
+
+  // Cada arquivo: foto reduzida (1600 px) ou PDF → Storage → leitura. Um arquivo com erro não interrompe os outros.
+  async _arquivos(input) {
+    const files = input.files && input.files.length ? Array.from(input.files) : [];
+    input.value = '';
+    if (!files.length || this.ocupado) return;
+    const L = R();
+    const { data: { user } } = await sb.auth.getUser();
+    if (!user) { aviso(sem(t('geral.sessao_expirada'))); return; }
+    this.ocupado = true; this._att();
+    let comJogos = 0, erros = 0;
+    for (let i = 0; i < files.length; i++) {
+      const file = files[i], prefixo = files.length > 1 ? sem(t('organizador.bilhete_n_de_m', { n: i + 1, m: files.length })) : '';
+      try {
+        const pdf = file.type === 'application/pdf';
+        const blob = pdf ? file : await L._redimensionarImagem(file, 1600);
+        this.status = prefixo + sem(t('organizador.enviando_bilhete')); this._att();
+        const caminho = user.id + '/' + (this.bolaoId || 'testes') + '/' + Date.now() + '-' + Math.random().toString(36).slice(2, 8) + '.' + (pdf ? 'pdf' : 'jpg');
+        const up = await sb.storage.from('bilhetes').upload(caminho, blob, { contentType: pdf ? 'application/pdf' : 'image/jpeg' });
+        if (up.error) throw up.error;
+        const url = sb.storage.from('bilhetes').getPublicUrl(caminho).data.publicUrl + '?v=' + Date.now();
+        this.status = prefixo + sem(t('organizador.lendo_bilhete')); this._att();
+        const ocr = await L._lerBilheteOcrPWA(url, pdf);
+        if (ocr && ocr.jogos && ocr.jogos.length) { this._adicionarGrupo(ocr, caminho, url); comJogos++; }
+        else { try { await sb.storage.from('bilhetes').remove([caminho]); } catch (e) {} }
+      } catch (e) { erros++; console.warn('[enviar bilhete]', file.name, e.message); }
+    }
+    this.status = ''; this.ocupado = false;
+    if (comJogos) {
+      if (files.length > 1) aviso(sem(t('organizador.bilhetes_lote_resumo', { lidos: comJogos, total: files.length })));
+      this.revisao = true;
+      this._preencherConcursos();
+    } else if (erros) aviso(sem(t('organizador.erro_enviar_bilhete', { msg: t('organizador.n_de_m_falharam', { n: erros, m: files.length }) })));
+    else aviso(sem(t('organizador.ocr_bilhete_sem_jogos')));
+    this._att();
+  }
+
+  _adicionarGrupo(ocr, caminho, fotoUrl) {
+    const L = R(), lots = this._loterias();
+    if (!carrinho || carrinho.bolaoId !== (this.bolaoId || '')) carrinho = { bolaoId: this.bolaoId || '', grupos: [] };
+    const ex = ocr.extras || {};
+    const timeIdx = L._matchTimeCoracaoIdx(ex.time);
+    const teim = ocr.teimosinhaConcursos && ocr.teimosinhaConcursos.length > 1 ? ocr.teimosinhaConcursos.length : 0;
+    carrinho.grupos.push({
+      loteria: ocr.loteria && L.LOTERIA_CFG_PWA[ocr.loteria] ? ocr.loteria : lots[0],
+      concurso: ocr.concurso ? String(ocr.concurso) : '',
+      teimAtiva: teim > 1, teimTipo: 'online', teimN: teim || 2,
+      jogos: (ocr.jogos || []).map(j => ({ texto: (j.numeros || []).join(', '), numeros: (j.numeros || []).slice() })),
+      mes: ex.mes ? String(ex.mes) : '', time: timeIdx != null ? String(timeIdx) : '', timeLido: ex.time && timeIdx == null ? ex.time : '',
+      trevos: (ex.trevos || []).join(', '), confianca: ocr.confianca, textoOriginal: ocr.textoOriginal || '', verTexto: false, caminho, fotoUrl
+    });
+  }
+
+  _loterias() { const L = R(); return Object.keys(L.LOTERIA_CFG_PWA).filter(l => !L.LOTERIA_CFG_PWA[l].americano); } // bilhete da Caixa não cobre as americanas
+
+  _preencherConcursos() {
+    if (!carrinho) return;
+    carrinho.grupos.forEach(g => { if (!g.concurso) concursoVigente(g.loteria).then(v => { if (v && !g.concurso) { g.concurso = String(v); this._att(); } }); });
+  }
+
+  async _limparPendentes() {
+    const cam = carrinho ? carrinho.grupos.map(g => g.caminho).filter(Boolean) : [];
+    if (cam.length) try { await sb.storage.from('bilhetes').remove(cam); } catch (e) { console.warn('[limpar fotos pendentes]', e.message); }
+  }
+
+  async _voltar() {
+    if (this.revisao) { await this._limparPendentes(); carrinho = null; this.revisao = false; this.erro = ''; this._carregarBilhetes(); return; }
+    ir(this._voltarDestino());
+  }
+
+  async _removerGrupo(gi) {
+    const g = carrinho.grupos[gi];
+    if (g && g.caminho) try { await sb.storage.from('bilhetes').remove([g.caminho]); } catch (e) {}
+    carrinho.grupos.splice(gi, 1);
+    if (!carrinho.grupos.length) { carrinho = null; this.revisao = false; }
+    this._att();
+  }
+
+  // Mesma validação e montagem do ativo (_rocrColetarItens), lendo do estado da tela.
+  async _coletar() {
+    const L = R(), itens = [], rodadas = [], n = carrinho.grupos.length;
+    this.erro = '';
+    for (let gi = 0; gi < n; gi++) {
+      const g = carrinho.grupos[gi], pre = n > 1 ? sem(t('organizador.bilhete_n', { n: gi + 1 })) + ': ' : '';
+      const falha = m => { this.erro = pre + sem(m); this._att(); return null; };
+      const loteria = g.loteria, cfg = L.LOTERIA_CFG_PWA[loteria];
+      let ini = parseInt(g.concurso, 10);
+      if (!ini || ini <= 0) return falha(t('organizador.concurso_obrigatorio'));
+      if (!g.jogos.length) return falha(t('organizador.nenhum_jogo_reconhecido'));
+      const chk = await L._concursoJaRealizadoPWA(loteria, ini);
+      if (chk.realizado) {
+        const ok = await confirmar(sem(t('organizador.concurso_ja_realizado_confirm', { concurso: ini, loteria: L.loterianome(loteria), vigente: chk.vigente })), sem(t('organizador.repetir_para_vigente')));
+        if (!ok) return falha(t('organizador.ajuste_concurso_bilhete'));
+        ini = chk.vigente; g.concurso = String(ini);
+      }
+      const base = { mes: null, time: null, extra: null, ssCols: null, teimosinhaConcursos: null };
+      if (cfg.temMes) base.mes = g.mes ? parseInt(g.mes, 10) : null;
+      if (cfg.temTime) base.time = g.time !== '' ? parseInt(g.time, 10) : null;
+      let trevos = null;
+      if (cfg.hasTrevo) {
+        trevos = L._parseDezenasTexto(g.trevos || '');
+        const ok = trevos.length >= cfg.trevosMin && trevos.length <= cfg.trevosMax && new Set(trevos).size === trevos.length && trevos.every(v => v >= 1 && v <= cfg.trevosUniverse);
+        if (!ok) return falha(t('organizador.trevos_invalidos', { min: cfg.trevosMin, max: cfg.trevosMax }));
+      }
+      const qtd = g.teimAtiva ? (parseInt(g.teimN, 10) || 2) : 1;
+      const concursos = []; for (let i = 0; i < qtd; i++) concursos.push(ini + i);
+      const teimStr = qtd > 1 ? concursos.map(String) : null;
+      let custo = 0;
+      for (let j = 0; j < g.jogos.length; j++) {
+        const numeros = g.jogos[j].numeros;
+        const val = cfg.superSete
+          ? (numeros.length === 7 && numeros.every(d => d >= 0 && d <= 9) ? { ok: true } : { ok: false, msg: t('organizador.supersete_coluna_invalida', { n: j + 1 }) })
+          : L._validarDezenasPWA(numeros, cfg);
+        if (!val.ok) return falha(t('organizador.jogo_invalido_n', { n: j + 1 }) + ' ' + val.msg);
+        const extras = Object.assign({}, base, { teimosinhaConcursos: teimStr, teimosinhaTipo: teimStr ? (g.teimTipo || 'online') : null, ssCols: cfg.superSete ? numeros.map(d => [d]) : null });
+        custo += L._calcCustoJogoPWA(loteria, cfg.superSete ? 7 : numeros.length);
+        concursos.forEach(c => itens.push({ loteria, numeros, trevos, extras, concurso_ref: c }));
+      }
+      concursos.forEach(c => rodadas.push({ loteria, concurso: c, custo }));
+    }
+    return { itens, rodadas };
+  }
+
+  // _rocrVincular do ativo: custo uma vez por jogo (novo, ou já vinculado sem bilhete), trava de saldo, upsert das
+  // rodadas tocadas, tira o marcador aguarda_bilhete e registra as fotos em bolao_bilhetes.
+  async _vincular() {
+    if (this.ocupado) return;
+    const L = R(), K = it => L._chaveJogoBilhete(it.loteria, it.concurso_ref, it.numeros, it.trevos);
+    this.ocupado = true; this._att();
+    try {
+      const coleta = await this._coletar(); if (!coleta) return;
+      const bolaoId = this.destino;
+      if (!bolaoId) { this.erro = sem(t('boloes.escolha_bolao')); return; }
+      const { data: { user } } = await sb.auth.getUser();
+      if (!user) { aviso(sem(t('geral.sessao_expirada'))); return; }
+      const existentes = await L._jogosDoBolaoPorChave(bolaoId, coleta.itens);
+      const aCobrar = L._unicosPorChave(coleta.itens).filter(it => { const e = existentes[K(it)]; return !e || (e.extras && e.extras.aguarda_bilhete); });
+      const sg = await L._guardaSaldoBolao(bolaoId, L._rodadasDeItens(aCobrar).map(r => ({ loteria: r.loteria, custo: r.custo })));
+      if (sg) { this.erro = sem(sg); return; }
+      const { data, error } = await sb.rpc('rpc_vincular_jogos_bolao', { p_jogos: coleta.itens, p_bolao_id: bolaoId });
+      if (error) throw error;
+      const recebidos = (data || []).length;
+      aviso(recebidos < coleta.itens.length ? sem(t('organizador.jogo_ja_existia_parcial', { n: coleta.itens.length - recebidos })) : '✓ ' + sem(t('organizador.jogos_vinculados')));
+      const entraram = {}; (data || []).forEach(r => { entraram[L._chaveJogoBilhete(r.loteria, r.concurso_ref, r.numeros, r.trevos)] = 1; });
+      const cobrados = L._unicosPorChave(coleta.itens).filter(it => { const e = existentes[K(it)]; return e ? !!(e.extras && e.extras.aguarda_bilhete) : !!entraram[K(it)]; });
+      const custos = {}, tocadas = {};
+      L._rodadasDeItens(cobrados).forEach(r => { custos[r.loteria + '|' + r.concurso] = r.custo; });
+      cobrados.forEach(it => { tocadas[it.loteria + '|' + it.concurso_ref] = 1; });
+      for (const rr of coleta.rodadas) {
+        const k = rr.loteria + '|' + rr.concurso;
+        if (!tocadas[k]) continue; // nada entrou nesta rodada (bilhete repetido): não mexe no custo nem reabre o aviso
+        await L._ijUpsertCustoRodada(bolaoId, rr.loteria, rr.concurso, custos[k] || 0, user.id);
+      }
+      for (const it of cobrados) {
+        const ex = existentes[K(it)];
+        if (ex && ex.extras && ex.extras.aguarda_bilhete) {
+          const novo = Object.assign({}, ex.extras); delete novo.aguarda_bilhete;
+          const ru = await sb.from('jogos').update({ extras: novo }).eq('id', ex.id);
+          if (ru.error) throw ru.error;
+        }
+      }
+      for (const g of carrinho.grupos) if (g.fotoUrl) {
+        const { error: eb } = await sb.from('bolao_bilhetes').insert({ bolao_id: bolaoId, user_id: user.id, foto_url: g.fotoUrl });
+        if (eb) console.warn('[vincular] falha ao registrar bilhete', eb.message);
+      }
+      carrinho = null;
+      ir('/organizador/bolao/' + bolaoId);
+    } catch (e) { this.erro = sem(t('organizador.erro_adicionar_jogo', { msg: e.message })); }
+    finally { this.ocupado = false; this._att(); }
+  }
+
+  async _salvarConferencia() {
+    if (this.ocupado) return;
+    this.ocupado = true; this._att();
+    try {
+      const coleta = await this._coletar(); if (!coleta) return;
+      const payload = coleta.itens.map(it => ({ loteria: it.loteria, numeros: it.numeros, trevos: it.trevos, extras: it.extras, concurso_ref: it.concurso_ref }));
+      const { error } = await sb.rpc('rpc_salvar_jogos_salvos', { p_jogos: payload });
+      if (error) throw error;
+      aviso('✓ ' + sem(t('organizador.jogos_salvos_conferencia')));
+      await this._limparPendentes(); // sem bolão, a foto não tem onde ficar registrada
+      carrinho = null;
+      ir('/organizador/jogos-salvos');
+    } catch (e) { this.erro = sem(t('organizador.erro_salvar_jogos', { msg: e.message })); }
+    finally { this.ocupado = false; this._att(); }
+  }
+
+  _cabeca(titulo, sub) {
+    return html`<header class="cabeca">
+      <m3e-icon-button aria-label=${t('geral.voltar')} @click=${() => this._voltar()}><m3e-icon name="arrow_back"></m3e-icon></m3e-icon-button>
+      <div class="cabeca-txt"><h1>${titulo}</h1>${sub ? html`<p class="meta">${sub}</p>` : ''}</div></header>`;
+  }
+
+  _envio() {
+    const teste = !this.bolaoId, data = s => new Date(s).toLocaleDateString(idiomaAtual(), { day: '2-digit', month: '2-digit', year: '2-digit' });
+    return html`
+      <div class="tela bilhete" style="max-width:720px">
+        ${this._cabeca(sem(t(teste ? 'organizador.testar_bilhete_titulo' : 'organizador.enviar_bilhete_titulo')))}
+        <section class="painel">
+          <p class="meta">${sem(t(teste ? 'organizador.testar_bilhete_desc' : 'organizador.enviar_bilhete_desc'))}</p>
+          <div class="bilhete-botoes">
+            <m3e-button variant="filled" ?disabled=${this.ocupado} @click=${() => this.querySelector('#bil-arquivos').click()}><m3e-icon slot="icon" name="attach_file"></m3e-icon>${sem(t('boloes.bilhetes'))}</m3e-button>
+            <m3e-button variant="tonal" ?disabled=${this.ocupado} @click=${() => this.querySelector('#bil-camera').click()}><m3e-icon slot="icon" name="photo_camera"></m3e-icon>${sem(t('organizador.tirar_foto'))}</m3e-button>
+          </div>
+          <input id="bil-arquivos" type="file" accept="image/*,application/pdf" multiple hidden @change=${e => this._arquivos(e.target)}>
+          <input id="bil-camera" type="file" accept="image/*" capture="environment" hidden @change=${e => this._arquivos(e.target)}>
+          ${this.ocupado ? html`<div class="bilhete-status"><m3e-loading-indicator></m3e-loading-indicator><span>${this.status || ''}</span></div>` : ''}
+        </section>
+        ${teste ? '' : this.erroLista ? html`<div class="erro" role="alert"><span>${this.erroLista}</span></div>`
+          : !this.bilhetes.length ? html`<section class="painel"><div class="vazio"><m3e-icon name="info"></m3e-icon><span>${sem(t('organizador.nenhum_bilhete_enviado'))}</span></div></section>`
+          : html`<details class="painel" open><summary class="resumo-det"><m3e-icon name="attach_file"></m3e-icon>${sem(t('boloes.bilhetes_n', { n: this.bilhetes.length }))}</summary>
+            <div class="grade-comprovantes">${this.bilhetes.map(b => html`<div class="bil-item">
+              ${/\.pdf(\?|$)/i.test(b.fotoUrl)
+                ? html`<button type="button" class="comp-pdf" title=${sem(t('boloes.abrir_pdf'))} @click=${() => window.open(b.fotoUrl, '_blank', 'noopener')}><m3e-icon name="description"></m3e-icon><span>PDF</span></button>`
+                : html`<img src=${b.fotoUrl} alt="" title=${sem(t('boloes.ver_tamanho_real'))} @click=${() => window.open(b.fotoUrl, '_blank', 'noopener')}>`}
+              <m3e-icon-button class="bil-excluir" aria-label=${t('geral.remover')} @click=${() => this._excluirBilhete(b.id)}><m3e-icon name="close"></m3e-icon></m3e-icon-button>
+              ${b.criadoEm ? html`<small class="meta">${data(b.criadoEm)}</small>` : ''}</div>`)}</div></details>`}
+      </div>`;
+  }
+
+  _grupo(g, gi) {
+    const L = R(), cfg = L.LOTERIA_CFG_PWA[g.loteria], n = carrinho.grupos.length;
+    const campo = (rotulo, conteudo) => html`<m3e-form-field variant="outlined"><label slot="label">${rotulo}</label>${conteudo}</m3e-form-field>`;
+    let ops = L._teimosinhaOpcoes(g.loteria, g.teimTipo || 'online').slice(); const atual = Number(g.teimN) || 0;
+    if (atual > 1 && ops.indexOf(atual) < 0) { ops.push(atual); ops.sort((a, b) => a - b); } // mantém o nº lido do bilhete
+    if (!ops.length) ops = [2];
+    return html`<section class="painel bil-grupo">
+      <div class="bil-grupo-cab"><h2>${sem(t('organizador.bilhete_n', { n: gi + 1 }))}</h2>
+        ${n > 1 ? html`<m3e-button variant="text" @click=${() => this._removerGrupo(gi)}><m3e-icon slot="icon" name="close"></m3e-icon>${sem(t('geral.remover'))}</m3e-button>` : ''}</div>
+      ${g.confianca === 'baixa' ? html`<div class="erro" role="alert"><span>${sem(t('organizador.ocr_confianca_baixa'))}
+        <a href="#" @click=${e => { e.preventDefault(); g.verTexto = !g.verTexto; this._att(); }}>${sem(t('organizador.ver_texto_lido'))}</a></span></div>
+        ${g.verTexto ? html`<pre class="bil-texto">${g.textoOriginal}</pre>` : ''}` : ''}
+      <div class="ij-linha">
+        ${campo(sem(t('organizador.selecione_loteria')), html`<select .value=${live(g.loteria)} @change=${e => { g.loteria = e.target.value; this._att(); this._preencherConcursos(); }}>
+          ${this._loterias().map(l => html`<option value=${l} ?selected=${l === g.loteria}>${L.loterianome(l)}</option>`)}</select>`)}
+        ${campo(sem(t('organizador.numero_concurso')), html`<input type="number" inputmode="numeric" .value=${live(g.concurso)} @input=${e => { g.concurso = e.target.value; }}>`)}
+      </div>
+      <label class="ij-check"><m3e-checkbox ?checked=${g.teimAtiva} @change=${e => { g.teimAtiva = e.target.checked; this._att(); }}></m3e-checkbox>${sem(t('organizador.teimosinha_label'))}</label>
+      ${g.teimAtiva ? html`<div class="ij-linha">
+        ${campo(sem(t('ij.teimosinha_tipo')), html`<select .value=${live(g.teimTipo || 'online')} @change=${e => { g.teimTipo = e.target.value; this._att(); }}>
+          <option value="impressao" ?selected=${g.teimTipo === 'impressao'}>${sem(t('ij.tipo_impressao'))}</option><option value="online" ?selected=${(g.teimTipo || 'online') === 'online'}>${sem(t('ij.tipo_online'))}</option></select>`)}
+        ${campo(sem(t('organizador.teimosinha_n_concursos')), html`<select .value=${live(String(atual))} @change=${e => { g.teimN = e.target.value; }}>
+          ${ops.map(x => html`<option value=${String(x)} ?selected=${x === atual}>${x} ${sem(t('organizador.concursos_plural'))}</option>`)}</select>`)}</div>` : ''}
+      ${cfg.temMes ? campo(sem(t('organizador.mes_da_sorte')), html`<select .value=${live(g.mes)} @change=${e => { g.mes = e.target.value; }}><option value="">${sem(t('geral.aleatoria'))}</option>
+        ${L.MESES_PWA.map((m, i) => html`<option value=${String(i + 1)} ?selected=${g.mes === String(i + 1)}>${m}</option>`)}</select>`) : ''}
+      ${cfg.temTime ? html`${campo(sem(t('organizador.time_do_coracao')), html`<select .value=${live(g.time)} @change=${e => { g.time = e.target.value; }}><option value="">${sem(t('geral.aleatoria'))}</option>
+        ${L.LA_TIMEMANIA_TIMES.map((nm, i) => html`<option value=${String(i)} ?selected=${g.time === String(i)}>${nm}</option>`)}</select>`)}
+        ${g.timeLido ? html`<p class="meta warn">${sem(t('organizador.time_lido_nao_encontrado', { nome: g.timeLido }))}</p>` : ''}` : ''}
+      <h2>${sem(t('organizador.jogos_reconhecidos_n', { n: g.jogos.length }))}</h2>
+      ${!g.jogos.length ? html`<div class="vazio"><m3e-icon name="info"></m3e-icon><span>${sem(t('organizador.nenhum_jogo_reconhecido'))}</span></div>` : g.jogos.map((j, i) => html`<div class="bil-jogo">
+        <m3e-form-field variant="outlined"><label slot="label">${i + 1}.</label><input type="text" inputmode="numeric" .value=${live(j.texto)} @input=${e => { j.texto = e.target.value; j.numeros = L._parseDezenasTexto(e.target.value); }}></m3e-form-field>
+        <m3e-icon-button aria-label=${t('geral.remover')} @click=${() => { g.jogos.splice(i, 1); this._att(); }}><m3e-icon name="close"></m3e-icon></m3e-icon-button></div>`)}
+      <m3e-button variant="text" @click=${() => { g.jogos.push({ texto: '', numeros: [] }); this._att(); }}><m3e-icon slot="icon" name="add"></m3e-icon>${sem(t('organizador.adicionar_jogo_manual'))}</m3e-button>
+      ${cfg.hasTrevo ? campo(sem(t('organizador.trevos_placeholder', { min: cfg.trevosMin, max: cfg.trevosMax })), html`<input type="text" inputmode="numeric" .value=${live(g.trevos)} @input=${e => { g.trevos = e.target.value; }}>`) : ''}
+    </section>`;
+  }
+
+  _revisao() {
+    return html`
+      <div class="tela bilhete" style="max-width:720px">
+        ${this._cabeca(sem(t('organizador.revisao_bilhete_titulo')), sem(t('organizador.revisao_bilhete_desc')))}
+        ${carrinho.grupos.map((g, gi) => this._grupo(g, gi))}
+        <m3e-button variant="text" ?disabled=${this.ocupado} @click=${() => { this.revisao = false; this._carregarBilhetes(); }}><m3e-icon slot="icon" name="attach_file"></m3e-icon>${sem(t('organizador.enviar_outro_bilhete'))}</m3e-button>
+        <section class="painel">
+          ${this.erro ? html`<div class="erro" role="alert"><span>${this.erro}</span></div>` : ''}
+          <m3e-form-field variant="outlined"><label slot="label">${sem(t('organizador.vincular_bolao_label'))}</label>
+            <select .value=${live(this.destino)} @change=${e => { this.destino = e.target.value; }}><option value="">${sem(t('boloes.escolha_bolao'))}</option>
+              ${this.boloes.map(b => html`<option value=${b.id} ?selected=${b.id === this.destino}>${b.nome}</option>`)}</select></m3e-form-field>
+          <m3e-button variant="filled" ?disabled=${this.ocupado} @click=${() => this._vincular()}><m3e-icon slot="icon" name="check_circle"></m3e-icon>${sem(t('organizador.vincular_ao_bolao_btn'))}</m3e-button>
+          <m3e-button variant="outlined" ?disabled=${this.ocupado} @click=${() => this._salvarConferencia()}><m3e-icon slot="icon" name="bookmark"></m3e-icon>${sem(t('organizador.salvar_conferencia_btn'))}</m3e-button>
+        </section>
+      </div>`;
+  }
+
+  render() {
+    if (!this._pronto) return html`<div class="centro"><m3e-loading-indicator aria-label=${t('geral.carregando_pontos')}></m3e-loading-indicator></div>`;
+    return this.revisao && carrinho ? this._revisao() : this._envio();
+  }
+}
+customElements.define('la-enviar-bilhete', LaEnviarBilhete);

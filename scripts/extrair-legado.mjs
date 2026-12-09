@@ -75,7 +75,10 @@ const PRESETS = {
       '_mesTimeChipHtml', '_gjObterSorteadosCacheadoPWA', '_gjCalcFiltrosEstatCacheadoPWA', '_gjGerarEstatPWA', '_calcularScoreRankingPWA',
       '_topCombosPWA', '_gjHistoricoDoCachePWA', '_gerarComIAPWA', '_gjGerarUrna', '_gjSortearExtras', '_gjSortearTrevos', '_shuffleCryptoPWA',
       '_seedFromStringPWA', '_mulberry32PWA', '_shuffleSeededPWA', '_shuffleArr', 'loterianome', '_bMoney',
-      '_ehMoedaUSDPWA', '_cambioUsdBrlPWA', '_custoEmReaisPWA'],
+      '_ehMoedaUSDPWA', '_cambioUsdBrlPWA', '_custoEmReaisPWA',
+      // Enviar bilhete (leitura por OCR + custo só com o bilhete + trava de saldo do bolão ativado)
+      '_chaveJogoBilhete', '_unicosPorChave', '_rodadasDeItens', '_jogosDoBolaoPorChave', '_guardaSaldoBolao', '_ijUpsertCustoRodada',
+      '_parseDezenasTexto', '_matchTimeCoracaoIdx', '_lerBilheteOcrPWA', '_redimensionarImagem'],
     vars: ['LOTERIA_CFG_PWA', 'LOTERIA_COR', 'TREVO_COR', 'BOLA_EXTRA_COR', 'MESES_PWA', 'LA_TIMEMANIA_TIMES', 'LOTERIA_TEIMOSINHA_IMP'],
     instalar: 'instalarJogos', janela: false, extra: '', api: '' }
 };

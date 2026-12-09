@@ -44,7 +44,8 @@ Desenvolvimento: `npm run dev` (porta 5200) usa o Supabase de **desenvolvimento*
 - [x] Editar bolão (mesmo componente do Criar, rota #/organizador/bolao/<id>/editar): todos os campos + palpites (liga/desliga, limite por seção), aviso de prêmio por cota do Desktop (push_limite_premio_cota), cota travada após ativação, período só regravado se mexido; Ativar (remove quem não pagou), Encerrar, Excluir — testado no DEV
 - [x] Participantes e Financeiro (telas/participantes-bolao.js): cotas, valor, pagamento, situação, dados (CPF obrigatório validado), comprovantes (pago/excluir), comprovante em nome, remover; Importar planilha (agora lê coluna CPF e recusa sem CPF), Salvar lista, Carregar lista (sem CPF fica de fora), Minhas listas — testado no DEV
 - [x] Palpites recebidos (09/12): geral + por bolão, limite por seção, por pessoa, Vincular todos, completar time/mês, Vincular/Recusar com motivo, histórico — testado no DEV
-- [ ] Telas do painel ainda "em breve": Enviar bilhete, Avisar participantes, Prêmio → Saldo, Transferir saldo, Mensagem aos participantes
+- [x] Enviar bilhete + Testar bilhete (09/12): vários arquivos/câmera, leitura OCR (ler-bilhete-ocr publicada no DEV), revisão com vários bilhetes, concurso já sorteado → vigente, custo só com bilhete, trava de saldo, repetido não cobra 2x, Salvar para conferência, fotos pendentes apagadas ao sair — testado no DEV
+- [ ] Telas do painel ainda "em breve": Avisar participantes, Prêmio → Saldo, Transferir saldo, Mensagem aos participantes
 - [ ] Painel do Organizador, criar/editar bolão, participantes e listas, cadastro geral, avulsos, convites
 - [ ] Adicionar jogos (gerar, digitar, foto/PDF do bilhete com leitura), Jogos Salvos, bilhetes
 - [ ] Ativar/encerrar, avisar, mensagens
