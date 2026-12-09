@@ -27,6 +27,7 @@ import './telas/painel-bolao.js';
 import './telas/participantes-bolao.js';
 import './telas/palpites-recebidos.js';
 import './telas/enviar-bilhete.js';
+import './telas/avisar-participantes.js';
 import './telas/em-breve.js';
 
 // Manual atual (no site do celular) até os manuais novos ficarem prontos.
@@ -76,6 +77,7 @@ class LaApp extends LitElement {
         if (sub && !p3) return html`<la-bolao bolao-id=${sub}></la-bolao>`;
         if (sub && p3 === 'palpite') return html`<la-adicionar-jogos bolao-id=${sub} modo="palpite"></la-adicionar-jogos>`;
         if (sub && p3 === 'adicionar-participante') return html`<la-adicionar-participante bolao-id=${sub}></la-adicionar-participante>`;
+        if (sub && p3 === 'avisar') return html`<la-avisar-participantes bolao-id=${sub}></la-avisar-participantes>`;
         if (sub && p3 === 'bilhete') return html`<la-enviar-bilhete bolao-id=${sub}></la-enviar-bilhete>`;
         if (sub && p3 === 'palpites') return html`<la-palpites-recebidos bolao-id=${sub}></la-palpites-recebidos>`;
         if (sub && p3 === 'adicionar-jogos') return html`<la-adicionar-jogos bolao-id=${sub} modo="inserir"></la-adicionar-jogos>`;
