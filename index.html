@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="pt-BR" data-s="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#272e3e">
+<meta name="description" content="Bolões, resultados e análises das loterias.">
+<link rel="icon" href="./icons/icon-192.png">
+<link rel="apple-touch-icon" href="./icons/apple-touch-icon.png">
+<title>LottoAnalytics</title>
+<script>
+  // Aplica o tema salvo antes de desenhar, para não piscar.
+  try { var s = localStorage.getItem('la7_tema'); if (s === 'dark' || s === 'light') document.documentElement.dataset.s = s; } catch (e) {}
+</script>
+</head>
+<body>
+<la-app></la-app>
+<noscript>O LottoAnalytics precisa do JavaScript ligado.</noscript>
+<script type="module" src="./src/main.js"></script>
+</body>
+</html>

@@ -1,0 +1,68 @@
+{
+  "name": "lottoanalytics-v7",
+  "private": true,
+  "version": "7.0.0-dev",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview",
+    "electron": "electron .",
+    "instalador": "vite build && electron-builder --win"
+  },
+  "dependencies": {
+    "@fontsource-variable/manrope": "5.3.2",
+    "@m3e/web": "2.14.1",
+    "@supabase/supabase-js": "2.120.0",
+    "electron-updater": "6.8.9",
+    "lit": "3.3.3",
+    "material-symbols": "0.50.0"
+  },
+  "devDependencies": {
+    "electron": "31.7.7",
+    "electron-builder": "24.13.3",
+    "vite": "8.4.2",
+    "vite-plugin-pwa": "2.0.0"
+  },
+  "description": "LottoAnalytics — bolões, resultados e análises das loterias",
+  "main": "electron/main.cjs",
+  "build": {
+    "appId": "com.mario.lottoanalytics",
+    "productName": "LottoAnalytics",
+    "directories": {
+      "output": "instalador",
+      "buildResources": "build"
+    },
+    "files": [
+      "dist/**/*",
+      "electron/**/*",
+      "build/icon.png",
+      "package.json"
+    ],
+    "publish": {
+      "provider": "github",
+      "owner": "mdsouza687",
+      "repo": "lottoanalytics-app",
+      "releaseType": "release"
+    },
+    "win": {
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "icon": "build/icon.ico"
+    },
+    "nsis": {
+      "oneClick": false,
+      "perMachine": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "LottoAnalytics"
+    }
+  }
+}

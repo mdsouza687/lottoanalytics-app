@@ -1,0 +1,45 @@
+import { defineConfig } from 'vite';
+import { VitePWA } from 'vite-plugin-pwa';
+import { readFileSync } from 'node:fs';
+
+const VERSAO = JSON.parse(readFileSync(new URL('./package.json', import.meta.url), 'utf8')).version;
+
+// Um app só: web (celular e computador), instalável como PWA,
+// e o mesmo build carregado pela casca Electron do Windows (pasta electron/).
+export default defineConfig({
+  base: './',
+  define: { __VERSAO__: JSON.stringify(VERSAO) },
+  server: { port: 5200, strictPort: true },
+  preview: { port: 5201, strictPort: true },
+  build: { target: 'es2022', sourcemap: true },
+  plugins: [
+    VitePWA({
+      registerType: 'prompt',
+      injectRegister: false,
+      includeAssets: ['icons/*.png'],
+      manifest: {
+        name: 'LottoAnalytics',
+        short_name: 'LottoAnalytics',
+        description: 'Bolões, resultados e análises das loterias.',
+        lang: 'pt-BR',
+        start_url: './',
+        scope: './',
+        display: 'standalone',
+        background_color: '#fbfaf7',
+        theme_color: '#272e3e',
+        icons: [
+          { src: 'icons/icon-192.png', sizes: '192x192', type: 'image/png' },
+          { src: 'icons/icon-512.png', sizes: '512x512', type: 'image/png' },
+          { src: 'icons/icon-512.png', sizes: '512x512', type: 'image/png', purpose: 'maskable' }
+        ]
+      },
+      workbox: {
+        globPatterns: ['**/*.{js,css,html,woff2,png,svg}'],
+        // Fonte de ícones reduzida aos usados (scripts/icones.mjs): tudo cabe no cache offline.
+        maximumFileSizeToCacheInBytes: 3 * 1024 * 1024,
+        navigateFallback: 'index.html',
+        runtimeCaching: []
+      }
+    })
+  ]
+});

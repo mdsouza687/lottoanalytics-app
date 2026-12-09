@@ -1,0 +1,14 @@
+node_modules/
+dist/
+dev-dist/
+*.log
+.DS_Store
+electron/out/
+
+# Credenciais de teste locais
+teste/*.local.txt
+instalador/
+
+# Endereços e chaves do Supabase por ambiente (ficam só no computador)
+.env
+.env.*

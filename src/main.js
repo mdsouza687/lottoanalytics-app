@@ -1,0 +1,35 @@
+// Fontes embutidas (funcionam offline no PWA e no Electron)
+import '@fontsource-variable/manrope';
+import './styles/icones.css'; // fonte de ícones reduzida (scripts/icones.mjs)
+import './styles/base.css';
+
+// Componentes Material 3 (M3E) usados pelo app
+import '@m3e/web/theme';
+import '@m3e/web/button';
+import '@m3e/web/icon';
+import '@m3e/web/icon-button';
+import '@m3e/web/tabs';
+import '@m3e/web/list';
+import '@m3e/web/nav-bar';
+import '@m3e/web/nav-rail';
+import '@m3e/web/avatar';
+import '@m3e/web/divider';
+import '@m3e/web/bottom-sheet';
+import '@m3e/web/menu';
+import '@m3e/web/segmented-button';
+import '@m3e/web/form-field';
+import '@m3e/web/switch';
+import '@m3e/web/checkbox';
+import '@m3e/web/loading-indicator';
+import '@m3e/web/dialog';
+import { M3eSnackbar } from '@m3e/web/snackbar';
+
+import { iniciarTema } from './lib/tema.js';
+import { iniciarIdioma } from './lib/i18n.js';
+import { registrarSW } from './lib/pwa.js';
+import './app-shell.js';
+
+window.M3eSnackbar = M3eSnackbar;
+iniciarTema();
+iniciarIdioma();
+registrarSW();

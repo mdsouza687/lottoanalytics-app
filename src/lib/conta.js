@@ -1,0 +1,35 @@
+// Dados da conta usados pela moldura e pela Página Inicial: nome, papel (admin/organizador) e avisos não lidos.
+// Mesmas regras do app atual (_calcularSouOrganizador, _temAcessoOrganizadorTrial, contador de não lidas).
+import { sb, rpc } from './supabase.js';
+
+const estado = { nome: '', admin: false, organizador: false, naoLidas: 0, carregado: false };
+const ouvintes = new Set();
+export const conta = () => estado;
+export function aoMudarConta(f) { ouvintes.add(f); return () => ouvintes.delete(f); }
+const avisar = () => ouvintes.forEach(f => f(estado));
+
+function acessoOrganizador(p) {
+  if (!p || p.bloqueio_organizador) return false;
+  if (p.permanente) return true;
+  return !!(p.acesso_expira_em && new Date(p.acesso_expira_em) > new Date());
+}
+
+export async function carregarConta() {
+  const { data } = await sb.auth.getUser();
+  const u = data && data.user;
+  if (!u) return estado;
+  const [perfil, proprios, notifs] = await Promise.all([
+    sb.from('perfis').select('nome_completo,permanente,acesso_expira_em,is_admin,super_admin,bloqueio_organizador').eq('id', u.id).maybeSingle().then(r => r.data).catch(() => null),
+    sb.from('boloes').select('id', { count: 'exact', head: true }).eq('user_id', u.id).is('deleted_at', null).then(r => r.count || 0).catch(() => 0),
+    rpc('rpc_participante_minhas_notificacoes').catch(() => [])
+  ]);
+  estado.nome = ((u.user_metadata && u.user_metadata.nome_completo) || (perfil && perfil.nome_completo) || '').trim();
+  estado.admin = !!(perfil && (perfil.is_admin || perfil.super_admin));
+  estado.organizador = !(perfil && perfil.bloqueio_organizador) && (proprios > 0 || acessoOrganizador(perfil));
+  estado.naoLidas = (notifs || []).filter(n => !n.lido_em).length;
+  estado.carregado = true;
+  avisar();
+  return estado;
+}
+
+export function limparConta() { Object.assign(estado, { nome: '', admin: false, organizador: false, naoLidas: 0, carregado: false }); avisar(); }

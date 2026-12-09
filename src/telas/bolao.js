@@ -1,0 +1,298 @@
+import { LitElement, html } from 'lit';
+import { unsafeHTML } from 'lit/directives/unsafe-html.js';
+import { t, moeda } from '../lib/i18n.js';
+import { sb, rpc } from '../lib/supabase.js';
+import { ir } from '../lib/rotas.js';
+import { aviso, confirmar } from '../lib/avisos.js';
+import { nomeLoteria, iconeBolao } from '../lib/loterias.js';
+import { dadosAoVivo } from '../lib/premiados.js';
+import '../componentes/jogos-bolao.js';
+import { premiosDaSemana, gastosDiarios } from '../componentes/semana-bolao.js';
+import { listarComprovantes, enviarComprovante, cotasMinimas, salvarCotas, aceitarTermos } from '../lib/pagamento.js';
+import { pedirAssinatura } from '../componentes/assinatura.js';
+import '../componentes/mensagens-bolao.js';
+import { abrirDocumento } from '../lib/documentos.js';
+import { videoDoc, abrirVideo } from '../lib/videos.js';
+
+// Detalhe do bolão (participante e organizador), com o conteúdo do app ativo (renderDetalheBolao /
+// _renderizarDetalheBolao) no padrão novo: cabeçalho com voltar, nome, loteria e situação; avisos; abas
+// Informações | Financeiro | Jogos.
+// Parte A: avisos, abas, Financeiro (informações gerais, sua cota, valores, pagamento, PIX do organizador,
+// em débito, saldo a devolver, atalhos Prêmio → Saldo e Transferir saldo) e Informações (confirmados,
+// ações do organizador e do palpite, documentos). Partes B e C: comprovante, cotas, assinatura, mensagens e Jogos.
+const URL_REGRAS = 'https://unrivaled-shortbread-cdc8cb.netlify.app/regras-funcionamento.html';
+const URL_ITCMD = 'https://unrivaled-shortbread-cdc8cb.netlify.app/itcmd-rateio-de-premios.html';
+const semHtml = s => String(s || '').replace(/<[^>]+>/g, '').trim();
+const opcional = p => p.then(d => d, () => null); // RPC que pode não existir no banco (ex.: teste atrasado)
+
+class LaBolao extends LitElement {
+  static properties = { bolaoId: { attribute: 'bolao-id' }, _ctx: { state: true }, _erro: { state: true }, _aba: { state: true } };
+  createRenderRoot() { return this; }
+  constructor() { super(); this._aba = 'info'; }
+
+  updated(mudou) { if (mudou.has('bolaoId') && this.bolaoId) this._carregar(); }
+
+  async _carregar() {
+    this._erro = ''; this._ctx = null; this._aba = 'info';
+    const id = this.bolaoId;
+    try {
+      const uid = (await sb.auth.getUser()).data.user.id;
+      const [status, proprios, confirmados, emDebito, palpAtivo] = await Promise.all([
+        rpc('rpc_participante_status_pagamento', { p_bolao_id: id }, 20000),
+        sb.from('boloes').select('id').eq('user_id', uid).is('deleted_at', null).then(r => r.data || []),
+        opcional(rpc('rpc_participante_listar_confirmados', { p_bolao_id: id })),
+        opcional(rpc('rpc_organizador_listar_em_debito', { p_bolao_id: id })),
+        sb.rpc('rpc_palpites_uso', { p_bolao_id: id }).then(r => !(r && !r.error && r.data && r.data.ativo === false), () => true)
+      ]);
+      const info = status && status[0];
+      if (!info) { this._erro = t('boloes.nao_carregou_dados'); return; }
+      const souOrg = proprios.some(b => b.id === id);
+      const [faixas, aDevolver, palpitesPend, comprovantes] = await Promise.all([
+        opcional(rpc('rpc_bolao_faixas_ativas', { p_bolao_id: id })),
+        souOrg ? opcional(rpc('rpc_organizador_listar_a_devolver', { p_bolao_id: id })) : null,
+        souOrg ? sb.from('palpites').select('id', { count: 'exact', head: true }).eq('bolao_id', id).eq('status', 'pendente').then(r => r.count || 0, () => 0) : 0,
+        listarComprovantes(info.bolao_participante_id).catch(() => [])
+      ]);
+      info.faixas_ativas = faixas !== false;
+      this._ctx = { info, souOrg, comprovantes, confirmados: confirmados || [], emDebito: emDebito || [], aDevolver: aDevolver || [],
+        palpAtivo, nPalpitesPend: palpitesPend, ativado: !!info.ativado_em, jogos: null, carregandoJogos: true };
+      // Jogos "ao vivo" (conferidos com os resultados) chegam depois, sem travar a tela
+      if (!info.ativado_em) { this._ctx = { ...this._ctx, carregandoJogos: false }; return; } // a função recusa bolão não ativado
+      dadosAoVivo(id).then(d => { this._ctx = { ...this._ctx, jogos: d && d.jogos, bilhetes: (d && d.bilhetes) || [], rodadas: d && d.rodadas, carregandoJogos: false }; }, () => { this._ctx = { ...this._ctx, carregandoJogos: false }; });
+    } catch (e) {
+      this._erro = t('boloes.erro_carregar_boloes', { msg: e.message === 'tempo' ? t('boloes.tempo_esgotado') : e.message });
+    }
+  }
+
+  _linha(k, v, cls = '') { return html`<dt>${k}</dt><dd class=${cls}>${v}</dd>`; }
+
+  _financeiro() {
+    const { info, souOrg } = this._ctx;
+    const pago = info.status_pag === 'pago';
+    const saldo = Number(info.saldo_disponivel || 0);
+    const numCota = info.cota_inicio != null && info.cota_fim != null
+      ? (info.cota_inicio === info.cota_fim ? t('boloes.no_n', { n: info.cota_inicio }) : t('boloes.no_a', { ini: info.cota_inicio, fim: info.cota_fim })) : '';
+    return html`
+      <section class="painel"><h2>${t('boloes.info_gerais_bolao')}</h2>
+        <dl class="linhas num">
+          ${this._linha(t('boloes.arrecadacao_total_maiusc'), moeda(info.arrecadacao_total))}
+          ${this._linha(t('boloes.custo_apostas_maiusc'), '− ' + moeda(info.custo_apostas), 'fraco')}
+          <span class="regua"></span>
+          ${this._linha(saldo >= 0 ? t('boloes.saldo_disponivel_maiusc') : t('geral.deficit'), moeda(Math.abs(saldo)), saldo >= 0 ? 'destaque' : 'perigo')}
+        </dl>
+      </section>
+      <section class="painel"><h2>${t('boloes.sua_cota')}${numCota ? html` <span class="meta">${numCota}</span>` : ''}</h2>
+        <dl class="linhas num">
+          ${this._linha(t('boloes.th_cotas'), info.cotas)}
+          ${this._linha(t('boloes.th_valor_barra_cota'), moeda(info.valor_cota))}
+          ${info.valor_ganho > 0 ? this._linha(t('boloes.valor_ganho'), moeda(info.valor_ganho), 'ok') : ''}
+          ${info.meu_saldo != null ? this._linha(t('boloes.th_meu_saldo'), (Number(info.meu_saldo) < 0 ? '−' : '') + moeda(Math.abs(Number(info.meu_saldo))), Number(info.meu_saldo) >= 0 ? 'ok' : 'perigo') : ''}
+          ${this._linha(t('organizador.th_reserva_proximo'), moeda(info.valor_reservado_proximo_bolao || 0))}
+          ${this._linha(t('organizador.th_pix_dif_premio'), moeda(info.valor_pix_premio || 0))}
+          ${info.pct_cota != null ? this._linha(t('boloes.pct_bolao'), info.pct_cota + '%') : ''}
+          ${Number(info.valor_transferido_recebido || 0) > 0 ? this._linha(t('boloes.ja_transferido'), moeda(info.valor_transferido_recebido), 'ok') : ''}
+          ${this._linha(t('boloes.th_pagamento'), html`<span class="tag ${pago ? 'ok' : 'warn'}">${pago ? semHtml(t('boloes.check_pago')).replace(/^✓\s*/, '') : t('geral.pendente')}</span>`)}
+          ${info.admin_pix ? html`
+            ${this._linha('PIX (' + (info.admin_pix_tipo || t('boloes.chave')) + ')', html`<span class="copiavel">${info.admin_pix}</span>`)}
+            ${this._linha(t('boloes.organizador'), info.admin_nome || '—')}` : ''}
+        </dl>
+      </section>
+      ${premiosDaSemana(this._ctx.rodadas, this._ctx.jogos, info.modalidade, info.semana_inicio, info.semana_fim)}
+      ${gastosDiarios(this._ctx.rodadas, info.modalidade, info.semana_inicio)}
+      ${souOrg && this._ctx.emDebito.length ? html`
+        <section class="painel"><h2 class="aviso-titulo"><m3e-icon name="warning"></m3e-icon>${t('boloes.em_debito_titulo')}</h2>
+          <dl class="linhas num">${this._ctx.emDebito.map(p => this._linha(p.nome, moeda(p.valor_pendente), 'warn'))}</dl>
+        </section>` : ''}
+      ${souOrg && this._ctx.aDevolver.length ? html`
+        <section class="painel"><h2 class="aviso-titulo"><m3e-icon name="logout"></m3e-icon>${t('boloes.dev_titulo')}</h2>
+          <p class="meta">${t('boloes.dev_dica')}</p>
+          ${this._ctx.aDevolver.map(p => html`
+            <div class="devolver"><div><b>${p.nome}</b>${p.pix ? html`<span class="sub">PIX (${p.pix_tipo || t('boloes.chave')}): ${p.pix}</span>` : ''}</div>
+              <div class="devolver-acao"><span class="warn num">${moeda(p.valor)}</span>
+                <m3e-button variant="tonal" size="small" @click=${() => this._devolvido(p)}>${t('boloes.dev_marcar')}</m3e-button></div></div>`)}
+        </section>` : ''}
+      ${souOrg ? html`
+        <div class="botoes-acao">
+          <m3e-button variant="tonal" @click=${() => ir('/bolao/' + this.bolaoId + '/premio-saldo')}><m3e-icon slot="icon" name="trophy"></m3e-icon>${t('boloes.premio_saldo_titulo')}</m3e-button>
+          <m3e-button variant="tonal" @click=${() => ir('/bolao/' + this.bolaoId + '/transferir')}><m3e-icon slot="icon" name="sync_alt"></m3e-icon>${t('boloes.ts_botao')}</m3e-button>
+        </div>` : ''}
+      ${this._comprovantes()}`;
+  }
+
+  // Comprovante do pagamento (_secaoComprovantePixHtml): miniaturas, botão de enviar ou o motivo do bloqueio.
+  _comprovantes() {
+    const { info, comprovantes, ativado } = this._ctx;
+    const prazoOk = !info.data_hora_encerramento || new Date(info.data_hora_encerramento) >= new Date();
+    const pode = !ativado && prazoOk;
+    const motivo = ativado ? t('boloes.bolao_ja_ativado_sem_comprovante') : !prazoOk ? t('boloes.prazo_pagamento_encerrado') : '';
+    if (!comprovantes.length && !pode && !motivo) return '';
+    return html`
+      <section class="painel"><h2><m3e-icon name="receipt_long"></m3e-icon>${t('boloes.comprovante_pagamento')}</h2>
+        ${pode ? html`
+          <label class="botao-arquivo"><m3e-icon name="attach_file"></m3e-icon>${semHtml(t('boloes.enviar_comprovante_pix'))}
+            <input type="file" accept="image/*,application/pdf" hidden @change=${async e => {
+              const f = e.target.files && e.target.files[0]; if (!f) return;
+              await enviarComprovante(info.bolao_participante_id, this.bolaoId, f); this._carregar();
+            }}></label>`
+          : motivo ? html`<div class="faixa warn"><m3e-icon name="schedule"></m3e-icon><span>${motivo}</span></div>`
+          : !comprovantes.length ? html`<p class="meta">${t('boloes.nenhum_comprovante_enviado')}</p>` : ''}
+        ${comprovantes.length ? html`<div class="grade-comprovantes">${comprovantes.map(c => /\.pdf(\?|$)/i.test(c.foto_url)
+          ? html`<button type="button" class="comp-pdf" title=${t('boloes.abrir_pdf')} @click=${() => window.open(c.foto_url, '_blank', 'noopener')}><m3e-icon name="description"></m3e-icon><span>PDF</span></button>`
+          : html`<img src=${c.foto_url} alt=${t('boloes.comprovante_pagamento')} title=${t('boloes.ver_tamanho_real')} @click=${() => window.open(c.foto_url, '_blank', 'noopener')}>`)}</div>` : ''}
+      </section>`;
+  }
+
+  // Escolher cotas (antes da ativação). Quem já pagou só pode subir as cotas com o saldo que sobrou.
+  _cotas() {
+    const { info, ativado } = this._ctx;
+    if (ativado) return '';
+    const pago = info.status_pag === 'pago';
+    const preco = Number(info.preco_cota || 0);
+    const transf = Number(info.valor_transferido_recebido || 0);
+    const antes = Number(info.valor_pago_antes || 0);
+    const atual = Number(info.cotas || 1);
+    const precoTxt = preco > 0 ? moeda(preco) : t('boloes.a_definir_organizador');
+    if (pago) {
+      const max = preco > 0 ? Math.floor((Number(info.valor_cota || 0) + 0.005) / preco) : 0;
+      const podeSubir = max > atual;
+      return html`
+        <section class="painel"><h2><m3e-icon name="casino"></m3e-icon>${t('boloes.th_cotas')}</h2>
+          <dl class="linhas num">${this._linha(t('boloes.th_valor_barra_cota'), precoTxt)}
+            ${this._linha(t('boloes.th_cotas'), podeSubir ? html`<input class="entrada-cotas" type="number" min=${atual} max=${max} .value=${String(atual)} id="cotas-edit">` : atual)}</dl>
+          <div class="faixa ok"><span>${unsafeHTML(podeSubir ? t('boloes.cotas_ja_pagas_saldo', { n: atual, max }) : transf > 0 ? t('boloes.cotas_ja_pagas_org', { n: atual }) : t('boloes.cotas_ja_pagas', { n: atual }))}</span></div>
+          ${podeSubir ? html`<m3e-button variant="filled" @click=${() => this._salvarCotas({ pago: true, atual, preco, credito: 0 })}>${t('boloes.salvar_cotas')}</m3e-button>` : ''}
+        </section>`;
+    }
+    const credito = transf + antes;
+    const minimo = cotasMinimas(preco, credito);
+    const total = n => Math.max(0, Math.max(n, minimo) * preco - credito);
+    const n = this._cotasDigitadas || atual;
+    return html`
+      <section class="painel"><h2><m3e-icon name="casino"></m3e-icon>${t('boloes.escolher_cotas')}</h2>
+        <div class="faixa warn"><m3e-icon name="warning"></m3e-icon><span>${t('boloes.aviso_cotas_travam_na_ativacao')}</span></div>
+        <dl class="linhas num">
+          ${this._linha(t('boloes.th_valor_barra_cota'), precoTxt)}
+          ${this._linha(t('boloes.quantas_cotas_quer'), html`<input class="entrada-cotas" type="number" min=${minimo} .value=${String(n)} id="cotas-edit"
+            @input=${e => { this._cotasDigitadas = parseInt(e.target.value) || 0; this.requestUpdate(); }}
+            @change=${e => { if ((parseInt(e.target.value) || 0) < minimo) { e.target.value = minimo; this._cotasDigitadas = minimo; aviso(t('boloes.cotas_min_saldo', { transferido: moeda(credito).replace(/^R\$\s?/, ''), n: minimo })); } }}>`)}
+          ${transf > 0 ? this._linha(t('boloes.ja_transferido'), moeda(transf), 'ok') : ''}
+          ${antes > 0 ? this._linha(t('boloes.ja_pago_antes'), moeda(antes), 'ok') : ''}
+          <span class="regua"></span>
+          ${this._linha(t('boloes.total_a_pagar'), moeda(total(n)), 'destaque')}
+        </dl>
+        <m3e-button variant="filled" @click=${() => this._salvarCotas({ pago: false, atual, preco, credito })}>${t('boloes.salvar_cotas')}</m3e-button>
+      </section>`;
+  }
+
+  async _salvarCotas(opc) {
+    const el = this.querySelector('#cotas-edit');
+    const cotas = parseInt(el && el.value) || 0;
+    if (await salvarCotas(this._ctx.info.bolao_participante_id, cotas, opc)) { this._cotasDigitadas = 0; this._carregar(); }
+  }
+
+  // Assinatura dos termos: antes de assinar, o bolão só mostra esse cartão (como no ativo).
+  _assinar() {
+    return html`
+      <section class="painel"><h2><m3e-icon name="edit"></m3e-icon>${t('boloes.assinar_termos_titulo')}</h2>
+        <div class="faixa warn"><span>${t('boloes.ainda_nao_assinou')}</span></div>
+        <m3e-button variant="filled" @click=${async () => {
+          const png = await pedirAssinatura(t('boloes.assinar_termos_titulo'), t('boloes.assinar_termos_desc'));
+          if (!png) return;
+          try { await aceitarTermos(this._ctx.info.bolao_participante_id, png); this._carregar(); }
+          catch (e) { aviso(t('boloes.erro_assinar', { msg: e.message })); }
+        }}>${t('boloes.assinar_termos')}</m3e-button>
+      </section>`;
+  }
+
+  async _devolvido(p) {
+    if (!(await confirmar(t('boloes.dev_marcar') + ': ' + p.nome + ' — ' + moeda(p.valor) + '?', t('boloes.dev_marcar')))) return;
+    try { await rpc('rpc_organizador_marcar_devolvido', { p_participante_id: p.participante_id }); this._carregar(); }
+    catch (e) { aviso(e.message); }
+  }
+
+  _informacoes() {
+    const { souOrg, ativado, palpAtivo, nPalpitesPend, confirmados } = this._ctx;
+    const id = this.bolaoId;
+    const acoes = [];
+    if (souOrg) {
+      acoes.push(['campaign', t('boloes.enviar_msg_participantes'), '/bolao/' + id + '/mensagem']);
+      if (!ativado) acoes.push(['person_add', t('organizador.adicionar_participante_titulo'), '/bolao/' + id + '/adicionar-participante']);
+      acoes.push(['casino', t('organizador.adicionar_jogos'), '/bolao/' + id + '/adicionar-jogos']);
+      acoes.push(['receipt_long', semHtml(t('organizador.btn_enviar_bilhete')), '/bolao/' + id + '/bilhete']);
+      acoes.push(['notifications_active', semHtml(t('organizador.btn_avisar_participantes')), '/bolao/' + id + '/avisar']);
+      acoes.push(['mail', semHtml(t('palpite.recebidos_btn')) + (nPalpitesPend > 0 ? ' (' + nPalpitesPend + ')' : ''), '/bolao/' + id + '/palpites']);
+    }
+    const docs = [
+      ['menu_book', t('boloes.termos_condicoes'), 'doc:termos', 'doc-termos'],
+      ['description', t('boloes.termo_constituicao'), 'doc:constituicao', 'doc-termo'],
+      ['folder', t('boloes.dossie_premio'), 'doc:dossie', 'doc-dossie'],
+      ['description', t('boloes.regras_funcionamento_itcmd'), URL_REGRAS, 'doc-regras'],
+      ['description', t('boloes.isencao_itcmd'), URL_ITCMD, 'doc-itcmd']
+    ];
+    return html`
+      ${confirmados.length ? html`
+        <section class="painel"><h2 class="ok-titulo"><m3e-icon name="verified"></m3e-icon>${t('boloes.confirmado_participacao')}</h2>
+          <dl class="linhas">${confirmados.map(r => this._linha(r.nome, t(Number(r.cotas) === 1 ? 'boloes.cota_confirmada' : 'boloes.cotas_confirmadas', { n: r.cotas }), 'ok'))}</dl>
+        </section>` : ''}
+      ${acoes.length || (palpAtivo && !souOrg) ? html`
+        <div class="botoes-acao">
+          ${acoes.map(([ic, txt, rota]) => html`<m3e-button variant="tonal" @click=${() => ir(rota)}><m3e-icon slot="icon" name=${ic}></m3e-icon>${txt}</m3e-button>`)}
+          ${palpAtivo && !souOrg ? html`
+            <m3e-button variant="filled" @click=${() => ir('/bolao/' + id + '/palpite')}><m3e-icon slot="icon" name="mail"></m3e-icon>${semHtml(t('palpite.enviar_palpite_btn'))}</m3e-button>
+            <p class="meta">${t('palpite.enviar_palpite_desc')}</p>` : ''}
+        </div>` : ''}
+      <la-mensagens-bolao bp=${this._ctx.info.bolao_participante_id}></la-mensagens-bolao>
+      <section class="painel"><h2>${t('boloes.documentos')}</h2>
+        <div class="docs-lista">
+          ${docs.map(([ic, txt, alvo, video]) => html`
+            <div class="doc-linha">
+              <m3e-action-list>
+                <m3e-list-action @click=${() => alvo.startsWith('http') ? window.open(alvo, '_blank', 'noopener') : abrirDocumento(alvo.slice(4), id, this._ctx.info)}>
+                  <m3e-icon slot="leading" name=${ic}></m3e-icon><span class="nm">${txt}</span>
+                  ${alvo.startsWith('http') ? html`<m3e-icon slot="trailing" name="open_in_new"></m3e-icon>` : ''}
+                </m3e-list-action>
+              </m3e-action-list>
+              ${videoDoc(video) ? html`<button class="doc-video" type="button" aria-label=${t('doc.assistir_video') + ': ' + txt} title=${t('doc.assistir_video')}
+                @click=${() => abrirVideo(videoDoc(video))}><m3e-icon name="play_arrow"></m3e-icon></button>` : ''}
+            </div>`)}
+        </div>
+      </section>`;
+  }
+
+  _jogos() {
+    if (this._ctx.carregandoJogos) return html`<div class="centro" style="min-height:20dvh"><m3e-loading-indicator aria-label=${t('geral.carregando_pontos')}></m3e-loading-indicator></div>`;
+    return html`<la-jogos-bolao .jogos=${this._ctx.jogos || []} .bilhetes=${this._ctx.bilhetes || []} .info=${this._ctx.info}></la-jogos-bolao>`;
+  }
+
+
+  render() {
+    if (this._erro) return html`<div class="tela"><div class="erro" role="alert"><span>${this._erro}</span>
+      <m3e-button variant="outlined" @click=${() => this._carregar()}>${t('geral.tentar_de_novo')}</m3e-button></div></div>`;
+    if (!this._ctx) return html`<div class="centro"><m3e-loading-indicator aria-label=${t('geral.carregando_pontos')}></m3e-loading-indicator></div>`;
+    const { info, ativado, souOrg, nPalpitesPend } = this._ctx;
+    const pago = info.status_pag === 'pago';
+    const sub = [info.modalidade === 'multi' ? t('boloes.multi_loteria') : nomeLoteria(info.loteria), info.semana_inicio && info.semana_fim ? info.semana_inicio + ' – ' + info.semana_fim : ''].filter(Boolean).join(' · ');
+    return html`
+      <div class="tela bolao">
+        <header class="cabeca">
+          <m3e-icon-button aria-label=${t('boloes.meus_boloes')} @click=${() => ir('/boloes')}><m3e-icon name="arrow_back"></m3e-icon></m3e-icon-button>
+          <div class="cabeca-txt"><h1>${info.bolao_nome}</h1><p class="meta">${sub}</p></div>
+          <span class="tag ${ativado ? 'ok' : 'warn'}">${ativado ? t('v7.boloes.ativado') : t('boloes.aguardando_ativacao')}</span>
+        </header>
+        ${!ativado ? html`<div class="faixa warn"><m3e-icon name="schedule"></m3e-icon><span>${t('boloes.aguardando_ativacao_desc')}</span></div>` : ''}
+        ${!info.termos_aceitos_em && !ativado ? this._assinar() : html`
+        ${this._cotas()}
+        ${!pago && info.admin_pix ? html`<div class="faixa ok"><m3e-icon name="pix"></m3e-icon><span>${t('boloes.pague_cota_pix')} ${t('boloes.ver_aba_financeiro')}</span></div>` : ''}
+        ${souOrg && nPalpitesPend > 0 ? html`
+          <div class="faixa warn"><m3e-icon name="mail"></m3e-icon><span>${t('palpite.a_analisar_n', { n: nPalpitesPend })}</span>
+            <m3e-button variant="filled" size="small" @click=${() => ir('/bolao/' + this.bolaoId + '/palpites')}>${semHtml(t('palpite.analisar_btn'))}</m3e-button></div>` : ''}
+        <m3e-tabs variant="secondary" stretch @change=${e => { const a = e.target.querySelector('m3e-tab[selected]'); if (a) this._aba = a.dataset.aba; }}>
+          <m3e-tab data-aba="info" ?selected=${this._aba === 'info'} @click=${() => { this._aba = 'info'; }}>${t('boloes.aba_informacoes')}</m3e-tab>
+          <m3e-tab data-aba="financeiro" ?selected=${this._aba === 'financeiro'} @click=${() => { this._aba = 'financeiro'; }}>${t('boloes.aba_financeiro')}</m3e-tab>
+          <m3e-tab data-aba="jogos" ?selected=${this._aba === 'jogos'} @click=${() => { this._aba = 'jogos'; }}>${t('boloes.aba_jogos')}</m3e-tab>
+        </m3e-tabs>
+        ${this._aba === 'financeiro' ? this._financeiro() : this._aba === 'jogos' ? this._jogos() : this._informacoes()}`}
+      </div>`;
+  }
+}
+customElements.define('la-bolao', LaBolao);

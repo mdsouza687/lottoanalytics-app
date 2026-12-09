@@ -1,0 +1,41 @@
+/* Padrão visual aprovado em 08/12/2026 (protótipo Financeiro), cores do ícone oficial:
+   claro = marfim + marinho da moeda (#272e3e) + dourado (#face4b); escuro = gerado do dourado (ver lib/tema.js).
+   Fonte Manrope; verde (seta do ícone) = pago; laranja = pendente. */
+:root {
+  --font: 'Manrope Variable', Manrope, 'Segoe UI', system-ui, sans-serif;
+  --ok: #0b6b3f; --ok-bg: #d3f5e3;
+  --warn: #8a4500; --warn-bg: #ffe2c4;
+  --erro: #a3261d; --erro-bg: #fde3df;
+  --raio-g: 24px; --raio-m: 20px; --raio-p: 14px;
+  color-scheme: light;
+}
+:root[data-s='dark'] {
+  --ok: #7fd9a0; --ok-bg: #163423;
+  --warn: #f0b85a; --warn-bg: #3a2a0c;
+  --erro: #ffb4a9; --erro-bg: #4a1410;
+  color-scheme: dark;
+}
+/* Tema claro: o M3E gera a base a partir do marinho; aqui entram o dourado e o marfim do ícone.
+   Precisa ficar nos filhos do <m3e-theme>, que define as variáveis nele mesmo. */
+:root[data-s='light'] m3e-theme { background: #fbfaf7; }
+:root[data-s='light'] m3e-theme > * {
+  --md-sys-color-primary: #272e3e; --md-sys-color-on-primary: #ffffff;
+  --md-sys-color-primary-container: #face4b; --md-sys-color-on-primary-container: #2a1f00;
+  --md-sys-color-secondary-container: #fde9a8; --md-sys-color-on-secondary-container: #2a1f00;
+  --md-sys-color-surface: #fbfaf7; --md-sys-color-surface-container-low: #f4f2ec;
+  --md-sys-color-surface-container: #efede6; --md-sys-color-surface-container-high: #e9e6de;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+body {
+  font-family: var(--font); font-size: 15px; line-height: 22px;
+  -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility;
+}
+m3e-theme { display: block; min-height: 100dvh; background: var(--md-sys-color-surface); color: var(--md-sys-color-on-surface); }
+::selection { background: var(--md-sys-color-primary-container); color: var(--md-sys-color-on-primary-container); }
+:focus-visible { outline: 2px solid var(--md-sys-color-primary); outline-offset: 2px; border-radius: 6px; }
+m3e-form-field input:focus-visible, m3e-form-field textarea:focus-visible { outline: none; } /* o campo já desenha o foco */
+* { scrollbar-color: var(--md-sys-color-outline-variant) transparent; }
+a { color: var(--md-sys-color-primary); text-underline-offset: 3px; }
+.material-symbols-outlined { font-size: 20px; font-variation-settings: 'opsz' 20; }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }

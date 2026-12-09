@@ -1,0 +1,143 @@
+import { LitElement, html } from 'lit';
+import { t, aoMudarIdioma } from './lib/i18n.js';
+import { PALETA, temaAtual, aoMudarTema } from './lib/tema.js';
+import { iniciarSessao, aoMudarSessao, usuarioAtual, sessaoPronta } from './lib/sessao.js';
+import { rotaAtual, aoMudarRota, ir } from './lib/rotas.js';
+import { conta, aoMudarConta, carregarConta, limparConta } from './lib/conta.js';
+import { AMBIENTE } from './lib/supabase.js';
+import { videoComoFazer, abrirVideo, aoMudarComoFazer } from './lib/videos.js';
+import './styles/telas.css';
+import './telas/entrar.js';
+import './telas/inicio.js';
+import './telas/boloes.js';
+import './telas/bolao.js';
+import './telas/avisos.js';
+import './telas/relatorios.js';
+import './telas/historico.js';
+import './telas/premiados.js';
+import './telas/dados-pessoais.js';
+import './telas/agenda.js';
+import './telas/lotericas.js';
+import './telas/perfil.js';
+import './telas/adicionar-jogos.js';
+import './telas/em-breve.js';
+
+// Manual atual (no site do celular) até os manuais novos ficarem prontos.
+const MANUAL = 'https://lottoanalytics-participante.netlify.app/manual/';
+
+// Mesmos itens e mesma ordem da barra do app ativo (6.2.1):
+// Bolões · Avisos (ponto quando há não lidos) · Relatórios · Histórico · Análises · Organizador (só para quem é) · Manual.
+// A Página Inicial é alcançada pela trilha "Início ›" no topo das telas internas (breadcrumb do app ativo).
+function destinos(c) {
+  return [
+    { id: 'boloes', icone: 'groups', rotulo: t('nav.boloes') },
+    { id: 'avisos', icone: 'notifications', rotulo: t('nav.avisos'), ponto: c.naoLidas > 0 },
+    { id: 'relatorios', icone: 'description', rotulo: t('nav.relatorios') },
+    { id: 'historico', icone: 'history', rotulo: t('nav.historico') },
+    { id: 'analises', icone: 'insights', rotulo: t('nav.analises') },
+    ...(c.organizador ? [{ id: 'organizador', icone: 'campaign', rotulo: t('nav.organizador') }] : []),
+    { id: 'manual', icone: 'menu_book', rotulo: t('nav.manual'), externo: () => window.open(MANUAL + (c.organizador ? 'gestor/manual-gestor.html' : 'participante/manual-participante.html'), '_blank', 'noopener') }
+  ];
+}
+
+class LaApp extends LitElement {
+  static properties = { _rota: { state: true }, _v: { state: true } };
+  createRenderRoot() { return this; } // estilos globais (base.css/telas.css) valem aqui dentro
+
+  constructor() {
+    super();
+    this._rota = rotaAtual();
+    this._v = 0;
+    const redesenhar = () => { this._v++; };
+    aoMudarIdioma(redesenhar);
+    aoMudarTema(redesenhar);
+    aoMudarConta(redesenhar);
+    aoMudarSessao(u => { if (u) carregarConta().catch(() => {}); else limparConta(); redesenhar(); });
+    aoMudarRota(r => { this._rota = r; window.scrollTo(0, 0); });
+    aoMudarComoFazer(() => this.requestUpdate());
+    iniciarSessao().catch(() => { this._v++; });
+  }
+
+  _tela() {
+    const [secao, sub] = this._rota.partes;
+    const breve = titulo => html`<la-em-breve titulo=${titulo}></la-em-breve>`;
+    switch (secao || 'inicio') {
+      case 'inicio': return html`<la-inicio></la-inicio>`;
+      case 'boloes': return html`<la-boloes></la-boloes>`;
+      case 'bolao': {
+        const p3 = this._rota.partes[2];
+        if (sub && !p3) return html`<la-bolao bolao-id=${sub}></la-bolao>`;
+        if (sub && p3 === 'palpite') return html`<la-adicionar-jogos bolao-id=${sub} modo="palpite"></la-adicionar-jogos>`;
+        if (sub && p3 === 'adicionar-jogos') return html`<la-adicionar-jogos bolao-id=${sub} modo="inserir"></la-adicionar-jogos>`;
+        return breve(t('boloes.bolao_label'));
+      }
+      case 'perfil': return sub === 'dados' ? html`<la-dados-pessoais></la-dados-pessoais>` : html`<la-perfil></la-perfil>`;
+      case 'avisos': return html`<la-avisos></la-avisos>`;
+      case 'relatorios': return html`<la-relatorios></la-relatorios>`;
+      case 'historico': return html`<la-historico></la-historico>`;
+      case 'analises': return breve(t('nav.analises'));
+      case 'organizador': return breve(t('nav.organizador'));
+      case 'premiados': return html`<la-premiados></la-premiados>`;
+      case 'agenda': return html`<la-agenda></la-agenda>`;
+      case 'lotericas': return html`<la-lotericas></la-lotericas>`;
+      default: ir('/inicio'); return html``;
+    }
+  }
+
+  _abrir(d) { if (d.externo) d.externo(); else ir('/' + d.id); }
+
+  _item(d, secao) {
+    return html`
+      <m3e-nav-item ?selected=${secao === d.id} @click=${() => this._abrir(d)}>
+        <span slot="icon" class="nav-ico ${d.ponto ? 'com-ponto' : ''}"><m3e-icon name=${d.icone}></m3e-icon></span>
+        ${d.rotulo}
+      </m3e-nav-item>`;
+  }
+
+  // Trilha "Início › Tela" (máx. 3 etapas), como o breadcrumb do app ativo.
+  _trilha(secao) {
+    if (secao === 'inicio') return '';
+    const nomes = { boloes: t('nav.boloes'), avisos: t('nav.avisos'), relatorios: t('nav.relatorios'), historico: t('nav.historico'),
+      analises: t('nav.analises'), organizador: t('nav.organizador'), perfil: t('geral.perfil'), agenda: t('home.atalho_agenda'),
+      lotericas: t('home.atalho_lotericas'), bolao: t('boloes.bolao_label'), premiados: t('boloes.trofeu_jogos_premiados').replace(/<[^>]+>/g, '').trim() };
+    return html`
+      <nav class="trilha" aria-label=${t('crumb.aria')}>
+        <a href="#/inicio">${t('crumb.home')}</a><m3e-icon name="chevron_right" aria-hidden="true"></m3e-icon>
+        <span aria-current="page">${nomes[secao] || ''}</span>
+        ${this._comoFazer(secao)}
+      </nav>`;
+  }
+
+  // Botão "Como fazer" do app ativo: redondo, ▶, com o texto em arco embaixo; abre o vídeo de visão geral.
+  _comoFazer(secao) {
+    const url = videoComoFazer(secao);
+    if (!url) return '';
+    const txt = t('cf.botao');
+    return html`<button class="como-fazer" type="button" aria-label=${txt} title=${txt} @click=${() => abrirVideo(url)}>
+      <m3e-icon name="play_arrow" aria-hidden="true"></m3e-icon>
+      <svg class="como-fazer-arco" viewBox="0 0 64 64" aria-hidden="true" focusable="false"><defs><path id="cf-arco" d="M 6.5 32 A 25.5 25.5 0 0 0 57.5 32"/></defs>
+        <text text-anchor="middle"><textPath href="#cf-arco" startOffset="50%">${txt}</textPath></text></svg>
+    </button>`;
+  }
+
+  render() {
+    const secao = this._rota.partes[0] || 'inicio';
+    const tema = temaAtual();
+    const lista = destinos(conta());
+    let conteudo;
+    if (!sessaoPronta()) conteudo = html`<div class="centro"><m3e-loading-indicator aria-label=${t('v7.carregando')}></m3e-loading-indicator></div>`;
+    else if (!usuarioAtual()) conteudo = html`<la-entrar></la-entrar>`;
+    else conteudo = html`
+      <div class="app">
+        <m3e-nav-rail class="rail" aria-label=${t('v7.nav.principal')}>${lista.map(d => this._item(d, secao))}</m3e-nav-rail>
+        <main class="principal">${this._trilha(secao)}${this._tela()}</main>
+        <m3e-nav-bar class="bar n${lista.length}" aria-label=${t('v7.nav.principal')}>${lista.map(d => this._item(d, secao))}</m3e-nav-bar>
+      </div>`;
+    return html`
+      <m3e-theme color=${PALETA[tema].cor} variant=${PALETA[tema].variante} scheme=${tema} motion="standard">
+        ${AMBIENTE !== 'producao' ? html`<div class="faixa-dev" role="note">${t('v7.ambiente_dev')}</div>` : ''}
+        ${conteudo}
+      </m3e-theme>`;
+  }
+}
+customElements.define('la-app', LaApp);

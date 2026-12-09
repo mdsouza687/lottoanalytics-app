@@ -1,0 +1,131 @@
+import { LitElement, html } from 'lit';
+import { t } from '../lib/i18n.js';
+import { sb, rpc } from '../lib/supabase.js';
+import { aviso, confirmar } from '../lib/avisos.js';
+import { mascaraCpf, mascaraPix, mascaraTelefone, whatsappValido } from '../lib/formularios.js';
+import { carregarConta, conta } from '../lib/conta.js';
+
+// Dados Pessoais, igual ao app ativo (_dadosPessoaisCardHtml / _salvarDadosPessoais): foto (reduzida a 400 px,
+// "avatars/<id>/avatar.jpg"), nome, e-mail (só leitura), WhatsApp, telefone, CPF, tipo e chave PIX, CEP com busca
+// automática (ViaCEP), número, complemento, rua, bairro, cidade, UF; antes de salvar mostra o resumo para confirmar.
+const mascaraCep = v => (v || '').replace(/\D/g, '').slice(0, 8).replace(/(\d{5})(\d)/, '$1-$2');
+
+async function buscarCep(cep) {
+  cep = (cep || '').replace(/\D/g, ''); if (cep.length !== 8) return null;
+  try { const d = await (await fetch('https://viacep.com.br/ws/' + cep + '/json/')).json(); return d && !d.erro ? { rua: d.logradouro || '', bairro: d.bairro || '', cidade: d.localidade || '', uf: d.uf || '' } : null; } catch (e) { return null; }
+}
+
+function reduzir(file, lado) {
+  return new Promise((ok, erro) => {
+    const img = new Image();
+    img.onload = () => { let w = img.width, h = img.height; if (w > h && w > lado) { h = Math.round(h * lado / w); w = lado; } else if (h >= w && h > lado) { w = Math.round(w * lado / h); h = lado; }
+      const c = document.createElement('canvas'); c.width = w; c.height = h; c.getContext('2d').drawImage(img, 0, 0, w, h); c.toBlob(b => b ? ok(b) : erro(new Error('imagem')), 'image/jpeg', 0.85); };
+    img.onerror = () => erro(new Error(t('geral.arquivo_nao_imagem_valida'))); img.src = URL.createObjectURL(file);
+  });
+}
+
+class LaDadosPessoais extends LitElement {
+  static properties = { _d: { state: true }, _foto: { state: true }, _cepSt: { state: true }, _pixTipo: { state: true } };
+  createRenderRoot() { return this; }
+  connectedCallback() { super.connectedCallback(); this._carregar(); }
+
+  async _carregar() {
+    let d = {};
+    try { const r = await rpc('rpc_participante_obter_dados_pessoais'); d = (r && r[0]) || {}; } catch (e) {}
+    const u = (await sb.auth.getUser()).data.user || {};
+    const md = u.user_metadata || {};
+    d.email = d.email || u.email || ''; d.nome_completo = d.nome_completo || md.nome_completo || ''; d.whatsapp = d.whatsapp || md.whatsapp || '';
+    try { this._foto = await rpc('rpc_participante_obter_foto'); } catch (e) {}
+    this._pixTipo = d.pix_tipo || 'cpf';
+    this._d = d;
+  }
+
+  _v(id) { const el = this.querySelector('#dp-' + id); return el ? (el.value || '').trim() : ''; }
+
+  async _cep(e) {
+    e.target.value = mascaraCep(e.target.value);
+    if (e.target.value.replace(/\D/g, '').length !== 8) { this._cepSt = ''; return; }
+    this._cepSt = '…';
+    const end = await buscarCep(e.target.value);
+    if (!end) { this._cepSt = ''; aviso(t('organizador.cep_nao_encontrado')); return; }
+    this._cepSt = 'ok';
+    for (const k of ['rua', 'bairro', 'cidade', 'uf']) this.querySelector('#dp-' + k).value = end[k];
+    this.querySelector('#dp-numero').focus();
+  }
+
+  async _foto_(e) {
+    const f = e.target.files && e.target.files[0]; if (!f) return;
+    aviso(t('perfil.enviando_foto'));
+    try {
+      const blob = await reduzir(f, 400);
+      const uid = (await sb.auth.getUser()).data.user.id;
+      const up = await sb.storage.from('avatars').upload(uid + '/avatar.jpg', blob, { upsert: true, contentType: 'image/jpeg' });
+      if (up.error) throw up.error;
+      const url = sb.storage.from('avatars').getPublicUrl(uid + '/avatar.jpg').data.publicUrl + '?v=' + Date.now();
+      await rpc('rpc_participante_salvar_foto', { p_foto_url: url });
+      this._foto = url; aviso(t('perfil.foto_atualizada'));
+    } catch (er) { aviso(t('perfil.erro_enviar_foto', { msg: er.message })); }
+  }
+
+  async _salvar() {
+    const nome = this._v('nome'), whats = this._v('whatsapp'), tel = this._v('telefone'), cpf = this._v('cpf'), pix = this._v('pix'), tipo = this._pixTipo;
+    if (!nome) return aviso(t('boloes.nome_obrigatorio'));
+    if (whats && !whatsappValido(whats)) return aviso(t('auth.informe_whatsapp_ddd'));
+    const nomes = { cpf: 'CPF', cnpj: 'CNPJ', telefone: t('geral.telefone'), email: t('geral.email'), aleatoria: t('geral.aleatoria') };
+    const rua = this._v('rua'), num = this._v('numero'), comp = this._v('complemento'), bairro = this._v('bairro'), cidade = this._v('cidade'), uf = this._v('uf'), cep = this._v('cep');
+    let end = null;
+    if (rua || num) { const p = [rua + (num ? ', ' + num : '') + (comp ? ' - ' + comp : '')]; if (bairro) p.push(bairro); if (cidade || uf) p.push(cidade + (uf ? '/' + uf : '')); if (cep) p.push('CEP ' + cep); end = p.join(' - '); }
+    const resumo = [t('perfil.resumo_cpf', { v: cpf || t('perfil.em_branco') }), t('perfil.resumo_pix', { tipo: nomes[tipo] || tipo, v: pix || t('perfil.em_branco') }), t('perfil.resumo_endereco', { v: end || t('perfil.em_branco') })].join('\n');
+    if (!(await confirmar(t('perfil.confirma_dados_certos') + '\n\n' + resumo, t('geral.salvar')))) return;
+    try {
+      await rpc('rpc_participante_salvar_dados_pessoais', { p_nome: nome, p_whatsapp: whats, p_telefone: tel, p_cpf: cpf, p_pix: pix, p_pix_tipo: tipo,
+        p_cep: cep, p_rua: rua, p_numero: num, p_complemento: comp, p_bairro: bairro, p_cidade: cidade, p_uf: uf });
+      aviso(t('perfil.dados_salvos')); carregarConta().catch(() => {});
+    } catch (e) { aviso(t('perfil.erro_salvar_dados', { msg: e.message })); }
+  }
+
+  _campo(id, rotulo, valor, o = {}) {
+    return html`<m3e-form-field variant="outlined" class=${o.cls || ''}><label slot="label" for="dp-${id}">${rotulo}</label>
+      <input id="dp-${id}" .value=${valor || ''} ?disabled=${o.sl} inputmode=${o.modo || 'text'} autocomplete=${o.auto || 'off'} maxlength=${o.max || 120} placeholder=${o.ph || ''}
+        @input=${o.mascara ? (e => { e.target.value = o.mascara(e.target.value); }) : o.onInput || null}>
+      ${o.sufixo ? html`<span slot="suffix">${o.sufixo}</span>` : ''}</m3e-form-field>`;
+  }
+
+  render() {
+    const d = this._d;
+    if (!d) return html`<div class="centro"><m3e-loading-indicator></m3e-loading-indicator></div>`;
+    const ini = (d.nome_completo || '?').trim().split(/\s+/).slice(0, 2).map(p => p[0]).join('').toUpperCase();
+    return html`
+      <div class="tela" style="max-width:640px">
+        <header><h1>${t('perfil.dados_pessoais')}</h1><p class="meta">${t('perfil.sub_dados_pessoais')}</p></header>
+        <section class="painel formulario">
+          <div class="linha-foto">
+            <label class="foto-perfil" title=${t('perfil.trocar_foto') !== 'perfil.trocar_foto' ? t('perfil.trocar_foto') : ''}>
+              ${this._foto ? html`<img src=${this._foto} alt="">` : html`<m3e-avatar>${ini}</m3e-avatar>`}
+              <span class="foto-camera"><m3e-icon name="photo_camera"></m3e-icon></span>
+              <input type="file" accept="image/*" hidden @change=${e => this._foto_(e)}>
+            </label>
+            ${this._campo('nome', t('auth.nome_completo'), d.nome_completo, { auto: 'name' })}
+          </div>
+          ${this._campo('email', t('auth.email'), d.email, { sl: true })}
+          <div class="grade-2">${this._campo('whatsapp', 'WhatsApp', d.whatsapp, { modo: 'tel', auto: 'tel', max: 20, ph: '(00) 00000-0000', mascara: mascaraTelefone })}
+            ${this._campo('telefone', t('geral.telefone'), d.telefone, { modo: 'tel', max: 20, mascara: mascaraTelefone })}</div>
+          <div class="grade-2">${this._campo('cpf', 'CPF', d.cpf, { modo: 'numeric', max: 14, ph: '000.000.000-00', mascara: mascaraCpf })}
+            <m3e-form-field variant="outlined"><label slot="label" for="dp-pix-tipo">PIX</label>
+              <select id="dp-pix-tipo" @change=${e => { this._pixTipo = e.target.value; this.querySelector('#dp-pix').value = ''; }}>
+                ${['cpf', 'cnpj', 'telefone', 'email', 'aleatoria'].map(v => html`<option value=${v} ?selected=${this._pixTipo === v}>${{ cpf: 'CPF', cnpj: 'CNPJ', telefone: t('geral.telefone'), email: t('geral.email'), aleatoria: t('geral.aleatoria') }[v]}</option>`)}
+              </select></m3e-form-field></div>
+          ${this._campo('pix', t('perfil.chave_pix'), d.pix, { mascara: v => mascaraPix(v, this._pixTipo) })}
+          <div class="grade-3">${this._campo('cep', 'CEP', d.cep, { modo: 'numeric', max: 9, ph: '00000-000', onInput: e => this._cep(e), sufixo: this._cepSt === 'ok' ? html`<m3e-icon name="check_circle" class="ok"></m3e-icon>` : this._cepSt })}
+            ${this._campo('numero', t('organizador.numero'), d.numero, { max: 12 })}
+            ${this._campo('complemento', t('organizador.complemento'), d.complemento, { max: 60 })}</div>
+          ${this._campo('rua', t('organizador.rua'), d.rua, { auto: 'street-address' })}
+          <div class="grade-3">${this._campo('bairro', t('organizador.bairro'), d.bairro, { max: 80 })}
+            ${this._campo('cidade', t('organizador.cidade'), d.cidade, { max: 80 })}
+            ${this._campo('uf', 'UF', d.uf, { max: 2, mascara: v => v.toUpperCase() })}</div>
+          <m3e-button variant="filled" @click=${() => this._salvar()}>${t('geral.salvar')}</m3e-button>
+        </section>
+      </div>`;
+  }
+}
+customElements.define('la-dados-pessoais', LaDadosPessoais);

@@ -1,0 +1,117 @@
+// Copia do app ativo (só leitura) funções do index.html do celular — com tudo de que dependem — para src/legado/,
+// para que regras e textos fiquem idênticos ao app ativo. A tela é do app novo; o "miolo" vem daqui.
+// Uso: node scripts/extrair-legado.mjs <documentos|jogos> [index.html do celular]
+//   documentos → src/legado/documentos.js (Termos e Condições, Termo de Constituição, Dossiê do Prêmio)
+//   jogos      → src/legado/jogos.js (configuração das loterias, custo, validação, teimosinha, concurso vigente,
+//                aviso "acima do mínimo", bolinhas e o motor de geração da Surpresinha)
+import fs from 'node:fs';
+import path from 'node:path';
+
+const PRESET = process.argv[2] || 'documentos';
+const origem = process.argv[3] || 'C:/Users/mario/Documents/lottoanalytics-participante/index.html';
+const html = fs.readFileSync(origem, 'utf8');
+const blocos = [...html.matchAll(/<script(?![^>]*\bsrc=)[^>]*>([\s\S]*?)<\/script>/gi)].map(m => m[1]);
+const fonte = blocos.join('\n;\n');
+
+// Fecha um trecho que começa em `ini` (posição de "{", "[" ou "(") respeitando strings, comentários e regex simples.
+function fechar(s, ini) {
+  const abre = s[ini], fecha = { '{': '}', '[': ']', '(': ')' }[abre];
+  let n = 0, aspas = null;
+  for (let i = ini; i < s.length; i++) {
+    const c = s[i];
+    if (aspas) { if (c === '\\') { i++; continue; } if (c === aspas) aspas = null; continue; }
+    if (c === '/' && s[i + 1] === '/') { i = s.indexOf('\n', i); if (i < 0) return s.length; continue; }
+    if (c === '/' && s[i + 1] === '*') { i = s.indexOf('*/', i + 2) + 1; continue; }
+    if (c === '"' || c === "'" || c === '`') { aspas = c; continue; }
+    if (c === '/') { // expressão regular literal (ex.: /[&<>"']/g) — pula até a barra final
+      let j = i - 1; while (j >= 0 && /\s/.test(s[j])) j--;
+      if (j < 0 || '(,=:[!&|?{};+-*%<>~^'.includes(s[j]) || /\b(return|typeof|case)$/.test(s.slice(Math.max(0, j - 6), j + 1))) {
+        let k = i + 1, classe = false;
+        for (; k < s.length; k++) { const d = s[k]; if (d === '\\') { k++; continue; } if (d === '[') classe = true; else if (d === ']') classe = false; else if (d === '/' && !classe) break; else if (d === '\n') break; }
+        if (s[k] === '/') { i = k; continue; }
+      }
+    }
+    if (c === abre) n++;
+    else if (c === fecha) { n--; if (n === 0) return i + 1; }
+  }
+  return s.length;
+}
+
+// Funções e variáveis declaradas no nível de cima (a última declaração vence, como no navegador).
+const funcoes = new Map(), vars = new Map(), posVar = new Map(); // posVar: ordem original das constantes
+for (const m of fonte.matchAll(/(?:^|\n)(async\s+)?function\s+([A-Za-z_$][\w$]*)\s*\(/g)) {
+  const ini = m.index + (m[0].startsWith('\n') ? 1 : 0);
+  const corpo = fonte.indexOf('{', fonte.indexOf(')', fonte.indexOf('(', ini)));
+  funcoes.set(m[2], fonte.slice(ini, fechar(fonte, corpo)));
+}
+for (const m of fonte.matchAll(/(?:^|\n)var\s+([A-Za-z_$][\w$]*)\s*=\s*/g)) {
+  const ini = m.index + (m[0].startsWith('\n') ? 1 : 0), val = m.index + m[0].length;
+  let fim;
+  if ('{[('.includes(fonte[val])) fim = fechar(fonte, val);
+  else { fim = val; let aspas = null; for (; fim < fonte.length; fim++) { const c = fonte[fim]; if (aspas) { if (c === '\\') { fim++; continue; } if (c === aspas) aspas = null; continue; } if (c === '"' || c === "'" || c === '`') { aspas = c; continue; } if (c === ';' || c === '\n') break; } }
+  vars.set(m[1], fonte.slice(ini, fim).replace(/;?\s*$/, '') + ';');
+  posVar.set(m[1], ini);
+}
+
+// Fornecidos pelo app novo (não copiar): conexão, idioma, avisos e o dicionário.
+const DO_APP_NOVO = new Set(['t', 'sb', 'toast', 'laConfirm', 'laAlerta', '_idiomaAtual', 'LA_I18N', 'AN_I18N', 'SUPABASE_CONFIG', 'app', 'navBar', 'renderHome']);
+const PARAR = new Set(['entrar','sair','criarConta','tentarAceitarConvite','auMsg','_resolverConvitePendente','_saudarLogin','_limparNavegacao','_renderBreadcrumb','_idiomaDropdownHtml','auTogglePwd','_auMaskCpf','_auMaskPix','_carregarPremiosAbertura','_obterMeuNomeCompleto']);
+const PRESETS = {
+  documentos: { raizes: ['abrirTermosCondicoes', 'abrirTermoConstituicao', 'abrirDossiePremio'], vars: [], instalar: 'instalarDocumentos', janela: true, extra: "var _ultimoInfoBolao = null;", api: "definirInfo: function (info) { _ultimoInfoBolao = info; }" },
+  jogos: { raizes: ['_custoApostaPWA', '_calcCustoJogoPWA', '_bMoneyLot', '_validarDezenasPWA', '_teimosinhaOpcoes', '_concursoJaRealizadoPWA',
+      '_concursoVigenteCachePWA', '_ijAvisoAcimaInfo', '_ijAvisoAcimaTexto', '_palpitesAtivos', 'bolinhaLoteria', 'bolinha', '_ssColsBolinhasHtml',
+      '_mesTimeChipHtml', '_gjObterSorteadosCacheadoPWA', '_gjCalcFiltrosEstatCacheadoPWA', '_gjGerarEstatPWA', '_calcularScoreRankingPWA',
+      '_topCombosPWA', '_gjHistoricoDoCachePWA', '_gerarComIAPWA', '_gjGerarUrna', '_gjSortearExtras', '_gjSortearTrevos', '_shuffleCryptoPWA',
+      '_seedFromStringPWA', '_mulberry32PWA', '_shuffleSeededPWA', '_shuffleArr', 'loterianome', '_bMoney'],
+    vars: ['LOTERIA_CFG_PWA', 'LOTERIA_COR', 'TREVO_COR', 'BOLA_EXTRA_COR', 'MESES_PWA', 'LA_TIMEMANIA_TIMES', 'LOTERIA_TEIMOSINHA_IMP'],
+    instalar: 'instalarJogos', janela: false, extra: '', api: '' }
+};
+const P = PRESETS[PRESET]; if (!P) throw new Error('preset desconhecido: ' + PRESET);
+const RAIZES = P.raizes;
+const incluidas = new Set(), varsIncl = new Set(), fila = [...RAIZES];
+// Constantes pedidas pelo preset (e as funções que elas chamam ao serem criadas).
+for (const v of P.vars) {
+  if (!vars.has(v)) throw new Error('constante não achada: ' + v);
+  varsIncl.add(v);
+  const semTexto = vars.get(v).replace(/'(?:\\.|[^'\\])*'|"(?:\\.|[^"\\])*"/g, "''");
+  for (const m of semTexto.matchAll(/(?<![\w$.])([A-Za-z_$][\w$]*)\s*\(/g)) if (funcoes.has(m[1])) fila.push(m[1]);
+}
+for (const r of RAIZES) if (!funcoes.has(r)) throw new Error('função não achada: ' + r);
+while (fila.length) {
+  const nome = fila.shift();
+  if (incluidas.has(nome) || DO_APP_NOVO.has(nome)) continue;
+  const src = funcoes.get(nome); if (!src) continue;
+  incluidas.add(nome);
+  // Só segue chamadas reais de função (nome seguido de "("), fora de strings simples; telas (render*) e o fluxo de
+  // entrada ficam de fora — o app novo tem os seus.
+  const semTexto = src.replace(/'(?:\\.|[^'\\])*'|"(?:\\.|[^"\\])*"/g, "''");
+  const chamadas = new Set([...semTexto.matchAll(/(?<![\w$.])([A-Za-z_$][\w$]*)\s*\(/g)].map(m => m[1]));
+  for (const id of new Set(semTexto.match(/[A-Za-z_$][\w$]*/g))) {
+    if (DO_APP_NOVO.has(id) || PARAR.has(id) || (/^render[A-Z]/.test(id) && !['renderJogosAgrupados','renderJogo'].includes(id))) continue;
+    if (funcoes.has(id) && !incluidas.has(id) && chamadas.has(id)) fila.push(id);
+    if (vars.has(id) && !varsIncl.has(id)) {
+      varsIncl.add(id);
+      const v = vars.get(id).replace(/'(?:\\.|[^'\\])*'|"(?:\\.|[^"\\])*"/g, "''");
+      for (const m of v.matchAll(/(?<![\w$.])([A-Za-z_$][\w$]*)\s*\(/g)) if (funcoes.has(m[1]) && !DO_APP_NOVO.has(m[1]) && !PARAR.has(m[1])) fila.push(m[1]);
+    }
+  }
+}
+
+const saida = `// GERADO por scripts/extrair-legado.mjs ${PRESET} a partir do app ativo — NÃO editar à mão.
+// ${incluidas.size} funções e ${varsIncl.size} constantes copiadas. O app novo fornece: ${[...DO_APP_NOVO].join(', ')}.
+/* eslint-disable */
+export function ${P.instalar}(amb) {
+  var { t, sb, toast, laConfirm, laAlerta, _idiomaAtual, SUPABASE_CONFIG } = amb;
+  ${P.extra}
+${[...varsIncl].sort((x, y) => posVar.get(x) - posVar.get(y)).filter(v => v !== '_ultimoInfoBolao').map(v => v === 'APP_BUILD' ? '  var APP_BUILD = amb.versao; // versão do app novo nos documentos' : vars.get(v)).join('\n')}
+${[...incluidas].map(f => funcoes.get(f)).join('\n')}
+  var todas = { ${[...incluidas].join(', ')} };
+${P.janela ? '  // Todas as funções ficam também na janela: os documentos gerados têm botões que as chamam pelo nome.\n  Object.keys(todas).forEach(function (k) { window[k] = todas[k]; });' : ''}
+  return Object.assign({ ${P.api}${P.api && P.vars.length ? ', ' : ''}${P.vars.join(', ')} }, todas);
+}
+`;
+const destino = path.resolve('src/legado/' + PRESET + '.js');
+fs.mkdirSync(path.dirname(destino), { recursive: true });
+fs.writeFileSync(destino, saida);
+console.log('funções:', incluidas.size, '| constantes:', varsIncl.size, '| tamanho:', (saida.length / 1024).toFixed(0) + ' KB');
+console.log([...incluidas].join(' '));

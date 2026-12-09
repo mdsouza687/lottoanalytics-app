@@ -1,0 +1,183 @@
+import { LitElement, html } from 'lit';
+import { t } from '../lib/i18n.js';
+import { sb, rpc } from '../lib/supabase.js';
+import { aviso, confirmar } from '../lib/avisos.js';
+import { temConviteLink, resolverConviteLink } from '../lib/convites.js';
+import { CHAVE_AVISO } from '../lib/inatividade.js';
+import { emailValido, whatsappValido, cpfCompleto, sugerirDominio, mascaraCpf, mascaraPix, mascaraTelefone } from '../lib/formularios.js';
+import '../componentes/marca.js';
+import '../componentes/premios-pagos.js';
+import '../componentes/seletor-idioma.js';
+
+// Tela de abertura, com tudo o que a atual tem:
+// idioma no topo · ícone e marca · frase · prêmios recebidos · aviso de convite ·
+// Entrar | Criar Conta · e-mail · senha (mostrar) · [criar: nome, WhatsApp, CPF obrigatório, PIX opcional] ·
+// Esqueci minha senha (pedido ao admin por WhatsApp) · troca de senha pelo link do admin (?trocarSenha=) · versão.
+const TOKEN_SENHA = new URLSearchParams(location.search).get('trocarSenha');
+
+class LaEntrar extends LitElement {
+  static properties = { _modo: { state: true }, _msg: { state: true }, _ok: { state: true }, _enviando: { state: true }, _ver: { state: true }, _pixTipo: { state: true } };
+  createRenderRoot() { return this; }
+  constructor() {
+    super(); this._modo = TOKEN_SENHA ? 'trocar' : 'entrar'; this._pixTipo = 'cpf'; this._ver = {};
+    // Saiu por 30 min sem uso: avisa na tela de entrada (como o app ativo)
+    try { if (sessionStorage.getItem(CHAVE_AVISO)) { sessionStorage.removeItem(CHAVE_AVISO); this._msg = t('auth.sessao_inatividade'); } } catch (e) {}
+  }
+
+  _mudar(modo) { this._modo = modo; this._msg = ''; this._ok = false; }
+  _erro(m) { this._msg = m; this._ok = false; }
+  _val(id) { const el = this.querySelector('#' + id); return el ? el.value.trim() : ''; }
+
+  async _entrar() {
+    const email = this._val('au-email'), senha = this.querySelector('#au-senha').value;
+    if (!email || !senha) return this._erro(t('auth.preencha_email_senha'));
+    this._enviando = true;
+    const { error } = await sb.auth.signInWithPassword({ email, password: senha }).catch(e => ({ error: e }));
+    this._enviando = false;
+    if (error) return this._erro(!navigator.onLine ? t('v7.auth.sem_rede') : error.message === 'Invalid login credentials' ? t('auth.email_senha_incorretos') : error.message);
+    await resolverConviteLink().catch(() => null);
+    saudar();
+  }
+
+  async _criar() {
+    const email = this._val('au-email'), senha = this.querySelector('#au-senha').value, nome = this._val('au-nome');
+    const whatsapp = this._val('au-whatsapp'), cpf = this._val('au-cpf'), pix = this._val('au-pix');
+    if (!email || !senha) return this._erro(t('auth.preencha_email_senha'));
+    if (!emailValido(email)) return this._erro(t('auth.email_formato_invalido'));
+    const sug = sugerirDominio(email);
+    if (sug && !(await confirmar(t('auth.email_suspeito_confirma', { atual: /@([^\s@]+)$/.exec(email)[1], sugestao: sug }), t('auth.usar_mesmo_assim')))) return;
+    if (senha.length < 6) return this._erro(t('auth.senha_minimo_caracteres'));
+    if (!whatsappValido(whatsapp)) return this._erro(t('auth.informe_whatsapp_ddd'));
+    if (!cpfCompleto(cpf)) return this._erro(t('auth.informe_cpf'));
+    this._enviando = true;
+    const { data, error } = await sb.auth.signUp({ email, password: senha, options: { data: { nome_completo: nome, whatsapp: whatsapp.replace(/\D/g, '') } } }).catch(e => ({ error: e }));
+    this._enviando = false;
+    if (error) return this._erro(error.message);
+    if (data && data.session) {
+      try { await rpc('rpc_participante_salvar_perfil_inicial', { p_cpf: cpf, p_pix: pix, p_pix_tipo: this._pixTipo }); } catch (e) {}
+      if (!temConviteLink()) { try { await rpc('rpc_solicitar_teste_organizador'); } catch (e) {} }
+      await resolverConviteLink().catch(() => null);
+    } else { this._msg = t('auth.conta_criada'); this._ok = true; }
+  }
+
+  async _pedirSenha() {
+    const email = this._val('rs-email'), whatsapp = this._val('rs-whatsapp');
+    if (!email || !whatsappValido(whatsapp)) return this._erro(t('auth.informe_email_whatsapp'));
+    this._enviando = true;
+    const { error } = await sb.from('reset_senha_solicitacoes').insert({ email, whatsapp: whatsapp.replace(/\D/g, '') });
+    this._enviando = false;
+    if (error) return this._erro(error.message);
+    this._msg = t('auth.solicitacao_enviada'); this._ok = true;
+  }
+
+  async _trocarSenha() {
+    const s1 = this.querySelector('#tk-senha').value, s2 = this.querySelector('#tk-senha2').value;
+    if (s1.length < 6) return this._erro(t('auth.senha_minimo_6'));
+    if (s1 !== s2) return this._erro(t('auth.senhas_nao_iguais'));
+    this._enviando = true;
+    try {
+      const r = await fetch(import.meta.env.VITE_SUPABASE_URL + '/functions/v1/participante-trocar-senha-com-token', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ token: TOKEN_SENHA, nova_senha: s1 })
+      });
+      const out = await r.json().catch(() => ({}));
+      if (!r.ok) return this._erro(out.error || t('auth.nao_trocou_senha'));
+      this._msg = t('auth.senha_trocada').replace(/<[^>]+>/g, ''); this._ok = true;
+      history.replaceState(null, '', location.pathname + location.hash);
+      setTimeout(() => this._mudar('entrar'), 1500);
+    } catch (e) { this._erro(t('auth.erro_conexao', { msg: e.message })); }
+    finally { this._enviando = false; }
+  }
+
+  _enviar(e) {
+    e.preventDefault();
+    ({ entrar: () => this._entrar(), criar: () => this._criar(), esqueci: () => this._pedirSenha(), trocar: () => this._trocarSenha() })[this._modo]();
+  }
+
+  _senha(id, rotulo, auto) {
+    return html`
+      <m3e-form-field variant="outlined">
+        <label slot="label" for=${id}>${rotulo}</label>
+        <input id=${id} type=${this._ver[id] ? 'text' : 'password'} autocomplete=${auto}>
+        <m3e-icon-button slot="suffix" aria-label=${t('auth.mostrar_senha')} title=${t('auth.mostrar_senha')} @click=${() => { this._ver = { ...this._ver, [id]: !this._ver[id] }; }}>
+          <m3e-icon name=${this._ver[id] ? 'visibility_off' : 'visibility'}></m3e-icon>
+        </m3e-icon-button>
+      </m3e-form-field>`;
+  }
+  _campo(id, rotulo, opts = {}) {
+    return html`
+      <m3e-form-field variant="outlined">
+        <label slot="label" for=${id}>${rotulo}</label>
+        <input id=${id} type=${opts.tipo || 'text'} autocomplete=${opts.auto || 'off'} inputmode=${opts.modo || 'text'}
+          placeholder=${opts.ph || ''} maxlength=${opts.max || 200} @input=${opts.mascara ? (e => { e.target.value = opts.mascara(e.target.value); }) : null}>
+        ${opts.dica ? html`<span slot="hint">${opts.dica}</span>` : ''}
+      </m3e-form-field>`;
+  }
+
+  _formulario() {
+    const m = this._modo;
+    if (m === 'esqueci') return html`
+      <h2>${t('auth.esqueci_senha')}</h2>
+      <p class="meta">${t('auth.confirme_email_whatsapp')}</p>
+      ${this._campo('rs-email', t('auth.email'), { tipo: 'email', auto: 'email', modo: 'email' })}
+      ${this._campo('rs-whatsapp', t('auth.whatsapp_ddd'), { auto: 'tel', modo: 'tel', ph: '(00) 00000-0000', mascara: mascaraTelefone })}
+      <m3e-button variant="filled" class="largo" @click=${() => this._pedirSenha()} ?disabled=${this._enviando}>${t('auth.solicitar_nova_senha')}</m3e-button>
+      <m3e-button variant="text" class="largo" @click=${() => this._mudar('entrar')}>${t('geral.voltar')}</m3e-button>`;
+    if (m === 'trocar') return html`
+      <h2>${t('auth.defina_nova_senha')}</h2>
+      ${this._senha('tk-senha', t('auth.nova_senha'), 'new-password')}
+      ${this._senha('tk-senha2', t('auth.confirmar_nova_senha'), 'new-password')}
+      <m3e-button variant="filled" class="largo" @click=${() => this._trocarSenha()} ?disabled=${this._enviando}>${t('auth.salvar_nova_senha')}</m3e-button>`;
+    const criar = m === 'criar';
+    return html`
+      ${temConviteLink() ? html`<div class="entrar-aviso ok" role="status"><m3e-icon name="mail"></m3e-icon><span>${t('auth.convite_recebido')}</span></div>` : ''}
+      <m3e-segmented-button class="largo" aria-label=${t('auth.entrar')} @click=${e => { const s = e.target.closest('m3e-button-segment'); if (s) this._mudar(s.getAttribute('value')); }}>
+        <m3e-button-segment value="entrar" ?checked=${!criar}>${t('auth.entrar')}</m3e-button-segment>
+        <m3e-button-segment value="criar" ?checked=${criar}>${t('auth.criar_conta')}</m3e-button-segment>
+      </m3e-segmented-button>
+      ${this._campo('au-email', t('auth.email'), { tipo: 'email', auto: criar ? 'email' : 'username', modo: 'email' })}
+      ${this._senha('au-senha', t('auth.senha'), criar ? 'new-password' : 'current-password')}
+      ${criar ? html`
+        ${this._campo('au-nome', t('auth.nome_completo'), { auto: 'name' })}
+        ${this._campo('au-whatsapp', t('auth.whatsapp_ddd'), { auto: 'tel', modo: 'tel', ph: '(00) 00000-0000', mascara: mascaraTelefone })}
+        ${this._campo('au-cpf', t('geral.cpf'), { modo: 'numeric', ph: '000.000.000-00', max: 14, mascara: mascaraCpf })}
+        <div class="pix-linha">
+          <select id="au-pix-tipo" aria-label="PIX" @change=${e => { this._pixTipo = e.target.value; this.querySelector('#au-pix').value = ''; }}>
+            <option value="cpf">CPF</option><option value="cnpj">CNPJ</option><option value="telefone">${t('geral.telefone')}</option>
+            <option value="email">${t('geral.email')}</option><option value="aleatoria">${t('geral.aleatoria')}</option>
+          </select>
+          ${this._campo('au-pix', 'PIX ' + t('boloes.opcional_parenteses'), { mascara: v => mascaraPix(v, this._pixTipo) })}
+        </div>` : ''}
+      <m3e-button variant="filled" class="largo" type="submit" @click=${e => this._enviar(e)} ?disabled=${this._enviando}>
+        ${this._enviando ? t('v7.carregando') : criar ? t('auth.criar_conta') : t('auth.entrar')}
+      </m3e-button>
+      ${!criar ? html`<m3e-button variant="text" class="largo" @click=${() => this._mudar('esqueci')}>${t('auth.esqueci_senha')}</m3e-button>` : ''}`;
+  }
+
+  render() {
+    return html`
+      <div class="abertura">
+        <div class="abertura-topo"><la-seletor-idioma></la-seletor-idioma></div>
+        <la-marca></la-marca>
+        <la-premios-pagos></la-premios-pagos>
+        <form class="abertura-form" novalidate @submit=${e => this._enviar(e)}
+          @keydown=${e => { if (e.key === 'Enter' && e.target.tagName === 'INPUT') { e.preventDefault(); this._enviar(e); } }}>
+          ${this._formulario()}
+          ${this._msg ? html`<p class="entrar-aviso ${this._ok ? 'ok' : 'erro'}" role=${this._ok ? 'status' : 'alert'}>${this._msg}</p>` : ''}
+        </form>
+        <p class="abertura-versao">${t('perfil.versao_n', { n: __VERSAO__ })} · ${t('geral.desde_ano', { ano: '2026' })}</p>
+      </div>`;
+  }
+}
+customElements.define('la-entrar', LaEntrar);
+
+/** Saudação depois de entrar (bom dia / boa tarde / boa noite), como no app atual. */
+export async function saudar() {
+  try {
+    const { data } = await sb.auth.getUser();
+    const nome = String((data.user && data.user.user_metadata && data.user.user_metadata.nome_completo) || '').trim().split(/\s+/)[0];
+    if (!nome) return;
+    const h = new Date().getHours();
+    const k = h >= 5 && h < 12 ? 'login.saudacao_manha' : h >= 12 && h < 18 ? 'login.saudacao_tarde' : 'login.saudacao_noite';
+    aviso(t(k, { nome }));
+  } catch (e) {}
+}
