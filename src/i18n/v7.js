@@ -2,7 +2,7 @@
 // en-GB só precisa das chaves que diferem do en-US.
 export const V7 = {
   'pt-BR': {
-    'v7.em_preparacao': 'Em preparação no app novo', 'v7.bolao.parte_b': 'Comprovante do PIX, escolha de cotas e assinatura dos termos: em preparação no novo padrão.', 'v7.bolao.parte_c_msg': 'Mensagens do bolão: em preparação no novo padrão.', 'v7.bolao.parte_c_jogos': 'Jogos e bilhetes ({n} jogos): em preparação no novo padrão.', 'v7.update.baixando': 'Baixando a versão {v}…', 'v7.update.pronta': 'Versão {v} pronta para instalar.', 'v7.update.instalar': 'Instalar e reiniciar', 'v7.update.atualizado': 'Atualizado para a versão {v}.', 'v7.nav.mais': 'Mais', 'v7.nav.inicio': 'Início', 'v7.nav.boloes': 'Bolões', 'v7.nav.resultados': 'Resultados',
+    'v7.cg.sem_cpf': 'sem CPF', 'v7.cg.editar': 'Editar', 'v7.em_preparacao': 'Em preparação no app novo', 'v7.bolao.parte_b': 'Comprovante do PIX, escolha de cotas e assinatura dos termos: em preparação no novo padrão.', 'v7.bolao.parte_c_msg': 'Mensagens do bolão: em preparação no novo padrão.', 'v7.bolao.parte_c_jogos': 'Jogos e bilhetes ({n} jogos): em preparação no novo padrão.', 'v7.update.baixando': 'Baixando a versão {v}…', 'v7.update.pronta': 'Versão {v} pronta para instalar.', 'v7.update.instalar': 'Instalar e reiniciar', 'v7.update.atualizado': 'Atualizado para a versão {v}.', 'v7.nav.mais': 'Mais', 'v7.nav.inicio': 'Início', 'v7.nav.boloes': 'Bolões', 'v7.nav.resultados': 'Resultados',
     'v7.nav.analises': 'Análises', 'v7.nav.perfil': 'Perfil', 'v7.nav.principal': 'Principal',
     'v7.nav.voce_esta_em': 'Você está em',
     'v7.tema': 'Tema', 'v7.tema.claro': 'Claro', 'v7.tema.escuro': 'Escuro', 'v7.idioma': 'Idioma',
@@ -20,7 +20,7 @@ export const V7 = {
     'v7.pwa.instalar': 'Instalar o app', 'v7.ambiente_dev': 'Ambiente de teste'
   },
   'en-US': {
-    'v7.em_preparacao': 'Coming soon in the new app', 'v7.bolao.parte_b': 'PIX receipt, share selection and terms signature: being rebuilt in the new design.', 'v7.bolao.parte_c_msg': 'Pool messages: being rebuilt in the new design.', 'v7.bolao.parte_c_jogos': 'Games and tickets ({n} games): being rebuilt in the new design.', 'v7.update.baixando': 'Downloading version {v}…', 'v7.update.pronta': 'Version {v} is ready to install.', 'v7.update.instalar': 'Install and restart', 'v7.update.atualizado': 'Updated to version {v}.', 'v7.nav.mais': 'More', 'v7.nav.inicio': 'Home', 'v7.nav.boloes': 'Pools', 'v7.nav.resultados': 'Results',
+    'v7.cg.sem_cpf': 'no CPF', 'v7.cg.editar': 'Edit', 'v7.em_preparacao': 'Coming soon in the new app', 'v7.bolao.parte_b': 'PIX receipt, share selection and terms signature: being rebuilt in the new design.', 'v7.bolao.parte_c_msg': 'Pool messages: being rebuilt in the new design.', 'v7.bolao.parte_c_jogos': 'Games and tickets ({n} games): being rebuilt in the new design.', 'v7.update.baixando': 'Downloading version {v}…', 'v7.update.pronta': 'Version {v} is ready to install.', 'v7.update.instalar': 'Install and restart', 'v7.update.atualizado': 'Updated to version {v}.', 'v7.nav.mais': 'More', 'v7.nav.inicio': 'Home', 'v7.nav.boloes': 'Pools', 'v7.nav.resultados': 'Results',
     'v7.nav.analises': 'Analysis', 'v7.nav.perfil': 'Profile', 'v7.nav.principal': 'Main',
     'v7.nav.voce_esta_em': 'You are here',
     'v7.tema': 'Theme', 'v7.tema.claro': 'Light', 'v7.tema.escuro': 'Dark', 'v7.idioma': 'Language',
@@ -39,7 +39,7 @@ export const V7 = {
   },
   'en-GB': {},
   'es-ES': {
-    'v7.em_preparacao': 'En preparación en la app nueva', 'v7.bolao.parte_b': 'Comprobante del PIX, elección de participaciones y firma de los términos: en preparación con el nuevo diseño.', 'v7.bolao.parte_c_msg': 'Mensajes del grupo: en preparación con el nuevo diseño.', 'v7.bolao.parte_c_jogos': 'Juegos y boletos ({n} juegos): en preparación con el nuevo diseño.', 'v7.update.baixando': 'Descargando la versión {v}…', 'v7.update.pronta': 'La versión {v} está lista para instalar.', 'v7.update.instalar': 'Instalar y reiniciar', 'v7.update.atualizado': 'Actualizado a la versión {v}.', 'v7.nav.mais': 'Más', 'v7.nav.inicio': 'Inicio', 'v7.nav.boloes': 'Grupos', 'v7.nav.resultados': 'Resultados',
+    'v7.cg.sem_cpf': 'sin CPF', 'v7.cg.editar': 'Editar', 'v7.em_preparacao': 'En preparación en la app nueva', 'v7.bolao.parte_b': 'Comprobante del PIX, elección de participaciones y firma de los términos: en preparación con el nuevo diseño.', 'v7.bolao.parte_c_msg': 'Mensajes del grupo: en preparación con el nuevo diseño.', 'v7.bolao.parte_c_jogos': 'Juegos y boletos ({n} juegos): en preparación con el nuevo diseño.', 'v7.update.baixando': 'Descargando la versión {v}…', 'v7.update.pronta': 'La versión {v} está lista para instalar.', 'v7.update.instalar': 'Instalar y reiniciar', 'v7.update.atualizado': 'Actualizado a la versión {v}.', 'v7.nav.mais': 'Más', 'v7.nav.inicio': 'Inicio', 'v7.nav.boloes': 'Grupos', 'v7.nav.resultados': 'Resultados',
     'v7.nav.analises': 'Análisis', 'v7.nav.perfil': 'Perfil', 'v7.nav.principal': 'Principal',
     'v7.nav.voce_esta_em': 'Estás en',
     'v7.tema': 'Tema', 'v7.tema.claro': 'Claro', 'v7.tema.escuro': 'Oscuro', 'v7.idioma': 'Idioma',
@@ -57,7 +57,7 @@ export const V7 = {
     'v7.pwa.instalar': 'Instalar la app', 'v7.ambiente_dev': 'Entorno de prueba'
   },
   'it-IT': {
-    'v7.em_preparacao': 'In preparazione nella nuova app', 'v7.bolao.parte_b': 'Ricevuta PIX, scelta delle quote e firma dei termini: in preparazione con il nuovo design.', 'v7.bolao.parte_c_msg': 'Messaggi del gruppo: in preparazione con il nuovo design.', 'v7.bolao.parte_c_jogos': 'Giochi e biglietti ({n} giochi): in preparazione con il nuovo design.', 'v7.update.baixando': 'Download della versione {v}…', 'v7.update.pronta': 'La versione {v} è pronta da installare.', 'v7.update.instalar': 'Installa e riavvia', 'v7.update.atualizado': 'Aggiornato alla versione {v}.', 'v7.nav.mais': 'Altro', 'v7.nav.inicio': 'Home', 'v7.nav.boloes': 'Gruppi', 'v7.nav.resultados': 'Risultati',
+    'v7.cg.sem_cpf': 'senza CPF', 'v7.cg.editar': 'Modifica', 'v7.em_preparacao': 'In preparazione nella nuova app', 'v7.bolao.parte_b': 'Ricevuta PIX, scelta delle quote e firma dei termini: in preparazione con il nuovo design.', 'v7.bolao.parte_c_msg': 'Messaggi del gruppo: in preparazione con il nuovo design.', 'v7.bolao.parte_c_jogos': 'Giochi e biglietti ({n} giochi): in preparazione con il nuovo design.', 'v7.update.baixando': 'Download della versione {v}…', 'v7.update.pronta': 'La versione {v} è pronta da installare.', 'v7.update.instalar': 'Installa e riavvia', 'v7.update.atualizado': 'Aggiornato alla versione {v}.', 'v7.nav.mais': 'Altro', 'v7.nav.inicio': 'Home', 'v7.nav.boloes': 'Gruppi', 'v7.nav.resultados': 'Risultati',
     'v7.nav.analises': 'Analisi', 'v7.nav.perfil': 'Profilo', 'v7.nav.principal': 'Principale',
     'v7.nav.voce_esta_em': 'Sei qui',
     'v7.tema': 'Tema', 'v7.tema.claro': 'Chiaro', 'v7.tema.escuro': 'Scuro', 'v7.idioma': 'Lingua',

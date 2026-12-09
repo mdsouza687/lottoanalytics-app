@@ -490,15 +490,15 @@ details.painel > *:not(summary) { margin-top: 10px; }
 
 /* Página Inicial larga: bolinhas só com contorno e número na cor da loteria (pedido do usuário, 09/12). Timemania:
    contorno amarelo e número verde (cores do app ativo); no tema escuro o número clareia um pouco para ser lido. */
-:is(la-painel-inicio, la-vitrine) .bola.lot { background: transparent; border: 2px solid var(--cor-lot); color: var(--cor-lot-num, var(--cor-lot)); }
-:root[data-s='dark'] :is(la-painel-inicio, la-vitrine) .bola.lot { color: color-mix(in srgb, var(--cor-lot-num, var(--cor-lot)) 60%, #fff); }
+:is(la-painel-inicio, la-vitrine, la-jogos-salvos) .bola.lot { background: transparent; border: 2px solid var(--cor-lot); color: var(--cor-lot-num, var(--cor-lot)); }
+:root[data-s='dark'] :is(la-painel-inicio, la-vitrine, la-jogos-salvos) .bola.lot { color: color-mix(in srgb, var(--cor-lot-num, var(--cor-lot)) 60%, #fff); }
 :is(la-painel-inicio, la-vitrine) .bola.trevo { background: transparent; border: 2px solid #0fae8a; color: #0b8a6d; }
 :is(la-painel-inicio, la-vitrine) .bola.extra { background: transparent; border: 2px solid #00bcd4; color: #00838f; outline: 0; }
 :root[data-s='dark'] :is(la-painel-inicio, la-vitrine) .bola.trevo { color: #5fd9bb; }
 :root[data-s='dark'] :is(la-painel-inicio, la-vitrine) .bola.extra { color: #6fe0ee; }
 la-painel-inicio .p-desvio-item .bola { box-shadow: 0 0 14px color-mix(in srgb, var(--cor-lot) 40%, transparent); }
-:root[data-s='dark'] :is(la-painel-inicio, la-vitrine) .bola.lot { border-color: color-mix(in srgb, var(--cor-lot) 65%, #fff); }
-:root:not([data-s='dark']) :is(la-painel-inicio, la-vitrine) .bola.lot { border-color: var(--cor-lot-claro, var(--cor-lot)); }
+:root[data-s='dark'] :is(la-painel-inicio, la-vitrine, la-jogos-salvos) .bola.lot { border-color: color-mix(in srgb, var(--cor-lot) 65%, #fff); }
+:root:not([data-s='dark']) :is(la-painel-inicio, la-vitrine, la-jogos-salvos) .bola.lot { border-color: var(--cor-lot-claro, var(--cor-lot)); }
 :root:not([data-s='dark']) la-painel-inicio .p-desvio-item .bola { box-shadow: 0 0 14px color-mix(in srgb, var(--cor-lot-claro, var(--cor-lot)) 40%, transparent); }
 :root:not([data-s='dark']) .p-premio { color: color-mix(in srgb, var(--cor-lot-claro, var(--cor-lot)) 72%, var(--md-sys-color-on-surface)); }
 /* Time do Coração / Mês da Sorte no painel: mesmo estilo das bolinhas (contorno e texto nas cores da loteria) */
@@ -617,3 +617,25 @@ m3e-form-field.travado { opacity: .6; }
 .ts-divisao li { display: flex; justify-content: space-between; gap: 10px; padding: 8px 0; border-top: 1px solid var(--md-sys-color-outline-variant); font-size: 13px; }
 .ts-valores { text-align: right; }
 .ts-divisao .ok { color: var(--ok); } .ts-divisao .fraco { color: var(--md-sys-color-on-surface-variant); }
+/* Cadastro geral */
+.cadastro-geral .painel h2 { display: flex; gap: 8px; align-items: center; margin: 0; font-size: 15px; }
+.cg-linha { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+.cg-linha > * { min-width: 0; }
+.cg-cresce { flex: 1 1 140px; } .cg-pais { flex: 0 0 120px; } .cg-cep { flex: 0 0 140px; } .cg-uf { flex: 0 0 72px; } .cg-num { flex: 0 0 100px; } .cg-pix-tipo { flex: 0 0 130px; }
+.cg-acoes { display: flex; gap: 2px; }
+.tag.aviso { background: var(--warn-bg, rgba(217,119,6,.15)); color: var(--warn); }
+/* Minhas listas */
+.listas .painel h2 { margin: 0; font-size: 13px; letter-spacing: .03em; text-transform: uppercase; color: var(--md-sys-color-on-surface-variant); }
+.lst-cab { display: flex; justify-content: space-between; align-items: baseline; }
+.lst-botoes { display: flex; gap: 8px; } .lst-botoes m3e-button { flex: 1; }
+.lst-pessoas { list-style: none; margin: 0; padding: 0; }
+.lst-pessoas li { display: flex; align-items: center; gap: 8px; padding: 8px 2px; border-bottom: 1px solid var(--md-sys-color-outline-variant); }
+.lst-nome { flex: 1; min-width: 0; display: flex; flex-direction: column; font-size: 14px; overflow-wrap: anywhere; }
+.lst-cotas { display: flex; align-items: center; gap: 6px; font-size: 12px; color: var(--md-sys-color-on-surface-variant); }
+.lst-cotas input { width: 56px; padding: 6px; border-radius: 10px; border: 1px solid var(--md-sys-color-outline); background: transparent; color: inherit; font: inherit; text-align: center; }
+m3e-button.perigo { --m3e-text-button-label-color: var(--erro); color: var(--erro); }
+.tag.perigo-tag { background: var(--erro); color: #fff; padding: 1px 7px; border-radius: 99px; font-size: 11px; }
+/* Jogos salvos */
+.js-cab { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; } .js-cab p { margin: 2px 0 0; }
+.js-grupo .bolas { display: flex; flex-wrap: wrap; gap: 4px; align-items: center; }
+.js-vinc { display: flex; flex-direction: column; gap: 8px; border-top: 1px solid var(--md-sys-color-outline-variant); padding-top: 8px; }

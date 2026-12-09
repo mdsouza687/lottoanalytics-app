@@ -31,6 +31,10 @@ import './telas/avisar-participantes.js';
 import './telas/premio-saldo.js';
 import './telas/transferir-saldo.js';
 import './telas/enviar-mensagem.js';
+import './telas/cadastro-geral.js';
+import './telas/minhas-listas.js';
+import './telas/mensagens-organizador.js';
+import './telas/jogos-salvos.js';
 import './telas/em-breve.js';
 
 // Manual atual (no site do celular) até os manuais novos ficarem prontos.
@@ -98,6 +102,10 @@ class LaApp extends LitElement {
         if (sub === 'criar-bolao') return html`<la-criar-bolao></la-criar-bolao>`;
         if (sub === 'bolao' && this._rota.partes[2] && !this._rota.partes[3]) return html`<la-painel-bolao bolao-id=${this._rota.partes[2]}></la-painel-bolao>`;
         if (sub === 'bolao' && this._rota.partes[2] && this._rota.partes[3] === 'participantes') return html`<la-participantes-bolao bolao-id=${this._rota.partes[2]}></la-participantes-bolao>`;
+        if (sub === 'jogos-salvos') return html`<la-jogos-salvos></la-jogos-salvos>`;
+        if (sub === 'mensagens') return html`<la-mensagens-organizador bp=${this._rota.partes[2] || ''}></la-mensagens-organizador>`;
+        if (sub === 'listas') return html`<la-minhas-listas lista-id=${this._rota.partes[2] || ''}></la-minhas-listas>`;
+        if (sub === 'participantes') return html`<la-cadastro-geral></la-cadastro-geral>`;
         if (sub === 'enviar-mensagem') return html`<la-enviar-mensagem></la-enviar-mensagem>`;
         if (sub === 'testar-bilhete') return html`<la-enviar-bilhete></la-enviar-bilhete>`;
         if (sub === 'palpites') return html`<la-palpites-recebidos></la-palpites-recebidos>`;

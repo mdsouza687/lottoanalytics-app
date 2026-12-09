@@ -57,7 +57,7 @@ export function alertar(mensagem, titulo) {
 }
 
 /** Pede um texto (equivale ao prompt() — que não existe no Windows/Electron). Resolve o texto, ou null se cancelar. */
-export function pedirTexto(mensagem, tipo = 'text') {
+export function pedirTexto(mensagem, tipo = 'text', valorInicial = '') {
   return new Promise(resolve => {
     const d = document.createElement('m3e-dialog');
     const p = document.createElement('p');
@@ -68,6 +68,7 @@ export function pedirTexto(mensagem, tipo = 'text') {
     campo.style.width = '100%';
     const inp = document.createElement('input');
     inp.type = tipo;
+    inp.value = valorInicial || '';
     campo.appendChild(inp);
     const acoes = document.createElement('div');
     acoes.slot = 'actions';

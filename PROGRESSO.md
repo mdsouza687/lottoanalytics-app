@@ -51,6 +51,7 @@ Desenvolvimento: `npm run dev` (porta 5200) usa o Supabase de **desenvolvimento*
 - [x] Transferir saldo (09/12): destinos não ativados, simulação no servidor (divisão, recebe/paga, fica com N cotas, bloqueios e máximo), só libera depois de simular — simulação testada no DEV (bloqueio de participante fora do destino); transferência real NÃO testada
 - [x] Enviar mensagem (09/12, do painel e do menu do Organizador): bolão, pendentes de pagamento (texto de cobrança com prazo), participante ou todos; push e WhatsApp — testado no DEV
 - PAINEL DO BOLÃO COMPLETO (todos os 15 atalhos)
+- [x] Menu do Organizador completo (09/12): Cadastro geral (CPF obrigatório e validado, endereço por CEP, PIX, editar, convidar), Minhas listas (nova/editar/excluir, busca, marcar todos, cotas por pessoa), Mensagens (conversas com não lidas, chat do lado do organizador), Jogos salvos (renomear, excluir, vincular movendo os jogos com aguarda_bilhete e custo 0) — testados no DEV
 - [ ] Painel do Organizador, criar/editar bolão, participantes e listas, cadastro geral, avulsos, convites
 - [ ] Adicionar jogos (gerar, digitar, foto/PDF do bilhete com leitura), Jogos Salvos, bilhetes
 - [ ] Ativar/encerrar, avisar, mensagens
