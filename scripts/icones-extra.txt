@@ -26,6 +26,7 @@ document_scanner
 eco
 edit
 emoji_events
+event
 expand_more
 favorite
 filter_alt

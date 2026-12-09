@@ -94,7 +94,8 @@ class LaPainelInicio extends LitElement {
     const l = this._lot, b = this._base && this._base[l];
     const premio = b && b.est != null ? (AMERICANA[l] ? String(b.est) : moeda(b.est)) : '—';
     const prox = b && b.proxData ? b.proxData.toLocaleDateString(idiomaAtual(), { weekday: 'short', day: '2-digit', month: '2-digit' }) : '';
-    return html`<section class="p-card p-resumo" style=${estiloLot(l)}>
+    return html`<section class="p-card p-resumo clicavel" style=${estiloLot(l)} title=${puro(t('geral.ver_resultado_ultimo'))}
+      @click=${e => { if (!e.target.closest('la-premios-pagos')) ir('/resultado/' + l); }}>
       <div class="p-resumo-nome"><span class="p-ponto"></span>${nomeLoteria(l)}</div>
       <p class="p-lbl">${t('dash.premio_estimado')}</p>
       <p class="p-premio">${this._base ? premio : '…'}</p>

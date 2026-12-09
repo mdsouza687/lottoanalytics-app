@@ -36,6 +36,8 @@ import './telas/minhas-listas.js';
 import './telas/mensagens-organizador.js';
 import './telas/jogos-salvos.js';
 import './telas/gerar-jogos.js';
+import './telas/resultado.js';
+import './telas/locais-premiados.js';
 import './telas/em-breve.js';
 
 // Manual atual (no site do celular) até os manuais novos ficarem prontos.
@@ -116,6 +118,12 @@ class LaApp extends LitElement {
         if (sub === 'bolao' && this._rota.partes[2] && this._rota.partes[3] === 'palpites') return html`<la-palpites-recebidos bolao-id=${this._rota.partes[2]}></la-palpites-recebidos>`;
         if (sub === 'bolao' && this._rota.partes[2] && this._rota.partes[3] === 'editar') return html`<la-criar-bolao bolao-id=${this._rota.partes[2]}></la-criar-bolao>`;
         return breve(t('nav.organizador'));
+      case 'resultado': {
+        const [, lot, conc, extra] = this._rota.partes;
+        if (!lot) { ir('/inicio'); return html``; }
+        if (conc && extra === 'locais') return html`<la-locais-premiados loteria=${lot} concurso=${conc}></la-locais-premiados>`;
+        return html`<la-resultado loteria=${lot} concurso=${conc || ''}></la-resultado>`;
+      }
       case 'gerar': return html`<la-gerar-jogos></la-gerar-jogos>`;
       case 'premiados': return html`<la-premiados></la-premiados>`;
       case 'agenda': return html`<la-agenda></la-agenda>`;

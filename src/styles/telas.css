@@ -658,3 +658,66 @@ m3e-button.perigo { --m3e-text-button-label-color: var(--erro); color: var(--err
 .gj-ia { display: flex; gap: 10px; flex-wrap: wrap; }
 .gj-ia-item { display: flex; gap: 6px; align-items: center; flex: 1 1 200px; } .gj-ia-qtd { flex: 0 0 84px; } .gj-ia-item m3e-button { flex: 1; }
 .gj-lista li { flex-wrap: wrap; } .gj-esp { flex-basis: 100%; padding-left: 36px; opacity: .85; } .gj-esp m3e-icon { font-size: 18px; color: var(--md-sys-color-on-surface-variant); }
+/* Resultado */
+.res-nav { display: flex; align-items: center; gap: 8px; } .res-centro { flex: 1; min-width: 0; text-align: center; }
+.res-bolas { display: flex; flex-wrap: wrap; gap: 4px; justify-content: center; }
+.resultado .rotulo-campo { text-align: center; margin: 8px 0 4px; }
+.res-extra { text-align: center; margin: 8px 0 0; }
+.tag.lot-tag { background: var(--cor-lot); color: var(--cor-lot-txt, #fff); }
+.res-acumulou { display: flex; align-items: center; justify-content: center; gap: 6px; color: var(--ok); font-weight: 800; margin: 8px 0 0; }
+.resultado h3, .loc-secao h2 { margin: 12px 0 6px; font-size: 12px; letter-spacing: .03em; text-transform: uppercase; color: var(--md-sys-color-on-surface-variant); }
+.res-chips, .loc-chips { display: flex; flex-wrap: wrap; gap: 6px; } .tag.destaque { background: var(--md-sys-color-secondary-container); color: var(--md-sys-color-on-secondary-container); }
+:is(la-resultado) .bola.lot { background: transparent; border: 2px solid var(--cor-lot); color: var(--cor-lot-num, var(--cor-lot)); }
+.p-resumo.clicavel { cursor: pointer; } .p-resumo.clicavel:hover { box-shadow: 0 0 0 2px var(--md-sys-color-outline-variant) inset; }
+/* Prêmios estimados (Meus Bolões) */
+.premios-est h2 { font-size: 13px; letter-spacing: .03em; text-transform: uppercase; color: var(--md-sys-color-on-surface-variant); margin: 18px 0 8px; }
+.pe-grade { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px; }
+.pe-card { display: flex; flex-direction: column; gap: 2px; text-align: left; padding: 10px 12px; border-radius: 16px; border: 1px solid var(--md-sys-color-outline-variant); border-left: 4px solid var(--cor-lot); background: var(--md-sys-color-surface-container-low); color: inherit; font: inherit; cursor: pointer; }
+.pe-nome { display: flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 700; text-transform: uppercase; } .pe-card b { font-size: 15px; }
+.pe-card .p-ponto, .pe-nome .p-ponto { width: 8px; height: 8px; border-radius: 50%; background: var(--cor-lot); display: inline-block; }
+/* Locais premiados */
+.loc-card { display: flex; flex-direction: column; gap: 2px; padding: 10px 12px; border: 1px solid var(--md-sys-color-outline-variant); border-radius: 14px; margin-bottom: 6px; }
+.loc-premio { font-weight: 800; font-size: 14px; margin-top: 4px; }
+.loc-secao details { margin-top: 4px; } .loc-secao summary { cursor: pointer; font-weight: 800; padding: 8px 2px; }
+.loc-av-acoes { display: flex; justify-content: flex-end; gap: 6px; flex-wrap: wrap; }
+.loc-avancado h2 { margin: 0; font-size: 16px; } .loc-nota { text-align: center; }
+.resultado .linhas { grid-template-columns: minmax(48%, 1fr) minmax(0, auto); } .resultado .linhas dd { overflow-wrap: anywhere; }
+.res-faixas { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; gap: 10px 14px; align-items: baseline; font-size: 14px; }
+.res-faixas > :nth-child(3n+2) { color: var(--md-sys-color-on-surface-variant); text-align: right; } .res-faixas b { text-align: right; white-space: nowrap; } .res-acum { color: var(--ok); }
+.res-tit { display: flex; align-items: center; gap: 8px; margin: 0 0 4px; font-size: 16px; } .res-tit m3e-icon { color: var(--cor-lot-num, var(--cor-lot)); }
+.res-premio { margin: 0; font-size: 26px; font-weight: 800; color: var(--cor-lot-num, var(--cor-lot)); }
+.res-th { font-size: 11px; font-weight: 700; letter-spacing: .03em; text-transform: uppercase; color: var(--md-sys-color-on-surface-variant); padding-bottom: 4px; border-bottom: 1px solid var(--md-sys-color-outline-variant); }
+.res-faixas > .res-th:nth-child(2), .res-faixas > .res-th:nth-child(3) { text-align: right; }
+.res-faixas > :nth-child(3n+2) { text-align: right; }
+/* Resultado: letras um pouco menores (pedido 09/12) */
+.resultado .linhas, .resultado .res-faixas { font-size: 13px; gap: 8px 12px; }
+.resultado .res-th { font-size: 10px; } .resultado .res-tit { font-size: 15px; } .resultado .res-premio { font-size: 22px; }
+.resultado .res-topo .meta, .resultado .res-acumulou { font-size: 13px; } .resultado h3 { font-size: 11px; }
+/* Resultado: padrão único para as 11 loterias */
+.resultado .res-bolas .bola { width: 34px; height: 34px; font-size: 14px; }
+.res-situacao { display: flex; align-items: center; justify-content: center; gap: 6px; font-weight: 800; font-size: 13px; margin: 10px 0 0; }
+.res-situacao.acumulou { color: var(--ok); } .res-situacao.ganhou { color: var(--cor-lot-num, var(--cor-lot)); }
+.res-situacao m3e-icon { font-size: 18px; }
+.res-extra { text-align: center; }
+/* Resultado — Valores e Ganhadores (padrão aprovado 09/12, igual nas 11 loterias) */
+.resultado .res-tit small { margin-left: auto; font-size: 12px; font-weight: 600; }
+.res-valores { display: flex; flex-direction: column; gap: 6px; }
+.res-valor { display: flex; align-items: center; justify-content: space-between; gap: 10px; height: 40px; padding: 0 12px; border-radius: 12px; background: var(--md-sys-color-surface-container-lowest, var(--md-sys-color-surface)); }
+.res-valor small { font-size: 10px; font-weight: 700; letter-spacing: .03em; text-transform: uppercase; color: var(--md-sys-color-on-surface-variant); }
+.res-valor b { font-size: 13px; white-space: nowrap; font-variant-numeric: tabular-nums; } .res-valor.dest b { font-size: 15px; color: var(--cor-lot-num, var(--cor-lot)); } .res-valor b.vazio { color: var(--md-sys-color-on-surface-variant); font-weight: 600; }
+.res-resumo { display: flex; justify-content: space-between; gap: 8px; flex-wrap: wrap; font-size: 12px; color: var(--md-sys-color-on-surface-variant); background: var(--md-sys-color-surface-container-lowest, var(--md-sys-color-surface)); border-radius: 12px; padding: 8px 12px; }
+.res-resumo b { color: var(--md-sys-color-on-surface); font-variant-numeric: tabular-nums; }
+.res-tabela { width: 100%; border-collapse: collapse; table-layout: fixed; font-size: 13px; font-variant-numeric: tabular-nums; }
+.res-tabela col.c1 { width: 42%; } .res-tabela col.c2 { width: 24%; } .res-tabela col.c3 { width: 34%; }
+.res-tabela th { font-size: 10px; font-weight: 700; letter-spacing: .03em; text-transform: uppercase; color: var(--md-sys-color-on-surface-variant); text-align: left; padding: 0 6px 6px; border-bottom: 1px solid var(--md-sys-color-outline-variant); }
+.res-tabela td { height: 36px; padding: 0 6px; border-bottom: 1px solid var(--md-sys-color-outline-variant); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.res-tabela th:nth-child(n+2), .res-tabela td:nth-child(n+2) { text-align: right; } .res-tabela td:nth-child(3) { font-weight: 800; }
+.res-tabela td.zero { color: var(--md-sys-color-on-surface-variant); }
+.res-tabela tr.grupo td { height: 28px; font-size: 10px; font-weight: 800; letter-spacing: .04em; text-transform: uppercase; color: var(--cor-lot-num, var(--cor-lot)); background: var(--md-sys-color-surface-container-high); border-bottom: none; }
+.res-tabela .res-acum { display: inline-block; font-size: 11px; font-weight: 800; color: var(--ok); background: var(--ok-bg); border-radius: 8px; padding: 2px 8px; }
+/* Áreas do aparelho (relógio/notch em cima, barrinha de gestos embaixo, notch de lado com o celular deitado):
+   o app ocupa a tela toda (viewport-fit=cover), então cada borda reserva o espaço que o aparelho informa. */
+body { padding-top: env(safe-area-inset-top, 0px); }
+.bar { padding-bottom: env(safe-area-inset-bottom, 0px); padding-left: env(safe-area-inset-left, 0px); padding-right: env(safe-area-inset-right, 0px);
+  background: var(--md-sys-color-surface-container); box-sizing: border-box; }
+@media (max-width: 839px) { .principal { padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); } }

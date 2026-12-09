@@ -22,6 +22,7 @@ import '@m3e/web/switch';
 import '@m3e/web/checkbox';
 import '@m3e/web/loading-indicator';
 import '@m3e/web/dialog';
+import '@m3e/web/chips';
 import { M3eSnackbar } from '@m3e/web/snackbar';
 
 import { iniciarTema } from './lib/tema.js';

@@ -4,11 +4,12 @@ import { t } from '../lib/i18n.js';
 import { rpc } from '../lib/supabase.js';
 import { ir } from '../lib/rotas.js';
 import { nomeLoteria, iconeBolao } from '../lib/loterias.js';
+import '../componentes/premios-estimados.js';
 
 // Meus Bolões, com tudo o que a tela do app ativo tem (renderMeusBoloes / _bolaoCardHtml):
 // aviso dos convites que estão na Página Inicial · filtro Ativos (n) | Inativos (n) · cartão por bolão com
 // ícone do organizador, nome, loteria · concurso (ou Multi-Loteria), nº das cotas, "Aguardando ativação" e a situação.
-// Vazios e erro com "Tentar de novo". (A seção de prêmios estimados que fica embaixo entra na etapa de Resultados.)
+// Vazios e erro com "Tentar de novo". Embaixo, os prêmios estimados (tocar abre o resultado), como no ativo.
 let filtro = 'ativos'; // lembrado enquanto o app está aberto, como no ativo
 
 class LaBoloes extends LitElement {
@@ -65,7 +66,7 @@ class LaBoloes extends LitElement {
             ? html`<m3e-action-list>${mostrar.map(b => this._cartao(b))}</m3e-action-list>`
             : html`<div class="vazio"><m3e-icon name="groups"></m3e-icon><span>${filtro === 'inativos' ? t('boloes.nenhum_inativo') : t('boloes.nenhum_ativo')}</span></div>`}`}`;
     }
-    return html`<div class="tela" style="max-width:760px"><header><h1>${t('boloes.meus_boloes')}</h1></header>${corpo}</div>`;
+    return html`<div class="tela" style="max-width:760px"><header><h1>${t('boloes.meus_boloes')}</h1></header>${corpo}<la-premios-estimados></la-premios-estimados></div>`;
   }
 }
 customElements.define('la-boloes', LaBoloes);
