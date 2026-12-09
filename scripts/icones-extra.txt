@@ -3,6 +3,7 @@ anchor
 arrow_back
 arrow_drop_down
 attach_file
+auto_awesome
 badge
 block
 bolt

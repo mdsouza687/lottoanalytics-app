@@ -23,13 +23,22 @@ async function carregar() {
   return L;
 }
 
-/** Imprime os jogos nos volantes da loteria. jogos = [{ numeros, trevos, ssCols, extras: { mes, time, extra } }]. */
-export async function imprimirVolantes(loteria, jogos) {
+/** Imprime os jogos nos volantes da loteria. jogos = [{ numeros, trevos, ssCols, extras: { mes, time, extra } }].
+ *  teim = { n, tipo }: o código do ativo lê a teimosinha do campo #gj-teim da tela do celular (só marca no volante a
+ *  teimosinha do tipo "impressão"); aqui um campo temporário com o mesmo id leva o valor até ele. */
+export async function imprimirVolantes(loteria, jogos, teim) {
+  let campo = null;
   try {
     const g = await carregar();
     g.definirJogos(jogos);
+    g.definirTeimosinhaTipo(teim && teim.tipo);
+    if (teim && teim.n > 1 && !document.getElementById('gj-teim')) {
+      campo = document.createElement('select'); campo.id = 'gj-teim'; campo.hidden = true;
+      campo.innerHTML = '<option value="' + Number(teim.n) + '" selected></option>'; document.body.appendChild(campo);
+    }
     g._gjImprimirVolantes(loteria);
   } catch (e) { aviso(t('geral.erro_enviar', { msg: e.message })); }
+  finally { if (campo) campo.remove(); }
 }
 
 // ── Windows: impressão por PDF ──────────────────────────────────────────────────────────────────

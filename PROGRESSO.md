@@ -61,7 +61,9 @@ Desenvolvimento: `npm run dev` (porta 5200) usa o Supabase de **desenvolvimento*
 - [ ] Resultados, prêmios estimados, locais premiados, americanas
 - [ ] As 9 análises + Padrões/Estatísticas/Backtest
 - [x] Gerar Jogos (09/12, #/gerar e #/bolao/<id>/gerar; botão da Página Inicial): 7 modos do celular, base, dezenas com preço, teimosinha, aviso acima da mínima, fixos/excluídos tocando no volante (Desktop), troca de repetidos, prévia paginada com score, custo, Vincular (aguarda bilhete), Salvar para conferência, Imprimir volantes — testado no DEV (7 modos respeitam fixos/excluídos)
-- [ ] Gerar Jogos — o que só o Desktop tem: modo Especial (concursos especiais), Aposta espelho, aba IA (fixos/excluir com IA, grupos A/B), imprimir a lista, Conferir
+- [x] Gerar Jogos (09/12): Fixos com IA / Excluir com IA (copiados do Desktop, faixas por loteria) e Aposta Espelho (grupos A/B do ESPELHO_CFG do Desktop; vincula com o jogo espelho ligado, salva/imprime como jogos a mais, custo conta o espelho) — testados
+- [x] Impressão: a teimosinha do tipo impressão agora chega ao volante (o código do ativo lia #gj-teim da tela do celular; campo temporário + definirTeimosinhaTipo) — conferido na Mega-Sena (marca a mais com impressão, nenhuma com online)
+- [ ] Gerar Jogos — ainda do Desktop: modo Especial (concursos especiais), modal Gerar com IA (grupos A/B por score, escolher jogos), imprimir a lista, Conferir
 - ACHADO 09/12: rpc_vincular_jogos_bolao reaproveita o jogo que já estava em "salvos" sem atualizar extras → perdia aguarda_bilhete (custo nunca entraria). v7 corrige no cliente (garantirAguardaBilhete). CORRIGIDO NO SERVIDOR em 09/12 (migração 20261209222749 no DEV e na produção): vale também para os apps 6.2.1
 - Fonte de ícones regenerada (107 ícones); campos com lista mantêm o rótulo sempre em cima (main.js)
 

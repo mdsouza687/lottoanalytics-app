@@ -655,3 +655,6 @@ m3e-button.perigo { --m3e-text-button-label-color: var(--erro); color: var(--err
 .gj-i { min-width: 30px; } .gj-score { display: inline-flex; align-items: center; gap: 2px; font-weight: 700; color: var(--md-sys-color-primary); font-size: 13px; } .gj-score m3e-icon { font-size: 16px; }
 .gj-pager { display: flex; align-items: center; gap: 4px; flex-wrap: wrap; font-size: 13px; }
 .gj-acoes { display: flex; flex-direction: column; gap: 8px; }
+.gj-ia { display: flex; gap: 10px; flex-wrap: wrap; }
+.gj-ia-item { display: flex; gap: 6px; align-items: center; flex: 1 1 200px; } .gj-ia-qtd { flex: 0 0 84px; } .gj-ia-item m3e-button { flex: 1; }
+.gj-lista li { flex-wrap: wrap; } .gj-esp { flex-basis: 100%; padding-left: 36px; opacity: .85; } .gj-esp m3e-icon { font-size: 18px; color: var(--md-sys-color-on-surface-variant); }

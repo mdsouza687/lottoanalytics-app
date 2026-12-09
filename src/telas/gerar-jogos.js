@@ -7,6 +7,7 @@ import { puro } from '../lib/texto.js';
 import { regras, R, estiloLot, garantirAguardaBilhete } from '../lib/jogos.js';
 import { imprimirVolantes } from '../lib/impressao.js';
 import { meusBoloesOrganizador } from './organizador.js';
+import { opcoesIa, selecionarNumerosIA } from '../lib/ia-numeros.js';
 
 // Gerar Jogos — a união dos dois apps ativos. Do celular (renderGerarJogosOrganizador + _gjGerar): loteria, concurso
 // vigente calculado sozinho, quantidade (limite do gestor), base histórica, os 7 modos (Normal/Filtrado, Aleatório
@@ -21,6 +22,10 @@ const MODOS = ['normal', 'urna', 'crypto', 'seed', 'fechamento', 'score', 'ia'];
 const ICONE_MODO = { normal: 'filter_alt', urna: 'casino', crypto: 'lock', seed: 'key', fechamento: 'lock_reset', score: 'star', ia: 'smart_toy' };
 const BASES = ['6', '12', '24', '36', '48', '72', '96', 'historica'];
 const PAGINA = 100;
+// Aposta Espelho (ESPELHO_CFG do Desktop): o universo vira 2 grupos fixos; o principal sai do grupo A e o espelho do
+// grupo B. "disjunto" = os dois jogos só não podem repetir números (na Lotomania isso dá o complemento exato).
+const ESPELHO_CFG = { megasena: { grupoA: 30 }, quina: { grupoA: 40 }, timemania: { grupoA: 40 }, duplasena: { grupoA: 25 }, diasorte: { grupoA: 16 },
+  maismilionaria: { grupoA: 25 }, powerball: { disjunto: true }, megamillions: { disjunto: true }, lotomania: { disjunto: true } };
 
 class LaGerarJogos extends LitElement {
   static properties = { bolaoId: { type: String, attribute: 'bolao-id' }, _v: { state: true } };
@@ -29,7 +34,7 @@ class LaGerarJogos extends LitElement {
     super(); this._v = 0; this.pronto = false;
     this.loteria = 'megasena'; this.qty = '1'; this.base = '24'; this.modo = 'normal'; this.seed = ''; this.topN = ''; this.numDez = '';
     this.teim = '1'; this.teimTipo = 'online'; this.marcas = {}; this.erro = ''; this.previa = null; this.boloes = []; this.destino = '';
-    this.limite = 50000; this.concurso = null; this.concursoData = null; this.ocupado = false; this.vinculado = false;
+    this.espelho = false; this.limite = 50000; this.concurso = null; this.concursoData = null; this.ocupado = false; this.vinculado = false;
   }
   _att() { this._v++; }
 
@@ -63,7 +68,8 @@ class LaGerarJogos extends LitElement {
   async _trocarLoteria(l) {
     const L = R();
     this.loteria = l; const c = this._cfg();
-    this.numDez = String(c.min); this.teim = '1'; this.marcas = {}; this.previa = null; this.erro = ''; this.vinculado = false;
+    this.numDez = String(c.min); this.teim = '1'; this.marcas = {}; this.espelho = false;
+    this.iaQtd = { fixos: String(opcoesIa(l, 'fixos').padrao), excluir: String(opcoesIa(l, 'excluir').padrao) }; this.previa = null; this.erro = ''; this.vinculado = false;
     const ops = this._opcoesTopN(); this.topN = String(ops[Math.min(2, ops.length - 1)]);
     this.concurso = null; this.concursoData = null; this._att();
     const v = await L._concursoVigentePWA(l);
@@ -92,7 +98,7 @@ class LaGerarJogos extends LitElement {
 
   // Troca (no próprio array) jogos repetidos: mesmas dezenas de um jogo ativo do bolão no mesmo concurso, ou do lote.
   async _trocarRepetidos(cfg, numDez, fixos, excluidos, jogos) {
-    if (cfg.superSete) return 0;
+    if (cfg.superSete || jogos.some(j => j._espelho)) return 0; // com espelho o par já sai sem repetição (trocar quebraria o par)
     const L = R(), sig = j => (Array.isArray(j) ? j : []).slice(0, numDez).slice().sort((a, b) => a - b).join(',');
     const existentes = {}, concurso = parseInt(this.concurso, 10);
     if (this.destino && concurso > 0) {
@@ -146,9 +152,32 @@ class LaGerarJogos extends LitElement {
       } else if (this.modo === 'ia') { const h = L._gjHistoricoDoCachePWA(); jogos = h.length ? L._gerarComIAPWA(l, numDez, fixos, excluidos, qty, h, sorteados) : null; }
       else jogos = L._gjGerarUrna(l, numDez, fixos, excluidos, qty, shuf, sorteados);
       if (!jogos) { this.erro = sem(t('organizador.universo_insuficiente')); return; }
+      const esp = this.espelho && ESPELHO_CFG[l];
+      if (esp) {
+        // Mesma divisão do Desktop: ponderada pela frequência quando há estatística, senão aleatória.
+        const uni = []; if (cfg.universe === 100) for (let i = 0; i < 100; i++) uni.push(i); else for (let i = cfg.start; i <= cfg.start + cfg.universe - 1; i++) uni.push(i);
+        const N = L._gjHistoricoDoCachePWA().length || 1, mf = N / uni.length, peso = {};
+        uni.forEach(n => { peso[n] = filtros && filtros.freq ? Math.max((filtros.freq[n] || 0) / mf, 0.05) : 1; });
+        const sortPond = (pool, q) => { const p = [...pool], out = []; while (out.length < q && p.length) { const tot = p.reduce((a, n) => a + (peso[n] || 0.05), 0); let r = Math.random() * tot, ix = 0; for (; ix < p.length - 1; ix++) { r -= (peso[p[ix]] || 0.05); if (r <= 0) break; } out.push(p[ix]); p.splice(ix, 1); } return out; };
+        let gA, gB;
+        if (esp.disjunto) { gA = uni.slice(); gB = uni.slice(); }
+        else { gA = [...fixos, ...sortPond(uni.filter(n => !fixos.includes(n)), esp.grupoA - fixos.length)].sort((a, b) => a - b); const sa = new Set(gA); gB = uni.filter(n => !sa.has(n)); }
+        const novos = [], vistos = new Set(); let guarda = 0;
+        while (novos.length < qty && guarda < qty * 400 + 4000) {
+          guarda++;
+          const pr = L._gerarJogoSimplesPWA(gA.filter(n => !excluidos.includes(n)), numDez, fixos.filter(x => gA.includes(x)));
+          const poolB = (esp.disjunto ? gB.filter(n => !pr.includes(n)) : gB).filter(n => !excluidos.includes(n));
+          const ep = L._gerarJogoSimplesPWA(poolB, numDez, []);
+          if (!pr || pr.length < numDez || !ep || ep.length < numDez) continue;
+          const k = pr.slice().sort((a, b) => a - b).join(','); if (vistos.has(k)) continue; vistos.add(k);
+          pr._espelho = ep.slice().sort((a, b) => a - b); novos.push(pr);
+        }
+        if (!novos.length) { this.erro = sem(t('organizador.universo_insuficiente')); return; }
+        jogos = novos;
+      }
       try { const n = await this._trocarRepetidos(cfg, numDez, fixos, excluidos, jogos); if (n) aviso(sem(t('organizador.jogos_repetidos_trocados', { n }))); } catch (e) { console.warn('[repetidos]', e && e.message); }
-      jogos.forEach(j => { j._extras = L._gjSortearExtras(l, shuf); j._trevos = L._gjSortearTrevos(cfg, shuf); });
-      this.previa = { loteria: l, numDez, filtros, pag: 0, jogos, itens: jogos.map(j => ({ numeros: Array.from(j), ssCols: j._ssCols || null, extras: j._extras, trevos: j._trevos })) };
+      jogos.forEach(j => { j._extras = L._gjSortearExtras(l, shuf); j._trevos = L._gjSortearTrevos(cfg, shuf); if (j._espelho) { j._espExtras = L._gjSortearExtras(l, shuf); j._espTrevos = L._gjSortearTrevos(cfg, shuf); } });
+      this.previa = { loteria: l, numDez, filtros, pag: 0, jogos, itens: jogos.map(j => ({ numeros: Array.from(j), ssCols: j._ssCols || null, extras: j._extras, trevos: j._trevos, espelho: j._espelho ? { numeros: j._espelho, trevos: j._espTrevos, extras: j._espExtras } : null })) };
     } finally { this.ocupado = false; this._att(); }
   }
 
@@ -172,7 +201,9 @@ class LaGerarJogos extends LitElement {
       if (j.ssCols) extras.ssCols = j.ssCols;
       if (cStr) { extras.teimosinhaConcursos = cStr; extras.teimosinhaTipo = this.teimTipo; }
       extras.aguarda_bilhete = true; // o custo só entra quando o bilhete for vinculado
-      itens.push({ loteria: P.loteria, numeros: j.numeros, trevos: j.trevos || null, extras, concurso_ref: cc });
+      const item = { loteria: P.loteria, numeros: j.numeros, trevos: j.trevos || null, extras, concurso_ref: cc };
+      if (j.espelho) item.espelho = { numeros: j.espelho.numeros, trevos: j.espelho.trevos || null, extras: Object.assign({}, extras, j.espelho.extras || {}, { ssCols: null }) };
+      itens.push(item);
     }));
     this.ocupado = true; this._att();
     try {
@@ -192,7 +223,7 @@ class LaGerarJogos extends LitElement {
   async _salvarConferencia() {
     const P = this.previa; if (!P) return;
     const c = parseInt(this.concurso, 10) > 0 ? parseInt(this.concurso, 10) : null;
-    const payload = P.itens.map(j => ({ loteria: P.loteria, numeros: j.numeros, trevos: j.trevos || null, extras: Object.assign({}, j.extras || {}, j.ssCols ? { ssCols: j.ssCols } : {}), concurso_ref: c }));
+    const payload = this._planos(P).map(j => ({ loteria: P.loteria, numeros: j.numeros, trevos: j.trevos || null, extras: Object.assign({}, j.extras || {}, j.ssCols ? { ssCols: j.ssCols } : {}), concurso_ref: c }));
     this.ocupado = true; this._att();
     try {
       const { error } = await sb.rpc('rpc_salvar_jogos_salvos', { p_jogos: payload });
@@ -202,10 +233,13 @@ class LaGerarJogos extends LitElement {
     finally { this.ocupado = false; this._att(); }
   }
 
-  _imprimir() { const P = this.previa; if (P) imprimirVolantes(P.loteria, P.itens); }
+  // Lista "achatada": cada espelho vira mais um jogo (salvar e imprimir os volantes).
+  _planos(P) { const out = []; P.itens.forEach(j => { out.push(j); if (j.espelho) out.push({ numeros: j.espelho.numeros, trevos: j.espelho.trevos, extras: j.espelho.extras, ssCols: null }); }); return out; }
+  _imprimir() { const P = this.previa; if (P) imprimirVolantes(P.loteria, this._planos(P), { n: parseInt(this.teim, 10) || 1, tipo: this.teimTipo }); }
 
   _aviso() {
-    const L = R(), cfg = this._cfg(), n = this._numDez(), qty = parseInt(this.qty, 10) || 1, nc = parseInt(this.teim, 10) || 1;
+    const L = R(), cfg = this._cfg(), n = this._numDez(), nc = parseInt(this.teim, 10) || 1;
+    const qty = (parseInt(this.qty, 10) || 1) * (this.espelho && ESPELHO_CFG[this.loteria] ? 2 : 1); // o espelho é mais uma aposta
     const ex = cfg.hasTrevo ? cfg.trevosMin : 0, unit = L._custoApostaPWA(this.loteria, n, ex, null);
     const info = L._ijAvisoAcimaInfo(this.loteria, n, ex, null);
     return html`${info ? html`<p class="meta aviso-txt">${sem(L._ijAvisoAcimaTexto(this.loteria, info))}</p>` : ''}
@@ -221,14 +255,34 @@ class LaGerarJogos extends LitElement {
       <div class="gj-volante">${nums.map(n => html`<button type="button" class="gj-num ${this.marcas[n] || ''}" @click=${() => this._marcar(n)}
         aria-label=${n + ' ' + (this.marcas[n] ? sem(t('v7.gj.' + this.marcas[n])) : '')}>${pad2(n)}</button>`)}</div>
       <p class="meta gj-legenda"><span class="gj-num fixo">01</span> ${sem(t('v7.gj.fixo'))} (${f}) · <span class="gj-num excluido">02</span> ${sem(t('v7.gj.excluido'))} (${e})
-        ${f || e ? html` · <a href="#" @click=${ev => { ev.preventDefault(); this.marcas = {}; this._att(); }}>${sem(t('geral.limpar'))}</a>` : ''}</p>`;
+        ${f || e ? html` · <a href="#" @click=${ev => { ev.preventDefault(); this.marcas = {}; this._att(); }}>${sem(t('geral.limpar'))}</a>` : ''}</p>
+      <div class="gj-ia">${['fixos', 'excluir'].map(a => html`<div class="gj-ia-item">
+        <m3e-form-field variant="outlined" class="gj-ia-qtd"><label slot="label">${sem(t('v7.gj.qtd'))}</label>
+          <select .value=${this.iaQtd[a]} @change=${ev => { this.iaQtd[a] = ev.target.value; }}>${opcoesIa(this.loteria, a).ops.map(v => html`<option value=${String(v)} ?selected=${String(v) === this.iaQtd[a]}>${v}</option>`)}</select></m3e-form-field>
+        <m3e-button variant="tonal" ?disabled=${!!this.iaOcupado} @click=${() => this._ia(a)}><m3e-icon slot="icon" name=${a === 'fixos' ? 'auto_awesome' : 'block'}></m3e-icon>${sem(t(a === 'fixos' ? 'v7.gj.fixos_ia' : 'v7.gj.excluir_ia'))}</m3e-button></div>`)}</div>`;
+  }
+
+  // "Fixos com IA" / "Excluir com IA" (Desktop): substitui o grupo escolhido, sem mexer no outro.
+  async _ia(alvo) {
+    const qtd = parseInt(this.iaQtd[alvo], 10) || 1, fixos = this._lista('fixo'), excl = this._lista('excluido');
+    this.iaOcupado = alvo; this._att();
+    try {
+      const nums = await selecionarNumerosIA(this.loteria, alvo, qtd, this.base, fixos, excl);
+      if (!nums) { aviso(sem(t('v7.gj.ia_sem_hist'))); return; }
+      const tipo = alvo === 'fixos' ? 'fixo' : 'excluido', m = {};
+      Object.keys(this.marcas).forEach(k => { if (this.marcas[k] !== tipo) m[k] = this.marcas[k]; });
+      nums.forEach(n => { m[n] = tipo; });
+      this.marcas = m;
+      aviso(sem(t(alvo === 'fixos' ? 'v7.gj.ia_fixos_ok' : 'v7.gj.ia_excluir_ok', { n: nums.length })));
+    } catch (e) { aviso(sem(t('geral.erro_enviar', { msg: e.message }))); }
+    finally { this.iaOcupado = null; this._att(); }
   }
 
   _previaHtml() {
     const L = R(), P = this.previa, tot = P.jogos.length, np = Math.max(1, Math.ceil(tot / PAGINA));
     P.pag = Math.min(np - 1, Math.max(0, P.pag || 0));
     const ini = P.pag * PAGINA, fim = Math.min(tot, ini + PAGINA), cfg = L.LOTERIA_CFG_PWA[P.loteria];
-    const custo = L._calcCustoJogoPWA(P.loteria, cfg.superSete ? 7 : P.numDez) * tot;
+    const custo = L._calcCustoJogoPWA(P.loteria, cfg.superSete ? 7 : P.numDez) * this._planos(P).length;
     const pager = np > 1 ? html`<div class="gj-pager">
       <m3e-icon-button ?disabled=${P.pag <= 0} @click=${() => { P.pag = 0; this._att(); }}><m3e-icon name="first_page"></m3e-icon></m3e-icon-button>
       <m3e-icon-button ?disabled=${P.pag <= 0} @click=${() => { P.pag--; this._att(); }}><m3e-icon name="chevron_left"></m3e-icon></m3e-icon-button>
@@ -246,6 +300,7 @@ class LaGerarJogos extends LitElement {
           ${ex.extra != null ? html`<span class="meta">+</span><span class="bola extra">${pad2(ex.extra)}</span>` : ''}
           ${ex.mes ? html`<span class="tag neutra">${L.MESES_PWA[Number(ex.mes) - 1] || ex.mes}</span>` : ''}
           ${ex.time != null && ex.time !== '' ? html`<span class="tag neutra">${L.LA_TIMEMANIA_TIMES[Number(ex.time)] || ex.time}</span>` : ''}</span>
+        ${it.espelho ? html`<span class="bolas gj-esp"><m3e-icon name="flip"></m3e-icon>${it.espelho.numeros.map(n => html`<span class="bola lot">${pad2(n)}</span>`)}</span>` : ''}
         ${P.filtros ? html`<span class="gj-score"><m3e-icon name="star"></m3e-icon>${L._calcScoreJogoPWA(j, P.filtros, P.loteria)}</span>` : ''}</li>`);
     }
     return html`<section class="painel gj-previa" style=${estiloLot(P.loteria)}>
@@ -304,6 +359,8 @@ class LaGerarJogos extends LitElement {
               ${teimOps.map(n => html`<option value=${String(n)} ?selected=${String(n) === this.teim}>${n} ${sem(t('organizador.concursos_plural'))}</option>`)}</select>`)}
             ${campo(sem(t('ij.teimosinha_tipo')), html`<select .value=${this.teimTipo} @change=${e => { this.teimTipo = e.target.value; this.teim = '1'; this._att(); }}>
               <option value="impressao" ?selected=${this.teimTipo === 'impressao'}>${sem(t('ij.tipo_impressao'))}</option><option value="online" ?selected=${this.teimTipo === 'online'}>${sem(t('ij.tipo_online'))}</option></select>`)}</div>` : ''}
+          ${ESPELHO_CFG[this.loteria] ? html`<label class="ij-check"><m3e-checkbox ?checked=${this.espelho} @change=${e => { this.espelho = e.target.checked; this._att(); }}></m3e-checkbox>
+            <m3e-icon name="flip"></m3e-icon>${sem(t('gerador.aposta_espelho'))}</label>` : ''}
           ${this._aviso()}
           ${this._volante()}
           ${this.erro ? html`<div class="erro" role="alert"><span>${this.erro}</span></div>` : ''}

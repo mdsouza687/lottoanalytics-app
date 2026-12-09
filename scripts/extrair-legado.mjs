@@ -69,7 +69,7 @@ const PRESETS = {
   // impressão dos volantes oficiais da Caixa e dos EUA (mesmas imagens e coordenadas do Desktop — conferido em 09/12:
   // as marcações saem nas mesmas posições nas 11 loterias)
   impressao: { raizes: ['_gjImprimirVolantes'], vars: [], instalar: 'instalarImpressao', janela: false,
-    extra: '', api: "definirJogos: function (j) { _gjJogosGerados = j || []; }" },
+    extra: '', api: "definirJogos: function (j) { _gjJogosGerados = j || []; }, definirTeimosinhaTipo: function (t) { _ijTeimTipoAtual = t || 'online'; }" },
   jogos: { raizes: ['_custoApostaPWA', '_calcCustoJogoPWA', '_bMoneyLot', '_validarDezenasPWA', '_teimosinhaOpcoes', '_concursoJaRealizadoPWA',
       '_concursoVigenteCachePWA', '_ijAvisoAcimaInfo', '_ijAvisoAcimaTexto', '_palpitesAtivos', 'bolinhaLoteria', 'bolinha', '_ssColsBolinhasHtml',
       '_mesTimeChipHtml', '_gjObterSorteadosCacheadoPWA', '_gjCalcFiltrosEstatCacheadoPWA', '_gjGerarEstatPWA', '_calcularScoreRankingPWA',
