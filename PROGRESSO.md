@@ -46,7 +46,9 @@ Desenvolvimento: `npm run dev` (porta 5200) usa o Supabase de **desenvolvimento*
 - [x] Palpites recebidos (09/12): geral + por bolão, limite por seção, por pessoa, Vincular todos, completar time/mês, Vincular/Recusar com motivo, histórico — testado no DEV
 - [x] Enviar bilhete + Testar bilhete (09/12): vários arquivos/câmera, leitura OCR (ler-bilhete-ocr publicada no DEV), revisão com vários bilhetes, concurso já sorteado → vigente, custo só com bilhete, trava de saldo, repetido não cobra 2x, Salvar para conferência, fotos pendentes apagadas ao sair — testado no DEV
 - [x] Avisar participantes (09/12): pendências (rodadas e bilhetes não avisados, autores de palpite), mensagem sugerida, push ao bolão e marca como avisado; Enviar pelo WhatsApp (todos / só quem não pagou, uma conversa por pessoa) — testado no DEV
-- [ ] Telas do painel ainda "em breve": Prêmio → Saldo, Transferir saldo, Mensagem aos participantes
+- [x] Prêmio → Saldo (09/12): resumo, crédito com prévia do rateio (igual ao servidor: conferido R$ 2,50 + PIX R$ 17,50), aviso individual, depósito avulso, faixas (liga/desliga, De/Até, Manual/Automático por faixa, exemplo), reservas/PIX por participante, aplicar reservas, histórico — testado no DEV
+- [x] Marca (ícone + LOTTO | ANALYTICS + versão) no topo da Página Inicial do computador, como o Desktop (09/12)
+- [ ] Telas do painel ainda "em breve": Transferir saldo, Mensagem aos participantes
 - [ ] Painel do Organizador, criar/editar bolão, participantes e listas, cadastro geral, avulsos, convites
 - [ ] Adicionar jogos (gerar, digitar, foto/PDF do bilhete com leitura), Jogos Salvos, bilhetes
 - [ ] Ativar/encerrar, avisar, mensagens

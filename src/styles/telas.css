@@ -591,3 +591,24 @@ la-painel-inicio .p-desvio-item .bola { box-shadow: 0 0 14px color-mix(in srgb, 
 .lista-whats { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; }
 .lista-whats li { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 8px 0; border-top: 1px solid var(--md-sys-color-outline-variant); font-weight: 600; font-size: 14px; }
 .lista-whats li span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+/* Prêmio → Saldo */
+.premio-saldo .painel h2 { display: flex; gap: 8px; align-items: center; margin: 0; font-size: 16px; }
+.premio-saldo h3 { margin: 10px 0 4px; font-size: 12px; letter-spacing: .03em; text-transform: uppercase; color: var(--md-sys-color-on-surface-variant); }
+.ps-valor { display: flex; gap: 8px; align-items: center; } .ps-valor m3e-form-field { flex: 1; min-width: 0; }
+.ps-previa { border-top: 1px solid var(--md-sys-color-outline-variant); padding-top: 6px; }
+.ps-legenda { display: flex; gap: 4px; align-items: center; flex-wrap: wrap; } .ps-legenda m3e-icon { font-size: 16px; }
+.ps-cab-faixas { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+.ps-seletor { display: flex; justify-content: space-between; align-items: center; gap: 8px; font-size: 13px; font-weight: 700; color: var(--md-sys-color-on-surface-variant); flex-wrap: wrap; }
+.ps-faixa { display: flex; flex-direction: column; gap: 6px; padding-top: 6px; }
+.ps-faixa .ij-linha > div { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+m3e-form-field.travado { opacity: .6; }
+.ps-exemplo { background: var(--md-sys-color-surface-container-high); border-radius: 16px; padding: 12px 14px; display: flex; flex-direction: column; gap: 6px; font-size: 13px; }
+.ps-notif { white-space: pre-line; margin: 0 0 6px; padding: 8px 10px; border-radius: 12px; background: var(--md-sys-color-surface); }
+.ps-reserva { color: var(--md-sys-color-primary); }
+/* Marca no topo da Página Inicial do computador (como o Desktop: ícone + LOTTO | ANALYTICS + versão) */
+.marca-topo { display: flex; align-items: center; gap: 12px; margin-right: 16px; }
+.marca-topo img { width: 44px; height: 44px; border-radius: 12px; }
+.marca-topo .marca-nome { font-size: 17px; gap: 6px; }
+.marca-topo .marca-nome span:first-child { padding: 3px 10px; border-radius: 10px; }
+.marca-topo small { display: block; margin-top: 2px; font-size: 11px; }
+.inicio-topo:has(.marca-topo) la-seletor-idioma { margin-right: auto; }

@@ -78,7 +78,10 @@ const PRESETS = {
       '_ehMoedaUSDPWA', '_cambioUsdBrlPWA', '_custoEmReaisPWA',
       // Enviar bilhete (leitura por OCR + custo só com o bilhete + trava de saldo do bolão ativado)
       '_chaveJogoBilhete', '_unicosPorChave', '_rodadasDeItens', '_jogosDoBolaoPorChave', '_guardaSaldoBolao', '_ijUpsertCustoRodada',
-      '_parseDezenasTexto', '_matchTimeCoracaoIdx', '_lerBilheteOcrPWA', '_redimensionarImagem'],
+      '_parseDezenasTexto', '_matchTimeCoracaoIdx', '_lerBilheteOcrPWA', '_redimensionarImagem',
+      // Prêmio → Saldo (faixas: prévia do rateio, exemplos, aviso individual e aviso de faixas alteradas; quem grava é o servidor)
+      '_fmtPctPWA', '_faixa1PorCotaEstimada', '_calcFaixasPremioPorCota', '_montarCorpoNotifPremio', '_paramsPremioIndividual',
+      '_calcExemplosFaixasPWA', '_notificarFaixasAlteradas', '_parseMoedaBRL'],
     vars: ['LOTERIA_CFG_PWA', 'LOTERIA_COR', 'TREVO_COR', 'BOLA_EXTRA_COR', 'MESES_PWA', 'LA_TIMEMANIA_TIMES', 'LOTERIA_TEIMOSINHA_IMP'],
     instalar: 'instalarJogos', janela: false, extra: '', api: '' }
 };

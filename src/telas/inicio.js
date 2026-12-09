@@ -107,6 +107,10 @@ class LaInicio extends LitElement {
     return html`
       <div class="inicio ${this._larga ? 'larga' : ''}">
         <div class="inicio-topo">
+          ${this._larga ? html`<div class="marca-topo" aria-label="LottoAnalytics">
+            <img src="./icons/icon-512.png" alt="" width="44" height="44">
+            <div><div class="marca-nome"><span>LOTTO</span><span class="marca-a">ANALYTICS</span></div>
+              <small class="meta">${t('perfil.versao_n', { n: __VERSAO__ })}</small></div></div>` : ''}
           <la-seletor-idioma></la-seletor-idioma>
           <la-seletor-tema></la-seletor-tema>
           <m3e-icon-button class="avatar-botao" aria-label=${t('perfil.ola_nome', { nome: c.nome.split(' ')[0] || '' })}>
