@@ -25,9 +25,11 @@ diamond
 document_scanner
 eco
 edit
+edit_note
 emoji_events
 event
 expand_more
+fact_check
 favorite
 filter_alt
 flag

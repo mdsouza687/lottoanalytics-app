@@ -39,6 +39,7 @@ import './telas/gerar-jogos.js';
 import './telas/resultado.js';
 import './telas/locais-premiados.js';
 import './telas/analises.js';
+import './telas/conferir.js';
 import './telas/em-breve.js';
 
 // Manual atual (no site do celular) até os manuais novos ficarem prontos.
@@ -125,6 +126,7 @@ class LaApp extends LitElement {
         if (conc && extra === 'locais') return html`<la-locais-premiados loteria=${lot} concurso=${conc}></la-locais-premiados>`;
         return html`<la-resultado loteria=${lot} concurso=${conc || ''}></la-resultado>`;
       }
+      case 'conferir': return html`<la-conferir loteria=${sub || 'megasena'}></la-conferir>`;
       case 'gerar': return html`<la-gerar-jogos></la-gerar-jogos>`;
       case 'premiados': return html`<la-premiados></la-premiados>`;
       case 'agenda': return html`<la-agenda></la-agenda>`;

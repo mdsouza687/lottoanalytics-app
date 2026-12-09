@@ -744,3 +744,18 @@ m3e-theme { --card: var(--md-sys-color-surface-container-low); --bg2: var(--md-s
 .an-area .msg.err { color: var(--erro); background: color-mix(in srgb, var(--erro) 12%, transparent); border-radius: 12px; padding: 10px 12px; }
 .an-area button.primary { border: none; border-radius: 999px; padding: 10px 18px; background: var(--accent); color: var(--accent-text); font: inherit; font-weight: 700; cursor: pointer; margin-top: 10px; }
 .an-area { color: var(--text); } .an-area select { font-family: inherit; }
+/* Conferir */
+.conf-resumo { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; text-align: center; }
+.conf-resumo > div { display: flex; flex-direction: column; gap: 2px; } .conf-resumo b { font-size: 18px; } .conf-resumo small { font-size: 11px; color: var(--md-sys-color-on-surface-variant); }
+.conf-resumo .ok { color: var(--ok); }
+.conf-jogo { display: flex; flex-direction: column; gap: 6px; padding: 10px 0; border-top: 1px solid var(--md-sys-color-outline-variant); }
+.conf-cab { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; } .conf-cab m3e-icon { font-size: 18px; color: var(--md-sys-color-on-surface-variant); }
+.conf-valor { margin-left: auto; } .conf-jogo.premiado .conf-valor { color: var(--ok); }
+.conferir .bolas { display: flex; flex-wrap: wrap; gap: 4px; align-items: center; }
+.conferir .bola.acerto, .conferir .bola.lot-cheia { background: var(--cor-lot); color: var(--cor-lot-txt, #fff); border-color: var(--cor-lot); }
+.conferir .bola.acerto.espelho { background: #7c3aed; border-color: #7c3aed; color: #fff; }
+.conferir .bola.errou { background: transparent; color: var(--md-sys-color-on-surface-variant); opacity: .6; }
+.tag.ok { background: var(--ok-bg); color: var(--ok); }
+.conferir .bola.errou { border: 1.5px solid var(--md-sys-color-outline-variant); }
+.conferir .bola.acerto, .conferir .bola.lot-cheia { box-shadow: none; border: 1.5px solid var(--cor-lot); }
+.conferir .res-tit { flex-wrap: wrap; } .conferir .res-tit small { flex-basis: 100%; margin-left: 32px; font-size: 12px; font-weight: 600; }

@@ -8,6 +8,7 @@ import { regras, R, estiloLot, garantirAguardaBilhete } from '../lib/jogos.js';
 import { imprimirVolantes } from '../lib/impressao.js';
 import { meusBoloesOrganizador } from './organizador.js';
 import { opcoesIa, selecionarNumerosIA } from '../lib/ia-numeros.js';
+import { guardarGerados } from '../lib/jogos-gerados.js';
 
 // Gerar Jogos — a união dos dois apps ativos. Do celular (renderGerarJogosOrganizador + _gjGerar): loteria, concurso
 // vigente calculado sozinho, quantidade (limite do gestor), base histórica, os 7 modos (Normal/Filtrado, Aleatório
@@ -178,6 +179,7 @@ class LaGerarJogos extends LitElement {
       try { const n = await this._trocarRepetidos(cfg, numDez, fixos, excluidos, jogos); if (n) aviso(sem(t('organizador.jogos_repetidos_trocados', { n }))); } catch (e) { console.warn('[repetidos]', e && e.message); }
       jogos.forEach(j => { j._extras = L._gjSortearExtras(l, shuf); j._trevos = L._gjSortearTrevos(cfg, shuf); if (j._espelho) { j._espExtras = L._gjSortearExtras(l, shuf); j._espTrevos = L._gjSortearTrevos(cfg, shuf); } });
       this.previa = { loteria: l, numDez, filtros, pag: 0, jogos, itens: jogos.map(j => ({ numeros: Array.from(j), ssCols: j._ssCols || null, extras: j._extras, trevos: j._trevos, espelho: j._espelho ? { numeros: j._espelho, trevos: j._espTrevos, extras: j._espExtras } : null })) };
+      guardarGerados(l, this.previa.itens); // para Conferir e as demais ferramentas (como o jogosGerados do Desktop)
     } finally { this.ocupado = false; this._att(); }
   }
 
@@ -316,6 +318,7 @@ class LaGerarJogos extends LitElement {
               ${this.boloes.map(b => html`<option value=${b.id} ?selected=${b.id === this.destino}>${b.nome}</option>`)}</select></m3e-form-field>
           <m3e-button variant="filled" ?disabled=${this.ocupado} @click=${() => this._vincular()}><m3e-icon slot="icon" name="link"></m3e-icon>${sem(t('organizador.vincular_ao_bolao'))}</m3e-button>` : ''}
         ${!this.vinculado ? html`<m3e-button variant="tonal" ?disabled=${this.ocupado} @click=${() => this._salvarConferencia()}><m3e-icon slot="icon" name="bookmark"></m3e-icon>${sem(t('organizador.salvar_conferencia_btn'))}</m3e-button>` : ''}
+        <m3e-button variant="outlined" @click=${() => ir('/conferir/' + P.loteria)}><m3e-icon slot="icon" name="fact_check"></m3e-icon>${sem(t('v7.conf.titulo'))}</m3e-button>
         <m3e-button variant="outlined" @click=${() => this._imprimir()}><m3e-icon slot="icon" name="print"></m3e-icon>${sem(t('organizador.imprimir_volantes'))}</m3e-button>
         <m3e-button variant="text" @click=${() => { this.previa = null; this.vinculado = false; this._att(); }}><m3e-icon slot="icon" name="delete_sweep"></m3e-icon>${sem(t('organizador.limpar_jogos_gerados'))}</m3e-button>
         ${this.vinculado && this.bolaoId ? html`<m3e-button variant="filled" @click=${() => ir('/organizador/bolao/' + this.bolaoId)}><m3e-icon slot="icon" name="arrow_back"></m3e-icon>${sem(t('geral.voltar'))}</m3e-button>` : ''}
