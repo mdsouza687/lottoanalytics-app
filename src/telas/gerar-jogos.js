@@ -389,8 +389,9 @@ class LaGerarJogos extends LitElement {
               ${dez.map(n => html`<option value=${String(n)} ?selected=${String(n) === this.numDez}>${sem(t('ij.n_numeros', { n }))}${cfg.superSete || cfg.fixo ? '' : ' · ' + L._bMoneyLot(this.loteria, L._custoApostaPWA(this.loteria, n, cfg.hasTrevo ? cfg.trevosMin : 0, null))}</option>`)}</select>`) : ''}
           </div>
           <p class="rotulo-campo">${sem(t('organizador.modo_geracao'))}</p>
-          <div class="gj-modos">${MODOS.map(m => html`<button type="button" class="gj-modo ${m === this.modo ? 'on' : ''}" aria-pressed=${m === this.modo} @click=${() => { this.modo = m; this._att(); }}>
+          <div class="gj-modos">${MODOS.map(m => html`<button type="button" id=${'gj-modo-' + m} class="gj-modo ${m === this.modo ? 'on' : ''}" aria-pressed=${m === this.modo} @click=${() => { this.modo = m; this._att(); }}>
             <m3e-icon name=${ICONE_MODO[m]}></m3e-icon><span>${sem(t('organizador.modo_' + m))}</span></button>`)}</div>
+          ${MODOS.map(m => html`<m3e-tooltip for=${'gj-modo-' + m}>${sem(t('v7.fx.tt_' + (m === 'normal' ? 'filtrado' : m)))}</m3e-tooltip>`)}
           <p class="meta gj-modo-desc"><m3e-icon name="info"></m3e-icon>${sem(t('v7.fx.tt_' + (this.modo === 'normal' ? 'filtrado' : this.modo))).replace(/\s*\n\s*/g, ' ')}</p>
           ${this.modo === 'seed' ? campo(sem(t('organizador.seed_label')), html`<input type="text" placeholder=${sem(t('organizador.seed_placeholder'))} .value=${this.seed} @input=${e => { this.seed = e.target.value; }}>`) : ''}
           ${this.modo === 'score' ? campo(sem(t('organizador.topn_label')), html`<select .value=${this.topN} @change=${e => { this.topN = e.target.value; }}>

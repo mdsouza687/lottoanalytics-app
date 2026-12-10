@@ -75,11 +75,12 @@ class LaFerramentas extends LitElement {
   _maisSorteados(est) {
     const sorted = Object.entries(est.freq).sort((a, b) => b[1] - a[1]);
     const media = Object.values(est.freq).reduce((a, b) => a + b, 0) / Object.keys(est.freq).length || 0;
-    return html`<div class="fx-tabela-wrap"><table class="fx-tabela"><thead><tr><th>#</th><th>${sem(t('v7.fx.th_dezena'))}</th><th>${sem(t('v7.fx.th_saidas'))}</th><th>${sem(t('v7.fx.th_pct_freq'))}</th><th>${sem(t('v7.fx.th_situacao'))}</th><th>${sem(t('v7.fx.th_atraso'))}</th></tr></thead>
+    return html`<div class="fx-tabela-wrap"><table class="fx-tabela"><thead><tr><th>#</th><th>${sem(t('v7.fx.th_dezena'))}</th><th>${sem(t('v7.fx.th_saidas'))}</th><th>${sem(t('v7.fx.th_pct_freq'))}</th><th>${sem(t('v7.fx.th_situacao'))}</th><th id="fx-th-atraso">${sem(t('v7.fx.th_atraso'))}</th></tr></thead>
       <tbody>${sorted.map(([num, f], i) => { const q = f >= media, top = i < 5, bot = i >= sorted.length - 5; return html`<tr class=${top ? 'fx-top' : bot ? 'fx-baixo' : ''}>
         <td>${i + 1}</td><td><span class="bola lot-cheia">${pad2(parseInt(num, 10))}</span></td><td><b>${f}</b></td><td>${((f / est.n) * 100).toFixed(2)}%</td>
         <td class=${q ? 'fx-quente' : 'fx-frio'}>${sem(t(q ? 'v7.fx.quente' : 'v7.fx.frio'))}</td><td>${est.atraso[parseInt(num, 10)] ?? '—'}</td></tr>`; })}</tbody></table></div>
-      <p class="meta gj-modo-desc"><m3e-icon name="info"></m3e-icon>${sem(t('v7.fx.ajuda_atraso'))}</p>`;
+      <p class="meta gj-modo-desc"><m3e-icon name="info"></m3e-icon>${sem(t('v7.fx.ajuda_atraso'))}</p>
+      <m3e-tooltip for="fx-th-atraso">${sem(t('v7.fx.ajuda_atraso'))}</m3e-tooltip>`;
   }
 
   _padroes(est, hist) {
@@ -102,8 +103,9 @@ class LaFerramentas extends LitElement {
     return html`${cards}
       <div class="fx-faixas">${faixas.map((f, i) => html`<div><b>${(mediaFx[i] / est.n).toFixed(2)}</b><small>${nomes[i]}</small></div>`)}</div>
       ${modo !== 'spread' ? html`<p class="meta gj-modo-desc"><m3e-icon name="info"></m3e-icon>${sem(t('v7.fx.ajuda_padrao'))}</p>` : ''}
-      <table class="fx-tabela"><thead><tr><th>${sem(cab)}</th><th>${sem(t('v7.fx.th_ocorrencias'))}</th><th>%</th><th>${sem(t('v7.fx.th_dist'))}</th></tr></thead>
+      <table class="fx-tabela"><thead><tr><th id="fx-th-padrao">${sem(cab)}</th><th>${sem(t('v7.fx.th_ocorrencias'))}</th><th>%</th><th>${sem(t('v7.fx.th_dist'))}</th></tr></thead>
         <tbody>${ord.slice(0, 15).map(([p, v]) => html`<tr><td class="fx-cor"><b>${p}</b></td><td>${v}×</td><td><b>${((v / est.n) * 100).toFixed(1)}%</b></td><td><div class="fx-barra"><i style=${'width:' + (v / maxP * 100).toFixed(1) + '%'}></i></div></td></tr>`)}</tbody></table>
+      ${modo !== 'spread' ? html`<m3e-tooltip for="fx-th-padrao">${sem(t('v7.fx.ajuda_padrao'))}</m3e-tooltip>` : ''}
       ${ord.length > 15 ? html`<p class="meta">${sem(t('v7.fx.mais_n_padroes', { n: ord.length - 15 }))}</p>` : ''}`;
   }
 
