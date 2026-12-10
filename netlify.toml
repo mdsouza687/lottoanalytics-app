@@ -1,0 +1,5 @@
+# Este repositório também está ligado ao site antigo da versão web do Desktop (unrivaled-shortbread).
+# Enquanto esse endereço não passar para a v7, o Netlify NÃO monta nada a partir daqui:
+# o site continua servindo a última publicação (código 6.2.1), sem quebrar.
+[build]
+  ignore = "exit 0"

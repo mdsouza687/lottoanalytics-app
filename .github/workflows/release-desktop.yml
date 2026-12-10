@@ -1,0 +1,104 @@
+# Publica o instalador do LottoAnalytics para Windows (v7) automaticamente, sem usar o computador de ninguém.
+#
+# Dispara quando o package.json muda na branch main (ou rodando manualmente). Se a "version" do
+# package.json ainda não tem release no GitHub:
+#   1. monta o app (vite build) com o Supabase de PRODUÇÃO (variáveis do repositório) e confere que
+#      o banco de teste não entrou na montagem;
+#   2. gera o instalador (LottoAnalytics-Setup-X.exe + .blockmap + latest.yml) e publica o release vX,
+#      com as notas tiradas da janela "Novidades" (src/lib/novidades.js);
+#   3. confere que o release ficou publicado (não rascunho) com o instalador e o latest.yml;
+#   4. SÓ DEPOIS apaga todos os releases e tags anteriores — só a versão mais recente fica no GitHub.
+# O app instalado lê o latest.yml do release mais recente (electron-updater) e se atualiza sozinho.
+# Se algo falhar, nada é apagado: os releases antigos continuam valendo.
+#
+# O site do celular NÃO é publicado aqui: continua manual (Netlify, pasta publicar-site).
+name: Release Desktop (Windows)
+
+on:
+  push:
+    branches: [main]
+    paths: [package.json]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: release-desktop
+  cancel-in-progress: false
+
+jobs:
+  release-win:
+    runs-on: windows-latest
+    defaults:
+      run:
+        shell: bash
+    env:
+      GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Descobre a versão e se ela já foi publicada
+        run: |
+          VERSION=$(node -p "require('./package.json').version")
+          echo "VERSION=$VERSION" >> "$GITHUB_ENV"
+          if gh release view "v$VERSION" >/dev/null 2>&1; then
+            echo "SKIP=true" >> "$GITHUB_ENV"
+            echo "A versão $VERSION já tem release publicado — nada a fazer."
+          else
+            echo "SKIP=false" >> "$GITHUB_ENV"
+            echo "Publicando a versão $VERSION."
+          fi
+
+      - uses: actions/setup-node@v4
+        if: env.SKIP == 'false'
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Instala dependências
+        if: env.SKIP == 'false'
+        run: npm ci
+
+      - name: Monta o app com o Supabase de produção
+        if: env.SKIP == 'false'
+        env:
+          VITE_SUPABASE_URL: ${{ vars.VITE_SUPABASE_URL }}
+          VITE_SUPABASE_KEY: ${{ vars.VITE_SUPABASE_KEY }}
+        run: |
+          [ -n "$VITE_SUPABASE_URL" ] && [ -n "$VITE_SUPABASE_KEY" ] || { echo "ERRO: faltam as variáveis VITE_SUPABASE_URL/VITE_SUPABASE_KEY do repositório"; exit 1; }
+          printf 'VITE_SUPABASE_URL=%s\nVITE_SUPABASE_KEY=%s\nVITE_AMBIENTE=producao\n' "$VITE_SUPABASE_URL" "$VITE_SUPABASE_KEY" > .env.production
+          npx vite build
+          grep -rqF "$VITE_SUPABASE_URL" dist || { echo "ERRO: o endereço de produção não está na montagem"; exit 1; }
+          if grep -rqF "ycssmyqhjlhoiomyvkba" dist; then echo "ERRO: a montagem contém o banco de TESTE"; exit 1; fi
+
+      - name: Gera o instalador e publica o release
+        if: env.SKIP == 'false'
+        run: npx electron-builder --win --x64 --publish always
+
+      - name: Confere que o release ficou publicado e completo
+        if: env.SKIP == 'false'
+        run: |
+          node scripts/notas-release.mjs "$VERSION" > notas-release.md
+          gh release edit "v$VERSION" --draft=false --latest --title "LottoAnalytics $VERSION" --notes-file notas-release.md
+          ASSETS=$(gh release view "v$VERSION" --json assets --jq '.assets[].name')
+          echo "$ASSETS"
+          echo "$ASSETS" | grep -q '^latest.yml$' || { echo "ERRO: latest.yml ausente no release v$VERSION"; exit 1; }
+          echo "$ASSETS" | grep -q '\.exe$' || { echo "ERRO: instalador .exe ausente no release v$VERSION"; exit 1; }
+          gh release view "v$VERSION" --json isDraft --jq '.isDraft' | grep -q false || { echo "ERRO: o release continua como rascunho"; exit 1; }
+
+      - name: Apaga as versões anteriores (fica só a mais recente)
+        if: env.SKIP == 'false'
+        run: |
+          gh release list --limit 200 --json tagName --jq '.[].tagName' | tr -d '\r' | while read -r tag; do
+            [ -z "$tag" ] && continue
+            [ "$tag" = "v$VERSION" ] && continue
+            echo "Apagando release $tag"
+            gh release delete "$tag" --yes --cleanup-tag
+          done
+          gh api "repos/$GITHUB_REPOSITORY/git/matching-refs/tags/v" --jq '.[].ref' | tr -d '\r' | while read -r ref; do
+            [ -z "$ref" ] && continue
+            [ "$ref" = "refs/tags/v$VERSION" ] && continue
+            echo "Apagando tag $ref"
+            gh api -X DELETE "repos/$GITHUB_REPOSITORY/git/$ref"
+          done
