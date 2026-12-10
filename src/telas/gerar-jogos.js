@@ -179,7 +179,7 @@ class LaGerarJogos extends LitElement {
       try { const n = await this._trocarRepetidos(cfg, numDez, fixos, excluidos, jogos); if (n) aviso(sem(t('organizador.jogos_repetidos_trocados', { n }))); } catch (e) { console.warn('[repetidos]', e && e.message); }
       jogos.forEach(j => { j._extras = L._gjSortearExtras(l, shuf); j._trevos = L._gjSortearTrevos(cfg, shuf); if (j._espelho) { j._espExtras = L._gjSortearExtras(l, shuf); j._espTrevos = L._gjSortearTrevos(cfg, shuf); } });
       this.previa = { loteria: l, numDez, filtros, pag: 0, jogos, itens: jogos.map(j => ({ numeros: Array.from(j), ssCols: j._ssCols || null, extras: j._extras, trevos: j._trevos, espelho: j._espelho ? { numeros: j._espelho, trevos: j._espTrevos, extras: j._espExtras } : null })) };
-      guardarGerados(l, this.previa.itens); // para Conferir e as demais ferramentas (como o jogosGerados do Desktop)
+      guardarGerados(l, this.previa.itens, { filtros, numDez, modo: this.modo, base: this.base }); // para Conferir e as demais ferramentas (como o jogosGerados do Desktop)
     } finally { this.ocupado = false; this._att(); }
   }
 
@@ -321,6 +321,7 @@ class LaGerarJogos extends LitElement {
         <div class="gj-ferr">
           <m3e-button variant="text" @click=${() => ir('/ferramentas/estatisticas/' + P.loteria)}><m3e-icon slot="icon" name="query_stats"></m3e-icon>${sem(t('v7.fx.estatisticas'))}</m3e-button>
           <m3e-button variant="text" @click=${() => ir('/ferramentas/mais-sorteados/' + P.loteria)}><m3e-icon slot="icon" name="format_list_numbered"></m3e-icon>${sem(t('v7.fx.mais_sorteados'))}</m3e-button>
+          <m3e-button variant="text" @click=${() => ir('/qualidade/' + P.loteria)}><m3e-icon slot="icon" name="verified"></m3e-icon>${sem(t('v7.fx.painel_qualidade'))}</m3e-button>
           <m3e-button variant="text" @click=${() => ir('/ferramentas/padroes/' + P.loteria)}><m3e-icon slot="icon" name="pie_chart"></m3e-icon>${sem(t('v7.fx.padroes'))}</m3e-button>
         </div>
         <m3e-button variant="outlined" @click=${() => ir('/conferir/' + P.loteria)}><m3e-icon slot="icon" name="fact_check"></m3e-icon>${sem(t('v7.conf.titulo'))}</m3e-button>

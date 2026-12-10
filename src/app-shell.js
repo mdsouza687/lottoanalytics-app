@@ -41,6 +41,7 @@ import './telas/locais-premiados.js';
 import './telas/analises.js';
 import './telas/conferir.js';
 import './telas/ferramentas.js';
+import './telas/qualidade.js';
 import './telas/em-breve.js';
 
 // Manual atual (no site do celular) até os manuais novos ficarem prontos.
@@ -128,6 +129,7 @@ class LaApp extends LitElement {
         return html`<la-resultado loteria=${lot} concurso=${conc || ''}></la-resultado>`;
       }
       case 'ferramentas': return html`<la-ferramentas aba=${sub || 'estatisticas'} loteria=${this._rota.partes[2] || 'megasena'}></la-ferramentas>`;
+      case 'qualidade': return html`<la-qualidade loteria=${sub || 'megasena'}></la-qualidade>`;
       case 'conferir': return html`<la-conferir loteria=${sub || 'megasena'}></la-conferir>`;
       case 'gerar': return html`<la-gerar-jogos></la-gerar-jogos>`;
       case 'premiados': return html`<la-premiados></la-premiados>`;

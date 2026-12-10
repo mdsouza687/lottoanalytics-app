@@ -773,3 +773,15 @@ m3e-theme { --card: var(--md-sys-color-surface-container-low); --bg2: var(--md-s
 .fx-cor { color: var(--cor-lot-num, var(--cor-lot)); } .fx-quente { color: #d9661a; font-weight: 700; } .fx-frio { color: #3d7fc4; font-weight: 700; }
 .fx-top td { color: var(--cor-lot-num, var(--cor-lot)); font-weight: 800; } .fx-baixo td { color: var(--md-sys-color-on-surface-variant); }
 .fx-barra { height: 8px; border-radius: 4px; background: var(--md-sys-color-surface-container-high); min-width: 60px; overflow: hidden; } .fx-barra i { display: block; height: 100%; background: var(--cor-lot); border-radius: 4px; }
+/* Qualidade (Painel de Qualidade, Comparar Motores, Validar Histórico) */
+.qd-tres, .qd-dois { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 8px 0 12px; } .qd-dois { grid-template-columns: 1fr 1fr; }
+.qd-tres > div, .qd-dois > div { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 12px 6px; border-radius: 14px; background: var(--md-sys-color-surface-container-high); }
+.qd-tres small, .qd-dois small { font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: .03em; color: var(--md-sys-color-on-surface-variant); text-align: center; }
+.qd-tres b, .qd-dois b { font-size: 22px; font-variant-numeric: tabular-nums; }
+.qd-baixo { color: var(--erro); } .qd-medio { color: var(--warn); } .qd-alto { color: var(--ok); }
+.qd-barra { display: flex; height: 10px; border-radius: 6px; overflow: hidden; margin: 6px 0; gap: 2px; }
+.qd-baixo-bg { background: var(--erro); } .qd-medio-bg { background: var(--warn); } .qd-alto-bg { background: var(--ok); }
+.qd-legenda { display: flex; justify-content: space-between; font-size: 12px; color: var(--md-sys-color-on-surface-variant); margin-bottom: 8px; }
+.qd-chi { margin: 4px 0 8px; padding: 10px 12px; border-radius: 12px; background: var(--md-sys-color-surface-container-high); font-size: 13px; }
+.qd-nota { font-style: italic; font-size: 12px; margin-top: 8px; }
+.qualidade .centro { display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 12px; }

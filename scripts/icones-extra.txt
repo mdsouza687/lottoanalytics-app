@@ -18,6 +18,7 @@ chevron_left
 chevron_right
 circle
 close
+compare_arrows
 crown
 dashboard
 delete
@@ -43,6 +44,7 @@ forum
 functions
 groups
 help
+history
 home
 info
 insights
@@ -68,6 +70,7 @@ published_with_changes
 query_stats
 receipt_long
 redeem
+refresh
 restart_alt
 rocket_launch
 save
