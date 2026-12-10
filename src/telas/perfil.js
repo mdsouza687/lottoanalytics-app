@@ -10,6 +10,7 @@ import { rico } from '../lib/texto.js';
 import '../componentes/seletor-tema.js';
 import { temVideoGeral, comoFazerLigado, alternarComoFazer } from '../lib/videos.js';
 import { exportarBackup, importarBackup } from '../lib/backup.js';
+import { biometriaDisponivel, biometriaAtiva, ativarBiometria, desativarBiometria } from '../lib/biometria.js';
 
 // Perfil, com o conteúdo do app ativo (renderPerfil): Dados Pessoais, status PRO (já é PRO · teste até <data> ·
 // "Quero ser PRO"), biometria e notificações (base ainda em construção), comprovantes de PIX de todos os bolões
@@ -17,12 +18,13 @@ import { exportarBackup, importarBackup } from '../lib/backup.js';
 const dataHora = iso => { const d = new Date(iso), l = idiomaAtual(); return d.toLocaleDateString(l) + ' ' + d.toLocaleTimeString(l, { hour: '2-digit', minute: '2-digit' }); };
 
 class LaPerfil extends LitElement {
-  static properties = { _inst: { state: true }, _pro: { state: true }, _boloes: { state: true }, _comps: { state: true } };
+  static properties = { _bio: { state: true }, _inst: { state: true }, _pro: { state: true }, _boloes: { state: true }, _comps: { state: true } };
   createRenderRoot() { return this; }
   connectedCallback() {
     super.connectedCallback();
     this._inst = podeInstalar(); this._off = aoMudarInstalacao(v => { this._inst = v; });
     this._carregar();
+    biometriaDisponivel().then(v => { this._bio = v; });
   }
   disconnectedCallback() { super.disconnectedCallback(); this._off && this._off(); }
 
@@ -39,6 +41,11 @@ class LaPerfil extends LitElement {
     const teste = !bloqueado && perfil && perfil.acesso_expira_em && new Date(perfil.acesso_expira_em) > new Date();
     this._pro = jaPro ? { tipo: 'pro' } : teste ? { tipo: 'teste', ate: perfil.acesso_expira_em } : { tipo: 'pedir' };
     this._boloes = boloes || []; this._comps = comps || [];
+  }
+
+  async _ativarBio() {
+    try { const u = (await sb.auth.getUser()).data.user; await ativarBiometria(u && u.email); aviso(t('perfil.biometria_ativada_toast')); this.requestUpdate(); }
+    catch (e) { aviso(t('perfil.nao_foi_possivel_ativar', { msg: e.message || e })); }
   }
 
   async _pedirPro() {
@@ -92,7 +99,9 @@ class LaPerfil extends LitElement {
             <dd>${!p ? '…' : p.tipo === 'pro' ? html`<span class="ok"><m3e-icon name="verified" class="ico-linha"></m3e-icon> PRO</span>`
               : p.tipo === 'teste' ? html`<span class="meta">${t('perfil.pro_teste_ativo_ate', { data: dataHora(p.ate) })}</span>`
               : html`<m3e-button variant="text" @click=${() => this._pedirPro()}>${t('perfil.pro_quero_ser')}</m3e-button>`}</dd>
-            <dt>${t('perfil.desbloqueio_biometria')}</dt><dd class="meta">${t('v7.em_preparacao')}</dd>
+            <dt><m3e-icon name="fingerprint" class="ico-linha"></m3e-icon> ${t('perfil.desbloqueio_biometria')}</dt><dd>${this._bio === undefined ? '…' : !this._bio ? html`<span class="meta">${t('perfil.sem_biometria_disponivel')}</span>`
+              : biometriaAtiva() ? html`<m3e-button variant="text" @click=${() => { desativarBiometria(); aviso(t('perfil.biometria_desativada_toast')); this.requestUpdate(); }}><m3e-icon slot="icon" name="check_circle"></m3e-icon>${t('geral.desativar')}</m3e-button>`
+              : html`<m3e-button variant="text" @click=${() => this._ativarBio()}>${t('geral.ativar')}</m3e-button>`}</dd>
             <dt>${t('perfil.notificacoes')}</dt><dd class="meta">${t('v7.em_preparacao')}</dd>
             ${temVideoGeral() ? html`<dt><m3e-icon name="smart_display" class="ico-linha"></m3e-icon> ${t('cf.perfil_titulo')}</dt>
               <dd><m3e-button variant="text" @click=${() => { alternarComoFazer(); this.requestUpdate(); }}>${comoFazerLigado()

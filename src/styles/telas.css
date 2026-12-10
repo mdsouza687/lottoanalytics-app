@@ -803,3 +803,7 @@ m3e-theme { --card: var(--md-sys-color-surface-container-low); --bg2: var(--md-s
 .adm-usr-corpo { display: grid; gap: 8px; padding: 0 0 12px; }
 .admin .ok { color: var(--ok); } .admin .warn { color: var(--warn); } .admin .erro-txt { color: var(--erro); } .admin .perigo { --m3e-text-button-label-text-color: var(--erro); color: var(--erro); }
 .tag.info { background: color-mix(in srgb, #2563eb 16%, transparent); color: #2563eb; }
+/* Desbloqueio por biometria */
+.desbloqueio-cartao { align-items: center; text-align: center; gap: 14px; padding: 32px 20px; }
+.desbloqueio-cartao h2 { margin: 0; font-size: 17px; }
+.desbloqueio-ico { font-size: 44px; color: var(--md-sys-color-primary); }

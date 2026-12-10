@@ -36,6 +36,7 @@ expand_more
 fact_check
 favorite
 filter_alt
+fingerprint
 flag
 flip
 folder

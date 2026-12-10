@@ -1,5 +1,6 @@
 import { sb } from './supabase.js';
 import { iniciarInatividade } from './inatividade.js';
+import { limparPrazoBiometria, marcarDesbloqueado } from './biometria.js';
 
 // Estado da sessão (usuário logado) com aviso a quem estiver ouvindo.
 let usuario = null;
@@ -23,11 +24,13 @@ export async function iniciarSessao() {
 export async function entrar(email, senha) {
   const { data, error } = await sb.auth.signInWithPassword({ email: email.trim(), password: senha });
   if (error) throw error;
+  marcarDesbloqueado();
   return data.user;
 }
 
 export async function sair() {
   // signOut local: igual ao app atual (não derruba a sessão em outros aparelhos)
+  limparPrazoBiometria(); // na próxima abertura, pede a biometria de novo (como o celular)
   await sb.auth.signOut({ scope: 'local' });
 }
 

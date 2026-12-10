@@ -43,6 +43,8 @@ import './telas/conferir.js';
 import './telas/ferramentas.js';
 import './telas/qualidade.js';
 import './telas/admin.js';
+import './telas/desbloqueio.js';
+import { precisaDesbloquear, aoMudarBiometria } from './lib/biometria.js';
 import './telas/em-breve.js';
 
 // Manual atual (no site do celular) até os manuais novos ficarem prontos.
@@ -78,6 +80,7 @@ class LaApp extends LitElement {
     aoMudarSessao(u => { if (u) carregarConta().catch(() => {}); else limparConta(); redesenhar(); });
     aoMudarRota(r => { this._rota = r; window.scrollTo(0, 0); });
     aoMudarComoFazer(() => this.requestUpdate());
+    aoMudarBiometria(redesenhar);
     iniciarSessao().catch(() => { this._v++; });
   }
 
@@ -184,6 +187,7 @@ class LaApp extends LitElement {
     let conteudo;
     if (!sessaoPronta()) conteudo = html`<div class="centro"><m3e-loading-indicator aria-label=${t('v7.carregando')}></m3e-loading-indicator></div>`;
     else if (!usuarioAtual()) conteudo = html`<la-entrar></la-entrar>`;
+    else if (precisaDesbloquear()) conteudo = html`<la-desbloqueio></la-desbloqueio>`;
     else conteudo = html`
       <div class="app">
         <m3e-nav-rail class="rail" aria-label=${t('v7.nav.principal')}>${lista.map(d => this._item(d, secao))}</m3e-nav-rail>

@@ -90,6 +90,7 @@ Desenvolvimento: `npm run dev` (porta 5200) usa o Supabase de **desenvolvimento*
 - [x] Cópia de segurança (10/12, Perfil → Exportar backup / Restaurar backup; lib/backup.js): mesmo arquivo do Desktop (_versao 3: bolões, participantes, concursos, jogos + preferências, sem a sessão de login); restaurar volta as preferências; no app do Windows, cópia diária automática e lembrete de 3 dias (como o Desktop) — testado (39 registros, tema restaurado, continua logado)
 - [x] Itens só do Desktop que NÃO vêm (10/12): auditoria (registro local sem tela), painel do esquema novo (teste da migração de 07/2026, só no DEV), aviso do resultado do OCR (o servidor já faz: validar-comprovante-pix + verificar-comprovantes-ocr)
 - Etapa 5 concluída
+- [x] Biometria (10/12, Perfil → Desbloqueio por biometria; lib/biometria.js + telas/desbloqueio.js): igual ao celular (WebAuthn local, sem servidor, prazo de 30 min, mesmas chaves la_biometria_*, fora do app do Windows); ao entrar com senha não pede em seguida; sair limpa o prazo — testado com autenticador virtual (ativar, destravar ao reabrir, entrar com senha desliga)
 ## Etapa 6 — Troca (teste em paralelo → publicar como 6.2.2 nos dois; a 7.0.0 só depois de bem testada — decisão de 09/12), manuais e vídeos
 
 ## Ambiente de teste (09/12)
