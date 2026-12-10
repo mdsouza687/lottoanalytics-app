@@ -87,6 +87,7 @@ class LaPainelInicio extends LitElement {
         <m3e-icon class="bp-ico" name="trophy" aria-hidden="true"></m3e-icon>
         <span class="bp-txt"><b>${premiados}</b><small>${t('perfil.sub_jogos_premiados')}</small></span>
       </button>
+      <la-premios-pagos></la-premios-pagos>
     </section>`;
   }
 
@@ -95,7 +96,7 @@ class LaPainelInicio extends LitElement {
     const premio = b && b.est != null ? (AMERICANA[l] ? String(b.est) : moeda(b.est)) : '—';
     const prox = b && b.proxData ? b.proxData.toLocaleDateString(idiomaAtual(), { weekday: 'short', day: '2-digit', month: '2-digit' }) : '';
     return html`<section class="p-card p-resumo clicavel" style=${estiloLot(l)} title=${puro(t('geral.ver_resultado_ultimo'))}
-      @click=${e => { if (!e.target.closest('la-premios-pagos')) ir('/resultado/' + l); }}>
+      @click=${() => ir('/resultado/' + l)}>
       <div class="p-resumo-nome"><span class="p-ponto"></span>${nomeLoteria(l)}</div>
       <p class="p-lbl">${t('dash.premio_estimado')}</p>
       <p class="p-premio">${this._base ? premio : '…'}</p>
@@ -108,7 +109,6 @@ class LaPainelInicio extends LitElement {
       ${b && b.acumulou ? html`<span class="tag warn p-acum"><m3e-icon name="local_fire_department"></m3e-icon>${puro(t('dash.acumulou'))}</span>` : ''}
       ${this._hist && this._hist.length ? html`<div class="p-ultimo"><p class="p-lbl">${t('v7.dash.ultimo_resultado', { n: this._hist[0].c })}</p>
         <span class="bolas">${this._bolas(l, this._hist[0].n, this._extrasSorteio(this._hist[0]))}</span></div>` : ''}
-      <la-premios-pagos></la-premios-pagos>
     </section>`;
   }
 
