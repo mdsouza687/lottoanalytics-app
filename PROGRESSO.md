@@ -127,3 +127,5 @@ Desenvolvimento: `npm run dev` (porta 5200) usa o Supabase de **desenvolvimento*
 - [x] Página Inicial sem Mês da Sorte/Time do Coração (lia o campo mt; o banco devolve m) — corrigido. Resultado: mês, time, trevos e bola extra conferidos nas 5 loterias (último e anterior).
 - [x] Aba Jogos repetia a teimosinha por concurso — cópia do renderJogosAgrupados/_renderFamiliaTeimosinha do celular (família com grade de concursos, avulsos por concurso, finalizados recolhidos).
 - [x] 6.2.4 PUBLICADA (10/12 ~08h59 de Brasília, autorizada: "pode subir"): celular (deploy 6b1a93f5cbc450953f0af24f) + release v6.2.4 Latest; conferido no ar
+
+- [x] 6.2.5 PUBLICADA 10/12 ~15h25 (celular no Netlify + release v6.2.5 do Desktop): varredura completa de paridade (VARREDURA-PARIDADE.md)
