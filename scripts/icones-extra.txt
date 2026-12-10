@@ -63,6 +63,7 @@ login
 map
 monitor_heart
 my_location
+notifications
 notifications_active
 open_in_new
 payments

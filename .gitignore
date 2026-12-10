@@ -16,3 +16,4 @@ instalador/
 # Imagens de exemplo geradas nos testes
 teste/exemplo-*.png
 teste/*.png
+dist-teste/

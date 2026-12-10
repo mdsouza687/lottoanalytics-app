@@ -807,3 +807,5 @@ m3e-theme { --card: var(--md-sys-color-surface-container-low); --bg2: var(--md-s
 .desbloqueio-cartao { align-items: center; text-align: center; gap: 14px; padding: 32px 20px; }
 .desbloqueio-cartao h2 { margin: 0; font-size: 17px; }
 .desbloqueio-ico { font-size: 44px; color: var(--md-sys-color-primary); }
+/* Desbloqueio: pouco conteúdo — centralizado na altura da tela, sem sobrar tudo embaixo (pedido do usuário, 10/12) */
+.abertura.desbloqueio { min-height: calc(100dvh - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px)); justify-content: center; padding-bottom: 8vh; }

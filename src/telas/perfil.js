@@ -11,6 +11,7 @@ import '../componentes/seletor-tema.js';
 import { temVideoGeral, comoFazerLigado, alternarComoFazer } from '../lib/videos.js';
 import { exportarBackup, importarBackup } from '../lib/backup.js';
 import { biometriaDisponivel, biometriaAtiva, ativarBiometria, desativarBiometria } from '../lib/biometria.js';
+import { pushSuportado, iosSemInstalar, pushAtivo, ativarPush, desativarPush } from '../lib/push.js';
 
 // Perfil, com o conteúdo do app ativo (renderPerfil): Dados Pessoais, status PRO (já é PRO · teste até <data> ·
 // "Quero ser PRO"), biometria e notificações (base ainda em construção), comprovantes de PIX de todos os bolões
@@ -18,13 +19,14 @@ import { biometriaDisponivel, biometriaAtiva, ativarBiometria, desativarBiometri
 const dataHora = iso => { const d = new Date(iso), l = idiomaAtual(); return d.toLocaleDateString(l) + ' ' + d.toLocaleTimeString(l, { hour: '2-digit', minute: '2-digit' }); };
 
 class LaPerfil extends LitElement {
-  static properties = { _bio: { state: true }, _inst: { state: true }, _pro: { state: true }, _boloes: { state: true }, _comps: { state: true } };
+  static properties = { _push: { state: true }, _bio: { state: true }, _inst: { state: true }, _pro: { state: true }, _boloes: { state: true }, _comps: { state: true } };
   createRenderRoot() { return this; }
   connectedCallback() {
     super.connectedCallback();
     this._inst = podeInstalar(); this._off = aoMudarInstalacao(v => { this._inst = v; });
     this._carregar();
     biometriaDisponivel().then(v => { this._bio = v; });
+    pushAtivo().then(v => { this._push = v; });
   }
   disconnectedCallback() { super.disconnectedCallback(); this._off && this._off(); }
 
@@ -41,6 +43,15 @@ class LaPerfil extends LitElement {
     const teste = !bloqueado && perfil && perfil.acesso_expira_em && new Date(perfil.acesso_expira_em) > new Date();
     this._pro = jaPro ? { tipo: 'pro' } : teste ? { tipo: 'teste', ate: perfil.acesso_expira_em } : { tipo: 'pedir' };
     this._boloes = boloes || []; this._comps = comps || [];
+  }
+
+  async _ativarPush() {
+    try { await ativarPush(); this._push = true; aviso(t('perfil.push_ativado_toast')); }
+    catch (e) { aviso(e.codigo === 'permissao' ? t('perfil.permissao_negada') : e.codigo === 'sw' ? t('perfil.erro_registrar_sw') : t('perfil.nao_foi_possivel_ativar', { msg: e.message || e })); }
+  }
+  async _desativarPush() {
+    try { await desativarPush(); aviso(t('perfil.push_desativado_toast')); } catch (e) { aviso(t('perfil.erro_desativar', { msg: e.message || e })); }
+    this._push = await pushAtivo();
   }
 
   async _ativarBio() {
@@ -102,7 +113,9 @@ class LaPerfil extends LitElement {
             <dt><m3e-icon name="fingerprint" class="ico-linha"></m3e-icon> ${t('perfil.desbloqueio_biometria')}</dt><dd>${this._bio === undefined ? '…' : !this._bio ? html`<span class="meta">${t('perfil.sem_biometria_disponivel')}</span>`
               : biometriaAtiva() ? html`<m3e-button variant="text" @click=${() => { desativarBiometria(); aviso(t('perfil.biometria_desativada_toast')); this.requestUpdate(); }}><m3e-icon slot="icon" name="check_circle"></m3e-icon>${t('geral.desativar')}</m3e-button>`
               : html`<m3e-button variant="text" @click=${() => this._ativarBio()}>${t('geral.ativar')}</m3e-button>`}</dd>
-            <dt>${t('perfil.notificacoes')}</dt><dd class="meta">${t('v7.em_preparacao')}</dd>
+            <dt><m3e-icon name="notifications" class="ico-linha"></m3e-icon> ${t('perfil.notificacoes')}</dt><dd>${!pushSuportado() ? html`<span class="meta">${iosSemInstalar() ? t('perfil.ios_sem_instalar') : t('perfil.sem_suporte_push')}</span>`
+              : this._push === undefined ? '…' : this._push ? html`<m3e-button variant="text" @click=${() => this._desativarPush()}><m3e-icon slot="icon" name="check_circle"></m3e-icon>${t('geral.desativar')}</m3e-button>`
+              : html`<m3e-button variant="text" @click=${() => this._ativarPush()}>${t('geral.ativar')}</m3e-button>`}</dd>
             ${temVideoGeral() ? html`<dt><m3e-icon name="smart_display" class="ico-linha"></m3e-icon> ${t('cf.perfil_titulo')}</dt>
               <dd><m3e-button variant="text" @click=${() => { alternarComoFazer(); this.requestUpdate(); }}>${comoFazerLigado()
                 ? html`<m3e-icon slot="icon" name="check_circle"></m3e-icon>${t('geral.desativar')}` : t('geral.ativar')}</m3e-button></dd>` : ''}

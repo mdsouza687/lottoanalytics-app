@@ -38,6 +38,7 @@ export default defineConfig({
         // Fonte de ícones reduzida aos usados (scripts/icones.mjs): tudo cabe no cache offline.
         maximumFileSizeToCacheInBytes: 3 * 1024 * 1024,
         navigateFallback: 'index.html',
+        importScripts: ['push-sw.js'], // notificações push (igual ao sw.js do celular)
         runtimeCaching: []
       }
     })
