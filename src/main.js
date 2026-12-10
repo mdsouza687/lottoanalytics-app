@@ -2,6 +2,7 @@
 import '@fontsource-variable/manrope';
 import './styles/icones.css'; // fonte de ícones reduzida (scripts/icones.mjs)
 import './styles/base.css';
+import './lib/escala.js'; // celulares que montam a página como computador (~980 px): amplia e usa o layout de celular
 
 // Componentes Material 3 (M3E) usados pelo app
 import '@m3e/web/theme';

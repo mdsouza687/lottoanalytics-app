@@ -5,8 +5,8 @@
 
 .app { display: grid; grid-template-columns: minmax(0, 1fr); min-height: 100dvh; }
 .rail { display: none; }
-.bar { position: fixed; left: 0; right: 0; bottom: 0; z-index: 6; --m3e-nav-bar-vertical-item-width: calc(100vw / 6 - 2px); }
-.bar.n7 { --m3e-nav-bar-vertical-item-width: calc(100vw / 7 - 2px); }
+.bar { position: fixed; left: 0; right: 0; bottom: 0; z-index: 6; --m3e-nav-bar-vertical-item-width: calc(calc(100 * var(--la-vw, 1vw)) / 6 - 2px); }
+.bar.n7 { --m3e-nav-bar-vertical-item-width: calc(calc(100 * var(--la-vw, 1vw)) / 7 - 2px); }
 .bar m3e-nav-item { font-size: 11px; }
 .nav-ico { position: relative; display: inline-flex; }
 .nav-ico.com-ponto::after { content: ''; position: absolute; top: -1px; right: -3px; width: 8px; height: 8px; border-radius: 50%;
@@ -402,7 +402,7 @@ details.painel > *:not(summary) { margin-top: 10px; }
 .p-resumo { grid-column: span 5; }
 .p-prev, .p-desvio, .p-hist { grid-column: span 4; }
 .p-eyebrow { margin: 0; font-size: 12px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--md-sys-color-on-surface-variant); }
-.p-titulo { margin: 0; font-size: clamp(30px, 3.4vw, 44px); line-height: 1.05; font-weight: 900; letter-spacing: -.01em; text-wrap: balance; }
+.p-titulo { margin: 0; font-size: clamp(30px, calc(3.4 * var(--la-vw, 1vw)), 44px); line-height: 1.05; font-weight: 900; letter-spacing: -.01em; text-wrap: balance; }
 .p-titulo .la-a { color: var(--md-sys-color-primary); }
 .p-sub { margin: 0; max-width: 46ch; font-size: 17px; line-height: 1.45; color: var(--md-sys-color-on-surface-variant); }
 .p-disc { margin: 0; max-width: 60ch; font-size: 14px; line-height: 1.5; color: var(--md-sys-color-on-surface-variant); }
@@ -412,7 +412,7 @@ details.painel > *:not(summary) { margin-top: 10px; }
 .p-ponto { width: 12px; height: 12px; border-radius: 50%; background: var(--cor-lot, var(--md-sys-color-primary)); flex: none; }
 .p-ponto.r { background: #e0603a; } .p-ponto.b { background: #3f7fe0; } .p-ponto.t { background: #12a59a; }
 .p-lbl { margin: 4px 0 0; font-size: 12px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; color: var(--md-sys-color-on-surface-variant); }
-.p-premio { margin: 0; font-size: clamp(28px, 3vw, 40px); font-weight: 900; line-height: 1.1; color: color-mix(in srgb, var(--cor-lot) 72%, var(--md-sys-color-on-surface)); font-variant-numeric: tabular-nums; }
+.p-premio { margin: 0; font-size: clamp(28px, calc(3 * var(--la-vw, 1vw)), 40px); font-weight: 900; line-height: 1.1; color: color-mix(in srgb, var(--cor-lot) 72%, var(--md-sys-color-on-surface)); font-variant-numeric: tabular-nums; }
 .p-resumo-meta { display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: 13px; color: var(--md-sys-color-on-surface-variant); }
 .p-acum { align-self: flex-start; gap: 4px; } .p-acum m3e-icon { font-size: 16px; }
 .p-cab { margin: 0; display: flex; align-items: center; gap: 8px; font-size: 15px; font-weight: 800; }
@@ -529,7 +529,7 @@ la-painel-inicio .p-desvio-item .bola { box-shadow: 0 0 14px color-mix(in srgb, 
 .eb-acoes { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; }
 .perigo { --m3e-text-button-label-text-color: var(--md-sys-color-error); --m3e-text-button-icon-color: var(--md-sys-color-error); color: var(--md-sys-color-error); }
 /* Barra de baixo com 7 itens (organizador): rótulos encolhem com a largura da tela para não se encostarem */
-.bar.n7 m3e-nav-item { font-size: clamp(8.5px, 2.3vw, 11px); --m3e-nav-item-label-text-font-size: clamp(8.5px, 2.3vw, 11px); --m3e-nav-item-label-text-tracking: 0; }
+.bar.n7 m3e-nav-item { font-size: clamp(8.5px, calc(2.3 * var(--la-vw, 1vw)), 11px); --m3e-nav-item-label-text-font-size: clamp(8.5px, calc(2.3 * var(--la-vw, 1vw)), 11px); --m3e-nav-item-label-text-tracking: 0; }
 
 /* Participantes e Financeiro */
 .part-lista { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 380px), 1fr)); gap: 14px; }
@@ -543,7 +543,7 @@ la-painel-inicio .p-desvio-item .bola { box-shadow: 0 0 14px color-mix(in srgb, 
 .comp-lista li { gap: 12px; }
 .comp-lista li > span { flex: 1; }
 .comp-mini { width: 44px; height: 44px; object-fit: cover; border-radius: 12px; cursor: pointer; flex: none; border: 0; display: grid; place-items: center; background: var(--md-sys-color-surface-container-high); }
-.modal-corpo { display: flex; flex-direction: column; gap: 10px; min-width: min(420px, 80vw); }
+.modal-corpo { display: flex; flex-direction: column; gap: 10px; min-width: min(420px, calc(80 * var(--la-vw, 1vw))); }
 .radio-linha { display: flex; align-items: center; gap: 8px; font-size: 14px; }
 /* Entrada em telas grandes: amplia tudo na mesma proporção (o layout aprovado foi desenhado em ~1440 px) */
 .entrada-larga { --z: 1; zoom: var(--z); min-height: calc((100dvh - 40px) / var(--z)); }
@@ -564,8 +564,8 @@ la-painel-inicio .p-desvio-item .bola { box-shadow: 0 0 14px color-mix(in srgb, 
 .principal:has(.inicio.larga) { max-width: none; padding-left: 32px; padding-right: 32px; }
 .inicio.larga { width: 100%; }
 /* Título da abertura cresce com a tela, até o tamanho do "ANÁLISE DE LOTERIAS" do Desktop em 1920 px (~64 px) */
-.p-titulo { font-size: clamp(30px, 3.3vw, 64px); }
-.p-sub { font-size: clamp(15px, 1vw, 19px); }
+.p-titulo { font-size: clamp(30px, calc(3.3 * var(--la-vw, 1vw)), 64px); }
+.p-sub { font-size: clamp(15px, calc(1 * var(--la-vw, 1vw)), 19px); }
 /* Palpites recebidos */
 .palpites-rec .painel h2 { margin: 4px 0 8px; font-size: 13px; letter-spacing: .03em; text-transform: uppercase; color: var(--md-sys-color-on-surface-variant); }
 .palpites-rec .painel h2 + .linhas + h2 { margin-top: 14px; }
@@ -724,7 +724,7 @@ body { padding-top: env(safe-area-inset-top, 0px); }
 .pe-atualizar { align-items: center; justify-content: center; text-align: center; border-left-color: var(--md-sys-color-primary); }
 .pe-atualizar m3e-icon { color: var(--md-sys-color-primary); } .girando { animation: girar 1s linear infinite; } @keyframes girar { to { transform: rotate(360deg); } }
 .pe-especial { background: color-mix(in srgb, var(--cor-lot) 10%, var(--md-sys-color-surface-container-low)); } .pe-especial .pe-nome m3e-icon { font-size: 16px; color: var(--cor-lot-num, var(--cor-lot)); }
-.rel-atual { display: flex; flex-direction: column; gap: 6px; min-width: min(420px, 80vw); }
+.rel-atual { display: flex; flex-direction: column; gap: 6px; min-width: min(420px, calc(80 * var(--la-vw, 1vw))); }
 .rel-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 6px; }
 .rel-stats > div { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 10px; border-radius: 14px; background: var(--md-sys-color-surface-container-high); }
 .rel-stats b { font-size: 18px; } .rel-stats small { font-size: 11px; color: var(--md-sys-color-on-surface-variant); }
@@ -837,12 +837,12 @@ m3e-theme { --card: var(--md-sys-color-surface-container-low); --bg2: var(--md-s
 @media (prefers-reduced-motion: reduce) { .jogo-vigente-dot { animation: none; } }
 .avatar-botao m3e-avatar img { width: 100%; height: 100%; object-fit: cover; border-radius: 50%; }
 /* Aviso fixo de envio com porcentagem (_toastProgresso do celular) */
-.aviso-progresso { position: fixed; left: 50%; bottom: calc(96px + env(safe-area-inset-bottom, 0px)); transform: translateX(-50%); z-index: 9999; min-width: 240px; max-width: 90vw;
+.aviso-progresso { position: fixed; left: 50%; bottom: calc(96px + env(safe-area-inset-bottom, 0px)); transform: translateX(-50%); z-index: 9999; min-width: 240px; max-width: calc(90 * var(--la-vw, 1vw));
   display: flex; flex-direction: column; gap: 6px; padding: 12px 16px; border-radius: 14px; background: var(--md-sys-color-inverse-surface); color: var(--md-sys-color-inverse-on-surface); font-size: 14px; box-shadow: 0 4px 16px rgba(0,0,0,.25); }
 .aviso-progresso i { display: block; height: 4px; border-radius: 2px; background: color-mix(in srgb, var(--md-sys-color-inverse-on-surface) 25%, transparent); overflow: hidden; }
 .aviso-progresso b { display: block; height: 100%; background: var(--md-sys-color-inverse-primary); transition: width .2s; }
 /* Aviso fixo de envio com porcentagem (_toastProgresso do celular) */
-.aviso-progresso { position: fixed; left: 50%; bottom: calc(96px + env(safe-area-inset-bottom, 0px)); transform: translateX(-50%); z-index: 9999; min-width: 240px; max-width: 90vw;
+.aviso-progresso { position: fixed; left: 50%; bottom: calc(96px + env(safe-area-inset-bottom, 0px)); transform: translateX(-50%); z-index: 9999; min-width: 240px; max-width: calc(90 * var(--la-vw, 1vw));
   display: flex; flex-direction: column; gap: 6px; padding: 12px 16px; border-radius: 14px; background: var(--md-sys-color-inverse-surface); color: var(--md-sys-color-inverse-on-surface); font-size: 14px; box-shadow: 0 4px 16px rgba(0,0,0,.25); }
 .aviso-progresso i { display: block; height: 4px; border-radius: 2px; background: color-mix(in srgb, var(--md-sys-color-inverse-on-surface) 25%, transparent); overflow: hidden; }
 .aviso-progresso b { display: block; height: 100%; background: var(--md-sys-color-inverse-primary); transition: width .2s; }
@@ -874,5 +874,6 @@ m3e-theme { --card: var(--md-sys-color-surface-container-low); --bg2: var(--md-s
 .p-hero { display: grid; grid-template-columns: minmax(0, auto) minmax(0, 1fr); align-content: start; column-gap: 24px; }
 .p-hero > .p-titulo { grid-column: 1 / -1; }
 .p-hero > :not(.p-titulo):not(la-premios-pagos) { grid-column: 1; }
-.p-hero > la-premios-pagos { grid-column: 2; grid-row: 2 / span 3; align-self: center; justify-self: center; min-width: 0; }
-@media (max-width: 1100px) { .p-hero { grid-template-columns: minmax(0, 1fr); } .p-hero > la-premios-pagos { grid-column: 1; grid-row: auto; } }
+.p-hero > la-premios-pagos { grid-column: 2; grid-row: 3 / span 2; align-self: stretch; justify-self: center; min-width: 0; display: flex; }
+.p-hero > la-premios-pagos .premios-pagos { justify-content: space-between; gap: 6px; } /* topo alinhado aos botões, base alinhada ao Jogos Premiados */
+@media (max-width: 1100px) { .p-hero { grid-template-columns: minmax(0, 1fr); } .p-hero > la-premios-pagos { grid-column: 1; grid-row: auto; } .p-hero > la-premios-pagos .premios-pagos { justify-content: center; } }

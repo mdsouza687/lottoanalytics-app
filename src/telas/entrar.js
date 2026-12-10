@@ -1,4 +1,5 @@
 import { LitElement, html } from 'lit';
+import { mqLargura } from '../lib/escala.js';
 import { t } from '../lib/i18n.js';
 import { sb, rpc } from '../lib/supabase.js';
 import { aviso, confirmar } from '../lib/avisos.js';
@@ -10,7 +11,7 @@ import '../componentes/premios-pagos.js';
 import '../componentes/seletor-idioma.js';
 import '../componentes/vitrine.js';
 
-const LARGA = window.matchMedia('(min-width: 1000px)');
+const LARGA = mqLargura(1000); // largura efetiva (desconta o zoom automático do celular)
 function irDestinoPendente() {
   try { const d = sessionStorage.getItem('la7_apos_login'); if (d) { sessionStorage.removeItem('la7_apos_login'); location.hash = '#' + d; } } catch (e) { /* ok */ }
 }

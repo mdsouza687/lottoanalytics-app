@@ -1,4 +1,5 @@
 import { LitElement, html } from 'lit';
+import { mqLargura } from '../lib/escala.js';
 import { avisarSalvosPremiados } from '../lib/salvos-premiados.js';
 import { t, idiomaAtual } from '../lib/i18n.js';
 import { rpc } from '../lib/supabase.js';
@@ -15,7 +16,7 @@ import '../componentes/seletor-tema.js';
 import '../componentes/painel-inicio.js';
 
 // Tela larga (web e Windows): painel com o conteúdo da Página Inicial do Desktop; celular: como o app ativo do celular.
-const LARGA = window.matchMedia('(min-width: 1000px)');
+const LARGA = mqLargura(1000); // largura efetiva (desconta o zoom automático do celular)
 
 // Página Inicial, com tudo o que a atual tem:
 // topo (idioma, tema, avatar → menu: Perfil, Dados Pessoais, Quero ser PRO, Sair) ·
