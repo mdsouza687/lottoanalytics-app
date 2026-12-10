@@ -22,6 +22,7 @@ compare_arrows
 crown
 dashboard
 delete
+delete_sweep
 description
 diamond
 document_scanner
@@ -42,6 +43,7 @@ folder_shared
 format_list_numbered
 forum
 functions
+group
 groups
 help
 history
@@ -57,6 +59,7 @@ lock_open
 lock_reset
 login
 map
+monitor_heart
 my_location
 notifications_active
 open_in_new
@@ -86,6 +89,7 @@ smart_toy
 star
 stars
 summarize
+sync
 sync_alt
 tag
 target

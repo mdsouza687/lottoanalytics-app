@@ -790,3 +790,16 @@ m3e-theme { --card: var(--md-sys-color-surface-container-low); --bg2: var(--md-s
 .gj-todos { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; font-size: 14px; font-weight: 600; margin: 4px 0 8px; cursor: pointer; }
 .gj-todos .meta { font-weight: 400; }
 .gj-lista li.gj-off > :not(.gj-chk):not(.gj-esp), .gj-esp.gj-off > :not(.gj-chk) { opacity: .4; }
+/* Painel de Administração / do Gestor */
+.adm-linha { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; } .adm-linha m3e-form-field { width: 200px; }
+.adm-grade { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 8px; margin-bottom: 8px; align-items: center; }
+.adm-solic { display: flex; flex-direction: column; gap: 2px; padding: 10px 0; border-top: 1px solid var(--md-sys-color-outline-variant); }
+.adm-botoes { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 6px; }
+.adm-usr { border-top: 1px solid var(--md-sys-color-outline-variant); }
+.adm-usr summary { display: flex; align-items: center; gap: 8px; padding: 10px 0; cursor: pointer; list-style: none; } .adm-usr summary::-webkit-details-marker { display: none; }
+.adm-usr-txt { display: flex; flex-direction: column; min-width: 0; flex: 1; } .adm-usr-txt b { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .adm-usr-txt b m3e-icon { font-size: 16px; vertical-align: -3px; }
+.adm-usr-txt small { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.adm-seta { transition: transform .2s; } .adm-usr[open] .adm-seta { transform: rotate(180deg); }
+.adm-usr-corpo { display: grid; gap: 8px; padding: 0 0 12px; }
+.admin .ok { color: var(--ok); } .admin .warn { color: var(--warn); } .admin .erro-txt { color: var(--erro); } .admin .perigo { --m3e-text-button-label-text-color: var(--erro); color: var(--erro); }
+.tag.info { background: color-mix(in srgb, #2563eb 16%, transparent); color: #2563eb; }
