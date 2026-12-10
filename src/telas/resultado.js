@@ -114,7 +114,7 @@ class LaResultado extends LitElement {
     let totalG = 0, totalP = 0;
     blocos.forEach(b => b.linhas.forEach(x => { totalG += x.g; if (!x.jackpot) totalP += x.g * x.v; }));
     const valores = [
-      [sem(t('geral.premio_estimado')).replace(/:$/, ''), atual ? (premio && premio.estimativa) || nada : nada, true],
+      [isUs ? sem(t(l === 'megamillions' ? 'resultado.jackpot_anualizado' : 'resultado.jackpot_estimado')) : sem(t('geral.premio_estimado')).replace(/:$/, ''), atual ? (premio && premio.estimativa) || nada : nada, true],
       isUs ? ['Cash value', atual && premio && premio.cash ? premio.cash : nada] : [sem(t('resultado.valor_acumulado')), r.valorAcumuladoProximoConcurso != null ? L._fmtBRL(r.valorAcumuladoProximoConcurso) : nada],
       [sem(t('v7.res.arrecadacao')), !isUs && r.valorArrecadado != null ? L._fmtBRL(r.valorArrecadado) : nada]
     ];
