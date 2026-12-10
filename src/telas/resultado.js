@@ -4,6 +4,7 @@ import { sb } from '../lib/supabase.js';
 import { ir } from '../lib/rotas.js';
 import { puro } from '../lib/texto.js';
 import { regras, R, estiloLot } from '../lib/jogos.js';
+import { calcPremioJogo, resultadoParaPremio } from '../lib/premio-jogo.js';
 
 // Resultado de uma loteria (_abrirResultadoLoteria / _resultadoLoteriaHtml / _resNavegar do app ativo): último concurso
 // (ou o pedido na rota), setas para o concurso anterior/seguinte que existam no histórico, dezenas (Dupla Sena com os 2
@@ -62,9 +63,30 @@ class LaResultado extends LitElement {
       const dados = ehUltimo ? data.dados : v.atual;
       if (!dados) { this.erro = sem(t('resultado.nao_disponivel')); this._v++; return; }
       const prox = ehUltimo ? null : ((v.next != null && v.next <= ult) ? v.next : (n < ult ? ult : null));
-      this.d = { dados, premio: ehUltimo ? premio : null, nav: { prev: v.prev, next: prox, atual: ehUltimo } };
+      this.d = { dados, premio: ehUltimo ? premio : null, nav: { prev: v.prev, next: prox, atual: ehUltimo, ult } };
+      this._conferirSalvos(L, l, dados, token);
     } catch (e) { this.erro = sem(t('resultado.erro_buscar', { msg: e.message })); }
     finally { if (token === this._tk) { this.carregando = false; this._v++; } } // vale também para as saídas antecipadas
+  }
+
+  // verificarPremiacaoCard do Desktop: confere os Jogos Salvos desta loteria contra o resultado na tela (só os que
+  // valiam para este concurso ou um anterior) e mostra "Você fez N acertos na <loteria>" com o prêmio, se ganhou algo.
+  async _conferirSalvos(L, l, dados, token) {
+    this.salvos = null;
+    try {
+      const res = resultadoParaPremio(L, l, dados); if (!res) return;
+      const conc = parseInt(res.concurso, 10);
+      const { data } = await sb.from('jogos').select('numeros,trevos,extras,concurso_ref').eq('destino', 'salvo').eq('loteria', l).is('deleted_at', null);
+      if (token !== this._tk) return;
+      let melhor = 0, valor = 0, qtd = 0;
+      (data || []).forEach(j => {
+        const c = parseInt(j.concurso_ref, 10); if (c && conc && c > conc) return;
+        const p = calcPremioJogo(l, j, res, L.LA_TIMEMANIA_TIMES); if (!p) return;
+        if (p.acertos > melhor) melhor = p.acertos;
+        if (p.valor > 0) { qtd++; valor += p.valor; }
+      });
+      if (valor > 0) { this.salvos = { melhor, valor, qtd }; this._v++; }
+    } catch (e) { /* aviso opcional */ }
   }
 
   _bolas(arr) { const l = this.loteria; return html`<div class="bolas res-bolas">${arr.map(n => html`<span class="bola lot">${l === 'supersete' ? n : pad2(n)}</span>`)}</div>`; }
@@ -112,6 +134,8 @@ class LaResultado extends LitElement {
             <div class="res-centro"><p class="meta">${sem(t('resultado.concurso_n', { n: concurso }))}${data ? ' · ' + data : ''}</p>
               ${dez2 ? html`<p class="rotulo-campo">${sem(t('resultado.primeiro_sorteio'))}</p>` : ''}${this._bolas(dez)}</div>
             ${nav ? seta('D', nav.next) : ''}</div>
+          ${nav && !nav.atual ? html`<m3e-button variant="text" class="res-voltar-ultimo" @click=${() => ir('/resultado/' + l + '/' + nav.ult)}><m3e-icon slot="icon" name="last_page"></m3e-icon>${sem(t('v7.fx.voltar_ultimo'))}</m3e-button>` : ''}
+          ${this.salvos ? html`<div class="res-salvos-premio" role="status"><m3e-icon name="trophy"></m3e-icon><div><b>${sem(t('v7.fx.voce_fez_label_na_nome', { label: this.salvos.melhor + ' ' + sem(t('termos.tp_col_acertos')).toLowerCase(), nome: L.loterianome(l) }))}</b><small>${sem(t('v7.fx.premio_valor_n_jogos', { v: moedaLot(this.salvos.valor), n: this.salvos.qtd, s: this.salvos.qtd === 1 ? '' : 's' }))}</small></div></div>` : ''}
           ${!isUs && r.trevos && r.trevos.length ? html`<p class="rotulo-campo">${sem(t('resultado.trevo'))}</p><div class="bolas res-bolas">${r.trevos.map(n => html`<span class="bola trevo">${n}</span>`)}</div>` : ''}
           ${isUs && dd.bolaExtra != null ? html`<p class="rotulo-campo">${l === 'megamillions' ? 'MEGA BALL' : 'POWERBALL'}</p><div class="bolas res-bolas"><span class="bola extra">${pad2(dd.bolaExtra)}</span></div>` : ''}
           ${isUs && dd.multiplier ? html`<p class="meta res-extra">${sem(t('resultado.mult_label', { x: dd.multiplier }))}</p>` : ''}

@@ -75,3 +75,11 @@ export function calcPremioJogo(loteria, jogo, res, nomesTimes) {
   }
   return { premiado: valor > 0, acertos: ac, valor: valor > 0 ? valor : 0, dezenasAcertadas: new Set(nums.filter(n => s.has(n))), timeAcertou, mesAcertou };
 }
+
+/** Resultado (dados do banco) no formato que calcPremioJogo usa — o mesmo do Conferir. */
+export function resultadoParaPremio(L, l, dd) {
+  if (!dd) return null;
+  if (L.LOTERIA_AMERICANA[l]) return { concurso: dd.concurso, data: dd.data, dezenas: dd.dezenas || [], bolaExtra: dd.bolaExtra, faixas: (dd.faixas || []).map(f => ({ descricao: f.descricao, valorPremio: f.valorPremio })) };
+  const r = L._normalizarResultadoBr(dd); if (!r) return null;
+  return { concurso: r.concurso, data: r.data, dezenas: r.dezenas || [], dezenas2: r.dezenas2, trevos: r.trevos, mes: l === 'diasorte' ? r.mes : null, time: l === 'timemania' ? r.time : null, faixas: r.faixas || [], faixas2: r.faixas2 || [] };
+}

@@ -65,3 +65,12 @@ Legenda: [x] corrigido e testado · [=] já igual (falso alarme) · [~] diferen�
 - [x] Organizador: lixeira em cada jogo da aba Jogos (e na teimosinha, só concursos não sorteados) — rpc_excluir_jogo, espelho junto, custo volta ao saldo, rodada vazia some (testado: 12 → 6)
 - [x] Organizador: excluir bilhete também na galeria da aba Jogos (além de Enviar Bilhete) — testado
 - [x] Ambiente de teste: função publicar-resultados-automatico atualizada (a antiga não mandava id/vinculadoEm)
+
+### Varredura completa (10/12, pedido: "dois apps idênticos, todas as funcionalidades, sem surpresas")
+Método: inventário automático de TODAS as chamadas ao servidor (RPC, tabelas, funções, storage) e de TODOS os textos de botão dos dois apps antigos, comparados com a v7.
+- [=] Crédito de prêmio: v7 usa o caminho do celular (rpc_creditar_premio_saldo); o rpc_registrar_credito_premio era o antigo do Desktop
+- [=] Lotérica preferida / ocultar / informar inexistente: só no mapa do Google, DESLIGADO em produção (sem chave) — igual ao que roda hoje
+- [=] Limpar fixos/excluídos no gerador ("Limpar") · Previsão "Outra combinação"/"Ver todas" = "Mais variantes" do Desktop
+- [x] Desktop "Excluir rodada inteira" (organizador, aba Jogos, por concurso vigente): jogos voltam a Jogos Salvos (rpc_desvincular_jogo) e a rodada sai
+- [x] Desktop "Você fez N acertos na <loteria>!" no Resultado (Jogos Salvos conferidos contra o concurso na tela) — testado: 4 acertos R$ 804,73
+- [x] Desktop "Voltar ao último resultado" ao navegar em concursos antigos — testado

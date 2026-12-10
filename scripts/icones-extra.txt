@@ -53,6 +53,7 @@ home
 info
 insights
 key
+last_page
 link
 list_alt
 local_fire_department

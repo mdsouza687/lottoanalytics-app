@@ -157,6 +157,21 @@ class LaJogosBolao extends LitElement {
     this.dispatchEvent(new CustomEvent('recarregar', { bubbles: true, composed: true }));
   }
 
+  // Excluir a rodada inteira (excluirRodadaDoBolao do Desktop): os jogos do concurso saem do bolão e voltam a ser
+  // Jogos Salvos (rpc_desvincular_jogo, não apaga), e a rodada some — o custo dela volta ao saldo.
+  async _excluirRodada(loteria, concurso) {
+    try {
+      const { data: lista, error } = await sb.from('jogos').select('id').eq('bolao_id', this.bolaoId).eq('loteria', loteria).eq('concurso_ref', Number(concurso)).is('deleted_at', null);
+      if (error) throw error;
+      const ids = (lista || []).map(x => x.id), nJogos = (this.jogos || []).filter(j => j.loteria === loteria && String(j.concurso) === String(concurso) && !j.isEspelho).length || ids.length;
+      if (!(await confirmar(t(nJogos !== 1 ? 'v7.fx.confirm_excluir_rodada_pl' : 'v7.fx.confirm_excluir_rodada_sing', { num: concurso, n: nJogos }), t('v7.fx.btn_excluir_rodada_inteira'), true))) return;
+      for (const id of ids) { const r = await sb.rpc('rpc_desvincular_jogo', { p_jogo_id: id }); if (r.error) throw r.error; }
+      const d = await sb.from('bolao_concursos').delete().eq('bolao_id', this.bolaoId).eq('loteria', loteria).eq('concurso_ref', Number(concurso)); if (d.error) throw d.error;
+      aviso(t('v7.fx.rodada_excluida_toast'));
+    } catch (e) { console.warn('[excluir rodada]', e && e.message); aviso(t('v7.fx.erro_excluir_rodada')); }
+    this.dispatchEvent(new CustomEvent('recarregar', { bubbles: true, composed: true }));
+  }
+
   // _jbAjustarRodada: tira o custo devolvido da rodada; sem nenhum jogo restante, a rodada sai do bolão.
   async _ajustarRodada(loteria, conc, custoRemovido) {
     let q = sb.from('bolao_concursos').select('id,custo').eq('bolao_id', this.bolaoId).eq('loteria', loteria);
@@ -218,7 +233,7 @@ class LaJogosBolao extends LitElement {
     const todos = ordemG.map(k => grupos[k]).concat(teim).sort((a, b) => (a.tipo === 'teimosinha' ? a.ordem : parseInt(a.concurso, 10)) > (b.tipo === 'teimosinha' ? b.ordem : parseInt(b.concurso, 10)) ? -1 : 1);
     const vig = todos.filter(x => x.status === 'vigente'), fin = todos.filter(x => x.status !== 'vigente');
     let n = 0;
-    const desenhar = it => it.tipo === 'teimosinha' ? this._familia(it, n++) : html`<p class="grupo-concurso">${t('boloes.concurso_esc_loteria', { nome: nomeLoteria(it.loteria), n: it.concurso })}</p>
+    const desenhar = it => it.tipo === 'teimosinha' ? this._familia(it, n++) : html`<p class="grupo-concurso">${t('boloes.concurso_esc_loteria', { nome: nomeLoteria(it.loteria), n: it.concurso })}${this.org && it.status === 'vigente' ? html`<m3e-button variant="text" class="btn-excluir-rodada" title=${t('v7.fx.title_excluir_rodada_devolve_saldo')} @click=${() => this._excluirRodada(it.loteria, it.concurso)}><m3e-icon slot="icon" name="delete"></m3e-icon>${t('v7.fx.btn_excluir_rodada_inteira')}</m3e-button>` : ''}</p>
       <div class="lista-jogos">${it.itens.map((j, i) => this._jogo(j, i))}</div>`;
     return html`${vig.map(desenhar)}
       ${fin.length ? html`<details class="jogos-finalizados"><summary class="resumo-det">${t('boloes.concursos_finalizados_n', { n: fin.length })}</summary>${fin.map(desenhar)}</details>` : ''}`;

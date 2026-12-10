@@ -856,3 +856,8 @@ m3e-theme { --card: var(--md-sys-color-surface-container-low); --bg2: var(--md-s
 .jogo-com-lixeira { position: relative; } .jogo-com-lixeira > .jogo { padding-right: 44px; }
 .jogo-lixeira { position: absolute; top: 4px; right: 4px; color: var(--erro); --m3e-icon-button-small-container-size: 36px; }
 .teim-familia.jogo-com-lixeira { padding-right: 44px; }
+.grupo-concurso { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+.btn-excluir-rodada { color: var(--erro); --m3e-text-button-label-text-color: var(--erro); --m3e-text-button-icon-color: var(--erro); }
+.res-voltar-ultimo { align-self: center; }
+.res-salvos-premio { display: flex; gap: 10px; align-items: center; margin-top: 10px; padding: 10px 14px; border-radius: 14px; background: var(--cor-lot, var(--md-sys-color-primary)); color: var(--cor-lot-txt, #fff); }
+.res-salvos-premio m3e-icon { font-size: 24px; } .res-salvos-premio div { display: flex; flex-direction: column; } .res-salvos-premio small { opacity: .9; }
