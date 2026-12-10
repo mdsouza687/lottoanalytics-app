@@ -91,8 +91,20 @@ class LaJogosBolao extends LitElement {
             <m3e-button-segment value="todos" ?checked=${filtro === 'todos'}>${t('geral.todos')}</m3e-button-segment>
             <m3e-button-segment value="premiados" ?checked=${filtro === 'premiados'}><m3e-icon slot="icon" name="trophy"></m3e-icon>${t('geral.premiados')}</m3e-button-segment>
           </m3e-segmented-button></div>
-        <div class="lista-jogos">${mostrar.map((j, i) => this._jogo(j, i))}</div>
+        ${this._lista(mostrar, filtro)}
       </section>`;
+  }
+
+  // Como o celular (renderJogosAgrupados): os concursos vigentes ficam à mostra e os já realizados vão para um grupo
+  // recolhido "Concursos finalizados (N)" — senão um bolão com muitos concursos vira uma rolagem enorme. No filtro
+  // "Premiados" fica tudo aberto (é justamente o que a pessoa quer ver).
+  _lista(jogos, filtro) {
+    if (filtro === 'premiados') return html`<div class="lista-jogos">${jogos.map((j, i) => this._jogo(j, i))}</div>`;
+    const vig = jogos.filter(j => j.status === 'vigente'), fin = jogos.filter(j => j.status !== 'vigente');
+    const nConc = new Set(fin.map(j => j.concurso)).size;
+    return html`${vig.length ? html`<div class="lista-jogos">${vig.map((j, i) => this._jogo(j, i))}</div>` : ''}
+      ${fin.length ? html`<details class="jogos-finalizados"><summary class="resumo-det">${t('boloes.concursos_finalizados_n', { n: nConc })}</summary>
+        <div class="lista-jogos">${fin.map((j, i) => this._jogo(j, vig.length + i))}</div></details>` : ''}`;
   }
 
   render() {

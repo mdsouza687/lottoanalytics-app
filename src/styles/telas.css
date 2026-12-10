@@ -815,3 +815,4 @@ m3e-theme { --card: var(--md-sys-color-surface-container-low); --bg2: var(--md-s
 @media (max-width: 599px) { .fx-estat th:nth-child(5), .fx-estat td:nth-child(5), .fx-estat th:nth-child(7), .fx-estat td:nth-child(7) { display: none; } .fx-tabela td, .fx-tabela th { padding-left: 4px; padding-right: 4px; } }
 /* Resultado: ao trocar de concurso o atual fica apagado até o próximo chegar (sem piscar) */
 .tela.resultado { transition: opacity .15s; } .tela.resultado.carregando { opacity: .55; pointer-events: none; }
+.jogos-finalizados { margin-top: 8px; }
