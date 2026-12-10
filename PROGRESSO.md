@@ -120,3 +120,7 @@ Desenvolvimento: `npm run dev` (porta 5200) usa o Supabase de **desenvolvimento*
   - [x] (10/12: no celular somem Rank e Dist.; cabe sem rolar) Tabelas largas no celular (Estatísticas com 7 colunas rola para o lado) → versão compacta no celular
   - [x] (10/12: Enviar Bilhete explica quando o custo entra; transferência, prêmio→saldo e saldo a devolver já explicavam) Fluxos de dinheiro do organizador (custo só com bilhete, saldo a devolver, transferência a menor/maior) → textos de ajuda na própria tela
   - [ ] Teste com 3 a 5 pessoas reais, com tarefas: entrar no bolão e enviar comprovante, ver se o jogo ganhou, criar um bolão
+
+## 10/12 — depois da troca
+- [x] 6.2.3 publicada (celular + release v6.2.3): concursos finalizados recolhidos na aba Jogos
+- [x] Custo dobrado no envio de bilhetes (defeito vindo da 6.2.1: dois bilhetes da mesma loteria para os mesmos concursos → total do concurso somado uma vez por bilhete). Dados corrigidos com autorização no Private Club Nov/Dez (Lotofácil 3850, 3851, 3852: 14→7; saldo final R$ 3,00; cópias em E:\\Backup LottoAnalytics\\correcoes-dados). Varredura das rodadas desde 08/12: nenhuma outra afetada. Código corrigido (uma gravação por concurso) → 6.2.4, aguardando autorização para publicar.

@@ -5,6 +5,12 @@ import { t, idiomaAtual } from './i18n.js';
 import { aviso } from './avisos.js';
 
 const NOVIDADES = {
+  '6.2.4': {
+    'pt-BR': ['Enviar bilhete: com dois ou mais bilhetes da mesma loteria para os mesmos concursos, o custo de cada concurso agora entra uma vez só. Antes ele podia ser contado em dobro e deixar o saldo do bolão menor que o real.'],
+    'en-US': ['Send ticket: with two or more tickets of the same lottery for the same drawings, each drawing cost now counts only once. Before, it could be counted twice and leave the pool balance lower than the real one.'],
+    'es-ES': ['Enviar boleto: con dos o más boletos de la misma lotería para los mismos sorteos, el costo de cada sorteo ahora se cuenta una sola vez. Antes podía contarse dos veces y dejar el saldo del grupo menor que el real.'],
+    'it-IT': ['Invia schedina: con due o più schedine della stessa lotteria per le stesse estrazioni, il costo di ogni estrazione ora viene contato una sola volta. Prima poteva essere contato due volte e lasciare il saldo del gruppo più basso di quello reale.']
+  },
   '6.2.3': {
     'pt-BR': ['Aba Jogos do bolão: os concursos que já saíram voltam a ficar recolhidos em "Concursos finalizados", sem aquela rolagem enorme. Os concursos vigentes continuam à mostra.'],
     'en-US': ['Pool Tickets tab: drawings that already happened are collapsed again under "Finished drawings", with no more endless scrolling. Current drawings stay visible.'],

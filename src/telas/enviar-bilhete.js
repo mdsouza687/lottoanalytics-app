@@ -204,9 +204,14 @@ class LaEnviarBilhete extends LitElement {
       const custos = {}, tocadas = {};
       L._rodadasDeItens(cobrados).forEach(r => { custos[r.loteria + '|' + r.concurso] = r.custo; });
       cobrados.forEach(it => { tocadas[it.loteria + '|' + it.concurso_ref] = 1; });
+      // UMA gravação por concurso: _ijUpsertCustoRodada SOMA ao custo que já existe, e coleta.rodadas tem uma linha por
+      // bilhete × concurso. Com dois bilhetes da mesma loteria para os mesmos concursos, o total do concurso era somado
+      // duas vezes (custo dobrado — Private Club, Lotofácil 3850/3851/3852, 09–10/12). custos[k] já é o total do concurso.
+      const gravadas = new Set();
       for (const rr of coleta.rodadas) {
         const k = rr.loteria + '|' + rr.concurso;
-        if (!tocadas[k]) continue; // nada entrou nesta rodada (bilhete repetido): não mexe no custo nem reabre o aviso
+        if (!tocadas[k] || gravadas.has(k)) continue; // nada entrou nesta rodada (bilhete repetido) ou já gravada
+        gravadas.add(k);
         await L._ijUpsertCustoRodada(bolaoId, rr.loteria, rr.concurso, custos[k] || 0, user.id);
       }
       for (const it of cobrados) {
