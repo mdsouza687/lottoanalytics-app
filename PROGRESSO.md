@@ -89,3 +89,6 @@ Desenvolvimento: `npm run dev` (porta 5200) usa o Supabase de **desenvolvimento*
 - Resultados das 11 loterias e prêmios americanos copiados da produção (rateio por faixa e locais premiados ainda não).
 - Electron 31.7.7 extraído do cache local (a extração automática do npm falha sem avisar neste PC).
 - Nada foi commitado.
+
+## Depois da conclusão
+- [ ] Segundo padrão visual escolhível no Perfil (Dourado atual / Azul do 1º protótipo Financeiro, base #325183): só paleta e variáveis, mesmas telas, claro e escuro
