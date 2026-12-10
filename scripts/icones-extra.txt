@@ -50,6 +50,7 @@ info
 insights
 key
 link
+list_alt
 local_fire_department
 lock
 lock_open
@@ -66,6 +67,7 @@ photo_camera
 pie_chart
 pix
 play_arrow
+print
 published_with_changes
 query_stats
 receipt_long

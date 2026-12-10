@@ -5,6 +5,7 @@ import { ir } from '../lib/rotas.js';
 import { puro } from '../lib/texto.js';
 import { regras, R, estiloLot } from '../lib/jogos.js';
 import { ultimosGerados } from '../lib/jogos-gerados.js';
+import { imprimirConferencia } from '../lib/folha-jogos.js';
 
 // Conferir Bilhetes (conferirTodos do Desktop 6.2.1): os jogos gerados nesta sessão + os jogos salvos e inseridos da
 // loteria, conferidos contra o resultado mais recente. Resumo (total ganho · premiados · conferidos), o resultado
@@ -50,6 +51,13 @@ class LaConferir extends LitElement {
       this.d = { res, isUs, lista, total, nGerados: g.length, nSalvos: (salvos || []).length };
     } catch (e) { this.erro = sem(t('geral.erro_enviar', { msg: e.message })); }
     this._v++;
+  }
+
+  // Imprimir conferência (_imprimirConferirImpl do Desktop): todos os jogos conferidos ou só os premiados.
+  _imprimir(soPremiados) {
+    const L = R(), d = this.d; if (!d) return;
+    const moeda = v => d.isUs ? 'US$ ' + Number(v || 0).toLocaleString(idiomaAtual()) : L._fmtBRL(v);
+    imprimirConferencia(this.loteria, d.res, d.lista.map(x => ({ j: x.j, valorNum: x.valor, valor: moeda(x.valor), acertos: x.acertos })), moeda(d.total), soPremiados);
   }
 
   _bolas(nums, sorteadas, ehEspelho) {
@@ -104,7 +112,12 @@ class LaConferir extends LitElement {
         <h2 class="res-tit"><m3e-icon name="emoji_events"></m3e-icon>${sem(t('v7.conf.premiados_n', { n: premiados.length }))}</h2>
         ${premiados.length ? premiados.map(linha) : html`<div class="vazio"><m3e-icon name="info"></m3e-icon><span>${sem(t('v7.conf.nenhum_premiado'))}</span></div>`}
       </section>
-      ${outros.length ? html`<details class="painel"><summary class="resumo-det">${sem(t('v7.conf.demais_jogos', { n: outros.length }))}</summary>${outros.map(linha)}</details>` : ''}`}
+      ${outros.length ? html`<details class="painel"><summary class="resumo-det">${sem(t('v7.conf.demais_jogos', { n: outros.length }))}</summary>${outros.map(linha)}</details>` : ''}
+      <section class="painel conf-imprimir"><h2 class="res-tit"><m3e-icon name="print"></m3e-icon>${sem(t('v7.fx.imprimir'))}</h2>
+        <div class="gj-ferr">
+          <m3e-button variant="outlined" @click=${() => this._imprimir(false)}><m3e-icon slot="icon" name="list_alt"></m3e-icon>${sem(t('v7.fx.todos_os_jogos'))}</m3e-button>
+          <m3e-button variant="outlined" @click=${() => this._imprimir(true)}><m3e-icon slot="icon" name="emoji_events"></m3e-icon>${sem(t('v7.fx.so_premiados'))}</m3e-button>
+        </div></section>`}
     </div>`;
   }
 }

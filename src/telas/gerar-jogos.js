@@ -6,6 +6,7 @@ import { aviso } from '../lib/avisos.js';
 import { puro } from '../lib/texto.js';
 import { regras, R, estiloLot, garantirAguardaBilhete } from '../lib/jogos.js';
 import { imprimirVolantes } from '../lib/impressao.js';
+import { imprimirListaJogos } from '../lib/folha-jogos.js';
 import { meusBoloesOrganizador } from './organizador.js';
 import { opcoesIa, selecionarNumerosIA } from '../lib/ia-numeros.js';
 import { guardarGerados } from '../lib/jogos-gerados.js';
@@ -256,6 +257,13 @@ class LaGerarJogos extends LitElement {
     return out;
   }
   _planos(P) { const out = []; this._selecionados(P).forEach(j => { out.push(j); if (j.espelho) out.push({ numeros: j.espelho.numeros, trevos: j.espelho.trevos, extras: j.espelho.extras, ssCols: null }); }); return out; }
+  // Imprimir jogos (doPrint do Desktop): folha com a lista das apostas marcadas.
+  _imprimirLista() {
+    const P = this.previa; if (!P) return;
+    const sel = this._selecionados(P);
+    if (!sel.length) { this.erroAcao = sem(t('v7.fx.selecione_ao_menos_1_jogo')); this._att(); return; }
+    imprimirListaJogos(P.loteria, sel, { fixos: this._lista('fixo'), excluidos: this._lista('excluido'), concurso: parseInt(this.concurso, 10) > 0 ? this.concurso : '' });
+  }
   _imprimir() { const P = this.previa; if (P) imprimirVolantes(P.loteria, this._planos(P), { n: parseInt(this.teim, 10) || 1, tipo: this.teimTipo }); }
 
   _aviso() {
@@ -348,6 +356,7 @@ class LaGerarJogos extends LitElement {
         </div>
         <m3e-button variant="outlined" @click=${() => ir('/conferir/' + P.loteria)}><m3e-icon slot="icon" name="fact_check"></m3e-icon>${sem(t('v7.conf.titulo'))}</m3e-button>
         <m3e-button variant="outlined" @click=${() => this._imprimir()}><m3e-icon slot="icon" name="print"></m3e-icon>${sem(t('organizador.imprimir_volantes'))}</m3e-button>
+        <m3e-button variant="outlined" @click=${() => this._imprimirLista()}><m3e-icon slot="icon" name="list_alt"></m3e-icon>${sem(t('v7.fx.imprimir_jogos'))}</m3e-button>
         <m3e-button variant="text" @click=${() => { this.previa = null; this.vinculado = false; this._att(); }}><m3e-icon slot="icon" name="delete_sweep"></m3e-icon>${sem(t('organizador.limpar_jogos_gerados'))}</m3e-button>
         ${this.vinculado && this.bolaoId ? html`<m3e-button variant="filled" @click=${() => ir('/organizador/bolao/' + this.bolaoId)}><m3e-icon slot="icon" name="arrow_back"></m3e-icon>${sem(t('geral.voltar'))}</m3e-button>` : ''}
       </div>
