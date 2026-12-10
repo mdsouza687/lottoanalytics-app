@@ -92,3 +92,11 @@ Desenvolvimento: `npm run dev` (porta 5200) usa o Supabase de **desenvolvimento*
 
 ## Depois da conclusão
 - [ ] Segundo padrão visual escolhível no Perfil (Dourado atual / Azul do 1º protótipo Financeiro, base #325183): só paleta e variáveis, mesmas telas, claro e escuro
+- [ ] Facilidade de uso (avaliação 09/12 — "tem que ser o mais fácil possível"; fazer depois da parte funcional, antes da troca 6.2.2):
+  - [ ] Ferramentas escondidas: Conferir, Estatísticas, Mais Sorteados e Padrões só aparecem depois de gerar jogos → juntar as estatísticas dentro de Análises (atalho no Gerar Jogos) e pôr Conferir também na tela de Resultados
+  - [ ] Estatística em dois lugares (Análises × ferramentas do Gerar Jogos) confunde → um lugar só
+  - [ ] Barra de baixo com 7 botões (recomendado 3–5; "Organizador" aparece para quem só participa) → rever com o usuário (decisão atual: manter)
+  - [ ] Termos técnicos sem explicação (Padrão Q1-Q2-Q3-Q4, Desvios, Matriz, 6 motores, atraso) → frase curta com "i" na tela, regra completa no manual
+  - [ ] Tabelas largas no celular (Estatísticas com 7 colunas rola para o lado) → versão compacta no celular
+  - [ ] Fluxos de dinheiro do organizador (custo só com bilhete, saldo a devolver, transferência a menor/maior) → textos de ajuda na própria tela
+  - [ ] Teste com 3 a 5 pessoas reais, com tarefas: entrar no bolão e enviar comprovante, ver se o jogo ganhou, criar um bolão
