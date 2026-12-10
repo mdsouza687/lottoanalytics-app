@@ -3,6 +3,7 @@ import { t, idiomaAtual } from '../lib/i18n.js';
 import { ir } from '../lib/rotas.js';
 import { puro } from '../lib/texto.js';
 import { aviso, alertar } from '../lib/avisos.js';
+import { sb } from '../lib/supabase.js';
 import { regras, R, estiloLot } from '../lib/jogos.js';
 import { atualizarResultados, textoSemNovidade } from '../lib/resultados.js';
 import { SORTEIOS_ESPECIAIS, CONCURSOS_ESPECIAIS_DATA, CONCURSOS_ESPECIAIS_PREMIO } from '../lib/especiais.js';
@@ -31,8 +32,17 @@ class LaPremiosEstimados extends LitElement {
   connectedCallback() { super.connectedCallback(); this._carregar(); }
   async _carregar() {
     const L = await regras();
-    const itens = await Promise.all(L.LOTERIAS_HOME.map(l => L._buscarPremioAtual(l).then(p => ({ l, p }), () => ({ l, p: null }))));
-    this._itens = itens.map(x => ({ ...x, nome: L.loterianome(x.l) }));
+    // Sinal de jogo vigente (_loteriasComJogoVigente / _concursoEspecialVigente do celular): a bolinha pulsante no cartão
+    // da loteria em que a pessoa tem jogo ainda não sorteado; o concurso especial tem a sua própria e não acende o cartão normal.
+    const esp = especiaisAtivos(), excluir = esp.map(e => ({ loteria: e.l, concurso: e.concurso }));
+    const [itens, vig, vigEsp] = await Promise.all([
+      Promise.all(L.LOTERIAS_HOME.map(l => L._buscarPremioAtual(l).then(p => ({ l, p }), () => ({ l, p: null })))),
+      sb.rpc('rpc_participante_loterias_com_jogo_vigente', { p_excluir: excluir }).then(r => (r && r.data) || [], () => []),
+      Promise.all(esp.map(e => sb.rpc('rpc_participante_concurso_vigente', { p_loteria: e.l, p_concurso: e.concurso }).then(r => !!(r && r.data), () => false)))
+    ]);
+    const comVig = new Set((vig || []).map(x => x.loteria));
+    this._vigEsp = {}; esp.forEach((e, i) => { this._vigEsp[e.l + '|' + e.concurso] = vigEsp[i]; });
+    this._itens = itens.map(x => ({ ...x, nome: L.loterianome(x.l), vigente: comVig.has(x.l) }));
   }
 
   async _atualizar() {
@@ -88,8 +98,9 @@ class LaPremiosEstimados extends LitElement {
     requestAnimationFrame(() => d.show());
   }
 
-  _cartao({ l, p, nome }) {
+  _cartao({ l, p, nome, vigente }) {
     return html`<button type="button" class="pe-card" style=${estiloLot(l)} title=${sem(t('geral.ver_resultado_ultimo'))} @click=${() => ir('/resultado/' + l)}>
+      ${vigente ? html`<span class="jogo-vigente-dot" title=${sem(t('geral.jogo_vigente_titulo'))}></span>` : ''}
       <span class="pe-nome"><span class="p-ponto"></span>${nome}</span>
       <small class="meta">${sem(t('geral.premio_estimado')).replace(/:$/, '')}</small>
       <b class="num">${(p && p.estimativa) || '—'}</b>
@@ -100,6 +111,7 @@ class LaPremiosEstimados extends LitElement {
   _especial(e) {
     const valor = e.premio ? 'R$ ' + (e.premio >= 1e9 ? (e.premio / 1e9).toLocaleString(idiomaAtual()) + ' ' + sem(t('v7.pe.bilhao')) : (e.premio / 1e6).toLocaleString(idiomaAtual()) + ' ' + sem(t('v7.pe.milhoes'))) : '—';
     return html`<button type="button" class="pe-card pe-especial" style=${estiloLot(e.l)} @click=${() => ir('/resultado/' + e.l + (e.jaSorteou ? '/' + e.concurso : ''))}>
+      ${this._vigEsp && this._vigEsp[e.l + '|' + e.concurso] ? html`<span class="jogo-vigente-dot" title=${sem(t('geral.jogo_vigente_titulo'))}></span>` : ''}
       <span class="pe-nome"><m3e-icon name="star"></m3e-icon>${nomeEspecial(e.l) || R().loterianome(e.l)}</span>
       ${e.jaSorteou ? html`<small class="meta">${sem(t('resultado.concurso_n', { n: e.concurso }))}</small><b>${sem(t('geral.ver_resultado_ultimo'))} →</b>`
         : html`<small class="meta">${sem(t('geral.premio_estimado')).replace(/:$/, '')} · ${e.data}</small><b class="num">${valor}</b>`}

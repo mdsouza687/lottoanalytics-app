@@ -2,6 +2,7 @@ import { LitElement, html } from 'lit';
 import { t, idiomaAtual } from '../lib/i18n.js';
 import { sb } from '../lib/supabase.js';
 import { nomeLoteria } from '../lib/loterias.js';
+import { estiloLot } from '../lib/jogos.js';
 
 // Aba Jogos do bolão, com o conteúdo do app ativo (_secaoBilhetesHtml, _secaoJogosPorLoteriaHtml, renderJogo):
 // bilhetes (fotos/PDF) · legenda Ativo/Finalizado/Premiado · um bloco por loteria com "Se ganhar na X — sorteio de
@@ -62,8 +63,18 @@ export function jogoHtml(j, i) {
         ${extras.mes || extras.time ? html`<span class="tag neutra">${extras.mes || extras.time}</span>` : ''}
       </div>
       <span class="jogo-sit" title=${situacao[2]}><m3e-icon name=${situacao[1]}></m3e-icon>${acertos != null ? html`<b class="num">${acertos}</b>` : ''}</span>
+      ${acertos != null ? html`<div class="jogo-acertos">${t('jogo.acertos_label')} <span class="pilula-acertos">${acertos} ${t(acertos === 1 ? 'jogo.numero_um' : 'jogo.numero_varios')}</span>${trevosS && j.trevos && j.trevos.length ? (() => { const nt = j.trevos.filter(x => trevosS.has(Number(x))).length; return html` + <span class="pilula-acertos trevo">${nt} ${t(nt === 1 ? 'jogo.trevo_um' : 'jogo.trevo_varios')}</span>`; })() : ''}</div>` : ''}
       ${j.premiado ? html`<div class="jogo-premio">${j.dataSorteio ? html`<span class="meta">${j.dataSorteio}</span>` : ''}<b><m3e-icon name="trophy"></m3e-icon>${brl(j.valor)}</b></div>` : ''}
+      ${vinculadoEm(j.vinculadoEm)}
     </div>`;
+}
+
+// "Vinculado em DD/MM/AAAA HH:MM" (_vincEmHtml do celular).
+function vinculadoEm(iso) {
+  if (!iso) return '';
+  const d = new Date(iso); if (isNaN(d)) return '';
+  const q = d.toLocaleDateString(idiomaAtual()) + ' ' + d.toLocaleTimeString(idiomaAtual(), { hour: '2-digit', minute: '2-digit' });
+  return html`<div class="jogo-vinc meta">${t('jogo.vinculado_em', { quando: q })}</div>`;
 }
 
 
@@ -81,7 +92,7 @@ class LaJogosBolao extends LitElement {
     const filtro = this._filtro[l] || 'todos';
     const mostrar = filtro === 'premiados' ? jogos.filter(j => j.premiado) : jogos;
     return html`
-      <section class="painel bloco-loteria">
+      <section class="painel bloco-loteria" style=${estiloLot(l)}>
         ${parte != null ? html`
           <div class="parte-estimada"><span class="meta"><m3e-icon name="trophy"></m3e-icon>${rotuloSeGanhar(l)}</span>
             <b class="num">${brl(parte)}</b>
@@ -147,6 +158,7 @@ class LaJogosBolao extends LitElement {
       <span class="tag teim-tag"><m3e-icon name="sync"></m3e-icon>${t(americana ? 'jogo.multidraw' : 'jogo.teimosinha')} (${f.concursos.length})</span>
       <div class="teim-grade">${conc.map(c => html`<span><b>${c}</b>${sit(f.porConcurso[c])}</span>`)}</div>
       ${conc.filter(c => f.porConcurso[c].premiado).map(c => { const j = f.porConcurso[c]; return html`<div class="teim-premio"><span class="meta">${c}${j.dataSorteio ? ' · ' + j.dataSorteio : ''}</span><b><m3e-icon name="trophy"></m3e-icon>${brl(j.valor)}</b></div>`; })}
+      ${vinculadoEm(conc.map(c => f.porConcurso[c].vinculadoEm).filter(Boolean).sort()[0])}
     </div>`;
   }
 

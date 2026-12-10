@@ -825,3 +825,15 @@ m3e-theme { --card: var(--md-sys-color-surface-container-low); --bg2: var(--md-s
 .teim-grade > span { display: flex; align-items: center; justify-content: center; gap: 4px; border: 1px solid var(--md-sys-color-outline-variant); border-radius: 8px; padding: 3px 2px; font-size: 12px; }
 .teim-grade m3e-icon { font-size: 15px; } .teim-grade .sit-premiado, .teim-premio m3e-icon { color: #b8860b; } .teim-grade .sit-finalizado { color: var(--erro); }
 .teim-premio { display: flex; justify-content: flex-end; align-items: center; gap: 6px; font-size: 13px; } .teim-premio b { display: inline-flex; align-items: center; gap: 3px; color: #b8860b; }
+/* Linha de acertos e "Vinculado em" (como o celular 6.2.1) */
+.jogo-acertos { flex-basis: 100%; font-size: 13px; margin-top: 4px; }
+.pilula-acertos { display: inline-block; padding: 1px 9px; border-radius: 999px; font-weight: 800; background: var(--cor-lot, var(--md-sys-color-primary)); color: var(--cor-lot-txt, #fff); }
+.pilula-acertos.trevo { background: #0fae8a; color: #fff; }
+.jogo-vinc { flex-basis: 100%; font-size: 11px; margin-top: 2px; }
+/* Sinal de jogo vigente nos cartões de prêmio (mesmo do celular 6.2.1: lilás no claro, verde no escuro, pulsando) */
+.pe-card { position: relative; }
+.jogo-vigente-dot { --g: #8B3DFF; --gc: #e6d6ff; --gr: 139, 61, 255; position: absolute; bottom: 8px; right: 14px; width: 7px; height: 7px; border-radius: 50%; background: var(--g);
+  box-shadow: 0 0 4px 1px var(--gc), 0 0 10px 4px rgba(var(--gr), .9), 0 0 18px 8px rgba(var(--gr), .5); animation: jogoVigentePulse 1.8s ease-in-out infinite; }
+:root[data-s='dark'] .jogo-vigente-dot { --g: #39FF14; --gc: #d9ffd0; --gr: 57, 255, 20; }
+@keyframes jogoVigentePulse { 0%, 100% { opacity: 1; } 50% { opacity: .75; box-shadow: 0 0 3px 1px var(--gc), 0 0 6px 2px rgba(var(--gr), .7), 0 0 12px 5px rgba(var(--gr), .35); } }
+@media (prefers-reduced-motion: reduce) { .jogo-vigente-dot { animation: none; } }

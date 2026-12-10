@@ -43,9 +43,16 @@ export function registrarSW() {
     ouvintes.forEach(f => f(true));
   });
   if (!('serviceWorker' in navigator) || /Electron/.test(navigator.userAgent)) return;
+  // Atualização automática, como o celular 6.2.1 (_checarVersaoNova): confere ao abrir, ao voltar para o app e a cada
+  // 10 minutos; havendo versão nova, recarrega sozinho. Antes a v7 só mostrava um aviso "Atualizar" e quem não tocava
+  // continuava na versão antiga (achado em produção, 10/12: correções publicadas não chegavam).
   const atualizar = registerSW({
-    onNeedRefresh() {
-      if (window.M3eSnackbar) window.M3eSnackbar.open(t('v7.pwa.atualizar'), t('v7.pwa.atualizar_acao'), { actionCallback: () => atualizar(true) });
+    onNeedRefresh() { atualizar(true); },
+    onRegisteredSW(_url, reg) {
+      if (!reg) return;
+      const checar = () => { if (document.visibilityState === 'visible') reg.update().catch(() => {}); };
+      document.addEventListener('visibilitychange', checar);
+      setInterval(checar, 10 * 60 * 1000);
     }
   });
 }
