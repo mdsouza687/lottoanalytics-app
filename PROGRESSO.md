@@ -123,4 +123,7 @@ Desenvolvimento: `npm run dev` (porta 5200) usa o Supabase de **desenvolvimento*
 
 ## 10/12 — depois da troca
 - [x] 6.2.3 publicada (celular + release v6.2.3): concursos finalizados recolhidos na aba Jogos
-- [x] Custo dobrado no envio de bilhetes (defeito vindo da 6.2.1: dois bilhetes da mesma loteria para os mesmos concursos → total do concurso somado uma vez por bilhete). Dados corrigidos com autorização no Private Club Nov/Dez (Lotofácil 3850, 3851, 3852: 14→7; saldo final R$ 3,00; cópias em E:\\Backup LottoAnalytics\\correcoes-dados). Varredura das rodadas desde 08/12: nenhuma outra afetada. Código corrigido (uma gravação por concurso) → 6.2.4, aguardando autorização para publicar.
+- [x] Custo dobrado no envio de bilhetes (defeito vindo da 6.2.1: dois bilhetes da mesma loteria para os mesmos concursos → total do concurso somado uma vez por bilhete). Dados corrigidos com autorização no Private Club Nov/Dez (Lotofácil 3850, 3851, 3852: 14→7; saldo final R$ 3,00; cópias em E:\\Backup LottoAnalytics\\correcoes-dados). Varredura das rodadas desde 08/12: nenhuma outra afetada. Código corrigido (uma gravação por concurso) → 6.2.4.
+- [x] Página Inicial sem Mês da Sorte/Time do Coração (lia o campo mt; o banco devolve m) — corrigido. Resultado: mês, time, trevos e bola extra conferidos nas 5 loterias (último e anterior).
+- [x] Aba Jogos repetia a teimosinha por concurso — cópia do renderJogosAgrupados/_renderFamiliaTeimosinha do celular (família com grade de concursos, avulsos por concurso, finalizados recolhidos).
+- [ ] 6.2.4 montada (custo dobrado + mês/time + teimosinha), aguardando autorização para publicar
