@@ -1,5 +1,6 @@
 import { registerSW } from 'virtual:pwa-register';
 import { t } from './i18n.js';
+import { mostrarNovidades } from './novidades.js';
 
 // Instalação: o navegador oferece "Instalar o app" (Android, iPhone pelo Safari, Chrome/Edge no computador).
 // Atualização: quando há versão nova, aparece um aviso com o botão "Atualizar".
@@ -30,7 +31,7 @@ function avisosElectron() {
     if (!ev) return;
     if (ev.type === 'available') aviso(t('v7.update.baixando', { v: ev.version }));
     else if (ev.type === 'downloaded') aviso(t('v7.update.pronta', { v: ev.version }), t('v7.update.instalar'), () => up.instalarAgora());
-    else if (ev.type === 'updated') aviso(t('v7.update.atualizado', { v: ev.version }));
+    else if (ev.type === 'updated') mostrarNovidades(ev.version); // janela de novidades, como o Desktop
   });
 }
 
