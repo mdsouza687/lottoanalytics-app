@@ -95,6 +95,10 @@ Desenvolvimento: `npm run dev` (porta 5200) usa o Supabase de **desenvolvimento*
 - Etapa 1 concluída (biometria e push eram o que faltava)
 ## Etapa 6 — Troca (decisão 10/12: sobe com os MANUAIS EXISTENTES; os novos se fazem depois, em produção) (teste em paralelo → publicar como 6.2.2 nos dois; a 7.0.0 só depois de bem testada — decisão de 09/12), manuais e vídeos
 
+- [x] Instalador do Windows testado neste PC (10/12): mesma identificação do Desktop (appId, produto, canal); instalado por cima do 6.2.1 (cópia dos dados em E:\Backup LottoAnalytics\desktop-dados-6.2.1-antes-da-v7-*; instalador 6.2.1 guardado em E:\Backup LottoAnalytics\LottoAnalytics Instalador). Achados e corrigidos: (1) login numa chave própria — agora a padrão, a sessão do Desktop passou direto; (2) Página Inicial com 1 sorteio no histórico (reaproveitava a busca de 1 da tela de entrada). PDF do Windows disponível. Atualização automática: com a versão -dev não acha release (esperado).
+  - ATENÇÃO na instalação manual por cima de uma instalação "para todos os usuários": /D com espaço é cortado; usar /D=C:\PROGRA~1\LottoAnalytics. Sobrou uma pasta vazia C:\Program (criada por engano), a remover.
+- Publicação (só com o "pode subir"): (a) versão 6.2.2 no package.json; (b) CELULAR: build de produção da v7 → netlify-cli deploy --prod --dir=dist no projeto lottoanalytics-participante (mesmo endereço; /sw.js no mesmo caminho mantém o push); (c) DESKTOP: o release automático do repositório lottoanalytics-app monta o código ANTIGO — publicar o instalador da v7 (exe com hífen + blockmap + latest.yml) como release v6.2.2 nesse repositório, ou levar a v7 para lá; decidir antes; (d) backup no E:\ antes; (e) conferir site e release depois.
+
 ## Ambiente de teste (09/12)
 - Banco de teste atualizado: 12 migrations aplicadas (até 20261208191403, igual à produção) por uma pasta isolada ligada só a ele; as 4 de tarefas automáticas (jobs 11 e 13 da produção) não se aplicam ao teste.
 - Resultados das 11 loterias e prêmios americanos copiados da produção (rateio por faixa e locais premiados ainda não).
