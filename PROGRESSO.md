@@ -129,3 +129,10 @@ Desenvolvimento: `npm run dev` (porta 5200) usa o Supabase de **desenvolvimento*
 - [x] 6.2.4 PUBLICADA (10/12 ~08h59 de Brasília, autorizada: "pode subir"): celular (deploy 6b1a93f5cbc450953f0af24f) + release v6.2.4 Latest; conferido no ar
 
 - [x] 6.2.5 PUBLICADA 10/12 ~15h25 (celular no Netlify + release v6.2.5 do Desktop): varredura completa de paridade (VARREDURA-PARIDADE.md)
+
+## Release automático do Desktop (10/12/2026)
+- [x] O código da v7 é a branch main de mdsouza687/lottoanalytics-app (código 6.2.1 na etiqueta desktop-legado-6.2.1).
+- [x] Para publicar o Desktop: subir a versão no package.json (e a entrada em src/lib/novidades.js), commit e push. O GitHub monta e publica sozinho.
+- [ ] Primeira publicação real pelo robô: na próxima versão (acompanhar).
+- [ ] Site do celular continua manual (Netlify, pasta publicar-site).
+- [ ] Versão web do Desktop (unrivaled-shortbread) congelada no 6.2.1 pelo netlify.toml; GitHub Pages do repositório serve o código-fonte (sem uso).
