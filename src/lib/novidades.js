@@ -5,6 +5,12 @@ import { t, idiomaAtual } from './i18n.js';
 import { aviso } from './avisos.js';
 
 const NOVIDADES = {
+  '6.2.7': {
+    'pt-BR': ['Celulares que abrem o app em tamanho de computador (como o Galaxy S25 Ultra): o app agora ocupa a tela inteira, com a barra de botões embaixo.', 'Página Inicial no computador: o quadro "Prêmios de Loterias Recebidos" fica alinhado aos botões.'],
+    'en-US': ['Phones that open the app at computer size (such as the Galaxy S25 Ultra): the app now fills the whole screen, with the button bar at the bottom.', 'Home page on computers: the "Lottery Prizes Received" panel is now aligned with the buttons.'],
+    'es-ES': ['Celulares que abren la app en tamaño de computadora (como el Galaxy S25 Ultra): la app ahora ocupa toda la pantalla, con la barra de botones abajo.', 'Página de inicio en la computadora: el cuadro "Premios de loterías recibidos" queda alineado con los botones.'],
+    'it-IT': ['Telefoni che aprono l\'app in formato computer (come il Galaxy S25 Ultra): ora l\'app occupa tutto lo schermo, con la barra dei pulsanti in basso.', 'Pagina iniziale sul computer: il riquadro "Premi delle lotterie ricevuti" è allineato ai pulsanti.'],
+  },
   '6.2.6': {
     'pt-BR': ['Página Inicial no computador: o quadro "Prêmios de Loterias Recebidos" agora fica no card "Gestão completa de bolões", ao lado dos botões.'],
     'en-US': ['Home page on computers: the "Lottery Prizes Received" panel now sits in the "Complete pool management" card, next to the buttons.'],
