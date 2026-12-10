@@ -2,7 +2,16 @@ import { sb } from './supabase.js';
 import { iniciarInatividade } from './inatividade.js';
 import { limparPrazoBiometria, marcarDesbloqueado } from './biometria.js';
 import { aviso } from './avisos.js';
-import { t } from './i18n.js';
+import { t, idiomaAtual, aoMudarIdioma } from './i18n.js';
+
+// Idioma da pessoa no servidor (_registrarIdiomaNoServidor do celular): as notificações push saem nesse idioma.
+// Ao entrar, ao abrir com sessão e ao trocar de idioma. en-GB vai como en-US (o servidor só tem 4 textos).
+function registrarIdioma() {
+  if (!usuario) return;
+  const c = idiomaAtual();
+  try { Promise.resolve(sb.rpc('rpc_definir_meu_idioma', { p_idioma: c === 'en-GB' ? 'en-US' : c })).catch(() => {}); } catch (e) { /* ok */ }
+}
+aoMudarIdioma(() => registrarIdioma());
 
 // Estado da sessão (usuário logado) com aviso a quem estiver ouvindo.
 let usuario = null;
@@ -23,7 +32,8 @@ export async function iniciarSessao() {
   try { if (!usuario && localStorage.getItem('la_biometria_ativa') === '1') setTimeout(() => aviso(t('auth.sessao_expirou_biometria')), 800); } catch (e) { /* ok */ }
   pronto = true;
   avisar();
-  sb.auth.onAuthStateChange((_ev, s) => { usuario = s ? s.user : null; avisar(); });
+  registrarIdioma();
+  sb.auth.onAuthStateChange((ev, s) => { usuario = s ? s.user : null; if (ev === 'SIGNED_IN') registrarIdioma(); avisar(); });
 }
 
 export async function entrar(email, senha) {

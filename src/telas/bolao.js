@@ -64,6 +64,11 @@ class LaBolao extends LitElement {
     }
   }
 
+  // Depois de apagar um jogo (lixeira do organizador): recarrega só os jogos, sem sair da aba Jogos.
+  async _recarregarJogos() {
+    try { const d = await dadosAoVivo(this.bolaoId); this._ctx = { ...this._ctx, jogos: d && d.jogos, bilhetes: (d && d.bilhetes) || [], rodadas: d && d.rodadas }; } catch (e) { /* mantém */ }
+  }
+
   _linha(k, v, cls = '') { return html`<dt>${k}</dt><dd class=${cls}>${v}</dd>`; }
 
   _financeiro() {
@@ -261,7 +266,7 @@ class LaBolao extends LitElement {
 
   _jogos() {
     if (this._ctx.carregandoJogos) return html`<div class="centro" style="min-height:20dvh"><m3e-loading-indicator aria-label=${t('geral.carregando_pontos')}></m3e-loading-indicator></div>`;
-    return html`<la-jogos-bolao .jogos=${this._ctx.jogos || []} .bilhetes=${this._ctx.bilhetes || []} .info=${this._ctx.info}></la-jogos-bolao>`;
+    return html`<la-jogos-bolao ?org=${this._ctx.souOrg} bolao-id=${this.bolaoId} @recarregar=${() => this._recarregarJogos()} .jogos=${this._ctx.jogos || []} .bilhetes=${this._ctx.bilhetes || []} .info=${this._ctx.info}></la-jogos-bolao>`;
   }
 
 

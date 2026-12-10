@@ -61,3 +61,7 @@ Legenda: [x] corrigido e testado · [=] já igual (falso alarme) · [~] diferen�
 - [x] Dupla Sena no app: o 2º sorteio usa a SUA tabela de valores (faixas2)
 - [ ] SERVIDOR (publicar-resultados-automatico/premiacao.ts): Dupla Sena usa a tabela do 1º sorteio também no 2º (ex.: 3042 — 4 acertos no 2º pagaria R$ 117,42 em vez de R$ 108,66). Mexe no valor creditado → só com autorização do usuário
 - [=] Folha impressa, Jogos Salvos, Palpites, Gerar Jogos, Painel da Página Inicial: já mostravam nomes (folha: comparação do time agora ignora os espaços da Caixa)
+- [x] Idioma no servidor (rpc_definir_meu_idioma) ao entrar/abrir/trocar idioma — push sai no idioma da pessoa
+- [x] Organizador: lixeira em cada jogo da aba Jogos (e na teimosinha, só concursos não sorteados) — rpc_excluir_jogo, espelho junto, custo volta ao saldo, rodada vazia some (testado: 12 → 6)
+- [x] Organizador: excluir bilhete também na galeria da aba Jogos (além de Enviar Bilhete) — testado
+- [x] Ambiente de teste: função publicar-resultados-automatico atualizada (a antiga não mandava id/vinculadoEm)

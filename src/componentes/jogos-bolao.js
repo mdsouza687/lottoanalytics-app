@@ -1,6 +1,7 @@
 import { LitElement, html } from 'lit';
 import { t, idiomaAtual } from '../lib/i18n.js';
 import { sb } from '../lib/supabase.js';
+import { aviso, confirmar } from '../lib/avisos.js';
 import { nomeLoteria } from '../lib/loterias.js';
 import { estiloLot, R, regras } from '../lib/jogos.js';
 
@@ -108,7 +109,7 @@ function vinculadoEm(iso) {
 
 
 class LaJogosBolao extends LitElement {
-  static properties = { jogos: { attribute: false }, bilhetes: { attribute: false }, info: { attribute: false }, _premios: { state: true }, _filtro: { state: true } };
+  static properties = { org: { type: Boolean }, bolaoId: { attribute: 'bolao-id' }, jogos: { attribute: false }, bilhetes: { attribute: false }, info: { attribute: false }, _premios: { state: true }, _filtro: { state: true } };
   createRenderRoot() { return this; }
   constructor() { super(); this._filtro = {}; }
   connectedCallback() {
@@ -117,7 +118,56 @@ class LaJogosBolao extends LitElement {
     if (!R()) regras().then(() => this.requestUpdate(), () => {});
   }
 
-  _jogo(j, i) { return jogoHtml(j, i); }
+  _jogo(j, i) {
+    return this.org && j.id ? html`<div class="jogo-com-lixeira">${jogoHtml(j, i)}${this._lixeira([j])}</div>` : jogoHtml(j, i);
+  }
+
+  // Lixeira do organizador (_jbLixeiraHtml / _jbApagar do celular): apaga o jogo (e o espelho dele) com rpc_excluir_jogo e
+  // devolve o custo ao saldo — só de jogo que já tinha bilhete (aguarda_bilhete nunca teve custo); a rodada sem jogo some.
+  _lixeira(jogos) {
+    if (!this.org || !jogos.length) return '';
+    return html`<m3e-icon-button class="jogo-lixeira" aria-label=${t('organizador.jb_excluir')} title=${t('organizador.jb_excluir')} @click=${() => this._apagar(jogos)}><m3e-icon name="delete"></m3e-icon></m3e-icon-button>`;
+  }
+
+  async _apagar(jogos) {
+    if (!(await confirmar(jogos.length > 1 ? t('organizador.jb_confirma_familia', { n: jogos.length }) : t('organizador.jb_confirma'), t('organizador.jb_excluir'), true))) return;
+    const L = R(), rodadas = {};
+    try {
+      for (const j of jogos) {
+        const esp = await sb.from('jogos').select('id').eq('espelho_of', j.id).is('deleted_at', null);
+        for (const e of (esp && esp.data) || []) { const e1 = await sb.rpc('rpc_excluir_jogo', { p_jogo_id: e.id }); if (e1.error) throw e1.error; }
+        const rr = await sb.rpc('rpc_excluir_jogo', { p_jogo_id: j.id }); if (rr.error) throw rr.error;
+        const k = j.loteria + '|' + j.concurso;
+        if (!rodadas[k]) rodadas[k] = { loteria: j.loteria, concurso: j.concurso, v: 0 };
+        if (!(j.extras && j.extras.aguarda_bilhete)) { const cfg = L.LOTERIA_CFG_PWA[j.loteria]; rodadas[k].v += L._calcCustoJogoPWA(j.loteria, cfg && cfg.superSete ? 7 : (j.numeros || []).length); }
+      }
+      for (const k in rodadas) await this._ajustarRodada(rodadas[k].loteria, rodadas[k].concurso == null || rodadas[k].concurso === '' ? null : Number(rodadas[k].concurso), rodadas[k].v);
+      aviso('✓ ' + t('organizador.jb_excluido'));
+    } catch (e) { aviso(t('organizador.jb_erro', { msg: (e && e.message) || String(e) })); }
+    this.dispatchEvent(new CustomEvent('recarregar', { bubbles: true, composed: true }));
+  }
+
+  // Organizador apaga um bilhete (_excluirBilheteOrganizadorPWA do celular / _excluirBilheteBolao do Desktop).
+  async _excluirBilhete(id) {
+    if (!(await confirmar(t('organizador.confirma_excluir_bilhete'), t('geral.remover'), true))) return;
+    const { error } = await sb.from('bolao_bilhetes').delete().eq('id', id);
+    if (error) { aviso(t('organizador.erro_excluir_bilhete', { msg: error.message })); return; }
+    aviso(t('organizador.bilhete_excluido'));
+    this.bilhetes = (this.bilhetes || []).filter(b => b.id !== id);
+    this.dispatchEvent(new CustomEvent('recarregar', { bubbles: true, composed: true }));
+  }
+
+  // _jbAjustarRodada: tira o custo devolvido da rodada; sem nenhum jogo restante, a rodada sai do bolão.
+  async _ajustarRodada(loteria, conc, custoRemovido) {
+    let q = sb.from('bolao_concursos').select('id,custo').eq('bolao_id', this.bolaoId).eq('loteria', loteria);
+    q = conc == null ? q.is('concurso_ref', null) : q.eq('concurso_ref', conc);
+    const { data: linha } = await q.maybeSingle(); if (!linha) return;
+    let qj = sb.from('jogos').select('id', { count: 'exact', head: true }).eq('bolao_id', this.bolaoId).eq('loteria', loteria).eq('is_espelho', false).is('deleted_at', null);
+    qj = conc == null ? qj.is('concurso_ref', null) : qj.eq('concurso_ref', conc);
+    const { count } = await qj;
+    if (!count) { await sb.from('bolao_concursos').delete().eq('id', linha.id); return; }
+    await sb.from('bolao_concursos').update({ custo: Math.max(0, Math.round((Number(linha.custo || 0) - custoRemovido) * 100) / 100), updated_at: new Date().toISOString() }).eq('id', linha.id);
+  }
 
   _bloco(l, jogos) {
     const est = this._premios && this._premios[l];
@@ -183,7 +233,8 @@ class LaJogosBolao extends LitElement {
       : j.status === 'sorteado' ? html`<m3e-icon name="check_circle" class="sit-finalizado" title=${t('jogo.status_sorteado_tt')}></m3e-icon>`
       : html`<i class="ponto-ok" title=${t('jogo.status_vigente_tt')}></i>`;
     const americana = f.loteria === 'powerball' || f.loteria === 'megamillions';
-    return html`<div class="jogo teim-familia">
+    const vig = conc.map(c => f.porConcurso[c]).filter(j => j.status === 'vigente' && j.id);
+    return html`<div class="jogo teim-familia ${this.org && vig.length ? 'jogo-com-lixeira' : ''}">${this._lixeira(vig)}
       <div class="bolas"><span class="jogo-n">${idx + 1}.</span>${(f.numeros || []).map(x => bola(x, false))}
         ${f.trevos && f.trevos.length ? html`<span class="meta">${t('jogo.trevo_abrev')}</span>${f.trevos.map(x => bola(x, false, 'trevo'))}` : ''}
         ${e.extra != null ? html`<span class="meta">+</span>${bola(e.extra, false, 'extra')}` : ''}
@@ -204,9 +255,10 @@ class LaJogosBolao extends LitElement {
     return html`
       ${bilhetes.length ? html`
         <details class="painel"><summary class="resumo-det"><m3e-icon name="attach_file"></m3e-icon>${t('boloes.bilhetes_n', { n: bilhetes.length })}</summary>
-          <div class="grade-comprovantes">${bilhetes.map(b => /\.pdf(\?|$)/i.test(b.fotoUrl)
+          <div class="grade-comprovantes">${bilhetes.map(b => html`<div class="bil-item">${/\.pdf(\?|$)/i.test(b.fotoUrl)
             ? html`<button type="button" class="comp-pdf" @click=${() => window.open(b.fotoUrl, '_blank', 'noopener')}><m3e-icon name="description"></m3e-icon><span>PDF</span></button>`
-            : html`<img src=${b.fotoUrl} alt="" @click=${() => window.open(b.fotoUrl, '_blank', 'noopener')}>`)}</div>
+            : html`<img src=${b.fotoUrl} alt="" @click=${() => window.open(b.fotoUrl, '_blank', 'noopener')}>`}
+            ${this.org && b.id ? html`<m3e-icon-button class="bil-excluir" aria-label=${t('geral.remover')} title=${t('geral.remover')} @click=${() => this._excluirBilhete(b.id)}><m3e-icon name="close"></m3e-icon></m3e-icon-button>` : ''}</div>`)}</div>
         </details>` : ''}
       ${jogos.length ? html`
         <div class="legenda-jogos"><span><i class="ponto-ok"></i>${t('jogo.legenda_ativo')}</span><span><m3e-icon name="check_circle"></m3e-icon>${t('jogo.legenda_finalizado')}</span>

@@ -852,3 +852,7 @@ m3e-theme { --card: var(--md-sys-color-surface-container-low); --bg2: var(--md-s
 .tag.acerto-tag { background: #face4b; color: #241a00; box-shadow: 0 0 0 2px #b07a00 inset; } /* mesma cor do acerto das bolas */
 .pilula-acertos.extra { background: #00BCD4; color: #fff; }
 .jogo-dupla { display: flex; flex-direction: column; gap: 2px; flex: 1; min-width: 0; }
+/* Lixeira do organizador nos jogos */
+.jogo-com-lixeira { position: relative; } .jogo-com-lixeira > .jogo { padding-right: 44px; }
+.jogo-lixeira { position: absolute; top: 4px; right: 4px; color: var(--erro); --m3e-icon-button-small-container-size: 36px; }
+.teim-familia.jogo-com-lixeira { padding-right: 44px; }
