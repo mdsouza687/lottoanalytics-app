@@ -53,7 +53,11 @@ class LaGerarJogos extends LitElement {
       this.boloes = boloes;
     } catch (e) {}
     this.destino = this.bolaoId || '';
-    this._trocarLoteria(this.loteria);
+    // Números enviados das Análises (Desvios/Resultados → "Enviar ao gerador", como no Desktop): viram fixos.
+    let env = null; try { env = JSON.parse(sessionStorage.getItem('la7_fixos_gerador') || 'null'); sessionStorage.removeItem('la7_fixos_gerador'); } catch (e) {}
+    if (env && R().LOTERIA_CFG_PWA[env.l]) this.loteria = env.l;
+    await this._trocarLoteria(this.loteria);
+    if (env && Array.isArray(env.nums)) { const m = {}; env.nums.forEach(n => { m[n] = 'fixo'; }); this.marcas = m; }
     this.pronto = true; this._att();
   }
 

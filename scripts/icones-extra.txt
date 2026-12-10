@@ -97,6 +97,7 @@ sync
 sync_alt
 tag
 target
+touch_app
 trending_up
 trophy
 upload

@@ -74,3 +74,7 @@ Método: inventário automático de TODAS as chamadas ao servidor (RPC, tabelas,
 - [x] Desktop "Excluir rodada inteira" (organizador, aba Jogos, por concurso vigente): jogos voltam a Jogos Salvos (rpc_desvincular_jogo) e a rodada sai
 - [x] Desktop "Você fez N acertos na <loteria>!" no Resultado (Jogos Salvos conferidos contra o concurso na tela) — testado: 4 acertos R$ 804,73
 - [x] Desktop "Voltar ao último resultado" ao navegar em concursos antigos — testado
+- [x] Desktop "Enviar ao gerador" (Desvios e Resultados das Análises): botão "Escolher números para o gerador" → tocar marca/desmarca → Gerar Jogos abre com eles fixos — testado (28, 10, 29)
+- [~] Desktop "Resultado manual": gravava só naquele PC; substituído pelo resultado provisório automático via portal (já na v7)
+- [~] Desktop janela "O que imprimir" (tudo/individuais/bolão; impressora/PDF): a v7 imprime os jogos marcados e o visualizador imprime ou salva PDF
+- [=] Área do participante do Desktop (% do bolão, meu saldo, valor ganho, termo, dossiê) · botão Atualizar dos prêmios

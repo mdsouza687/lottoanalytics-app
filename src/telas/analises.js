@@ -54,12 +54,37 @@ async function carregar() {
 }
 
 class LaAnalises extends LitElement {
-  static properties = { ferr: { type: String }, _pronto: { state: true }, _erro: { state: true } };
+  static properties = { ferr: { type: String }, _pronto: { state: true }, _erro: { state: true }, _escolher: { state: true }, _sel: { state: true } };
   createRenderRoot() { return this; }
   async connectedCallback() {
     super.connectedCallback();
     try { await carregar(); this._pronto = true; } catch (e) { this._erro = e.message; }
   }
+  // "Enviar ao gerador" do Desktop (Desvios e Resultados): modo de escolha — tocar num número marca/desmarca (no lugar
+  // de abrir o detalhe) e o botão leva ao Gerar Jogos com esses números já fixos.
+  _ferrAtual() { const s = [...this.querySelectorAll('.an-host select')].find(x => /anSelFerr/.test(x.getAttribute('onchange') || '')); return s ? s.value : (this.ferr || ''); }
+  _lotAtual() { try { return (JSON.parse(localStorage.getItem('la_an') || 'null') || {}).l || 'megasena'; } catch (e) { return 'megasena'; } }
+  _clique(ev) {
+    if (!this._escolher) return;
+    const alvo = ev.target.closest('.an-lin, .an-ball'); if (!alvo || !this.querySelector('.an-host').contains(alvo)) return;
+    const bola = alvo.classList.contains('an-ball') ? alvo : alvo.querySelector('.an-ball'); if (!bola) return;
+    ev.preventDefault(); ev.stopPropagation();
+    const n = parseInt(bola.textContent, 10); if (isNaN(n)) return;
+    const s = new Set(this._sel || []); s.has(n) ? s.delete(n) : s.add(n); this._sel = s; this._pintar();
+  }
+  _pintar() { const s = this._sel || new Set(); this.querySelectorAll('.an-host .an-ball').forEach(b => b.classList.toggle('an-sel', this._escolher && s.has(parseInt(b.textContent, 10)))); }
+  _enviar() {
+    const nums = [...(this._sel || [])].sort((a, b) => a - b);
+    if (!nums.length) { aviso(t('v7.fx.selecione_numero')); return; }
+    try { sessionStorage.setItem('la7_fixos_gerador', JSON.stringify({ l: this._lotAtual(), nums })); } catch (e) {}
+    aviso(t('v7.fx.toast_fixos', { n: nums.length }).replace(/^\S+\s/, ''));
+    this._escolher = false; this._sel = new Set(); ir('/gerar');
+  }
+  firstUpdated() {
+    this.addEventListener('click', e => this._clique(e), true);
+    new MutationObserver(() => { if (this._escolher) this._pintar(); const f = this._ferrAtual(); if (f !== this._ferrVisto) { this._ferrVisto = f; if (!['desvios', 'resultados'].includes(f)) { this._escolher = false; } this.requestUpdate(); } }).observe(this, { childList: true, subtree: true });
+  }
+
   updated(m) {
     if (!this._pronto) return;
     const alvo = this.querySelector('.an-host');
@@ -77,7 +102,12 @@ class LaAnalises extends LitElement {
       ['pie_chart', 'v7.fx.padroes', 'v7.fx.padroes_sub', '/ferramentas/padroes/' + l],
       ['verified', 'v7.fx.painel_qualidade', 'v7.fx.qualidade_sub', '/qualidade/' + l],
       ['fact_check', 'v7.conf.titulo', 'v7.fx.conferir_sub', '/conferir/' + l]];
+    const podeEscolher = ['desvios', 'resultados'].includes(this._ferrAtual());
     return html`<div class="tela analises" style="max-width:880px"><div class="an-host"></div>
+      ${podeEscolher ? html`<div class="an-escolher ${this._escolher ? 'on' : ''}">${this._escolher
+        ? html`<span class="meta">${t('v7.fx.escolher_gerador_dica')}</span><div class="acoes"><m3e-button variant="text" @click=${() => { this._escolher = false; this._sel = new Set(); this._pintar(); }}>${t('geral.cancelar')}</m3e-button>
+          <m3e-button variant="filled" @click=${() => this._enviar()}><m3e-icon slot="icon" name="send"></m3e-icon>${t('v7.fx.enviar_gerador')} (${(this._sel || new Set()).size})</m3e-button></div>`
+        : html`<m3e-button variant="tonal" @click=${() => { this._escolher = true; this._sel = new Set(); }}><m3e-icon slot="icon" name="touch_app"></m3e-icon>${t('v7.fx.escolher_gerador')}</m3e-button>`}</div>` : ''}
       ${!this.ferr ? html`<section class="painel an-mais"><h2>${t('v7.fx.mais_ferramentas')}</h2>
         <m3e-action-list>${extras.map(([ic, tit, sub, rota]) => html`<m3e-list-action @click=${() => ir(rota)}><m3e-icon slot="leading" name=${ic}></m3e-icon>
           <span class="nm">${t(tit)}</span><span slot="supporting-text" class="sub">${t(sub)}</span><m3e-icon slot="trailing" name="chevron_right"></m3e-icon></m3e-list-action>`)}</m3e-action-list>
