@@ -3,6 +3,7 @@ import { t, moeda } from '../lib/i18n.js';
 import { rpc } from '../lib/supabase.js';
 import { jogosAoVivo, marcarPremiadosVistos } from '../lib/premiados.js';
 import { jogoHtml } from '../componentes/jogos-bolao.js';
+import { regras, estiloLot } from '../lib/jogos.js';
 import { tr, puro, rico } from '../lib/texto.js';
 
 // Jogos Premiados, igual ao app ativo (renderJogosPremiados): busca os jogos dos bolões ativados, marca os
@@ -14,7 +15,7 @@ const ordenavel = s => { const m = /^(\d{2})\/(\d{2})\/(\d{4})/.exec(s || ''); r
 class LaPremiados extends LitElement {
   static properties = { _por: { state: true }, _erro: { state: true } };
   createRenderRoot() { return this; }
-  connectedCallback() { super.connectedCallback(); this._carregar(); }
+  connectedCallback() { super.connectedCallback(); regras().then(() => this.requestUpdate(), () => {}); this._carregar(); }
 
   async _carregar() {
     try {
@@ -50,7 +51,7 @@ class LaPremiados extends LitElement {
             const total = x.premiados.reduce((a, j) => a + Number(j.valor || 0), 0);
             return html`<section class="painel"><h2>${x.bolao.nome}</h2><p class="meta">${rico(t('boloes.somatorio_premios_total_x', { valor: moeda(total), n: x.premiados.length, s: x.premiados.length !== 1 ? 's' : '' }))}</p></section>`;
           }) : html`<div class="vazio"><span>${tr('boloes.nenhum_jogo_premiado_em_nenhum_bolao')}</span></div>`}
-          ${todos.length ? html`<h3>${titulo}</h3>${todos.map((x, i) => html`<div class="premiado-item"><span class="meta">${x.bolao.nome}</span>${jogoHtml(x.jogo, i)}</div>`)}` : ''}`;
+          ${todos.length ? html`<h3>${titulo}</h3>${todos.map((x, i) => html`<div class="premiado-item" style=${estiloLot(x.jogo.loteria)}><span class="meta">${x.bolao.nome}</span>${jogoHtml(x.jogo, i)}</div>`)}` : ''}`;
       }
     }
     return html`<div class="tela" style="max-width:760px"><header><h1>${titulo}</h1></header>${corpo}</div>`;

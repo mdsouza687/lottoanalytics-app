@@ -2,7 +2,7 @@ import { LitElement, html } from 'lit';
 import { t, idiomaAtual } from '../lib/i18n.js';
 import { sb } from '../lib/supabase.js';
 import { nomeLoteria } from '../lib/loterias.js';
-import { estiloLot } from '../lib/jogos.js';
+import { estiloLot, R, regras } from '../lib/jogos.js';
 
 // Aba Jogos do bolão, com o conteúdo do app ativo (_secaoBilhetesHtml, _secaoJogosPorLoteriaHtml, renderJogo):
 // bilhetes (fotos/PDF) · legenda Ativo/Finalizado/Premiado · um bloco por loteria com "Se ganhar na X — sorteio de
@@ -46,24 +46,53 @@ const brl = v => Number(v || 0).toLocaleString(idiomaAtual(), { style: 'currency
 
 function bola(n, acertou, extra) { return html`<span class="bola ${acertou ? 'acerto' : ''} ${extra || ''}">${String(n).padStart(2, '0')}</span>`; }
 
-/** Um jogo (dezenas com acertos, trevos/extra, situação, valor premiado) — usado em várias telas. */
+// Mês da Sorte / Time do Coração do jogo (_mesTimeCorRotulo do celular): o NOME (o banco guarda o número do mês e o
+// índice do time) e marcado quando bateu com o sorteado — eles também premiam.
+function mesTime(l, ex, j) {
+  if (ex.mes == null && ex.time == null) return '';
+  const L = R(); if (!L) return '';
+  const rotulo = ex.mes != null ? (L.MESES_PWA[Number(ex.mes) - 1] || ex.mes) : (L.LA_TIMEMANIA_TIMES[Number(ex.time)] || ('Time #' + ex.time));
+  const sorteadoNome = j && (j.status === 'sorteado' || j.provisorio) ? (ex.mes != null ? j.mesSorteado : j.timeSorteado) : null;
+  const bateu = sorteadoNome != null && String(sorteadoNome).trim().toLowerCase() === String(rotulo).trim().toLowerCase();
+  return html`<span class="tag ${bateu ? 'acerto-tag' : 'lot-tag'}">${rotulo}</span>`;
+}
+// Dupla Sena: os dois sorteios (_duplaSorteios — o 1º e o 2º podem vir juntos em 12 dezenas).
+function duplaSorteios(j) {
+  if (!j || j.loteria !== 'duplasena' || (j.status !== 'sorteado' && !j.provisorio)) return null;
+  let d1 = j.dezenasSorteadas || null, d2 = j.dezenasSorteadas2 || null;
+  if (d1 && !(d2 && d2.length) && d1.length === 12) { d2 = d1.slice(6); d1 = d1.slice(0, 6); }
+  return d1 && d1.length && d2 && d2.length ? { d1: d1.map(Number), d2: d2.map(Number) } : null;
+}
+const pilulaAcertos = (n, um, varios) => html`<span class="pilula-acertos">${n} ${t(n === 1 ? um : varios)}</span>`;
+
+/** Um jogo (renderJogo do celular): dezenas com acertos (Dupla Sena em 2 linhas), trevos, bola extra, mês/time, situação,
+ *  linha "Acertos" (com trevos e bola extra, que mudam o prêmio), valor premiado e "Vinculado em". Usado em várias telas. */
 export function jogoHtml(j, i) {
   const sorteado = j.status === 'sorteado' || j.provisorio === true;
   const sorteadas = sorteado && j.dezenasSorteadas ? new Set(j.dezenasSorteadas.map(Number)) : null;
   const trevosS = sorteado && j.trevosSorteados ? new Set(j.trevosSorteados.map(Number)) : null;
-  const extras = j.extras || {};
+  const extraS = sorteado && j.bolaExtraSorteada != null ? Number(j.bolaExtraSorteada) : null;
+  const extras = j.extras || {}, ds = duplaSorteios(j);
   const acertos = sorteadas ? (j.numeros || []).filter(n => sorteadas.has(Number(n))).length : null;
   const situacao = j.premiado ? ['premiado', 'trophy', t('jogo.legenda_premiado')] : j.status === 'vigente' ? ['ativo', 'circle', t('jogo.legenda_ativo')] : ['finalizado', 'check_circle', t('jogo.legenda_finalizado')];
+  const nt = trevosS && j.trevos && j.trevos.length ? j.trevos.filter(x => trevosS.has(Number(x))).length : null;
+  const extraBateu = extraS != null && extras.extra != null && Number(extras.extra) === extraS;
+  const adicionais = html`${nt != null ? html` + <span class="pilula-acertos trevo">${nt} ${t(nt === 1 ? 'jogo.trevo_um' : 'jogo.trevo_varios')}</span>` : ''}${extraBateu ? html` + <span class="pilula-acertos extra">${t('jogo.bola_extra_acertou')}</span>` : ''}`;
+  const linhaDupla = arr => { const st = new Set(arr); return html`<div class="bolas">${(j.numeros || []).map(n => bola(n, st.has(Number(n))))}</div>`; };
+  const conta = arr => { const st = new Set(arr); return (j.numeros || []).filter(n => st.has(Number(n))).length; };
   return html`
     <div class="jogo ${situacao[0]}">
       <span class="jogo-n">${i + 1}.</span>
-      <div class="bolas">${(j.numeros || []).map(n => bola(n, sorteadas && sorteadas.has(Number(n))))}
+      ${ds ? html`<div class="jogo-dupla"><small class="meta">${t('resultado.primeiro_sorteio')}</small>${linhaDupla(ds.d1)}<small class="meta">${t('resultado.segundo_sorteio')}</small>${linhaDupla(ds.d2)}</div>`
+        : html`<div class="bolas">${(j.numeros || []).map(n => bola(n, sorteadas && sorteadas.has(Number(n))))}
         ${j.trevos && j.trevos.length ? html`<span class="meta">${t('jogo.trevo_abrev')}</span>${j.trevos.map(n => bola(n, trevosS && trevosS.has(Number(n)), 'trevo'))}` : ''}
-        ${extras.extra != null ? html`<span class="meta">+</span>${bola(extras.extra, sorteado && j.bolaExtraSorteada != null && Number(j.bolaExtraSorteada) === Number(extras.extra), 'extra')}` : ''}
-        ${extras.mes || extras.time ? html`<span class="tag neutra">${extras.mes || extras.time}</span>` : ''}
-      </div>
-      <span class="jogo-sit" title=${situacao[2]}><m3e-icon name=${situacao[1]}></m3e-icon>${acertos != null ? html`<b class="num">${acertos}</b>` : ''}</span>
-      ${acertos != null ? html`<div class="jogo-acertos">${t('jogo.acertos_label')} <span class="pilula-acertos">${acertos} ${t(acertos === 1 ? 'jogo.numero_um' : 'jogo.numero_varios')}</span>${trevosS && j.trevos && j.trevos.length ? (() => { const nt = j.trevos.filter(x => trevosS.has(Number(x))).length; return html` + <span class="pilula-acertos trevo">${nt} ${t(nt === 1 ? 'jogo.trevo_um' : 'jogo.trevo_varios')}</span>`; })() : ''}</div>` : ''}
+        ${extras.extra != null ? html`<span class="meta">+</span>${bola(extras.extra, extraBateu, 'extra')}` : ''}
+        ${mesTime(j.loteria, extras, j)}
+      </div>`}
+      <span class="jogo-sit" title=${situacao[2]}><m3e-icon name=${situacao[1]}></m3e-icon>${acertos != null && !ds ? html`<b class="num">${acertos}</b>` : ''}</span>
+      ${ds ? html`<div class="jogo-acertos">${t('resultado.primeiro_sorteio')} — ${t('jogo.acertos_label')} ${pilulaAcertos(conta(ds.d1), 'jogo.numero_um', 'jogo.numero_varios')}</div>
+        <div class="jogo-acertos">${t('resultado.segundo_sorteio')} — ${t('jogo.acertos_label')} ${pilulaAcertos(conta(ds.d2), 'jogo.numero_um', 'jogo.numero_varios')}</div>`
+        : acertos != null ? html`<div class="jogo-acertos">${t('jogo.acertos_label')} ${pilulaAcertos(acertos, 'jogo.numero_um', 'jogo.numero_varios')}${adicionais}</div>` : ''}
       ${j.premiado ? html`<div class="jogo-premio">${j.dataSorteio ? html`<span class="meta">${j.dataSorteio}</span>` : ''}<b><m3e-icon name="trophy"></m3e-icon>${brl(j.valor)}</b></div>` : ''}
       ${vinculadoEm(j.vinculadoEm)}
     </div>`;
@@ -82,7 +111,11 @@ class LaJogosBolao extends LitElement {
   static properties = { jogos: { attribute: false }, bilhetes: { attribute: false }, info: { attribute: false }, _premios: { state: true }, _filtro: { state: true } };
   createRenderRoot() { return this; }
   constructor() { super(); this._filtro = {}; }
-  connectedCallback() { super.connectedCallback(); premiosEstimados().then(p => { this._premios = p; }, () => { this._premios = {}; }); }
+  connectedCallback() {
+    super.connectedCallback(); premiosEstimados().then(p => { this._premios = p; }, () => { this._premios = {}; });
+    // Nomes de meses/times e cores das loterias vêm das regras: redesenha quando carregarem (sem isso o mês e o time sumiam).
+    if (!R()) regras().then(() => this.requestUpdate(), () => {});
+  }
 
   _jogo(j, i) { return jogoHtml(j, i); }
 
@@ -154,7 +187,7 @@ class LaJogosBolao extends LitElement {
       <div class="bolas"><span class="jogo-n">${idx + 1}.</span>${(f.numeros || []).map(x => bola(x, false))}
         ${f.trevos && f.trevos.length ? html`<span class="meta">${t('jogo.trevo_abrev')}</span>${f.trevos.map(x => bola(x, false, 'trevo'))}` : ''}
         ${e.extra != null ? html`<span class="meta">+</span>${bola(e.extra, false, 'extra')}` : ''}
-        ${e.mes || e.time ? html`<span class="tag neutra">${e.mes || e.time}</span>` : ''}</div>
+        ${mesTime(f.loteria, e, null)}</div>
       <span class="tag teim-tag"><m3e-icon name="sync"></m3e-icon>${t(americana ? 'jogo.multidraw' : 'jogo.teimosinha')} (${f.concursos.length})</span>
       <div class="teim-grade">${conc.map(c => html`<span><b>${c}</b>${sit(f.porConcurso[c])}</span>`)}</div>
       ${conc.filter(c => f.porConcurso[c].premiado).map(c => { const j = f.porConcurso[c]; return html`<div class="teim-premio"><span class="meta">${c}${j.dataSorteio ? ' · ' + j.dataSorteio : ''}</span><b><m3e-icon name="trophy"></m3e-icon>${brl(j.valor)}</b></div>`; })}

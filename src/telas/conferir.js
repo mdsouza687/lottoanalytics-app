@@ -6,6 +6,7 @@ import { puro } from '../lib/texto.js';
 import { regras, R, estiloLot } from '../lib/jogos.js';
 import { ultimosGerados } from '../lib/jogos-gerados.js';
 import { imprimirConferencia } from '../lib/folha-jogos.js';
+import { calcPremioJogo } from '../lib/premio-jogo.js';
 
 // Conferir Bilhetes (conferirTodos do Desktop 6.2.1): os jogos gerados nesta sessão + os jogos salvos e inseridos da
 // loteria, conferidos contra o resultado mais recente. Resumo (total ganho · premiados · conferidos), o resultado
@@ -35,18 +36,18 @@ class LaConferir extends LitElement {
       const isUs = !!L.LOTERIA_AMERICANA[l], dd = rr.dados, r = isUs ? null : L._normalizarResultadoBr(dd);
       const res = isUs
         ? { concurso: dd.concurso, data: dd.data, dezenas: dd.dezenas || [], bolaExtra: dd.bolaExtra, faixas: (dd.faixas || []).map(f => ({ descricao: f.descricao, valorPremio: f.valorPremio })) }
-        : { concurso: r.concurso, data: r.data, dezenas: r.dezenas || [], dezenas2: r.dezenas2, trevos: r.trevos, mes: l === 'diasorte' ? r.mes : null, time: l === 'timemania' ? r.time : null, faixas: r.faixas || [] };
+        : { concurso: r.concurso, data: r.data, dezenas: r.dezenas || [], dezenas2: r.dezenas2, trevos: r.trevos, mes: l === 'diasorte' ? r.mes : null, time: l === 'timemania' ? r.time : null, faixas: r.faixas || [], faixas2: r.faixas2 || [] };
       const jogos = [];
       const g = ultimosGerados.loteria === l ? ultimosGerados.itens : [];
       g.forEach((j, i) => { jogos.push({ j, fonte: sem(t('v7.conf.gerado_n', { n: i + 1 })), icone: 'casino' }); if (j.espelho) jogos.push({ j: { ...j.espelho, espelho: null, ehEspelho: true }, fonte: sem(t('v7.conf.gerado_n', { n: i + 1 })), icone: 'flip' }); });
       (salvos || []).forEach((s, i) => jogos.push({ j: { numeros: s.numeros, trevos: s.trevos, extras: s.extras || {} }, fonte: (s.nome || L.loterianome(l)) + ' #' + (i + 1), icone: (s.extras && s.extras.manual) ? 'edit_note' : 'bookmark' }));
       const sorteadas = new Set(res.dezenas.map(n => parseInt(n, 10)));
       let total = 0;
+      // Prêmio com as regras de cada loteria (_calcPremioJogo do Desktop): trevos, bola extra, mês, time, Dupla Sena…
       const lista = jogos.map(({ j, fonte, icone }, idx) => {
-        const nums = (j.numeros || []).map(Number), acertos = nums.filter(n => sorteadas.has(n)).length;
-        const faixa = res.faixas.find(p => new RegExp('(^|\\s)' + acertos + '\\s*acerto', 'i').test(p.descricao || ''));
-        const valor = (faixa && Number(faixa.valorPremio)) || 0; total += valor;
-        return { idx, j, nums, fonte, icone, acertos, valor };
+        const nums = (j.numeros || []).map(Number), pr = calcPremioJogo(l, j, res, L.LA_TIMEMANIA_TIMES) || { acertos: nums.filter(n => sorteadas.has(n)).length, valor: 0 };
+        total += pr.valor;
+        return { idx, j, nums, fonte, icone, acertos: pr.acertos, valor: pr.valor, pr };
       }).sort((a, b) => b.valor - a.valor || b.acertos - a.acertos);
       this.d = { res, isUs, lista, total, nGerados: g.length, nSalvos: (salvos || []).length };
     } catch (e) { this.erro = sem(t('geral.erro_enviar', { msg: e.message })); }
@@ -69,8 +70,8 @@ class LaConferir extends LitElement {
     const L = R(), ex = j.extras || {}, out = [];
     if (ex.extra != null) out.push(html`<span class="meta">+</span><span class="bola extra ${Number(res.bolaExtra) === Number(ex.extra) ? 'acerto' : 'errou'}">${pad2(ex.extra)}</span>`);
     if (j.trevos && j.trevos.length) { const st = new Set((res.trevos || []).map(Number)); out.push(html`<span class="meta">${t('jogo.trevo_abrev')}</span>${j.trevos.map(tv => html`<span class="bola trevo ${st.has(Number(tv)) ? 'acerto' : 'errou'}">${tv}</span>`)}`); }
-    if (ex.mes != null && ex.mes !== '') { const nome = L.MESES_PWA[Number(ex.mes) - 1] || ''; const hit = !!res.mes && String(res.mes).toLowerCase() === nome.toLowerCase(); out.push(html`<span class="tag ${hit ? 'ok' : 'neutra'}">${nome}</span>`); }
-    if (ex.time != null && ex.time !== '') { const nome = L.LA_TIMEMANIA_TIMES[Number(ex.time)] || ''; const hit = !!res.time && String(res.time).trim().toLowerCase() === nome.toLowerCase(); out.push(html`<span class="tag ${hit ? 'ok' : 'neutra'}">${nome}</span>`); }
+    if (ex.mes != null && ex.mes !== '') { const nome = L.MESES_PWA[Number(ex.mes) - 1] || ''; const hit = !!res.mes && String(res.mes).trim().toLowerCase() === nome.toLowerCase(); out.push(html`<span class="tag ${hit ? 'acerto-tag' : 'lot-tag'}">${nome}</span>`); }
+    if (ex.time != null && ex.time !== '') { const nome = L.LA_TIMEMANIA_TIMES[Number(ex.time)] || ''; const nrm = x => String(x || '').replace(/\s*\/\s*/g, '/').replace(/\s+/g, ' ').trim().toLowerCase(); const hit = !!res.time && nrm(res.time) === nrm(nome); out.push(html`<span class="tag ${hit ? 'acerto-tag' : 'lot-tag'}">${nome}</span>`); }
     return out;
   }
 
@@ -90,7 +91,7 @@ class LaConferir extends LitElement {
       <div class="conf-cab"><m3e-icon name=${x.icone}></m3e-icon><span class="meta">${x.fonte}</span>
         <span class="tag ${x.valor ? 'ok' : 'neutra'}">${sem(t('v7.conf.n_acertos', { n: x.acertos, s: plural(x.acertos) }))}</span>
         <b class="conf-valor">${x.valor ? moedaLot(x.valor) : '—'}</b></div>
-      <div class="bolas">${this._bolas(x.nums, sorteadas, x.j.ehEspelho)}${this._extras(x.j, res)}</div></article>`;
+      <div class="bolas">${this._bolas(x.nums, (x.pr && x.pr.dezenasAcertadas) || sorteadas, x.j.ehEspelho)}${this._extras(x.j, res)}</div></article>`;
     return html`<div class="tela conferir" style=${'max-width:720px;' + estiloLot(l)}>
       ${cab}${seletor}
       ${!lista.length ? html`<section class="painel"><div class="vazio"><m3e-icon name="info"></m3e-icon><span>${sem(t('v7.conf.nenhum_jogo'))}</span></div>

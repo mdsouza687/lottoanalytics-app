@@ -53,3 +53,11 @@ Legenda: [x] corrigido e testado · [=] já igual (falso alarme) · [~] diferen�
 
 ### Criar bolão
 - [~] "CPF (opcional)" do administrador: na v7 o CPF é obrigatório (decisão de 09/12, isenção do ITCMD)
+
+### Mês, time, trevos e bola extra — em todos os lugares (usuário, 10/12: "eles também premiam")
+- [x] Aba Jogos e Jogos Premiados: nome do mês/time (antes vinha o número ou nada) marcado quando bateu; linha de acertos com trevos e bola extra; Dupla Sena com os 2 sorteios e os acertos de cada um (cópia do renderJogo/_acertosLinhaHtml do celular)
+- [x] Aba Jogos e Jogos Premiados esperam as regras das loterias (sem isso o mês/time sumiam e a cor da loteria caía no verde padrão)
+- [x] Conferir: prêmio com as regras de cada loteria (cópia do _calcPremioJogo do Desktop em src/lib/premio-jogo.js): +Milionária dezenas+trevos, Dupla Sena 2 sorteios somados, americanas com bola extra, Lotomania 0 e 15–20, time/mês somados, Super Sete por coluna — testado com os resultados reais (10 casos, valores iguais à tabela oficial)
+- [x] Dupla Sena no app: o 2º sorteio usa a SUA tabela de valores (faixas2)
+- [ ] SERVIDOR (publicar-resultados-automatico/premiacao.ts): Dupla Sena usa a tabela do 1º sorteio também no 2º (ex.: 3042 — 4 acertos no 2º pagaria R$ 117,42 em vez de R$ 108,66). Mexe no valor creditado → só com autorização do usuário
+- [=] Folha impressa, Jogos Salvos, Palpites, Gerar Jogos, Painel da Página Inicial: já mostravam nomes (folha: comparação do time agora ignora os espaços da Caixa)

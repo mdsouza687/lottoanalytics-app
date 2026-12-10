@@ -847,3 +847,8 @@ m3e-theme { --card: var(--md-sys-color-surface-container-low); --bg2: var(--md-s
   display: flex; flex-direction: column; gap: 6px; padding: 12px 16px; border-radius: 14px; background: var(--md-sys-color-inverse-surface); color: var(--md-sys-color-inverse-on-surface); font-size: 14px; box-shadow: 0 4px 16px rgba(0,0,0,.25); }
 .aviso-progresso i { display: block; height: 4px; border-radius: 2px; background: color-mix(in srgb, var(--md-sys-color-inverse-on-surface) 25%, transparent); overflow: hidden; }
 .aviso-progresso b { display: block; height: 100%; background: var(--md-sys-color-inverse-primary); transition: width .2s; }
+/* Mês/Time do jogo: cor da loteria; verde de acerto quando bateu */
+.tag.lot-tag { background: var(--cor-lot); color: var(--cor-lot-txt, #fff); }
+.tag.acerto-tag { background: #face4b; color: #241a00; box-shadow: 0 0 0 2px #b07a00 inset; } /* mesma cor do acerto das bolas */
+.pilula-acertos.extra { background: #00BCD4; color: #fff; }
+.jogo-dupla { display: flex; flex-direction: column; gap: 2px; flex: 1; min-width: 0; }
