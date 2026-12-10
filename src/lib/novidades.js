@@ -5,6 +5,12 @@ import { t, idiomaAtual } from './i18n.js';
 import { aviso } from './avisos.js';
 
 const NOVIDADES = {
+  '6.2.6': {
+    'pt-BR': ['Página Inicial no computador: o quadro "Prêmios de Loterias Recebidos" agora fica no card "Gestão completa de bolões", ao lado dos botões.'],
+    'en-US': ['Home page on computers: the "Lottery Prizes Received" panel now sits in the "Complete pool management" card, next to the buttons.'],
+    'es-ES': ['Página de inicio en la computadora: el cuadro "Premios de loterías recibidos" ahora está en la tarjeta "Gestión completa de grupos de lotería", junto a los botones.'],
+    'it-IT': ['Pagina iniziale sul computer: il riquadro "Premi delle lotterie ricevuti" ora si trova nella scheda "Gestione completa dei gruppi di lotteria", accanto ai pulsanti.'],
+  },
   '6.2.5': {
     'pt-BR': ["Mês da Sorte, Time do Coração, trevos da +Milionária e bola extra dos EUA aparecem completos nos jogos e entram no cálculo do prêmio. A Dupla Sena mostra os dois sorteios, cada um com a sua tabela de prêmios.","Organizador: apagar um jogo, apagar um bilhete e excluir a rodada inteira direto na aba Jogos do bolão, também pelo celular. O valor volta ao saldo do bolão.","Participantes do bolão: cada pessoa mostra contribuição, saldo, taxa de administração e % por cota, como na tabela do Desktop.","Resultado: aviso quando um Jogo Salvo seu ganhou, botão \"Voltar ao último resultado\" e, ao abrir o app, \"Parabéns! Jogos Premiados\".","Análises: escolha números em Desvios e Resultados e envie ao Gerar Jogos como fixos."],
     'en-US': ["Lucky Month, Favorite Team, +Milionária clovers and the US extra ball now show in full on tickets and count toward the prize. Dupla Sena shows both draws, each with its own prize table.","Organizer: delete a game, a ticket photo or a whole drawing right from the pool Tickets tab, on the phone too. The amount goes back to the pool balance.","Pool participants: each person shows contribution, balance, admin fee and % per share, like the Desktop table.","Result: notice when one of your Saved Games won, a \"Back to latest result\" button and, when the app opens, \"Congratulations! Winning games\".","Analysis: pick numbers in Deviations and Results and send them to Generate Games as fixed numbers."],
