@@ -1,4 +1,5 @@
 import { LitElement, html } from 'lit';
+import { avisarSalvosPremiados } from '../lib/salvos-premiados.js';
 import { t, idiomaAtual } from '../lib/i18n.js';
 import { rpc } from '../lib/supabase.js';
 import { sair } from '../lib/sessao.js';
@@ -28,6 +29,7 @@ class LaInicio extends LitElement {
 
   connectedCallback() {
     super.connectedCallback();
+    setTimeout(() => avisarSalvosPremiados(), 1500); // Jogos Salvos premiados (aviso do Desktop ao abrir)
     this._off = aoMudarConta(() => { this._v = (this._v || 0) + 1; });
     this._larga = LARGA.matches;
     this._mq = e => { this._larga = e.matches; };

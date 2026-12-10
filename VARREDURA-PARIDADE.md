@@ -81,3 +81,6 @@ Método: inventário automático de TODAS as chamadas ao servidor (RPC, tabelas,
 - [x] Tabela de participantes do Desktop: cada cartão ganhou Contribuição, Meu Saldo, Taxa Admin, % / Cota e situação no app — mesmas fórmulas do servidor (o que o participante vê) — testado (R$ 11,50 / −R$ 6,00 / 50%)
 - [~] "Tipo Part." (mensal/semanal/eventual) do Desktop: não é gravado no banco (só na memória do Desktop) — sem dado para mostrar
 - [x] SERVIDOR Dupla Sena 2º sorteio: publicado em produção 10/12 ~15h12 (autorizado), chamadas seguintes 200
+- [x] Desktop "Parabéns! Jogos Premiados" ao abrir: Jogos Salvos conferidos com o último resultado de cada loteria, aviso uma vez por concurso — testado
+- [=] Desktop "Relatório de atualização" = relatório do botão Atualizar (já na v7) · edição do bolão: datas, ativar, encerrar, excluir, listas, importar, prêmio→saldo, avisar
+- [~] Desktop "Recalcular semana" só punha a segunda-feira atual na data de início — o campo de data da v7 já vem com ela
