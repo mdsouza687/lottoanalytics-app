@@ -3,6 +3,7 @@ import { t } from '../lib/i18n.js';
 import { ir } from '../lib/rotas.js';
 import { puro } from '../lib/texto.js';
 import { regras, R, estiloLot } from '../lib/jogos.js';
+import { CONCURSOS_ESPECIAIS, SORTEIOS_ESPECIAIS } from '../lib/especiais.js';
 
 // Ferramentas do Desktop 6.2.1 sobre o histórico (painel "Ferramentas" do gerador): Estatísticas (abrirEstatisticas),
 // Mais Sorteados (abrirNumsSorteados) e Padrões (abrirPadroes), com a mesma conta (calcEstatisticas) e o mesmo
@@ -12,6 +13,10 @@ import { regras, R, estiloLot } from '../lib/jogos.js';
 const sem = s => puro(String(s || '').replace(/<[^>]+>/g, '').replace(/&nbsp;/g, ' ')).trim();
 const pad2 = n => String(n).padStart(2, '0');
 const PERIODOS = ['12', '24', '48', '72', '96', 'historica'];
+// Período "Especial" (Desktop: período 'especial' e abrirEspecialIndependente): só os concursos especiais (Mega da Virada,
+// Lotofácil da Independência, Quina de São João, Dupla Sena de Páscoa). Como no Desktop (garantirHistorico), os períodos
+// comuns contam só os concursos regulares, sem os especiais.
+const nomeEspecial = l => { const e = SORTEIOS_ESPECIAIS.find(x => x.loteria === l); return e ? t('boloes.sorteio_' + e.valor) : ''; };
 const ABAS = [['estatisticas', 'query_stats'], ['mais-sorteados', 'format_list_numbered'], ['padroes', 'pie_chart']];
 
 // calcEstatisticas do Desktop: médias de pares/ímpares/soma, soma mín./máx., frequência e atraso de cada número.
@@ -30,12 +35,21 @@ class LaFerramentas extends LitElement {
   createRenderRoot() { return this; }
   constructor() { super(); this._v = 0; this.periodo = '48'; this.hist = null; }
   connectedCallback() { super.connectedCallback(); this._carregar(); }
-  updated(m) { if (m.has('loteria') && m.get('loteria') !== undefined) this._carregar(); }
+  updated(m) { if ((m.has('loteria') && m.get('loteria') !== undefined) || (m.has('aba') && m.get('aba') !== undefined)) this._carregar(); }
 
   async _carregar() {
-    const L = await regras(), qtd = this.periodo === 'historica' ? 3000 : parseInt(this.periodo, 10) || 48;
+    const L = await regras(), esp = CONCURSOS_ESPECIAIS[this.loteria];
+    if (this.periodo === 'especial' && !esp) this.periodo = '48';
+    const qtd = this.periodo === 'historica' || this.periodo === 'especial' ? 3000 : parseInt(this.periodo, 10) || 48;
     this.hist = null; this._v++;
-    try { this.hist = await L._historicoBuscarLotePWA(this.loteria, qtd); } catch (e) { this.hist = []; }
+    try {
+      // Busca 2 a mais para compensar os especiais que saem do período comum.
+      const h = await L._historicoBuscarLotePWA(this.loteria, esp && /^\d+$/.test(this.periodo) ? qtd + 2 : qtd);
+      this.hist = !esp ? h : this.periodo === 'especial' ? h.filter(x => esp.has(Number(x.concurso)))
+        : h.filter(x => !esp.has(Number(x.concurso))).slice(0, qtd);
+    } catch (e) { this.hist = []; }
+    this.histEsp = null;
+    if (esp && this.periodo !== 'especial' && this.aba === 'padroes') { try { this.histEsp = (await L._historicoBuscarLotePWA(this.loteria, 3000)).filter(x => esp.has(Number(x.concurso))); } catch (e) { this.histEsp = []; } }
     this._v++;
   }
 
@@ -67,12 +81,12 @@ class LaFerramentas extends LitElement {
         <td class=${q ? 'fx-quente' : 'fx-frio'}>${sem(t(q ? 'v7.fx.quente' : 'v7.fx.frio'))}</td><td>${est.atraso[parseInt(num, 10)] ?? '—'}</td></tr>`; })}</tbody></table></div>`;
   }
 
-  _padroes(est) {
+  _padroes(est, hist) {
     const L = R(), l = this.loteria, cfg = L.LOTERIA_CFG_PWA[l];
     const cards = this._cards([['balance', est.avgPares, sem(t('v7.fx.pares_jogo'))], ['tag', est.avgImpares, sem(t('v7.fx.impares_jogo'))], ['functions', est.avgSoma, sem(t('v7.fx.soma_media'))], ['show_chart', est.minSoma + '/' + est.maxSoma, sem(t('v7.fx.min_max'))]]);
     if (cfg.superSete) {
       const col = Array.from({ length: 7 }, () => Array(10).fill(0));
-      this.hist.forEach(({ dezenas }) => dezenas.forEach((v, c) => { if (c < 7) col[c][v % 10]++; }));
+      hist.forEach(({ dezenas }) => dezenas.forEach((v, c) => { if (c < 7) col[c][v % 10]++; }));
       return html`${cards}<table class="fx-tabela"><thead><tr><th>${sem(t('v7.fx.th_coluna'))}</th><th>${sem(t('v7.fx.th_top_digitos'))}</th></tr></thead><tbody>
         ${col.map((arr, c) => html`<tr><td class="fx-cor"><b>C${c + 1}</b></td><td>${arr.map((v, dg) => ({ dg, v })).sort((a, b) => b.v - a.v).slice(0, 4).map(x => html`<b class="fx-cor">${x.dg}</b> <span class="meta">(${((x.v / Math.max(est.n, 1)) * 100).toFixed(0)}%)</span> `)}</td></tr>`)}</tbody></table>`;
     }
@@ -81,7 +95,7 @@ class LaFerramentas extends LitElement {
     const quad = ['megasena', 'timemania'].includes(l), modo = L._getPadraoModoPWA(l);
     const nomes = faixas.map((f, i) => quad ? 'Q' + (i + 1) : 'F' + (i + 1) + ' (' + pad2(f.min) + '–' + pad2(f.max) + ')');
     const cont = {}, mediaFx = faixas.map(() => 0);
-    this.hist.forEach(({ dezenas }) => { const c = faixas.map(f => dezenas.filter(n => n >= f.min && n <= f.max).length); faixas.forEach((_, i) => { mediaFx[i] += c[i]; }); const k = modo === 'spread' ? (c.filter(x => x > 0).length + '-' + Math.max(...c)) : c.join('-'); cont[k] = (cont[k] || 0) + 1; });
+    hist.forEach(({ dezenas }) => { const c = faixas.map(f => dezenas.filter(n => n >= f.min && n <= f.max).length); faixas.forEach((_, i) => { mediaFx[i] += c[i]; }); const k = modo === 'spread' ? (c.filter(x => x > 0).length + '-' + Math.max(...c)) : c.join('-'); cont[k] = (cont[k] || 0) + 1; });
     const ord = Object.entries(cont).sort((a, b) => b[1] - a[1]), maxP = (ord[0] || [0, 1])[1] || 1;
     const cab = modo === 'spread' ? t('v7.fx.padrao_dispersao') : (quad ? t('v7.fx.padrao_q1q4') : t('v7.fx.padrao_n_faixas', { n: faixas.length }));
     return html`${cards}
@@ -89,6 +103,14 @@ class LaFerramentas extends LitElement {
       <table class="fx-tabela"><thead><tr><th>${sem(cab)}</th><th>${sem(t('v7.fx.th_ocorrencias'))}</th><th>%</th><th>${sem(t('v7.fx.th_dist'))}</th></tr></thead>
         <tbody>${ord.slice(0, 15).map(([p, v]) => html`<tr><td class="fx-cor"><b>${p}</b></td><td>${v}×</td><td><b>${((v / est.n) * 100).toFixed(1)}%</b></td><td><div class="fx-barra"><i style=${'width:' + (v / maxP * 100).toFixed(1) + '%'}></i></div></td></tr>`)}</tbody></table>
       ${ord.length > 15 ? html`<p class="meta">${sem(t('v7.fx.mais_n_padroes', { n: ord.length - 15 }))}</p>` : ''}`;
+  }
+
+  // Padrões do Desktop: com o período comum, mostra embaixo um 2º bloco só com os concursos especiais da loteria.
+  _blocoEspecial(aba) {
+    if (aba !== 'padroes' || this.periodo === 'especial' || !this.histEsp) return '';
+    const e = this.histEsp.length ? calcEstatisticas(this.histEsp) : null;
+    return html`<section class="painel"><div class="res-tit"><m3e-icon name="star"></m3e-icon><h2>${sem(nomeEspecial(this.loteria))}</h2></div>
+      ${e ? html`<p class="meta">${sem(t('v7.fx.n_concursos_simples', { n: e.n }))}</p>${this._padroes(e, this.histEsp)}` : html`<p class="meta">${sem(t('v7.gj.ia_sem_hist'))}</p>`}</section>`;
   }
 
   render() {
@@ -105,12 +127,12 @@ class LaFerramentas extends LitElement {
         <m3e-form-field variant="outlined"><label slot="label">${sem(t('organizador.selecione_loteria'))}</label>
           <select .value=${l} @change=${e => ir('/ferramentas/' + aba + '/' + e.target.value)}>${L.LOTERIAS_HOME.map(x => html`<option value=${x} ?selected=${x === l}>${L.loterianome(x)}</option>`)}</select></m3e-form-field>
         <m3e-form-field variant="outlined"><label slot="label">${sem(t('organizador.base_historica'))}</label>
-          <select .value=${this.periodo} @change=${e => { this.periodo = e.target.value; this._carregar(); }}>${PERIODOS.map(p => html`<option value=${p} ?selected=${p === this.periodo}>${sem(p === 'historica' ? t('organizador.base_historica_opcao') : t('organizador.base_ultimos_n', { n: p }))}</option>`)}</select></m3e-form-field>
+          <select .value=${this.periodo} @change=${e => { this.periodo = e.target.value; this._carregar(); }}>${PERIODOS.map(p => html`<option value=${p} ?selected=${p === this.periodo}>${sem(p === 'historica' ? t('organizador.base_historica_opcao') : t('organizador.base_ultimos_n', { n: p }))}</option>`)}${CONCURSOS_ESPECIAIS[l] ? html`<option value="especial" ?selected=${this.periodo === 'especial'}>${sem(nomeEspecial(l))}</option>` : ''}</select></m3e-form-field>
       </div>` : ''}
       ${!this.hist ? html`<div class="centro"><m3e-loading-indicator></m3e-loading-indicator></div>`
         : !est ? html`<section class="painel"><div class="vazio"><m3e-icon name="info"></m3e-icon><span>${sem(t('v7.gj.ia_sem_hist'))}</span></div></section>`
         : html`<section class="painel"><p class="meta">${sem(t('v7.fx.n_concursos_simples', { n: est.n }))}${l === 'duplasena' ? ' · ' + sem(t('v7.fx.primeiro_sorteio')) : ''}</p>
-          ${aba === 'mais-sorteados' ? this._maisSorteados(est) : aba === 'padroes' ? this._padroes(est) : this._estatisticas(est)}</section>`}
+          ${aba === 'mais-sorteados' ? this._maisSorteados(est) : aba === 'padroes' ? this._padroes(est, this.hist) : this._estatisticas(est)}</section>${this._blocoEspecial(aba)}`}
     </div>`;
   }
 }
