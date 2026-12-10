@@ -59,7 +59,7 @@ Legenda: [x] corrigido e testado · [=] já igual (falso alarme) · [~] diferen�
 - [x] Aba Jogos e Jogos Premiados esperam as regras das loterias (sem isso o mês/time sumiam e a cor da loteria caía no verde padrão)
 - [x] Conferir: prêmio com as regras de cada loteria (cópia do _calcPremioJogo do Desktop em src/lib/premio-jogo.js): +Milionária dezenas+trevos, Dupla Sena 2 sorteios somados, americanas com bola extra, Lotomania 0 e 15–20, time/mês somados, Super Sete por coluna — testado com os resultados reais (10 casos, valores iguais à tabela oficial)
 - [x] Dupla Sena no app: o 2º sorteio usa a SUA tabela de valores (faixas2)
-- [ ] SERVIDOR (publicar-resultados-automatico/premiacao.ts): Dupla Sena usa a tabela do 1º sorteio também no 2º (ex.: 3042 — 4 acertos no 2º pagaria R$ 117,42 em vez de R$ 108,66). Mexe no valor creditado → só com autorização do usuário
+- [x] SERVIDOR (publicar-resultados-automatico/premiacao.ts): Dupla Sena usava a tabela do 1º sorteio também no 2º — CORRIGIDO e publicado em produção 10/12 ~15h12 com autorização (backup no E:) (ex.: 3042 — 4 acertos no 2º pagaria R$ 117,42 em vez de R$ 108,66). Mexe no valor creditado → só com autorização do usuário
 - [=] Folha impressa, Jogos Salvos, Palpites, Gerar Jogos, Painel da Página Inicial: já mostravam nomes (folha: comparação do time agora ignora os espaços da Caixa)
 - [x] Idioma no servidor (rpc_definir_meu_idioma) ao entrar/abrir/trocar idioma — push sai no idioma da pessoa
 - [x] Organizador: lixeira em cada jogo da aba Jogos (e na teimosinha, só concursos não sorteados) — rpc_excluir_jogo, espelho junto, custo volta ao saldo, rodada vazia some (testado: 12 → 6)
@@ -78,3 +78,6 @@ Método: inventário automático de TODAS as chamadas ao servidor (RPC, tabelas,
 - [~] Desktop "Resultado manual": gravava só naquele PC; substituído pelo resultado provisório automático via portal (já na v7)
 - [~] Desktop janela "O que imprimir" (tudo/individuais/bolão; impressora/PDF): a v7 imprime os jogos marcados e o visualizador imprime ou salva PDF
 - [=] Área do participante do Desktop (% do bolão, meu saldo, valor ganho, termo, dossiê) · botão Atualizar dos prêmios
+- [x] Tabela de participantes do Desktop: cada cartão ganhou Contribuição, Meu Saldo, Taxa Admin, % / Cota e situação no app — mesmas fórmulas do servidor (o que o participante vê) — testado (R$ 11,50 / −R$ 6,00 / 50%)
+- [~] "Tipo Part." (mensal/semanal/eventual) do Desktop: não é gravado no banco (só na memória do Desktop) — sem dado para mostrar
+- [x] SERVIDOR Dupla Sena 2º sorteio: publicado em produção 10/12 ~15h12 (autorizado), chamadas seguintes 200

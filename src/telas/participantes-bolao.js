@@ -11,6 +11,7 @@ import { botaoPorqueCpf, explicarCpf } from '../lib/cpf.js';
 import { meusBoloesOrganizador } from './organizador.js';
 import { parseMoedaBRL } from './criar-bolao.js';
 import { carregarListas } from './adicionar-participante.js';
+import { regras } from '../lib/jogos.js';
 
 // Participantes e Financeiro (renderParticipantesBolaoOrganizador do app ativo, com _pg*, _orgEnviarComprovantePix e os
 // botões de listas _plImportar / _plSalvarLista / _plCarregarLista): adicionar participante; importar planilha, salvar como
@@ -72,7 +73,7 @@ class LaParticipantesBolao extends LitElement {
       const meus = await meusBoloesOrganizador();
       if (!meus.some(b => b.id === this.bolaoId)) { this._erro = t('organizador.bolao_nao_e_seu'); this._pronto = true; return; }
       const [b, p, c] = await Promise.all([
-        sb.from('boloes').select('nome,ativado_em').eq('id', this.bolaoId).maybeSingle(),
+        sb.from('boloes').select('nome,ativado_em,tipo_organizacao,admin_cotas,valor_fixo_organizacao').eq('id', this.bolaoId).maybeSingle(),
         sb.from('bolao_participantes').select('*').eq('bolao_id', this.bolaoId).is('deleted_at', null).order('created_at', { ascending: true }),
         sb.from('bolao_comprovantes_pix').select('id,foto_url,created_at,bolao_participante_id,enviado_pelo_organizador').eq('bolao_id', this.bolaoId).order('created_at', { ascending: false })
       ]);
@@ -81,8 +82,48 @@ class LaParticipantesBolao extends LitElement {
       this.ativado = !!(b.data && b.data.ativado_em);
       this.parts = p.data || [];
       this.comps = c.data || [];
+      this.bolao = b.data || {};
+      await this._financeiro();
       this._erro = ''; this._pronto = true; this._att();
     } catch (e) { this._erro = e.message; this._pronto = true; }
+  }
+
+  // Colunas financeiras da tabela do Desktop (renderParticipantesBoloes): contribuição, meu saldo, taxa admin e % por
+  // cota. Mesmas fórmulas do servidor (rpc_participante_status_pagamento), para bater com o que cada participante vê:
+  // custo = jogos ativos com bilhete; cotas pagas = ativos pagos (+ cotas do administrador no modo cotas);
+  // meu saldo = contribuição (se pago) − custo por cota × cotas. Taxa admin = rateio do Desktop entre os ativos.
+  async _financeiro() {
+    try {
+      const L = await regras();
+      const { data: js } = await sb.from('jogos').select('loteria,numeros,extras').eq('bolao_id', this.bolaoId).eq('status', 'ativo');
+      const custo = (js || []).filter(j => !(j.extras && String(j.extras.aguarda_bilhete) === 'true'))
+        .reduce((a, j) => a + L._calcCustoJogoPWA(j.loteria, L.LOTERIA_CFG_PWA[j.loteria] && L.LOTERIA_CFG_PWA[j.loteria].superSete ? 7 : (j.numeros || []).length), 0);
+      const b = this.bolao, tipo = b.tipo_organizacao || 'cotas', cotasAdmin = tipo === 'cotas' ? (b.admin_cotas == null ? 1 : Number(b.admin_cotas)) : 0;
+      const ativos = this.parts.filter(p => (p.status || 'ativo') !== 'inativo' && !p.is_admin);
+      const cotasPagas = this.parts.filter(p => (p.status || 'ativo') === 'ativo' && p.status_pag === 'pago').reduce((a, p) => a + Number(p.cotas || 0), 0) + cotasAdmin;
+      const porCota = cotasPagas > 0 ? custo / cotasPagas : 0;
+      const rateio = tipo === 'fixo' ? (Number(b.valor_fixo_organizacao || 0) > 0 && ativos.length ? Number(b.valor_fixo_organizacao) / ativos.length : 0)
+        : (cotasAdmin > 0 && ativos.length ? cotasAdmin * porCota / ativos.length : 0);
+      this.fin = { porCota, cotasPagas, rateio };
+    } catch (e) { this.fin = null; }
+  }
+
+  _finLinha(p) {
+    const F = this.fin; if (!F) return '';
+    const pago = p.status_pag === 'pago', ativoPago = pago && (p.status || 'ativo') !== 'inativo';
+    const contrib = pago ? Number(p.valor_cota || 0) : 0;
+    const saldo = Math.round((contrib - F.porCota * Number(p.cotas || 0)) * 100) / 100;
+    const pct = ativoPago && F.cotasPagas > 0 ? 100 / F.cotasPagas : 0;
+    const taxa = ativoPago ? F.rateio : 0;
+    const m = v => 'R$ ' + Math.abs(v).toLocaleString(idiomaAtual(), { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    const conv = p.convite_status === 'aceito' ? ['phone_iphone', 'ok', t('v7.fx.title_ja_instalou')] : this.ativado && !p.participante_user_id ? ['block', 'warn', t('v7.fx.title_convite_expirado')] : null;
+    return html`<dl class="part-fin">
+      <div><dt>${t('v7.fx.th_contribuicao')}</dt><dd>${m(contrib)}</dd></div>
+      <div title=${t('v7.fx.title_meu_saldo')}><dt>${t('boloes.th_meu_saldo')}</dt><dd class=${saldo < 0 ? 'neg' : 'pos'}>${saldo < 0 ? '−' : ''}${m(saldo)}</dd></div>
+      <div><dt>${t('v7.fx.th_taxa_admin')}</dt><dd class=${taxa > 0 ? 'pos' : ''}>${taxa > 0 ? '+ ' : ''}${m(taxa)}</dd></div>
+      <div><dt>${t('v7.fx.th_pct_cota')}</dt><dd>${pct.toLocaleString(idiomaAtual(), { minimumFractionDigits: 2, maximumFractionDigits: 2 })}%</dd></div>
+      ${conv ? html`<div title=${conv[2]}><dt>App</dt><dd><m3e-icon name=${conv[0]} class=${conv[1]}></m3e-icon></dd></div>` : ''}
+    </dl>`;
   }
 
   // ── edição de cada participante (cópias de _pgAlterarCotas / _pgAlterarValorCota / _pgAlterarCampo / _pgRemoverParticipante) ──
@@ -222,6 +263,7 @@ class LaParticipantesBolao extends LitElement {
         ${this._f(t('organizador.status_participacao'), html`<select @change=${e => this._campo(p, 'status', e.target.value)}>
           ${['ativo', 'inativo'].map(v => html`<option value=${v} ?selected=${(p.status || 'ativo') === v}>${t('organizador.status_' + v)}</option>`)}</select>`)}
       </div>
+      ${this._finLinha(p)}
       <details class="part-dados">
         <summary>${t('v7.org.dados_participante')}${!cpfValido(p.cpf) ? html` <span class="tag warn">${t('v7.org.sem_cpf')}</span>` : ''}</summary>
         ${this._f('CPF', html`<input inputmode="numeric" required placeholder="000.000.000-00" .value=${live(p.cpf || '')} @input=${e => { e.target.value = mascaraCpf(e.target.value); }} @change=${e => this._campo(p, 'cpf', e.target.value)}>`)}

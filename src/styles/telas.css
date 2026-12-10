@@ -866,3 +866,7 @@ m3e-theme { --card: var(--md-sys-color-surface-container-low); --bg2: var(--md-s
 .an-escolher .acoes { display: flex; gap: 6px; margin-left: auto; }
 .an-host .an-ball.an-sel { outline: 3px solid var(--md-sys-color-primary); outline-offset: 2px; transform: scale(1.08); }
 @media (max-width: 839px) { .an-escolher { bottom: calc(92px + env(safe-area-inset-bottom, 0px)); } }
+/* Participantes: colunas financeiras do Desktop */
+.part-fin { display: grid; grid-template-columns: repeat(auto-fit, minmax(96px, 1fr)); gap: 6px 12px; margin: 8px 0 0; padding: 8px 10px; border-radius: 12px; background: var(--md-sys-color-surface-container); }
+.part-fin div { display: flex; flex-direction: column; } .part-fin dt { font-size: 11px; color: var(--md-sys-color-on-surface-variant); } .part-fin dd { margin: 0; font-weight: 700; font-variant-numeric: tabular-nums; }
+.part-fin dd.pos { color: var(--ok, #16a34a); } .part-fin dd.neg { color: var(--erro, #dc2626); } .part-fin m3e-icon.ok { color: var(--ok, #16a34a); } .part-fin m3e-icon.warn { color: var(--md-sys-color-on-surface-variant); }
