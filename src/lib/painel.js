@@ -8,13 +8,15 @@ const cacheHist = new Map(); // loteria → { em, lista }
 /** Últimos sorteios da loteria, do mais novo para o mais antigo: [{ c, d, n:[int], n2, t, x, mt }]. */
 export async function historico(loteria, limite = 300) {
   const c = cacheHist.get(loteria);
-  if (c && Date.now() - c.em < 300000 && c.lista.length >= Math.min(limite, c.lista.length)) return c.lista;
+  // Só reaproveita se a busca guardada pediu pelo menos a mesma quantidade (a tela de entrada pede 1; sem isso a
+  // Página Inicial ficava com 1 sorteio no histórico e sem Desvio — achado no app instalado, 10/12).
+  if (c && Date.now() - c.em < 300000 && c.limite >= limite) return c.lista.slice(0, limite);
   const r = await rpc('rpc_analise_historico', { p_loteria: loteria, p_limite: limite }, 15000);
   const lista = (Array.isArray(r) ? r : []).map(h => ({
     c: parseInt(h.c, 10), d: h.d, n: (h.n || []).map(v => parseInt(v, 10)),
     n2: h.n2 ? h.n2.map(v => parseInt(v, 10)) : null, t: h.t ? h.t.map(v => parseInt(v, 10)) : null, x: h.x != null ? parseInt(h.x, 10) : null, mt: h.mt || null
   })).filter(h => h.n.length).sort((a, b) => b.c - a.c);
-  cacheHist.set(loteria, { em: Date.now(), lista });
+  cacheHist.set(loteria, { em: Date.now(), lista, limite });
   return lista;
 }
 
