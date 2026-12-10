@@ -785,3 +785,8 @@ m3e-theme { --card: var(--md-sys-color-surface-container-low); --bg2: var(--md-s
 .qd-chi { margin: 4px 0 8px; padding: 10px 12px; border-radius: 12px; background: var(--md-sys-color-surface-container-high); font-size: 13px; }
 .qd-nota { font-style: italic; font-size: 12px; margin-top: 8px; }
 .qualidade .centro { display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 12px; }
+/* Seleção de jogos na prévia (janela Gerar com IA do Desktop) */
+.gj-chk { width: 18px; height: 18px; flex: none; accent-color: var(--md-sys-color-primary); cursor: pointer; margin: 0; }
+.gj-todos { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; font-size: 14px; font-weight: 600; margin: 4px 0 8px; cursor: pointer; }
+.gj-todos .meta { font-weight: 400; }
+.gj-lista li.gj-off > :not(.gj-chk):not(.gj-esp), .gj-esp.gj-off > :not(.gj-chk) { opacity: .4; }

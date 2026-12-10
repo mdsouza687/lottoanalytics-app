@@ -197,8 +197,10 @@ class LaGerarJogos extends LitElement {
       const v = await L._concursoVigentePWA(P.loteria); this.concurso = v && v.concursoNum; this.concursoData = v && v.concursoData;
       if (!(parseInt(this.concurso, 10) > 0)) { this.erroAcao = sem(t('organizador.concurso_nao_calculado')); this._att(); return; }
     }
+    const sel = this._selecionados(P);
+    if (!sel.length) { this.erroAcao = sem(t('v7.fx.selecione_ao_menos_1_jogo')); this._att(); return; }
     const concursos = this._concursos(), cStr = concursos.length > 1 ? concursos.map(String) : null, itens = [];
-    concursos.forEach(cc => P.itens.forEach(j => {
+    concursos.forEach(cc => sel.forEach(j => {
       const extras = Object.assign({ mes: null, time: null, extra: null, ssCols: null, teimosinhaConcursos: null }, j.extras || {});
       if (j.ssCols) extras.ssCols = j.ssCols;
       if (cStr) { extras.teimosinhaConcursos = cStr; extras.teimosinhaTipo = this.teimTipo; }
@@ -225,6 +227,7 @@ class LaGerarJogos extends LitElement {
   async _salvarConferencia() {
     const P = this.previa; if (!P) return;
     const c = parseInt(this.concurso, 10) > 0 ? parseInt(this.concurso, 10) : null;
+    if (!this._planos(P).length) { this.erroAcao = sem(t('v7.fx.selecione_ao_menos_1_jogo')); this._att(); return; }
     const payload = this._planos(P).map(j => ({ loteria: P.loteria, numeros: j.numeros, trevos: j.trevos || null, extras: Object.assign({}, j.extras || {}, j.ssCols ? { ssCols: j.ssCols } : {}), concurso_ref: c }));
     this.ocupado = true; this._att();
     try {
@@ -236,7 +239,23 @@ class LaGerarJogos extends LitElement {
   }
 
   // Lista "achatada": cada espelho vira mais um jogo (salvar e imprimir os volantes).
-  _planos(P) { const out = []; P.itens.forEach(j => { out.push(j); if (j.espelho) out.push({ numeros: j.espelho.numeros, trevos: j.espelho.trevos, extras: j.espelho.extras, ssCols: null }); }); return out; }
+  // Seleção de jogos (janela "Gerar com IA" do Desktop, iaToggleUm/iaGetSelecionados): cada aposta tem a própria marca —
+  // principal = 'i', espelho = 'i-e'. Tudo vem marcado; salvar, vincular, imprimir e conferir usam só as marcadas.
+  _marcado(P, k) { return !P.desmarcados || !P.desmarcados.has(k); }
+  _alternar(P, k, on) { P.desmarcados = P.desmarcados || new Set(); if (on) P.desmarcados.delete(k); else P.desmarcados.add(k); this._att(); }
+  _todos(P, on) { P.desmarcados = new Set(); if (!on) P.itens.forEach((j, i) => { P.desmarcados.add(String(i)); if (j.espelho) P.desmarcados.add(i + '-e'); }); this._att(); }
+  _contagem(P) { let s = 0, tt = 0; P.itens.forEach((j, i) => { tt++; if (this._marcado(P, String(i))) s++; if (j.espelho) { tt++; if (this._marcado(P, i + '-e')) s++; } }); return { s, tt }; }
+  // Apostas marcadas, cada uma com o espelho só se ele também estiver marcado; espelho sozinho vira aposta própria.
+  _selecionados(P) {
+    const out = [];
+    P.itens.forEach((j, i) => {
+      const p = this._marcado(P, String(i)), e = j.espelho && this._marcado(P, i + '-e');
+      if (p) out.push(e ? j : Object.assign({}, j, { espelho: null }));
+      else if (e) out.push({ numeros: j.espelho.numeros, trevos: j.espelho.trevos, extras: j.espelho.extras, ssCols: null });
+    });
+    return out;
+  }
+  _planos(P) { const out = []; this._selecionados(P).forEach(j => { out.push(j); if (j.espelho) out.push({ numeros: j.espelho.numeros, trevos: j.espelho.trevos, extras: j.espelho.extras, ssCols: null }); }); return out; }
   _imprimir() { const P = this.previa; if (P) imprimirVolantes(P.loteria, this._planos(P), { n: parseInt(this.teim, 10) || 1, tipo: this.teimTipo }); }
 
   _aviso() {
@@ -295,18 +314,21 @@ class LaGerarJogos extends LitElement {
     const linhas = [];
     for (let i = ini; i < fim; i++) {
       const j = P.jogos[i], it = P.itens[i], ex = it.extras || {};
-      linhas.push(html`<li><span class="meta gj-i">${i + 1}.</span>
+      const kp = String(i), ke = i + '-e';
+      linhas.push(html`<li class=${this._marcado(P, kp) ? '' : 'gj-off'}><input type="checkbox" class="gj-chk" .checked=${this._marcado(P, kp)} aria-label=${String(i + 1)} @change=${e => this._alternar(P, kp, e.target.checked)}><span class="meta gj-i">${i + 1}.</span>
         <span class="bolas">${j._ssCols ? j._ssCols.map((c, ci) => html`<span class="ss-col"><small>${ci + 1}</small>${c.map(d => html`<span class="bola lot">${d}</span>`)}</span>`)
           : Array.from(j).map(n => html`<span class="bola lot">${pad2(n)}</span>`)}
           ${it.trevos && it.trevos.length ? html`<span class="meta">${t('jogo.trevo_abrev')}</span>${it.trevos.map(n => html`<span class="bola trevo">${n}</span>`)}` : ''}
           ${ex.extra != null ? html`<span class="meta">+</span><span class="bola extra">${pad2(ex.extra)}</span>` : ''}
           ${ex.mes ? html`<span class="tag neutra">${L.MESES_PWA[Number(ex.mes) - 1] || ex.mes}</span>` : ''}
           ${ex.time != null && ex.time !== '' ? html`<span class="tag neutra">${L.LA_TIMEMANIA_TIMES[Number(ex.time)] || ex.time}</span>` : ''}</span>
-        ${it.espelho ? html`<span class="bolas gj-esp"><m3e-icon name="flip"></m3e-icon>${it.espelho.numeros.map(n => html`<span class="bola lot">${pad2(n)}</span>`)}</span>` : ''}
+        ${it.espelho ? html`<span class="bolas gj-esp ${this._marcado(P, ke) ? '' : 'gj-off'}"><input type="checkbox" class="gj-chk" .checked=${this._marcado(P, ke)} @change=${e => this._alternar(P, ke, e.target.checked)}><m3e-icon name="flip"></m3e-icon>${it.espelho.numeros.map(n => html`<span class="bola lot">${pad2(n)}</span>`)}</span>` : ''}
         ${P.filtros ? html`<span class="gj-score"><m3e-icon name="star"></m3e-icon>${L._calcScoreJogoPWA(j, P.filtros, P.loteria)}</span>` : ''}</li>`);
     }
     return html`<section class="painel gj-previa" style=${estiloLot(P.loteria)}>
       <h2>${sem(t('organizador.jogos_gerados_n', { n: tot }))}</h2>
+      <label class="gj-todos"><input type="checkbox" class="gj-chk" .checked=${this._contagem(P).s === this._contagem(P).tt} .indeterminate=${this._contagem(P).s > 0 && this._contagem(P).s < this._contagem(P).tt} @change=${e => this._todos(P, e.target.checked)}>${sem(t('v7.fx.selecionar_todos'))}
+        <span class="meta">${sem(t('v7.gj.sel_contagem', { sel: this._contagem(P).s, total: this._contagem(P).tt }))}</span></label>
       ${pager}<ul class="gj-lista">${linhas}</ul>${pager}
       <p><b>${sem(t('organizador.custo_total_geracao', { valor: L._bMoneyLot(P.loteria, custo) }))}</b></p>
       ${this.vinculado ? html`<div class="entrar-aviso ok"><span>✓ ${sem(t('organizador.jogos_vinculados'))}</span></div>` : ''}
