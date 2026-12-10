@@ -26,6 +26,7 @@ delete_sweep
 description
 diamond
 document_scanner
+download
 eco
 edit
 edit_note
@@ -95,6 +96,7 @@ tag
 target
 trending_up
 trophy
+upload
 upload_file
 verified
 warning

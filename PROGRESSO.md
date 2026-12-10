@@ -87,6 +87,7 @@ Desenvolvimento: `npm run dev` (porta 5200) usa o Supabase de **desenvolvimento*
 
 ## Etapa 5 — Admin, conferência, impressão, backup
 - [x] Painel de Administração / do Gestor (10/12, #/admin): junção do celular + Desktop — Saúde do Sistema (admin e gestor), limite de geração (teto do admin / limite do gestor), solicitações de nova senha (link por WhatsApp, excluir, limpar vencidas), criar usuário de teste, usuários (admin: todos com acesso/nível/remover; gestor: Meus participantes com trimestral/semestral/anual, como no Desktop) — testado no DEV (criar, conceder semestral, nível gestor, remover). DEV: publicadas as 3 funções admin-* (verify_jwt como na produção), criado o gatilho on_auth_user_created que faltava (igual à produção) e o usuário de teste virou administrador.
+- [x] Cópia de segurança (10/12, Perfil → Exportar backup / Restaurar backup; lib/backup.js): mesmo arquivo do Desktop (_versao 3: bolões, participantes, concursos, jogos + preferências, sem a sessão de login); restaurar volta as preferências; no app do Windows, cópia diária automática e lembrete de 3 dias (como o Desktop) — testado (39 registros, tema restaurado, continua logado)
 ## Etapa 6 — Troca (teste em paralelo → publicar como 6.2.2 nos dois; a 7.0.0 só depois de bem testada — decisão de 09/12), manuais e vídeos
 
 ## Ambiente de teste (09/12)

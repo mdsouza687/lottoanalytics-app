@@ -9,6 +9,7 @@ import { enviarComprovante } from '../lib/pagamento.js';
 import { rico } from '../lib/texto.js';
 import '../componentes/seletor-tema.js';
 import { temVideoGeral, comoFazerLigado, alternarComoFazer } from '../lib/videos.js';
+import { exportarBackup, importarBackup } from '../lib/backup.js';
 
 // Perfil, com o conteúdo do app ativo (renderPerfil): Dados Pessoais, status PRO (já é PRO · teste até <data> ·
 // "Quero ser PRO"), biometria e notificações (base ainda em construção), comprovantes de PIX de todos os bolões
@@ -104,6 +105,14 @@ class LaPerfil extends LitElement {
         <section class="painel">
           <div class="bloco-cab"><h2>${t('v7.tema')}</h2><la-seletor-tema></la-seletor-tema></div>
         </section>
+
+        <m3e-action-list class="painel">
+          <m3e-list-action @click=${() => exportarBackup()}><m3e-icon slot="leading" name="download"></m3e-icon>
+            <span class="nm">${t('v7.fx.exportar_backup')}</span><span slot="supporting-text" class="sub">${t('v7.fx.exportar_backup_sub')}</span></m3e-list-action>
+          <m3e-list-action @click=${() => this.querySelector('#backup-arquivo').click()}><m3e-icon slot="leading" name="upload"></m3e-icon>
+            <span class="nm">${t('v7.fx.importar_backup')}</span><span slot="supporting-text" class="sub">${t('v7.fx.importar_backup_sub')}</span></m3e-list-action>
+        </m3e-action-list>
+        <input type="file" id="backup-arquivo" accept=".json,application/json" hidden @change=${e => { importarBackup(e.target.files[0]); e.target.value = ''; }}>
 
         <section class="painel">
           <h2>${t('v7.idioma')}</h2>
