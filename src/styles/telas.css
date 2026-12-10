@@ -813,3 +813,5 @@ m3e-theme { --card: var(--md-sys-color-surface-container-low); --bg2: var(--md-s
 .gj-modo-desc { display: flex; gap: 6px; align-items: flex-start; margin: 4px 0 0; } .gj-modo-desc m3e-icon { font-size: 16px; flex: none; margin-top: 1px; }
 /* Celular: Estatísticas sem rolar para o lado — some "Rank" (a ordem já é o ranking) e "Dist." (repete a frequência) */
 @media (max-width: 599px) { .fx-estat th:nth-child(5), .fx-estat td:nth-child(5), .fx-estat th:nth-child(7), .fx-estat td:nth-child(7) { display: none; } .fx-tabela td, .fx-tabela th { padding-left: 4px; padding-right: 4px; } }
+/* Resultado: ao trocar de concurso o atual fica apagado até o próximo chegar (sem piscar) */
+.tela.resultado { transition: opacity .15s; } .tela.resultado.carregando { opacity: .55; pointer-events: none; }

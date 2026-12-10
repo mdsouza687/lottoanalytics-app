@@ -46,7 +46,10 @@ class LaResultado extends LitElement {
 
   async _carregar() {
     const L = await regras(), l = this.loteria, pedido = parseInt(this.concurso, 10), token = (this._tk = (this._tk || 0) + 1);
-    this.d = null; this.erro = ''; this._v++;
+    // Troca de concurso: o resultado atual fica na tela (apagado) até o próximo chegar, sem piscar o "carregando"
+    // (pedido de 10/12). Só limpa ao trocar de loteria.
+    if (!this.d || this._lotCarregada !== l) this.d = null;
+    this._lotCarregada = l; this.carregando = true; this.erro = ''; this._v++;
     try {
       const [{ data, error }, premio] = await Promise.all([sb.from('resultados').select('dados').eq('loteria', l).maybeSingle(), L._buscarPremioAtual(l).catch(() => null)]);
       if (token !== this._tk) return;
@@ -61,7 +64,7 @@ class LaResultado extends LitElement {
       const prox = ehUltimo ? null : ((v.next != null && v.next <= ult) ? v.next : (n < ult ? ult : null));
       this.d = { dados, premio: ehUltimo ? premio : null, nav: { prev: v.prev, next: prox, atual: ehUltimo } };
     } catch (e) { this.erro = sem(t('resultado.erro_buscar', { msg: e.message })); }
-    this._v++;
+    finally { if (token === this._tk) { this.carregando = false; this._v++; } } // vale também para as saídas antecipadas
   }
 
   _bolas(arr) { const l = this.loteria; return html`<div class="bolas res-bolas">${arr.map(n => html`<span class="bola lot">${l === 'supersete' ? n : pad2(n)}</span>`)}</div>`; }
@@ -102,7 +105,7 @@ class LaResultado extends LitElement {
         : html`<p class="meta">${sem(t('resultado.ganhadores_total', { n: g.total, m: g.lugares }))}</p>`}</div>`; };
     const proxTxt = !isUs && r.proximoConcurso != null ? sem(t('resultado.proximo_concurso')) + ' ' + r.proximoConcurso + (r.dataProximoConcurso ? ' · ' + r.dataProximoConcurso : '') : '';
     return html`
-      <div class="tela resultado" style=${'max-width:720px;' + estiloLot(l)}>
+      <div class="tela resultado ${this.carregando ? 'carregando' : ''}" aria-busy=${this.carregando ? 'true' : 'false'} style=${'max-width:720px;' + estiloLot(l)}>
         ${cab}
         <section class="painel res-topo">
           <div class="res-nav">${nav ? seta('E', nav.prev) : ''}
