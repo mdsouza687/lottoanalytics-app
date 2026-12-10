@@ -816,3 +816,12 @@ m3e-theme { --card: var(--md-sys-color-surface-container-low); --bg2: var(--md-s
 /* Resultado: ao trocar de concurso o atual fica apagado até o próximo chegar (sem piscar) */
 .tela.resultado { transition: opacity .15s; } .tela.resultado.carregando { opacity: .55; pointer-events: none; }
 .jogos-finalizados { margin-top: 8px; }
+/* Aba Jogos: grupos por concurso e família teimosinha (como o celular 6.2.1) */
+.grupo-concurso { margin: 10px 0 4px; font-size: 12px; font-weight: 700; color: var(--md-sys-color-on-surface-variant); }
+.teim-familia { display: flex; flex-direction: column; align-items: stretch; gap: 6px; }
+.teim-tag { align-self: flex-start; display: inline-flex; align-items: center; gap: 4px; background: color-mix(in srgb, var(--md-sys-color-primary) 12%, transparent); color: var(--md-sys-color-primary); }
+.teim-tag m3e-icon { font-size: 14px; }
+.teim-grade { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px; }
+.teim-grade > span { display: flex; align-items: center; justify-content: center; gap: 4px; border: 1px solid var(--md-sys-color-outline-variant); border-radius: 8px; padding: 3px 2px; font-size: 12px; }
+.teim-grade m3e-icon { font-size: 15px; } .teim-grade .sit-premiado, .teim-premio m3e-icon { color: #b8860b; } .teim-grade .sit-finalizado { color: var(--erro); }
+.teim-premio { display: flex; justify-content: flex-end; align-items: center; gap: 6px; font-size: 13px; } .teim-premio b { display: inline-flex; align-items: center; gap: 3px; color: #b8860b; }

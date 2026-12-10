@@ -91,20 +91,63 @@ class LaJogosBolao extends LitElement {
             <m3e-button-segment value="todos" ?checked=${filtro === 'todos'}>${t('geral.todos')}</m3e-button-segment>
             <m3e-button-segment value="premiados" ?checked=${filtro === 'premiados'}><m3e-icon slot="icon" name="trophy"></m3e-icon>${t('geral.premiados')}</m3e-button-segment>
           </m3e-segmented-button></div>
-        ${this._lista(mostrar, filtro)}
+        ${this._lista(mostrar)}
       </section>`;
   }
 
   // Como o celular (renderJogosAgrupados): os concursos vigentes ficam à mostra e os já realizados vão para um grupo
   // recolhido "Concursos finalizados (N)" — senão um bolão com muitos concursos vira uma rolagem enorme. No filtro
   // "Premiados" fica tudo aberto (é justamente o que a pessoa quer ver).
-  _lista(jogos, filtro) {
-    if (filtro === 'premiados') return html`<div class="lista-jogos">${jogos.map((j, i) => this._jogo(j, i))}</div>`;
-    const vig = jogos.filter(j => j.status === 'vigente'), fin = jogos.filter(j => j.status !== 'vigente');
-    const nConc = new Set(fin.map(j => j.concurso)).size;
-    return html`${vig.length ? html`<div class="lista-jogos">${vig.map((j, i) => this._jogo(j, i))}</div>` : ''}
-      ${fin.length ? html`<details class="jogos-finalizados"><summary class="resumo-det">${t('boloes.concursos_finalizados_n', { n: nConc })}</summary>
-        <div class="lista-jogos">${fin.map((j, i) => this._jogo(j, vig.length + i))}</div></details>` : ''}`;
+  // Cópia de renderJogosAgrupados do celular 6.2.1 (o mesmo vale para o filtro Premiados, como _filtrarSecaoJogos):
+  //  • a mesma aposta (assinatura = números, trevos e extras, sem o concurso) em 2+ concursos vigentes vira UMA família
+  //    teimosinha: o jogo aparece uma vez, com a grade dos concursos e a situação de cada um (_renderFamiliaTeimosinha);
+  //  • concurso de teimosinha que já saiu vira concurso avulso normal; avulsos agrupados por concurso, com título
+  //    "Loteria — Concurso N" (_renderGrupoJogos);
+  //  • vigentes à mostra; finalizados num grupo recolhido "Concursos finalizados (N)".
+  _lista(jogos) {
+    const assin = j => { const e = j.extras || {}; return [j.loteria, JSON.stringify(j.numeros || []), JSON.stringify(j.trevos || null), e.mes || '', e.time || '', e.extra || '', JSON.stringify(e.ssCols || null)].join('§'); };
+    const porAss = {}, ordemAss = [];
+    jogos.forEach(j => { const k = assin(j); if (!porAss[k]) { porAss[k] = { loteria: j.loteria, numeros: j.numeros, trevos: j.trevos, extras: j.extras, concursos: [], porConcurso: {} }; ordemAss.push(k); }
+      const f = porAss[k]; if (!f.porConcurso[j.concurso]) f.concursos.push(j.concurso); f.porConcurso[j.concurso] = j; });
+    const teim = [], avulsos = [];
+    ordemAss.forEach(k => { const f = porAss[k];
+      if (f.concursos.length > 1) {
+        const vigC = f.concursos.filter(c => f.porConcurso[c].status === 'vigente');
+        f.concursos.forEach(c => { if (f.porConcurso[c].status !== 'vigente') avulsos.push(f.porConcurso[c]); });
+        if (vigC.length > 1) { const porC = {}; vigC.forEach(c => { porC[c] = f.porConcurso[c]; });
+          teim.push({ ...f, tipo: 'teimosinha', status: 'vigente', concursos: vigC, porConcurso: porC, ordem: Math.max(...vigC.map(c => parseInt(c, 10) || 0)) }); }
+        else if (vigC.length === 1) avulsos.push(f.porConcurso[vigC[0]]);
+      } else avulsos.push(f.porConcurso[f.concursos[0]]);
+    });
+    const grupos = {}, ordemG = [];
+    avulsos.forEach(j => { const k = j.loteria + '|' + j.concurso; if (!grupos[k]) { grupos[k] = { tipo: 'avulso', loteria: j.loteria, concurso: j.concurso, status: j.status, itens: [] }; ordemG.push(k); } grupos[k].itens.push(j); });
+    const todos = ordemG.map(k => grupos[k]).concat(teim).sort((a, b) => (a.tipo === 'teimosinha' ? a.ordem : parseInt(a.concurso, 10)) > (b.tipo === 'teimosinha' ? b.ordem : parseInt(b.concurso, 10)) ? -1 : 1);
+    const vig = todos.filter(x => x.status === 'vigente'), fin = todos.filter(x => x.status !== 'vigente');
+    let n = 0;
+    const desenhar = it => it.tipo === 'teimosinha' ? this._familia(it, n++) : html`<p class="grupo-concurso">${t('boloes.concurso_esc_loteria', { nome: nomeLoteria(it.loteria), n: it.concurso })}</p>
+      <div class="lista-jogos">${it.itens.map((j, i) => this._jogo(j, i))}</div>`;
+    return html`${vig.map(desenhar)}
+      ${fin.length ? html`<details class="jogos-finalizados"><summary class="resumo-det">${t('boloes.concursos_finalizados_n', { n: fin.length })}</summary>${fin.map(desenhar)}</details>` : ''}`;
+  }
+
+  // _renderFamiliaTeimosinha do celular: o jogo uma vez (cor normal da loteria), a etiqueta "Teimosinha (N)" (Multi-Draw nas
+  // americanas), a grade de concursos (até 4 por linha, do mais novo ao mais antigo) com a situação de cada um, e o prêmio
+  // de cada concurso premiado.
+  _familia(f, idx) {
+    const e = f.extras || {}, conc = f.concursos.slice().sort((a, b) => parseInt(b, 10) - parseInt(a, 10));
+    const sit = j => j.premiado ? html`<m3e-icon name="trophy" class="sit-premiado" title=${t('jogo.legenda_premiado')}></m3e-icon>`
+      : j.status === 'sorteado' ? html`<m3e-icon name="check_circle" class="sit-finalizado" title=${t('jogo.status_sorteado_tt')}></m3e-icon>`
+      : html`<i class="ponto-ok" title=${t('jogo.status_vigente_tt')}></i>`;
+    const americana = f.loteria === 'powerball' || f.loteria === 'megamillions';
+    return html`<div class="jogo teim-familia">
+      <div class="bolas"><span class="jogo-n">${idx + 1}.</span>${(f.numeros || []).map(x => bola(x, false))}
+        ${f.trevos && f.trevos.length ? html`<span class="meta">${t('jogo.trevo_abrev')}</span>${f.trevos.map(x => bola(x, false, 'trevo'))}` : ''}
+        ${e.extra != null ? html`<span class="meta">+</span>${bola(e.extra, false, 'extra')}` : ''}
+        ${e.mes || e.time ? html`<span class="tag neutra">${e.mes || e.time}</span>` : ''}</div>
+      <span class="tag teim-tag"><m3e-icon name="sync"></m3e-icon>${t(americana ? 'jogo.multidraw' : 'jogo.teimosinha')} (${f.concursos.length})</span>
+      <div class="teim-grade">${conc.map(c => html`<span><b>${c}</b>${sit(f.porConcurso[c])}</span>`)}</div>
+      ${conc.filter(c => f.porConcurso[c].premiado).map(c => { const j = f.porConcurso[c]; return html`<div class="teim-premio"><span class="meta">${c}${j.dataSorteio ? ' · ' + j.dataSorteio : ''}</span><b><m3e-icon name="trophy"></m3e-icon>${brl(j.valor)}</b></div>`; })}
+    </div>`;
   }
 
   render() {
