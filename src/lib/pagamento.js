@@ -5,6 +5,7 @@
 import { sb, rpc } from './supabase.js';
 import { t } from './i18n.js';
 import { aviso, confirmar, alertar } from './avisos.js';
+import { enviarComProgresso } from './upload.js';
 
 const fmt = x => Number(x || 0).toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 
@@ -41,8 +42,7 @@ export async function enviarComprovante(bpId, bolaoId, file) {
     const { data: { user } } = await sb.auth.getUser();
     if (!user) { aviso(t('geral.sessao_expirada')); return; }
     const caminho = user.id + '/' + bolaoId + '/' + Date.now() + '-' + Math.random().toString(36).slice(2, 8) + '.' + (pdf ? 'pdf' : 'jpg');
-    const up = await sb.storage.from('comprovantes').upload(caminho, blob, { contentType: pdf ? 'application/pdf' : 'image/jpeg' });
-    if (up.error) throw up.error;
+    await enviarComProgresso('comprovantes', caminho, blob, pdf ? 'application/pdf' : 'image/jpeg', 'boloes.enviando_comprovante_pct');
     const url = sb.storage.from('comprovantes').getPublicUrl(caminho).data.publicUrl + '?v=' + Date.now();
     const { data: ins, error } = await sb.from('bolao_comprovantes_pix').insert({ bolao_id: bolaoId, bolao_participante_id: bpId, participante_user_id: user.id, foto_url: url }).select('id').single();
     if (error) throw error;
@@ -118,8 +118,7 @@ export async function enviarComprovanteOrganizador(bpId, participanteUserId, bol
   const { data: { user } } = await sb.auth.getUser();
   if (!user) { aviso(t('geral.sessao_expirada')); return false; }
   const caminho = user.id + '/' + bolaoId + '/' + Date.now() + '-' + Math.random().toString(36).slice(2, 8) + '.' + (pdf ? 'pdf' : 'jpg');
-  const up = await sb.storage.from('comprovantes').upload(caminho, blob, { contentType: pdf ? 'application/pdf' : 'image/jpeg' });
-  if (up.error) throw up.error;
+  await enviarComProgresso('comprovantes', caminho, blob, pdf ? 'application/pdf' : 'image/jpeg', 'boloes.enviando_comprovante_pct');
   const url = sb.storage.from('comprovantes').getPublicUrl(caminho).data.publicUrl + '?v=' + Date.now();
   const { error } = await sb.from('bolao_comprovantes_pix').insert({ bolao_id: bolaoId, bolao_participante_id: bpId, participante_user_id: participanteUserId, foto_url: url, enviado_pelo_organizador: true });
   if (error) throw error;

@@ -18,16 +18,23 @@ export async function carregarConta() {
   const { data } = await sb.auth.getUser();
   const u = data && data.user;
   if (!u) return estado;
-  const [perfil, proprios, notifs] = await Promise.all([
+  const [perfil, proprios, notifs, foto] = await Promise.all([
     sb.from('perfis').select('nome_completo,permanente,acesso_expira_em,is_admin,super_admin,bloqueio_organizador').eq('id', u.id).maybeSingle().then(r => r.data).catch(() => null),
     sb.from('boloes').select('id', { count: 'exact', head: true }).eq('user_id', u.id).is('deleted_at', null).then(r => r.count || 0).catch(() => 0),
-    rpc('rpc_participante_minhas_notificacoes').catch(() => [])
+    rpc('rpc_participante_minhas_notificacoes').catch(() => []),
+    rpc('rpc_participante_obter_foto').catch(() => null)
   ]);
   estado.nome = ((u.user_metadata && u.user_metadata.nome_completo) || (perfil && perfil.nome_completo) || '').trim();
   estado.admin = !!(perfil && (perfil.is_admin || perfil.super_admin));
   estado.superAdmin = !!(perfil && perfil.super_admin);
   estado.organizador = !(perfil && perfil.bloqueio_organizador) && (proprios > 0 || acessoOrganizador(perfil));
   estado.naoLidas = (notifs || []).filter(n => !n.lido_em).length;
+  // Menu do avatar (como o celular): foto, Gestor × Administrador do Sistema e o selo PRO (ativo / teste até <data>).
+  estado.foto = typeof foto === 'string' ? foto : null;
+  estado.gestor = !!(perfil && perfil.is_admin && !perfil.super_admin);
+  const bloq = !!(perfil && perfil.bloqueio_organizador);
+  estado.pro = !bloq && (proprios > 0 || !!(perfil && perfil.permanente)) ? { tipo: 'ativo' }
+    : !bloq && perfil && perfil.acesso_expira_em && new Date(perfil.acesso_expira_em) > new Date() ? { tipo: 'teste', ate: perfil.acesso_expira_em } : null;
   estado.carregado = true;
   avisar();
   return estado;

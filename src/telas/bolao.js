@@ -89,7 +89,7 @@ class LaBolao extends LitElement {
           ${info.meu_saldo != null ? this._linha(t('boloes.th_meu_saldo'), (Number(info.meu_saldo) < 0 ? '−' : '') + moeda(Math.abs(Number(info.meu_saldo))), Number(info.meu_saldo) >= 0 ? 'ok' : 'perigo') : ''}
           ${this._linha(t('organizador.th_reserva_proximo'), moeda(info.valor_reservado_proximo_bolao || 0))}
           ${this._linha(t('organizador.th_pix_dif_premio'), moeda(info.valor_pix_premio || 0))}
-          ${info.pct_cota != null ? this._linha(t('boloes.pct_bolao'), info.pct_cota + '%') : ''}
+          ${info.pct_cota != null ? html`<dt title=${t('boloes.title_pct_bolao')}>${t('boloes.pct_bolao')}</dt><dd title=${t('boloes.title_pct_bolao')}><b>${info.pct_cota}%</b></dd>` : ''}
           ${Number(info.valor_transferido_recebido || 0) > 0 ? this._linha(t('boloes.ja_transferido'), moeda(info.valor_transferido_recebido), 'ok') : ''}
           ${this._linha(t('boloes.th_pagamento'), html`<span class="tag ${pago ? 'ok' : 'warn'}">${pago ? semHtml(t('boloes.check_pago')).replace(/^✓\s*/, '') : t('geral.pendente')}</span>`)}
           ${info.admin_pix ? html`
@@ -205,8 +205,8 @@ class LaBolao extends LitElement {
   }
 
   async _devolvido(p) {
-    if (!(await confirmar(t('boloes.dev_marcar') + ': ' + p.nome + ' — ' + moeda(p.valor) + '?', t('boloes.dev_marcar')))) return;
-    try { await rpc('rpc_organizador_marcar_devolvido', { p_participante_id: p.participante_id }); this._carregar(); }
+    if (!(await confirmar(t('boloes.dev_confirmar', { valor: moeda(p.valor), nome: p.nome }), t('boloes.dev_marcar')))) return;
+    try { await rpc('rpc_organizador_marcar_devolvido', { p_participante_id: p.participante_id }); aviso(t('boloes.dev_ok')); this._carregar(); }
     catch (e) { aviso(e.message); }
   }
 
@@ -225,7 +225,7 @@ class LaBolao extends LitElement {
     const docs = [
       ['menu_book', t('boloes.termos_condicoes'), 'doc:termos', 'doc-termos'],
       ['description', t('boloes.termo_constituicao'), 'doc:constituicao', 'doc-termo'],
-      ['folder', t('boloes.dossie_premio'), 'doc:dossie', 'doc-dossie'],
+      ['folder', t('boloes.dossie_premio'), 'doc:dossie', 'doc-dossie', t('boloes.title_dossie_premio')],
       ['description', t('boloes.regras_funcionamento_itcmd'), URL_REGRAS, 'doc-regras'],
       ['description', t('boloes.isencao_itcmd'), URL_ITCMD, 'doc-itcmd']
     ];
@@ -244,8 +244,8 @@ class LaBolao extends LitElement {
       <la-mensagens-bolao bp=${this._ctx.info.bolao_participante_id}></la-mensagens-bolao>
       <section class="painel"><h2>${t('boloes.documentos')}</h2>
         <div class="docs-lista">
-          ${docs.map(([ic, txt, alvo, video]) => html`
-            <div class="doc-linha">
+          ${docs.map(([ic, txt, alvo, video, dica]) => html`
+            <div class="doc-linha" title=${dica || ''}>
               <m3e-action-list>
                 <m3e-list-action @click=${() => alvo.startsWith('http') ? window.open(alvo, '_blank', 'noopener') : abrirDocumento(alvo.slice(4), id, this._ctx.info)}>
                   <m3e-icon slot="leading" name=${ic}></m3e-icon><span class="nm">${txt}</span>
@@ -282,7 +282,8 @@ class LaBolao extends LitElement {
         ${!ativado ? html`<div class="faixa warn"><m3e-icon name="schedule"></m3e-icon><span>${t('boloes.aguardando_ativacao_desc')}</span></div>` : ''}
         ${!info.termos_aceitos_em && !ativado ? this._assinar() : html`
         ${this._cotas()}
-        ${!pago && info.admin_pix ? html`<div class="faixa ok"><m3e-icon name="pix"></m3e-icon><span>${t('boloes.pague_cota_pix')} ${t('boloes.ver_aba_financeiro')}</span></div>` : ''}
+        ${!pago && info.admin_pix ? html`<div class="faixa ok"><m3e-icon name="pix"></m3e-icon><span>${t('boloes.pague_cota_pix')}</span></div>
+          <div class="faixa warn"><m3e-icon name="info"></m3e-icon><span>${t('boloes.aviso_status_apos_comprovante')} ${t('boloes.ver_aba_financeiro')}</span></div>` : ''}
         ${souOrg && nPalpitesPend > 0 ? html`
           <div class="faixa warn"><m3e-icon name="mail"></m3e-icon><span>${t('palpite.a_analisar_n', { n: nPalpitesPend })}</span>
             <m3e-button variant="filled" size="small" @click=${() => ir('/bolao/' + this.bolaoId + '/palpites')}>${semHtml(t('palpite.analisar_btn'))}</m3e-button></div>` : ''}

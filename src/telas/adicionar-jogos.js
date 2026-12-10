@@ -52,11 +52,22 @@ class LaAdicionarJogos extends LitElement {
 
   async _carregarNome() {
     try {
-      const r = await sb.from('boloes').select('nome').eq('id', this.bolaoId).maybeSingle();
-      if (r.data && r.data.nome) { this.nome = r.data.nome; this._att(); return; }
+      const r = await sb.from('boloes').select('nome,ativado_em,arrecadacao_total').eq('id', this.bolaoId).maybeSingle();
+      if (r.data && r.data.nome) { this.nome = r.data.nome; this._att(); if (!this.palpite) this._saldo(r.data); return; }
       const s = await rpc('rpc_participante_status_pagamento', { p_bolao_id: this.bolaoId });
       const l = Array.isArray(s) ? s[0] : s; if (l && l.bolao_nome) { this.nome = l.bolao_nome; this._att(); }
     } catch (e) { /* só o nome no cabeçalho */ }
+  }
+
+  // Saldo disponível do bolão (_ajSaldo do celular): só depois de ativado, para quem organiza; é o limite do que ainda
+  // dá para vincular (arrecadação menos o custo das rodadas).
+  async _saldo(b) {
+    if (!b || !b.ativado_em) return;
+    try {
+      const { data } = await sb.from('bolao_concursos').select('custo').eq('bolao_id', this.bolaoId);
+      const gasto = (data || []).reduce((a, x) => a + Number(x.custo || 0), 0);
+      this.saldo = Math.round((Number(b.arrecadacao_total || 0) - gasto) * 100) / 100; this._att();
+    } catch (e) { /* sem a linha de saldo */ }
   }
 
   // ── volante ───────────────────────────────────────────────────────────────────────────────────
@@ -406,7 +417,8 @@ class LaAdicionarJogos extends LitElement {
       <div class="tela ij" style=${estiloLot(this.loteria)}>
         <header class="cabeca">
           <m3e-icon-button aria-label=${t('geral.voltar')} @click=${() => this._voltar()}><m3e-icon name="arrow_back"></m3e-icon></m3e-icon-button>
-          <div class="cabeca-txt"><h1>${sem(t(p ? 'palpite.titulo' : 'organizador.inserir_jogos_titulo'))}</h1><p class="meta">${this.nome || ''}</p></div>
+          <div class="cabeca-txt"><h1>${sem(t(p ? 'palpite.titulo' : 'organizador.inserir_jogos_titulo'))}</h1><p class="meta">${this.nome || ''}</p>
+            ${this.saldo != null ? html`<p class="meta">${sem(t('organizador.aj_saldo'))} <b class=${this.saldo > 0 ? 'ok' : 'warn'}>${R()._bMoney(Math.max(0, this.saldo))}</b></p>` : ''}</div>
         </header>
 
         ${!p ? html`<section class="painel"><p class="meta">${t('organizador.foto_bilhete_atalho_desc')}</p>

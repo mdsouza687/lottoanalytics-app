@@ -1,6 +1,8 @@
 import { sb } from './supabase.js';
 import { iniciarInatividade } from './inatividade.js';
 import { limparPrazoBiometria, marcarDesbloqueado } from './biometria.js';
+import { aviso } from './avisos.js';
+import { t } from './i18n.js';
 
 // Estado da sessão (usuário logado) com aviso a quem estiver ouvindo.
 let usuario = null;
@@ -16,6 +18,9 @@ export async function iniciarSessao() {
   await iniciarInatividade(); // confere os 30 min sem uso antes da primeira tela (só no celular)
   const { data } = await sb.auth.getSession();
   usuario = data.session ? data.session.user : null;
+  // Biometria ligada e a sessão guardada sumiu (expirou): a biometria não renova sozinha — avisa para entrar com
+  // e-mail e senha (auth.sessao_expirou_biometria, como o celular).
+  try { if (!usuario && localStorage.getItem('la_biometria_ativa') === '1') setTimeout(() => aviso(t('auth.sessao_expirou_biometria')), 800); } catch (e) { /* ok */ }
   pronto = true;
   avisar();
   sb.auth.onAuthStateChange((_ev, s) => { usuario = s ? s.user : null; avisar(); });

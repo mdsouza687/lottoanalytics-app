@@ -7,6 +7,7 @@ import { aviso, confirmar } from '../lib/avisos.js';
 import { puro } from '../lib/texto.js';
 import { regras, R, concursoVigente } from '../lib/jogos.js';
 import { meusBoloesOrganizador } from './organizador.js';
+import { enviarComProgresso } from '../lib/upload.js';
 
 // Enviar bilhete (organizador) e Testar bilhete (sem bolão) — renderEnviarBilheteOrganizador + renderRevisaoBilheteOcrPWA
 // do app ativo. Fotos/PDFs (vários de uma vez) ou câmera → cada arquivo sobe para o Storage, é lido pela função
@@ -74,8 +75,7 @@ class LaEnviarBilhete extends LitElement {
         const blob = pdf ? file : await L._redimensionarImagem(file, 1600);
         this.status = prefixo + sem(t('organizador.enviando_bilhete')); this._att();
         const caminho = user.id + '/' + (this.bolaoId || 'testes') + '/' + Date.now() + '-' + Math.random().toString(36).slice(2, 8) + '.' + (pdf ? 'pdf' : 'jpg');
-        const up = await sb.storage.from('bilhetes').upload(caminho, blob, { contentType: pdf ? 'application/pdf' : 'image/jpeg' });
-        if (up.error) throw up.error;
+        await enviarComProgresso('bilhetes', caminho, blob, pdf ? 'application/pdf' : 'image/jpeg', 'organizador.enviando_bilhete_pct');
         const url = sb.storage.from('bilhetes').getPublicUrl(caminho).data.publicUrl + '?v=' + Date.now();
         this.status = prefixo + sem(t('organizador.lendo_bilhete')); this._att();
         const ocr = await L._lerBilheteOcrPWA(url, pdf);

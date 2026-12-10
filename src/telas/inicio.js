@@ -1,5 +1,5 @@
 import { LitElement, html } from 'lit';
-import { t } from '../lib/i18n.js';
+import { t, idiomaAtual } from '../lib/i18n.js';
 import { rpc } from '../lib/supabase.js';
 import { sair } from '../lib/sessao.js';
 import { ir } from '../lib/rotas.js';
@@ -51,7 +51,7 @@ class LaInicio extends LitElement {
     try {
       if (it.link) await aceitarConviteLink(); else await responderBolao(it.pid, true);
       ir('/boloes'); // aceitou: o bolão passa a aparecer em Meus Bolões
-    } catch (e) { aviso(t('boloes.nao_aceitou_convite', { msg: e.message })); this._carregar(); }
+    } catch (e) { aviso(t('boloes.nao_aceitou_convite', { msg: e.message }) + ' ' + t('boloes.peca_link_novo')); this._carregar(); }
   }
 
   async _recusar(it) {
@@ -114,14 +114,16 @@ class LaInicio extends LitElement {
           <la-seletor-idioma></la-seletor-idioma>
           <la-seletor-tema></la-seletor-tema>
           <m3e-icon-button class="avatar-botao" aria-label=${t('perfil.ola_nome', { nome: c.nome.split(' ')[0] || '' })}>
-            <m3e-menu-trigger for="menu-avatar"><m3e-avatar>${iniciais(c.nome)}</m3e-avatar></m3e-menu-trigger>
+            <m3e-menu-trigger for="menu-avatar"><m3e-avatar>${c.foto ? html`<img src=${c.foto} alt="">` : iniciais(c.nome)}</m3e-avatar></m3e-menu-trigger>
           </m3e-icon-button>
           <m3e-menu id="menu-avatar" class="menu-avatar">
             <div class="menu-cabeca"><b>${t('perfil.ola_nome', { nome: c.nome.split(' ')[0] || '' })}</b>
-              ${c.admin ? html`<span class="tag neutra">${t('perfil.administrador')}</span>` : ''}</div>
+              ${c.admin ? html`<span class="tag neutra">${t(c.gestor ? 'perfil.gestor' : 'perfil.administrador')}</span>` : ''}</div>
             ${this._itemMenu('person', t('geral.perfil'), t('perfil.sub_perfil'), () => ir('/perfil'))}
             ${this._itemMenu('badge', t('perfil.dados_pessoais'), t('perfil.sub_dados_pessoais'), () => ir('/perfil/dados'))}
-            ${this._itemMenu('star', t('perfil.pro_quero_ser'), t('perfil.pro_sub_menu'), () => this._pedirPro(), 'item-pro')}
+            ${c.pro ? this._itemMenu('verified', t(c.pro.tipo === 'ativo' ? 'perfil.pro_badge_titulo' : 'perfil.pro_badge_titulo_teste'),
+              c.pro.tipo === 'ativo' ? t('perfil.pro_badge_sub_permanente') : t('perfil.pro_badge_sub_teste', { data: new Date(c.pro.ate).toLocaleDateString(idiomaAtual()) }), () => ir('/perfil'), 'item-pro ativo')
+              : this._itemMenu('star', t('perfil.pro_quero_ser'), t('perfil.pro_sub_menu'), () => this._pedirPro(), 'item-pro')}
             ${this._itemMenu('logout', t('geral.sair'), t('perfil.sub_sair'), () => sair())}
           </m3e-menu>
         </div>
