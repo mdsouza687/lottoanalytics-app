@@ -256,6 +256,7 @@ class LaEnviarBilhete extends LitElement {
         ${this._cabeca(sem(t(teste ? 'organizador.testar_bilhete_titulo' : 'organizador.enviar_bilhete_titulo')))}
         <section class="painel">
           <p class="meta">${sem(t(teste ? 'organizador.testar_bilhete_desc' : 'organizador.enviar_bilhete_desc'))}</p>
+          ${teste ? '' : html`<p class="meta gj-modo-desc"><m3e-icon name="info"></m3e-icon>${sem(t('v7.fx.ajuda_custo_bilhete'))}</p>`}
           <div class="bilhete-botoes">
             <m3e-button variant="filled" ?disabled=${this.ocupado} @click=${() => this.querySelector('#bil-arquivos').click()}><m3e-icon slot="icon" name="attach_file"></m3e-icon>${sem(t('boloes.bilhetes'))}</m3e-button>
             <m3e-button variant="tonal" ?disabled=${this.ocupado} @click=${() => this.querySelector('#bil-camera').click()}><m3e-icon slot="icon" name="photo_camera"></m3e-icon>${sem(t('organizador.tirar_foto'))}</m3e-button>

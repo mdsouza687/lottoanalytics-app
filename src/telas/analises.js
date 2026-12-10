@@ -4,6 +4,7 @@ import { sb } from '../lib/supabase.js';
 import { ir } from '../lib/rotas.js';
 import { aviso, confirmar, alertar } from '../lib/avisos.js';
 import { regras } from '../lib/jogos.js';
+import { ultimosGerados } from '../lib/jogos-gerados.js';
 
 // Análises gráficas — o módulo inteiro do app ativo (motor de cálculo + as 8 telas em SVG: Frequências, Freq. por bola,
 // Ondas, Resultados, Pausas, Desvios, Matriz e Previsão), copiado por scripts/extrair-legado.mjs analises para
@@ -68,7 +69,19 @@ class LaAnalises extends LitElement {
   render() {
     if (this._erro) return html`<div class="tela"><div class="erro" role="alert"><span>${this._erro}</span></div></div>`;
     if (!this._pronto) return html`<div class="centro"><m3e-loading-indicator aria-label=${t('geral.carregando_pontos')}></m3e-loading-indicator></div>`;
-    return html`<div class="tela analises" style="max-width:880px"><div class="an-host"></div></div>`;
+    // Facilidade de uso (10/12): as ferramentas sobre o histórico que o Desktop tem no gerador ficam também aqui, no
+    // painel de Análises — um lugar só para estatística (o Gerar Jogos continua com os atalhos).
+    const l = ultimosGerados.loteria || 'megasena';
+    const extras = [['query_stats', 'v7.fx.estatisticas', 'v7.fx.estatisticas_sub', '/ferramentas/estatisticas/' + l],
+      ['format_list_numbered', 'v7.fx.mais_sorteados', 'v7.fx.mais_sorteados_sub', '/ferramentas/mais-sorteados/' + l],
+      ['pie_chart', 'v7.fx.padroes', 'v7.fx.padroes_sub', '/ferramentas/padroes/' + l],
+      ['verified', 'v7.fx.painel_qualidade', 'v7.fx.qualidade_sub', '/qualidade/' + l],
+      ['fact_check', 'v7.conf.titulo', 'v7.fx.conferir_sub', '/conferir/' + l]];
+    return html`<div class="tela analises" style="max-width:880px"><div class="an-host"></div>
+      ${!this.ferr ? html`<section class="painel an-mais"><h2>${t('v7.fx.mais_ferramentas')}</h2>
+        <m3e-action-list>${extras.map(([ic, tit, sub, rota]) => html`<m3e-list-action @click=${() => ir(rota)}><m3e-icon slot="leading" name=${ic}></m3e-icon>
+          <span class="nm">${t(tit)}</span><span slot="supporting-text" class="sub">${t(sub)}</span><m3e-icon slot="trailing" name="chevron_right"></m3e-icon></m3e-list-action>`)}</m3e-action-list>
+      </section>` : ''}</div>`;
   }
 }
 customElements.define('la-analises', LaAnalises);

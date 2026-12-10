@@ -93,7 +93,7 @@ Desenvolvimento: `npm run dev` (porta 5200) usa o Supabase de **desenvolvimento*
 - [x] Biometria (10/12, Perfil → Desbloqueio por biometria; lib/biometria.js + telas/desbloqueio.js): igual ao celular (WebAuthn local, sem servidor, prazo de 30 min, mesmas chaves la_biometria_*, fora do app do Windows); ao entrar com senha não pede em seguida; sair limpa o prazo — testado com autenticador virtual (ativar, destravar ao reabrir, entrar com senha desliga). Tela de desbloqueio centralizada na altura (pedido de 10/12)
 - [x] Notificações push (10/12, Perfil → Notificações; lib/push.js + public/push-sw.js no service worker do Workbox): igual ao celular (mesma chave VAPID, rpc_participante_salvar/remover_push_subscription, ícone e badge com os mesmos nomes, clique abre o app; iPhone pede instalar; fora do app do Windows) — testado na versão montada apontando para o banco de TESTE (assinou e gravou em push_subscriptions). Obs.: o push não funciona no modo anônimo do Chrome/Edge (limite do navegador)
 - Etapa 1 concluída (biometria e push eram o que faltava)
-## Etapa 6 — Troca (teste em paralelo → publicar como 6.2.2 nos dois; a 7.0.0 só depois de bem testada — decisão de 09/12), manuais e vídeos
+## Etapa 6 — Troca (decisão 10/12: sobe com os MANUAIS EXISTENTES; os novos se fazem depois, em produção) (teste em paralelo → publicar como 6.2.2 nos dois; a 7.0.0 só depois de bem testada — decisão de 09/12), manuais e vídeos
 
 ## Ambiente de teste (09/12)
 - Banco de teste atualizado: 12 migrations aplicadas (até 20261208191403, igual à produção) por uma pasta isolada ligada só a ele; as 4 de tarefas automáticas (jobs 11 e 13 da produção) não se aplicam ao teste.
@@ -104,10 +104,10 @@ Desenvolvimento: `npm run dev` (porta 5200) usa o Supabase de **desenvolvimento*
 ## Depois da conclusão
 - [ ] Segundo padrão visual escolhível no Perfil (Dourado atual / Azul do 1º protótipo Financeiro, base #325183): só paleta e variáveis, mesmas telas, claro e escuro
 - [ ] Facilidade de uso (avaliação 09/12 — "tem que ser o mais fácil possível"; fazer depois da parte funcional, antes da troca 6.2.2):
-  - [ ] Ferramentas escondidas: Conferir, Estatísticas, Mais Sorteados e Padrões só aparecem depois de gerar jogos → juntar as estatísticas dentro de Análises (atalho no Gerar Jogos) e pôr Conferir também na tela de Resultados
-  - [ ] Estatística em dois lugares (Análises × ferramentas do Gerar Jogos) confunde → um lugar só
+  - [x] (10/12) Ferramentas escondidas: Conferir, Estatísticas, Mais Sorteados e Padrões só aparecem depois de gerar jogos → juntar as estatísticas dentro de Análises (atalho no Gerar Jogos) e pôr Conferir também na tela de Resultados
+  - [x] (10/12: Análises ganhou "Mais ferramentas" — Estatísticas, Mais Sorteados, Padrões, Qualidade, Conferir; Resultados ganhou Conferir; Gerar Jogos mantém os atalhos) Estatística em dois lugares (Análises × ferramentas do Gerar Jogos) confunde → um lugar só
   - [ ] Barra de baixo com 7 botões (recomendado 3–5; "Organizador" aparece para quem só participa) → rever com o usuário (decisão atual: manter)
-  - [ ] Termos técnicos sem explicação (Padrão Q1-Q2-Q3-Q4, Desvios, Matriz, 6 motores, atraso) → frase curta com "i" na tela, regra completa no manual
-  - [ ] Tabelas largas no celular (Estatísticas com 7 colunas rola para o lado) → versão compacta no celular
-  - [ ] Fluxos de dinheiro do organizador (custo só com bilhete, saldo a devolver, transferência a menor/maior) → textos de ajuda na própria tela
+  - [x] (10/12: frase com ícone de informação embaixo do modo de geração — dicas do Desktop + uma nova para o Motor de IA; atraso e padrão por faixa explicados; as 8 Análises já têm "Como ler esta tela"; Qualidade já tinha as notas) Termos técnicos sem explicação (Padrão Q1-Q2-Q3-Q4, Desvios, Matriz, 6 motores, atraso) → frase curta com "i" na tela, regra completa no manual
+  - [x] (10/12: no celular somem Rank e Dist.; cabe sem rolar) Tabelas largas no celular (Estatísticas com 7 colunas rola para o lado) → versão compacta no celular
+  - [x] (10/12: Enviar Bilhete explica quando o custo entra; transferência, prêmio→saldo e saldo a devolver já explicavam) Fluxos de dinheiro do organizador (custo só com bilhete, saldo a devolver, transferência a menor/maior) → textos de ajuda na própria tela
   - [ ] Teste com 3 a 5 pessoas reais, com tarefas: entrar no bolão e enviar comprovante, ver se o jogo ganhou, criar um bolão

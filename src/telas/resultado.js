@@ -145,6 +145,7 @@ class LaResultado extends LitElement {
           <p class="meta">${sem(t('resultado.realizado_em'))}: ${isUs ? (L._LOCAL_US[l] || nada) : (r.local || nada)}</p>
           ${!isUs && /^\d+$/.test(String(concurso || '')) ? html`<m3e-button variant="tonal" @click=${() => ir('/resultado/' + l + '/' + concurso + '/locais')}>
             <m3e-icon slot="icon" name="location_on"></m3e-icon>${sem(t('resultado.ver_locais'))}</m3e-button>` : ''}
+          <m3e-button variant="outlined" @click=${() => ir('/conferir/' + l)}><m3e-icon slot="icon" name="fact_check"></m3e-icon>${sem(t('v7.conf.titulo'))}</m3e-button>
         </section>
       </div>`;
   }
