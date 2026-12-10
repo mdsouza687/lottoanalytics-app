@@ -5,6 +5,12 @@ import { t, idiomaAtual } from './i18n.js';
 import { aviso } from './avisos.js';
 
 const NOVIDADES = {
+  '6.2.8': {
+    'pt-BR': ['Prêmio estimado: o botão Atualizar agora ocupa a largura toda, e as 12 loterias ficam alinhadas embaixo, sem nenhuma sobrando.'],
+    'en-US': ['Estimated prize: the Refresh button now spans the full width, and all 12 lotteries line up below it with none left over.'],
+    'es-ES': ['Premio estimado: el botón Actualizar ahora ocupa todo el ancho, y las 12 loterías quedan alineadas debajo, sin que sobre ninguna.'],
+    'it-IT': ['Premio stimato: il pulsante Aggiorna ora occupa tutta la larghezza e le 12 lotterie restano allineate sotto, senza nessuna avanzata.'],
+  },
   '6.2.7': {
     'pt-BR': ['Celulares que abrem o app em tamanho de computador (como o Galaxy S25 Ultra): o app agora ocupa a tela inteira, com a barra de botões embaixo.', 'Página Inicial no computador: o quadro "Prêmios de Loterias Recebidos" fica alinhado aos botões.'],
     'en-US': ['Phones that open the app at computer size (such as the Galaxy S25 Ultra): the app now fills the whole screen, with the button bar at the bottom.', 'Home page on computers: the "Lottery Prizes Received" panel is now aligned with the buttons.'],
