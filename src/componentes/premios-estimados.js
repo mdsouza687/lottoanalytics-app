@@ -9,7 +9,7 @@ import { atualizarResultados, textoSemNovidade } from '../lib/resultados.js';
 import { SORTEIOS_ESPECIAIS, CONCURSOS_ESPECIAIS_DATA, CONCURSOS_ESPECIAIS_PREMIO } from '../lib/especiais.js';
 
 // Prêmios estimados (_secaoPremiosEstimadosHtml do app ativo, embaixo de Meus Bolões): um cartão por loteria com o
-// prêmio estimado (Cash nas americanas) que abre o resultado; o botão Atualizar ao lado da Mega-Sena (portal da Caixa
+// prêmio estimado (Cash nas americanas) que abre o resultado; o botão Atualizar em largura total no topo da grade (as 12 loterias ficam alinhadas, sem sobra) (portal da Caixa
 // pelo administrador + função atualizar-resultados) com o Relatório de Atualização e o aviso quando nada mudou; e os
 // cartões dos concursos especiais (estrela) do cadastro de especiais, do anúncio até 3 dias depois do sorteio — antes
 // do sorteio mostram o prêmio oficial, depois convidam a ver o resultado daquele concurso exato.
@@ -124,10 +124,10 @@ class LaPremiosEstimados extends LitElement {
     return html`<section class="premios-est">
       <h2>${sem(t('geral.premio_estimado')).replace(/:$/, '')}</h2>
       <div class="pe-grade">
-        ${primeiro ? this._cartao(primeiro) : ''}
         <button type="button" class="pe-card pe-atualizar" ?disabled=${this._atualizando} @click=${() => this._atualizar()}>
           <m3e-icon name="sync" class=${this._atualizando ? 'girando' : ''}></m3e-icon><b>${sem(t('v7.pe.atualizar'))}</b><small class="meta">${sem(t('v7.pe.atualizar_sub'))}</small>
         </button>
+        ${primeiro ? this._cartao(primeiro) : ''}
         ${especiaisAtivos().map(e => this._especial(e))}
         ${resto.map(x => this._cartao(x))}
       </div>
