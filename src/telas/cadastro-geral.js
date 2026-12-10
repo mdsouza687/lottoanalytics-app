@@ -103,7 +103,8 @@ class LaCadastroGeral extends LitElement {
     try {
       const { data, error } = await sb.rpc('rpc_criar_convite_avulso', { p_participante_avulso_id: p.id, p_canal: 'link' });
       if (error) throw error;
-      const link = location.origin + '/?convite=' + data.token + '&tipo=avulso';
+      const base = /^https:/.test(location.origin) ? location.origin : 'https://lottoanalytics-participante.netlify.app'; // Windows: arquivo local → site
+      const link = base + '/?convite=' + data.token + '&tipo=avulso';
       const msg = t('boloes.whatsapp_convite_msg', { nome: p.nome, link });
       if (navigator.share) await navigator.share({ title: t('organizador.avulsos_titulo'), text: msg, url: link }).catch(() => {});
       else {

@@ -83,7 +83,9 @@ class LaAdmin extends LitElement {
   _gerarLink(s) {
     this._acao(async () => {
       const out = await this._funcao('admin-resetar-senha-participante', { solicitacao_id: s.id, email: s.email });
-      const link = location.origin + location.pathname + '?trocarSenha=' + out.token;
+      // No app do Windows a página é um arquivo local: o link vai sempre para o site (como o PARTICIPANTE_APP_URL do Desktop).
+      const base = /^https:/.test(location.origin) ? location.origin : 'https://lottoanalytics-participante.netlify.app';
+      const link = base + '/?trocarSenha=' + out.token;
       const texto = t('v7.fx.whatsapp_texto_link', { link });
       if (s.whatsapp) window.open('https://wa.me/' + waNumero(s.whatsapp) + '?text=' + encodeURIComponent(texto), '_blank');
       else await alertar(sem(t('v7.fx.whatsapp_nao_cadastrado', { email: s.email })) + '\n\n' + link);
