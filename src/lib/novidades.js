@@ -9,7 +9,7 @@ const NOVIDADES = {
     'pt-BR': ['Aba Jogos do bolão: os concursos que já saíram voltam a ficar recolhidos em "Concursos finalizados", sem aquela rolagem enorme. Os concursos vigentes continuam à mostra.'],
     'en-US': ['Pool Tickets tab: drawings that already happened are collapsed again under "Finished drawings", with no more endless scrolling. Current drawings stay visible.'],
     'es-ES': ['Pestaña Juegos del grupo: los sorteos que ya salieron vuelven a quedar plegados en "Sorteos finalizados", sin ese desplazamiento enorme. Los sorteos vigentes siguen a la vista.'],
-    'it-IT': ['Scheda Giocate del gruppo: i concorsi già estratti tornano raccolti in "Concorsi conclusi", senza più lo scorrimento infinito. I concorsi in corso restano visibili.']
+    'it-IT': ['Scheda Giocate del gruppo: i concorsi già estratti tornano raccolti in "Estrazioni concluse", senza più lo scorrimento infinito. I concorsi in corso restano visibili.']
   },
   '6.2.2': {
     'pt-BR': [
