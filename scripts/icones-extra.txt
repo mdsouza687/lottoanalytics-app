@@ -19,6 +19,7 @@ chevron_right
 circle
 close
 compare_arrows
+confirmation_number
 crown
 dashboard
 delete

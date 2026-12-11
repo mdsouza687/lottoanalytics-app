@@ -31,14 +31,19 @@
 .marca-sub { margin: 0; max-width: 34ch; font-size: 14px; line-height: 20px; color: var(--md-sys-color-on-surface-variant); text-wrap: balance; }
 
 /* Prêmios recebidos (contador de dígitos) */
-.premios-pagos { display: flex; flex-direction: column; align-items: center; gap: 8px; text-align: center; }
-.pp-titulo { font-size: 15px; color: var(--md-sys-color-on-surface-variant); }
-.pp-valor { display: inline-flex; align-items: center; gap: 3px; flex-wrap: wrap; justify-content: center; }
-.pp-moeda { font-weight: 800; font-size: 15px; margin-right: 6px; color: var(--md-sys-color-on-surface-variant); }
-.pp-dig { display: inline-grid; place-items: center; width: 24px; height: 34px; border-radius: 8px; font-weight: 800; font-size: 20px;
-  background: var(--md-sys-color-primary); color: var(--md-sys-color-on-primary); }
-.pp-sep { font-weight: 800; font-size: 20px; padding: 0 1px; color: var(--md-sys-color-on-surface-variant); }
-.pp-bilhetes { font-size: 13px; color: var(--md-sys-color-on-surface-variant); }
+/* Prêmios de Loterias Recebidos (redesenho 11/12): troféu num círculo dourado, valor grande que sobe como placar e
+   o número de bilhetes ganhadores num selo. */
+.premios-pagos { display: flex; flex-direction: column; align-items: center; gap: 4px; text-align: center; }
+.pp-icone { display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; margin-bottom: 4px;
+  background: var(--md-sys-color-primary-container); color: var(--md-sys-color-on-primary-container);
+  box-shadow: 0 0 0 6px color-mix(in srgb, var(--md-sys-color-primary-container) 35%, transparent); }
+.pp-icone m3e-icon { font-size: 24px; }
+.pp-titulo { font-size: 12px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--md-sys-color-on-surface-variant); }
+.pp-valor { font-size: clamp(28px, calc(3.2 * var(--la-vw, 1vw)), 38px); font-weight: 900; line-height: 1.1; letter-spacing: -.01em;
+  font-variant-numeric: tabular-nums; color: var(--md-sys-color-on-surface); }
+.pp-bilhetes { display: inline-flex; align-items: center; gap: 6px; margin-top: 6px; padding: 4px 12px; border-radius: 999px; font-size: 13px; font-weight: 600;
+  background: var(--md-sys-color-secondary-container); color: var(--md-sys-color-on-secondary-container); }
+.pp-bilhetes m3e-icon { font-size: 16px; }
 
 /* Abertura (entrar / criar conta / esqueci a senha / trocar senha) */
 .abertura { width: min(440px, 100%); margin: 0 auto; padding: 16px 20px 32px; display: flex; flex-direction: column; gap: 22px; }
