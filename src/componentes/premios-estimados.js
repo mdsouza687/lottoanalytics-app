@@ -1,5 +1,5 @@
 import { LitElement, html, render } from 'lit';
-import { t, idiomaAtual } from '../lib/i18n.js';
+import { t, idiomaAtual, traduzirValor } from '../lib/i18n.js';
 import { ir } from '../lib/rotas.js';
 import { puro } from '../lib/texto.js';
 import { aviso, alertar } from '../lib/avisos.js';
@@ -103,8 +103,8 @@ class LaPremiosEstimados extends LitElement {
       ${vigente ? html`<span class="jogo-vigente-dot" title=${sem(t('geral.jogo_vigente_titulo'))}></span>` : ''}
       <span class="pe-nome"><span class="p-ponto"></span>${nome}</span>
       <small class="meta">${sem(t('geral.premio_estimado')).replace(/:$/, '')}</small>
-      <b class="num">${(p && p.estimativa) || '—'}</b>
-      ${p && p.cash ? html`<small class="meta">Cash ${p.cash}</small>` : ''}
+      <b class="num">${traduzirValor((p && p.estimativa) || '—')}</b>
+      ${p && p.cash ? html`<small class="meta">Cash ${traduzirValor(p.cash)}</small>` : ''}
     </button>`;
   }
 

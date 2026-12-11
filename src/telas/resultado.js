@@ -1,5 +1,5 @@
 import { LitElement, html } from 'lit';
-import { t, idiomaAtual, traduzirFaixa } from '../lib/i18n.js';
+import { t, idiomaAtual, traduzirFaixa, traduzirValor } from '../lib/i18n.js';
 import { sb } from '../lib/supabase.js';
 import { ir } from '../lib/rotas.js';
 import { puro } from '../lib/texto.js';
@@ -114,8 +114,8 @@ class LaResultado extends LitElement {
     let totalG = 0, totalP = 0;
     blocos.forEach(b => b.linhas.forEach(x => { totalG += x.g; if (!x.jackpot) totalP += x.g * x.v; }));
     const valores = [
-      [isUs ? sem(t(l === 'megamillions' ? 'resultado.jackpot_anualizado' : 'resultado.jackpot_estimado')) : sem(t('geral.premio_estimado')).replace(/:$/, ''), atual ? (premio && premio.estimativa) || nada : nada, true],
-      isUs ? ['Cash value', atual && premio && premio.cash ? premio.cash : nada] : [sem(t('resultado.valor_acumulado')), r.valorAcumuladoProximoConcurso != null ? L._fmtBRL(r.valorAcumuladoProximoConcurso) : nada],
+      [isUs ? sem(t(l === 'megamillions' ? 'resultado.jackpot_anualizado' : 'resultado.jackpot_estimado')) : sem(t('geral.premio_estimado')).replace(/:$/, ''), atual ? traduzirValor((premio && premio.estimativa) || nada) : nada, true],
+      isUs ? ['Cash value', atual && premio && premio.cash ? traduzirValor(premio.cash) : nada] : [sem(t('resultado.valor_acumulado')), r.valorAcumuladoProximoConcurso != null ? L._fmtBRL(r.valorAcumuladoProximoConcurso) : nada],
       [sem(t('v7.res.arrecadacao')), !isUs && r.valorArrecadado != null ? L._fmtBRL(r.valorArrecadado) : nada]
     ];
     const seta = (lado, destino) => html`<m3e-icon-button class="res-seta" ?disabled=${destino == null} aria-label=${sem(t(lado === 'E' ? 'resultado.nav_anterior' : 'resultado.nav_proximo'))}

@@ -1,5 +1,5 @@
 import { LitElement, html } from 'lit';
-import { t, idiomaAtual, moeda } from '../lib/i18n.js';
+import { t, idiomaAtual, moeda, traduzirValor } from '../lib/i18n.js';
 import { ir } from '../lib/rotas.js';
 import { nomeLoteria } from '../lib/loterias.js';
 import { rico, puro } from '../lib/texto.js';
@@ -93,14 +93,14 @@ class LaPainelInicio extends LitElement {
 
   _resumo() {
     const l = this._lot, b = this._base && this._base[l];
-    const premio = b && b.est != null ? (AMERICANA[l] ? String(b.est) : moeda(b.est)) : '—';
+    const premio = b && b.est != null ? (AMERICANA[l] ? traduzirValor(String(b.est)) : moeda(b.est)) : '—';
     const prox = b && b.proxData ? b.proxData.toLocaleDateString(idiomaAtual(), { weekday: 'short', day: '2-digit', month: '2-digit' }) : '';
     return html`<section class="p-card p-resumo clicavel" style=${estiloLot(l)} title=${puro(t('geral.ver_resultado_ultimo'))}
       @click=${() => ir('/resultado/' + l)}>
       <div class="p-resumo-nome"><span class="p-ponto"></span>${nomeLoteria(l)}</div>
       <p class="p-lbl">${t('dash.premio_estimado')}</p>
       <p class="p-premio">${this._base ? premio : '…'}</p>
-      ${b && b.cash ? html`<p class="meta">${t('dash.cash_value')}: <b>${b.cash}</b></p>` : ''}
+      ${b && b.cash ? html`<p class="meta">${t('dash.cash_value')}: <b>${traduzirValor(b.cash)}</b></p>` : ''}
       <div class="p-resumo-meta">
         ${b && b.ultNum ? html`<span>${t('dash.concurso_num', { n: b.ultNum })}</span>` : ''}
         ${prox ? html`<span>${t('dash.proximo', { data: prox })}</span>` : ''}

@@ -6,6 +6,7 @@ import esES from '../i18n/es-ES.json';
 import itIT from '../i18n/it-IT.json';
 import enGB from '../i18n/en-GB.json';
 import { V7 } from '../i18n/v7.js';
+import { paraBritanico } from './britanico.js';
 
 export const IDIOMAS = [
   { codigo: 'pt-BR', rotulo: 'Português (Brasil)' },
@@ -38,10 +39,14 @@ function busca(idioma, chave) {
   return null;
 }
 
+// en-GB sem texto próprio: o en-US convertido para o britânico (com cache)
+const _gb = new Map();
+function britanico(chave, s) { if (!_gb.has(chave)) _gb.set(chave, paraBritanico(s)); return _gb.get(chave); }
+
 /** Texto traduzido. Ordem: idioma → en-US (para en-GB) → pt-BR → a própria chave. */
 export function t(chave, vars) {
   let s = busca(atual, chave);
-  if (s == null && atual === 'en-GB') s = busca('en-US', chave);
+  if (s == null && atual === 'en-GB') { s = busca('en-US', chave); if (s != null) s = britanico(chave, s); }
   if (s == null) s = busca('pt-BR', chave);
   if (s == null) s = chave;
   if (vars) s = s.replace(/\{(\w+)\}/g, (m, k) => (vars[k] != null ? vars[k] : m));
@@ -95,4 +100,16 @@ export function traduzirMemoria(s) {
   const tr = MEM_TR[String(idiomaAtual()).slice(0, 2)];
   const m = tr && /^(\d+) cotas? de (\d+) pagas · ([\d.,]+)% do prêmio \((automático|manual)\)(?: · taxa administrativa de ([\d.,]+)% já descontada do prêmio bruto)?$/.exec(String(s || '').trim());
   return m ? tr(m[1], m[2], m[3], m[4], m[5]) : s;
+}
+
+// Valores das loterias dos EUA chegam prontos em português ("US$ 126 Milhões", "Cash US$ 53 Milhões"): traduz a palavra.
+const VALOR_TR = {
+  en: [[/(\d),(\d)/g, '$1.$2'], [/milh(ões|ão)/gi, 'Million'], [/bilh(ões|ão)/gi, 'Billion']],
+  es: [[/milhões/gi, 'Millones'], [/milhão/gi, 'Millón'], [/bilhões/gi, 'Mil Millones'], [/bilhão/gi, 'Mil Millones']],
+  it: [[/milhões/gi, 'Milioni'], [/milhão/gi, 'Milione'], [/bilhões/gi, 'Miliardi'], [/bilhão/gi, 'Miliardo']],
+};
+export function traduzirValor(s) {
+  const tr = VALOR_TR[String(idiomaAtual()).slice(0, 2)];
+  if (!tr || s == null) return s;
+  let v = String(s); for (const [re, novo] of tr) v = v.replace(re, novo); return v;
 }

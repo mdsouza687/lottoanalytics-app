@@ -1,5 +1,5 @@
 import { LitElement, html } from 'lit';
-import { t, idiomaAtual } from '../lib/i18n.js';
+import { t, idiomaAtual, traduzirValor } from '../lib/i18n.js';
 import { sb } from '../lib/supabase.js';
 import { ir } from '../lib/rotas.js';
 import { nomeLoteria } from '../lib/loterias.js';
@@ -42,7 +42,7 @@ function sorteios(k, b, h, fim) {
 }
 
 export function premioCurto(est, k) {
-  if (AMERICANA[k]) return typeof est === 'string' ? est : '';
+  if (AMERICANA[k]) return typeof est === 'string' ? traduzirValor(est) : '';
   const v = Number(est); if (!(v > 0)) return '';
   const f = x => x.toLocaleString(idiomaAtual(), { maximumFractionDigits: 1 });
   if (v >= 1e9) return t(Math.round(v / 1e8) / 10 < 2 ? 'agenda.valor_bi_um' : 'agenda.valor_bi', { v: f(v / 1e9) });
@@ -111,7 +111,7 @@ class LaAgenda extends LitElement {
                 <b>${t('resultado.concurso_n', { n: it.num })}</b>
                 ${AMERICANA[it.k] ? html`<span class="meta">${t('agenda.hora_ny')}</span>` : ''}
                 ${p ? html`<span class="meta">${t('geral.premio_estimado')}</span><b class="num">${p}</b>` : ''}
-                ${AMERICANA[it.k] && it.cash ? html`<span class="ok num">Cash ${it.cash}</span>` : ''}
+                ${AMERICANA[it.k] && it.cash ? html`<span class="ok num">Cash ${traduzirValor(it.cash)}</span>` : ''}
               </button>`; })}
           </div>`}
         <div class="aviso-garantia" style="text-align:left;display:flex;gap:6px"><m3e-icon name="warning"></m3e-icon><span>${rico(t('agenda.aviso'))}</span></div>
