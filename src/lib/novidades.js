@@ -5,6 +5,12 @@ import { t, idiomaAtual } from './i18n.js';
 import { aviso } from './avisos.js';
 
 const NOVIDADES = {
+  '6.2.10': {
+    'pt-BR': ['Entrar ficou mais rápido: no app do Windows, o e-mail fica guardado e, se você marcar "Lembrar senha neste computador", a senha também (protegida pelo próprio Windows). No celular, o aparelho oferece guardar a senha.', 'Traduções: o tradutor automático do navegador não mexe mais nos textos do app, e as faixas de prêmio e os relatórios aparecem no seu idioma.'],
+    'en-US': ['Signing in is faster: in the Windows app your e-mail is remembered and, if you tick "Remember password on this computer", your password too (protected by Windows itself). On phones, the device offers to save your password.', 'Translations: the browser\'s automatic translator no longer changes the app\'s texts, and prize tiers and reports now show in your language.'],
+    'es-ES': ['Entrar es más rápido: en la app de Windows el correo queda guardado y, si marcas "Recordar contraseña en esta computadora", la contraseña también (protegida por el propio Windows). En el celular, el aparato ofrece guardar la contraseña.', 'Traducciones: el traductor automático del navegador ya no cambia los textos de la app, y los tramos de premio y los informes aparecen en tu idioma.'],
+    'it-IT': ['Accedere è più veloce: nell\'app di Windows l\'e-mail resta salvata e, se spunti "Ricorda la password su questo computer", anche la password (protetta da Windows stesso). Sul telefono, il dispositivo propone di salvare la password.', 'Traduzioni: il traduttore automatico del browser non modifica più i testi dell\'app, e le fasce di premio e i report appaiono nella tua lingua.'],
+  },
   '6.2.9': {
     'pt-BR': ['Organizador: a lista de participantes entra inteira no bolão, mesmo quem ainda está sem CPF. Quem estiver sem CPF informa o CPF no próprio app para poder participar (assinar os termos, escolher as cotas e pagar).'],
     'en-US': ['Organizer: the whole participant list is added to the pool, even people without a CPF yet. Anyone without a CPF enters it in the app to take part (sign the terms, choose shares and pay).'],
