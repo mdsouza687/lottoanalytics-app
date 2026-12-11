@@ -1296,5 +1296,20 @@
  "mapa.minha_loterica": "Mi casa",
  "mapa.sem_endereco": "Dirección no disponible",
  "mapa.preferida_marca": "Tu casa de lotería preferida",
- "mapa.fechar": "Cerrar"
+ "mapa.fechar": "Cerrar",
+ "boloes.cotas_adaptadas_pix": "El saldo (R$ {transferido}) no alcanza para {pedidas} cuota(s): tus cuotas pasaron a {n} (total R$ {total}). Haz el PIX de exactamente R$ {valor}.",
+ "boloes.cotas_adaptadas_cobre": "El saldo (R$ {transferido}) no cabe en {pedidas} cuota(s): tus cuotas pasaron a {n} y ya están pagadas. No necesitas hacer PIX.",
+ "boloes.cotas_min_saldo": "Con R$ {transferido} de saldo, el mínimo es {n} cuota(s).",
+ "boloes.ja_pago_antes": "Ya pagado",
+ "boloes.ts_fica_com": "queda con {n} cuota(s)",
+ "boloes.ts_fica_com_pago": "ya pagó · queda con {n} cuota(s)",
+ "boloes.dossie_saldo_titulo": "Saldo recibido de otro grupo",
+ "boloes.dossie_saldo_sub": "Muestra de qué grupo vino el saldo y por qué algunos PIX son menores que el valor completo de la cuota.",
+ "boloes.dossie_saldo_th_proc": "Procedencia",
+ "boloes.dossie_saldo_de": "Transferido del grupo “{bolao}”",
+ "boloes.dossie_saldo_th_nome": "Participante",
+ "boloes.dossie_saldo_th_cotas": "Cuotas",
+ "boloes.dossie_saldo_th_integral": "Valor completo",
+ "boloes.dossie_saldo_th_saldo": "Saldo recibido",
+ "boloes.dossie_saldo_th_pix": "PIX"
 }

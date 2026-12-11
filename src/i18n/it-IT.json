@@ -1296,5 +1296,20 @@
  "mapa.minha_loterica": "La mia ricevitoria",
  "mapa.sem_endereco": "Indirizzo non disponibile",
  "mapa.preferida_marca": "La tua ricevitoria preferita",
- "mapa.fechar": "Chiudi"
+ "mapa.fechar": "Chiudi",
+ "boloes.cotas_adaptadas_pix": "Il saldo (R$ {transferido}) non basta per {pedidas} quota/e: le tue quote sono diventate {n} (totale R$ {total}). Fai il PIX di esattamente R$ {valor}.",
+ "boloes.cotas_adaptadas_cobre": "Il saldo (R$ {transferido}) supera {pedidas} quota/e: le tue quote sono diventate {n} e sono già pagate. Non serve il PIX.",
+ "boloes.cotas_min_saldo": "Con R$ {transferido} di saldo, il minimo è {n} quota/e.",
+ "boloes.ja_pago_antes": "Già pagato",
+ "boloes.ts_fica_com": "resta con {n} quota/e",
+ "boloes.ts_fica_com_pago": "ha già pagato · resta con {n} quota/e",
+ "boloes.dossie_saldo_titulo": "Saldo ricevuto da un altro gruppo",
+ "boloes.dossie_saldo_sub": "Mostra da quale gruppo è arrivato il saldo e perché alcuni PIX sono inferiori al valore intero della quota.",
+ "boloes.dossie_saldo_th_proc": "Provenienza",
+ "boloes.dossie_saldo_de": "Trasferito dal gruppo “{bolao}”",
+ "boloes.dossie_saldo_th_nome": "Partecipante",
+ "boloes.dossie_saldo_th_cotas": "Quote",
+ "boloes.dossie_saldo_th_integral": "Valore intero",
+ "boloes.dossie_saldo_th_saldo": "Saldo ricevuto",
+ "boloes.dossie_saldo_th_pix": "PIX"
 }

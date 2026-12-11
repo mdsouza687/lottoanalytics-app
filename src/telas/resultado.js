@@ -1,5 +1,5 @@
 import { LitElement, html } from 'lit';
-import { t, idiomaAtual } from '../lib/i18n.js';
+import { t, idiomaAtual, traduzirFaixa } from '../lib/i18n.js';
 import { sb } from '../lib/supabase.js';
 import { ir } from '../lib/rotas.js';
 import { puro } from '../lib/texto.js';
@@ -107,10 +107,10 @@ class LaResultado extends LitElement {
     const moedaLot = v => isUs ? 'US$ ' + Number(v || 0).toLocaleString(idiomaAtual()) : L._fmtBRL(v); // separador do idioma do app, como no exemplo aprovado
     // ── Valores e Ganhadores: padrão único aprovado em 09/12 (mesmas linhas, colunas e letra nas 11 loterias) ──
     const blocos = isUs
-      ? (Array.isArray(dd.faixas) && dd.faixas.length ? [{ titulo: '', linhas: dd.faixas.map(f => ({ d: f.descricao, g: Number(f.ganhadores) || 0, v: Number(f.valorPremio) || 0, jackpot: !f.valorPremio })) }] : [])
+      ? (Array.isArray(dd.faixas) && dd.faixas.length ? [{ titulo: '', linhas: dd.faixas.map(f => ({ d: traduzirFaixa(f.descricao), g: Number(f.ganhadores) || 0, v: Number(f.valorPremio) || 0, jackpot: !f.valorPremio })) }] : [])
       : (Array.isArray(r.faixas) && r.faixas.length ? [r.faixas, r.faixas2].filter(x => x && x.length).map((fs, i, todas) => ({
           titulo: todas.length > 1 ? sem(t(i ? 'resultado.segundo_sorteio' : 'resultado.primeiro_sorteio')) : '',
-          linhas: fs.map(f => ({ d: f.descricao, g: Number(f.ganhadores) || 0, v: Number(f.valorPremio) || 0 })) })) : []);
+          linhas: fs.map(f => ({ d: traduzirFaixa(f.descricao), g: Number(f.ganhadores) || 0, v: Number(f.valorPremio) || 0 })) })) : []);
     let totalG = 0, totalP = 0;
     blocos.forEach(b => b.linhas.forEach(x => { totalG += x.g; if (!x.jackpot) totalP += x.g * x.v; }));
     const valores = [
@@ -166,9 +166,9 @@ class LaResultado extends LitElement {
                 <td>${x.jackpot && x.g ? sem(t('resultado.jackpot_maiusc')) : x.jackpot || (!x.g && !x.v) || (!isUs && !x.g) ? html`<span class="res-acum">${sem(t('resultado.acumulou'))}</span>` : moedaLot(x.v)}</td></tr>`)}`)}</tbody>
             </table>` : html`<p class="meta">${sem(t('resultado.faixas_indisponiveis'))}</p>`}
           ${isUs ? '' : (r.faixas2 && r.faixas2.length && Array.isArray(r.locais)
-            ? html`${gan(r.locais.filter(x => Number(x.posicao) !== 2), ((r.faixas && r.faixas[0]) ? r.faixas[0].descricao : '') + ' · ' + sem(t('resultado.primeiro_sorteio')))}
-              ${gan(r.locais.filter(x => Number(x.posicao) === 2), (r.faixas2[0] ? r.faixas2[0].descricao : '') + ' · ' + sem(t('resultado.segundo_sorteio')))}`
-            : gan(r.locais, (r.faixas && r.faixas[0]) ? r.faixas[0].descricao : ''))}
+            ? html`${gan(r.locais.filter(x => Number(x.posicao) !== 2), traduzirFaixa((r.faixas && r.faixas[0]) ? r.faixas[0].descricao : '') + ' · ' + sem(t('resultado.primeiro_sorteio')))}
+              ${gan(r.locais.filter(x => Number(x.posicao) === 2), traduzirFaixa(r.faixas2[0] ? r.faixas2[0].descricao : '') + ' · ' + sem(t('resultado.segundo_sorteio')))}`
+            : gan(r.locais, traduzirFaixa((r.faixas && r.faixas[0]) ? r.faixas[0].descricao : '')))}
           <p class="meta">${sem(t('resultado.realizado_em'))}: ${isUs ? (L._LOCAL_US[l] || nada) : (r.local || nada)}</p>
           ${!isUs && /^\d+$/.test(String(concurso || '')) ? html`<m3e-button variant="tonal" @click=${() => ir('/resultado/' + l + '/' + concurso + '/locais')}>
             <m3e-icon slot="icon" name="location_on"></m3e-icon>${sem(t('resultado.ver_locais'))}</m3e-button>` : ''}

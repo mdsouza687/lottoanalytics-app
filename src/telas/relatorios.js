@@ -1,5 +1,5 @@
 import { LitElement, html } from 'lit';
-import { t, moeda, idiomaAtual } from '../lib/i18n.js';
+import { t, moeda, idiomaAtual, traduzirMemoria } from '../lib/i18n.js';
 import { rpc } from '../lib/supabase.js';
 import { aviso } from '../lib/avisos.js';
 import { nomeLoteria } from '../lib/loterias.js';
@@ -51,7 +51,7 @@ class LaRelatorios extends LitElement {
         <span class="num ok">${moeda(c.valor_liquido_participante)}</span><span class="meta">${dataCurta(r.gerado_em)}</span></summary>
         <div class="rel-corpo">
           ${info.length ? html`<p class="meta">${info.join(' · ')}</p>` : ''}
-          ${c.memoria_calculo ? html`<p class="meta">${c.memoria_calculo}</p>` : ''}
+          ${c.memoria_calculo ? html`<p class="meta">${traduzirMemoria(c.memoria_calculo)}</p>` : ''}
           ${(c.jogos || []).length ? html`<details><summary class="resumo-det"><m3e-icon name="casino"></m3e-icon>${t('historico.jogos')} (${c.jogos.length})</summary>
             <la-jogos-bolao .jogos=${c.jogos} .bilhetes=${[]} .info=${{}}></la-jogos-bolao></details>` : ''}
           ${(c.historicoRodadas || []).length ? html`<details><summary class="resumo-det">${t('relatorios.historico_rodadas')} (${c.historicoRodadas.length})</summary>

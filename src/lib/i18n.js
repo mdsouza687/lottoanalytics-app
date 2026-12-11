@@ -65,3 +65,34 @@ export function iniciarIdioma() { definirIdioma(detectar()); }
 export function moeda(v, codigoMoeda = 'BRL') {
   return new Intl.NumberFormat(atual === 'en-GB' ? 'en-GB' : atual, { style: 'currency', currency: codigoMoeda }).format(v || 0);
 }
+
+// Faixas de prêmio vêm da Caixa em português ("6 acertos", "5 acertos + 1 ou nenhum trevo", "Time do Coração"…):
+// em outro idioma, traduz na hora de mostrar (os dados e as contas continuam em português).
+const FAIXA_TR = {
+  en: { acertos: n => n + (n === '1' ? ' match' : ' matches'), trevos: n => n + ' clovers', trevo: '1 clover', nenhum: '1 or no clover', time: 'Favorite Team', mes: 'Lucky Month' },
+  es: { acertos: n => n + (n === '1' ? ' acierto' : ' aciertos'), trevos: n => n + ' tréboles', trevo: '1 trébol', nenhum: '1 o ningún trébol', time: 'Equipo del Corazón', mes: 'Mes de la Suerte' },
+  it: { acertos: n => n + (n === '1' ? ' punto' : ' punti'), trevos: n => n + ' trifogli', trevo: '1 trifoglio', nenhum: '1 o nessun trifoglio', time: 'Squadra del Cuore', mes: 'Mese della Fortuna' },
+};
+export function traduzirFaixa(desc) {
+  const tr = FAIXA_TR[String(idiomaAtual()).slice(0, 2)];
+  if (!tr || !desc) return desc;
+  return String(desc)
+    .replace(/1 ou nenhum trevo/gi, tr.nenhum)
+    .replace(/(\d+) trevos/gi, (m, n) => tr.trevos(n))
+    .replace(/\b1 trevo\b/gi, tr.trevo)
+    .replace(/(\d+) acertos?/gi, (m, n) => tr.acertos(n))
+    .replace(/time do cora[çc][ãa]o/gi, tr.time)
+    .replace(/m[êe]s da sorte/gi, tr.mes);
+}
+
+// Memória de cálculo do relatório (gravada pelo servidor em português): traduz na hora de mostrar.
+const MEM_TR = {
+  en: (c, p, pct, modo, tx) => `${c} share${c === '1' ? '' : 's'} of ${p} paid · ${pct}% of the prize (${modo === 'manual' ? 'manual' : 'automatic'})` + (tx ? ` · ${tx}% administration fee already deducted from the gross prize` : ''),
+  es: (c, p, pct, modo, tx) => `${c} cuota${c === '1' ? '' : 's'} de ${p} pagadas · ${pct}% del premio (${modo === 'manual' ? 'manual' : 'automático'})` + (tx ? ` · tasa administrativa del ${tx}% ya descontada del premio bruto` : ''),
+  it: (c, p, pct, modo, tx) => `${c} quot${c === '1' ? 'a' : 'e'} su ${p} pagate · ${pct}% del premio (${modo === 'manual' ? 'manuale' : 'automatico'})` + (tx ? ` · commissione amministrativa del ${tx}% già detratta dal premio lordo` : ''),
+};
+export function traduzirMemoria(s) {
+  const tr = MEM_TR[String(idiomaAtual()).slice(0, 2)];
+  const m = tr && /^(\d+) cotas? de (\d+) pagas · ([\d.,]+)% do prêmio \((automático|manual)\)(?: · taxa administrativa de ([\d.,]+)% já descontada do prêmio bruto)?$/.exec(String(s || '').trim());
+  return m ? tr(m[1], m[2], m[3], m[4], m[5]) : s;
+}
