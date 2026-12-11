@@ -67,6 +67,7 @@ class LaOrganizador extends LitElement {
     const n = this._lista.length, pend = (this._palp && this._palp.total) || 0;
     const atalhos = [
       ['dashboard', t('organizador.meus_boloes_titulo'), '/organizador/boloes'],
+      ['casino', t('organizador.gerar_jogos_titulo'), '/gerar'],
       ['mail', t('palpite.recebidos_btn') + (pend > 0 ? ' (' + pend + ')' : ''), '/organizador/palpites'],
       ['groups', t('organizador.cadastro_geral_titulo'), '/organizador/participantes'],
       ['folder', t('listas.btn_gerenciar'), '/organizador/listas'],

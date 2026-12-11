@@ -95,7 +95,9 @@ class LaPainelBolao extends LitElement {
     const atalhos = [
       ['edit', t('organizador.editar_bolao_titulo'), () => ir('/organizador/bolao/' + id + '/editar')],
       ['groups', t('organizador.participantes_financeiro_titulo'), () => ir('/organizador/bolao/' + id + '/participantes')],
-      ['casino', t('organizador.adicionar_jogos'), () => ir('/bolao/' + id + '/adicionar-jogos')],
+      // Gerar Jogos já ligado a este bolão (no app antigo do celular ficava junto de Adicionar jogos)
+      ['auto_awesome', t('organizador.gerar_jogos_titulo'), () => ir('/bolao/' + id + '/gerar')],
+      ['edit_note', t('organizador.adicionar_jogos'), () => ir('/bolao/' + id + '/adicionar-jogos')],
       ['mail', t('palpite.recebidos_btn') + (d.palpites > 0 ? ' (' + d.palpites + ')' : ''), () => ir('/organizador/bolao/' + id + '/palpites')],
       ['receipt_long', t('organizador.btn_enviar_bilhete'), () => ir('/bolao/' + id + '/bilhete')],
       ['notifications_active', t('organizador.btn_avisar_participantes'), () => ir('/bolao/' + id + '/avisar')],
