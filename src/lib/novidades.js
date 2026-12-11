@@ -5,6 +5,12 @@ import { t, idiomaAtual } from './i18n.js';
 import { aviso } from './avisos.js';
 
 const NOVIDADES = {
+  '6.2.9': {
+    'pt-BR': ['Organizador: a lista de participantes entra inteira no bolão, mesmo quem ainda está sem CPF. Quem estiver sem CPF informa o CPF no próprio app para poder participar (assinar os termos, escolher as cotas e pagar).'],
+    'en-US': ['Organizer: the whole participant list is added to the pool, even people without a CPF yet. Anyone without a CPF enters it in the app to take part (sign the terms, choose shares and pay).'],
+    'es-ES': ['Organizador: la lista de participantes entra completa en el grupo, incluso quien aún no tiene CPF. Quien no tenga CPF lo informa en la propia app para poder participar (firmar los términos, elegir las cuotas y pagar).'],
+    'it-IT': ['Organizzatore: l\'elenco dei partecipanti entra tutto nel gruppo, anche chi non ha ancora il CPF. Chi non ha il CPF lo inserisce nell\'app per poter partecipare (firmare i termini, scegliere le quote e pagare).'],
+  },
   '6.2.8': {
     'pt-BR': ['Prêmio estimado: o botão Atualizar agora ocupa a largura toda, e as 12 loterias ficam alinhadas embaixo, sem nenhuma sobrando.'],
     'en-US': ['Estimated prize: the Refresh button now spans the full width, and all 12 lotteries line up below it with none left over.'],
