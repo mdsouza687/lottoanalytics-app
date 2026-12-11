@@ -899,3 +899,9 @@ m3e-theme { --card: var(--md-sys-color-surface-container-low); --bg2: var(--md-s
 /* app do Windows: lembrar a senha neste computador */
 .lembrar-senha { display: flex; align-items: center; gap: 8px; font-size: 14px; margin: 2px 0 4px; cursor: pointer; }
 .lembrar-senha input { width: 18px; height: 18px; accent-color: var(--md-sys-color-primary); }
+/* No computador (card "Gestão completa"), o quadro dos prêmios fica um pouco menor (pedido do usuário, 11/12) */
+.p-hero .pp-icone { width: 34px; height: 34px; margin-bottom: 2px; box-shadow: 0 0 0 4px color-mix(in srgb, var(--md-sys-color-primary-container) 35%, transparent); }
+.p-hero .pp-icone m3e-icon { font-size: 19px; }
+.p-hero .pp-titulo { font-size: 11px; }
+.p-hero .pp-valor { font-size: clamp(22px, calc(2.2 * var(--la-vw, 1vw)), 28px); }
+.p-hero .pp-bilhetes { font-size: 12px; padding: 3px 10px; margin-top: 4px; }
