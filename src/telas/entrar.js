@@ -44,6 +44,11 @@ class LaEntrar extends LitElement {
     if (error) return this._erro(!navigator.onLine ? t('v7.auth.sem_rede') : error.message === 'Invalid login credentials' ? t('auth.email_senha_incorretos') : error.message);
     await resolverConviteLink().catch(() => null);
     saudar();
+    // app do Windows: lembra o e-mail e, se marcado, a senha (criptografada pelo Windows)
+    if (!window.lottoCred && window.PasswordCredential && navigator.credentials) {
+      try { navigator.credentials.store(new window.PasswordCredential({ id: email, password: senha })).catch(() => {}); } catch (e) { /* aparelho sem suporte */ }
+    }
+    if (window.lottoCred) { const lembrar = !!(this.querySelector('#au-lembrar') || {}).checked; window.lottoCred.salvar(email, lembrar ? senha : '', lembrar).catch(() => {}); }
     irDestinoPendente();
   }
 
@@ -106,7 +111,7 @@ class LaEntrar extends LitElement {
     return html`
       <m3e-form-field variant="outlined">
         <label slot="label" for=${id}>${rotulo}</label>
-        <input id=${id} type=${this._ver[id] ? 'text' : 'password'} autocomplete=${auto}>
+        <input id=${id} name=${id === 'au-senha' ? 'password' : id} type=${this._ver[id] ? 'text' : 'password'} autocomplete=${auto}>
         <m3e-icon-button slot="suffix" aria-label=${t('auth.mostrar_senha')} title=${t('auth.mostrar_senha')} @click=${() => { this._ver = { ...this._ver, [id]: !this._ver[id] }; }}>
           <m3e-icon name=${this._ver[id] ? 'visibility_off' : 'visibility'}></m3e-icon>
         </m3e-icon-button>
@@ -116,7 +121,7 @@ class LaEntrar extends LitElement {
     return html`
       <m3e-form-field variant="outlined">
         <label slot="label" for=${id}>${rotulo}</label>
-        <input id=${id} type=${opts.tipo || 'text'} autocomplete=${opts.auto || 'off'} inputmode=${opts.modo || 'text'}
+        <input id=${id} name=${id === 'au-email' ? 'email' : id} type=${opts.tipo || 'text'} autocomplete=${opts.auto || 'off'} inputmode=${opts.modo || 'text'}
           placeholder=${opts.ph || ''} maxlength=${opts.max || 200} @input=${opts.mascara ? (e => { e.target.value = opts.mascara(e.target.value); }) : null}>
         ${opts.dica ? html`<span slot="hint">${opts.dica}</span>` : ''}
       </m3e-form-field>`;
@@ -145,6 +150,7 @@ class LaEntrar extends LitElement {
       </m3e-segmented-button>
       ${this._campo('au-email', t('auth.email'), { tipo: 'email', auto: criar ? 'email' : 'username', modo: 'email' })}
       ${this._senha('au-senha', t('auth.senha'), criar ? 'new-password' : 'current-password')}
+      ${!criar && window.lottoCred && this._credOk ? html`<label class="lembrar-senha"><input type="checkbox" id="au-lembrar" ?checked=${this._lembrar}> ${t('v7.auth.lembrar_senha')}</label>` : ''}
       ${criar ? html`
         ${this._campo('au-nome', t('auth.nome_completo'), { auto: 'name' })}
         ${this._campo('au-whatsapp', t('auth.whatsapp_ddd'), { auto: 'tel', modo: 'tel', ph: '(00) 00000-0000', mascara: mascaraTelefone })}
@@ -164,6 +170,28 @@ class LaEntrar extends LitElement {
 
   connectedCallback() {
     super.connectedCallback();
+    // celular e navegador: busca a senha guardada no gerenciador do aparelho e preenche os campos (não entra sozinho)
+    if (!window.lottoCred && window.PasswordCredential && navigator.credentials && this._modo === 'entrar') {
+      navigator.credentials.get({ password: true, mediation: 'optional' }).then(c => {
+        if (!c || c.type !== 'password') return;
+        this.updateComplete.then(() => {
+          const e = this.querySelector('#au-email'), p = this.querySelector('#au-senha');
+          if (e && !e.value) e.value = c.id; if (p && !p.value && c.password) p.value = c.password;
+        });
+      }).catch(() => {});
+    }
+    // app do Windows (sem o gerenciador de senhas do navegador): preenche o e-mail e a senha lembrados
+    if (window.lottoCred) {
+      window.lottoCred.disponivel().then(ok => { this._credOk = ok; this.requestUpdate(); }).catch(() => {});
+      window.lottoCred.ler().then(c => {
+        this._lembrar = !!c.lembrar; this.requestUpdate();
+        this.updateComplete.then(() => {
+          const e = this.querySelector('#au-email'), p = this.querySelector('#au-senha');
+          if (e && c.email && !e.value) e.value = c.email;
+          if (p && c.senha && !p.value) p.value = c.senha;
+        });
+      }).catch(() => {});
+    }
     this._larga = LARGA.matches;
     this._mq = ev => { this._larga = ev.matches; this.requestUpdate(); };
     LARGA.addEventListener('change', this._mq);

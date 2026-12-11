@@ -4,6 +4,30 @@
 // Mesmo appId e mesmo repositório de releases do Desktop atual: na troca (7.0.0) quem tem o 6.x instalado
 // recebe a versão nova pela atualização automática de sempre.
 const { app, BrowserWindow, Menu, shell, ipcMain, screen } = require('electron');
+
+// Login lembrado (pedido do usuário, 10/12/2026): o app do Windows não tem o gerenciador de senhas do navegador.
+// Guarda o último e-mail e, se a pessoa marcar "Lembrar senha neste computador", a senha CRIPTOGRAFADA pelo próprio
+// Windows (safeStorage/DPAPI: só abre na mesma conta do Windows). Arquivo em %APPDATA%/LottoAnalytics/login-lembrado.json.
+const { safeStorage } = require('electron');
+const _fsCred = require('fs'), _pathCred = require('path');
+const arqCred = () => _pathCred.join(app.getPath('userData'), 'login-lembrado.json');
+ipcMain.handle('cred-ler', () => {
+  try {
+    const d = JSON.parse(_fsCred.readFileSync(arqCred(), 'utf8'));
+    let senha = '';
+    if (d.senha && safeStorage.isEncryptionAvailable()) { try { senha = safeStorage.decryptString(Buffer.from(d.senha, 'base64')); } catch (e) { senha = ''; } }
+    return { email: d.email || '', senha, lembrar: !!senha };
+  } catch (e) { return { email: '', senha: '', lembrar: false }; }
+});
+ipcMain.handle('cred-salvar', (_e, { email, senha, lembrar }) => {
+  try {
+    const d = { email: String(email || '') };
+    if (lembrar && senha && safeStorage.isEncryptionAvailable()) d.senha = safeStorage.encryptString(String(senha)).toString('base64');
+    _fsCred.writeFileSync(arqCred(), JSON.stringify(d));
+    return true;
+  } catch (e) { return false; }
+});
+ipcMain.handle('cred-disponivel', () => { try { return safeStorage.isEncryptionAvailable(); } catch (e) { return false; } });
 const path = require('path');
 const fs = require('fs');
 

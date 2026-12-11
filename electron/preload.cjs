@@ -15,3 +15,8 @@ contextBridge.exposeInMainWorld('lottoApp', {
 contextBridge.exposeInMainWorld('lottoPrint', {
   imprimirHtml: (titulo, html) => ipcRenderer.invoke('imprimir-html', { titulo, html })
 });
+contextBridge.exposeInMainWorld('lottoCred', {
+  ler: () => ipcRenderer.invoke('cred-ler'),
+  salvar: (email, senha, lembrar) => ipcRenderer.invoke('cred-salvar', { email, senha, lembrar }),
+  disponivel: () => ipcRenderer.invoke('cred-disponivel')
+});
