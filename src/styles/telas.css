@@ -886,3 +886,7 @@ m3e-theme { --card: var(--md-sys-color-surface-container-low); --bg2: var(--md-s
 @container (min-width: 1040px) { .premios-est .pe-grade { grid-template-columns: repeat(6, minmax(0, 1fr)); } }
 .pe-atualizar { grid-column: 1 / -1; flex-direction: row; gap: 10px; min-height: 48px; }
 .pe-atualizar small.meta { margin-left: 4px; }
+/* CPF pendente no bolão (a pessoa informa o CPF para participar) */
+.cpf-pendente { border: 2px solid var(--warn); }
+.linha-cpf { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+.linha-cpf m3e-form-field { flex: 1 1 200px; }

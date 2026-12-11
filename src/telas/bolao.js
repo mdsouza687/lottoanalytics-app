@@ -10,6 +10,7 @@ import '../componentes/jogos-bolao.js';
 import { premiosDaSemana, gastosDiarios } from '../componentes/semana-bolao.js';
 import { listarComprovantes, enviarComprovante, cotasMinimas, salvarCotas, aceitarTermos } from '../lib/pagamento.js';
 import { pedirAssinatura } from '../componentes/assinatura.js';
+import { mascaraCpf, cpfValido } from '../lib/formularios.js';
 import '../componentes/mensagens-bolao.js';
 import { abrirDocumento } from '../lib/documentos.js';
 import { videoDoc, abrirVideo } from '../lib/videos.js';
@@ -53,9 +54,11 @@ class LaBolao extends LitElement {
         souOrg ? sb.from('palpites').select('id', { count: 'exact', head: true }).eq('bolao_id', id).eq('status', 'pendente').then(r => r.count || 0, () => 0) : 0,
         listarComprovantes(info.bolao_participante_id).catch(() => [])
       ]);
+      // CPF pendente (10/12): a lista entra sem CPF, mas a pessoa só participa depois de informar o CPF
+      const precisaCpf = !souOrg && info.bolao_participante_id ? await rpc('rpc_participante_precisa_cpf', { p_bolao_participante_id: info.bolao_participante_id }).catch(() => false) : false;
       info.faixas_ativas = faixas !== false;
       this._ctx = { info, souOrg, comprovantes, confirmados: confirmados || [], emDebito: emDebito || [], aDevolver: aDevolver || [],
-        palpAtivo, nPalpitesPend: palpitesPend, ativado: !!info.ativado_em, jogos: null, carregandoJogos: true };
+        palpAtivo, nPalpitesPend: palpitesPend, precisaCpf: precisaCpf === true, ativado: !!info.ativado_em, jogos: null, carregandoJogos: true };
       // Jogos "ao vivo" (conferidos com os resultados) chegam depois, sem travar a tela
       if (!info.ativado_em) { this._ctx = { ...this._ctx, carregandoJogos: false }; return; } // a função recusa bolão não ativado
       dadosAoVivo(id).then(d => { this._ctx = { ...this._ctx, jogos: d && d.jogos, bilhetes: (d && d.bilhetes) || [], rodadas: d && d.rodadas, carregandoJogos: false }; }, () => { this._ctx = { ...this._ctx, carregandoJogos: false }; });
@@ -195,6 +198,27 @@ class LaBolao extends LitElement {
     if (await salvarCotas(this._ctx.info.bolao_participante_id, cotas, opc)) { this._cotasDigitadas = 0; this._carregar(); }
   }
 
+  // CPF pendente: antes de informar o CPF, a pessoa não assina, não escolhe cotas e não paga (pedido do usuário, 10/12).
+  _cpfPendente() {
+    const salvar = async () => {
+      const v = this._cpfDigitado || '';
+      if (!cpfValido(v)) { aviso(t('v7.doc.cpf_invalido_ou_vazio')); return; }
+      try { await rpc('rpc_participante_informar_cpf', { p_cpf: v }); aviso(t('v7.doc.cpf_salvo_participar')); this._cpfDigitado = ''; this._carregar(); }
+      catch (e) { aviso(t('geral.erro_enviar', { msg: e.message })); }
+    };
+    return html`
+      <section class="painel cpf-pendente"><h2><m3e-icon name="badge"></m3e-icon>${t('v7.doc.cpf_para_participar_titulo')}</h2>
+        <p class="meta">${t('v7.doc.cpf_para_participar_desc')}</p>
+        <div class="linha-cpf">
+          <m3e-form-field variant="outlined"><label slot="label">CPF</label>
+            <input inputmode="numeric" maxlength="14" placeholder="000.000.000-00" .value=${this._cpfDigitado || ''}
+              @input=${e => { e.target.value = mascaraCpf(e.target.value); this._cpfDigitado = e.target.value; }}
+              @keydown=${e => { if (e.key === 'Enter') salvar(); }}></m3e-form-field>
+          <m3e-button variant="filled" @click=${salvar}><m3e-icon slot="icon" name="check"></m3e-icon>${t('geral.salvar')}</m3e-button>
+        </div>
+      </section>`;
+  }
+
   // Assinatura dos termos: antes de assinar, o bolão só mostra esse cartão (como no ativo).
   _assinar() {
     return html`
@@ -274,7 +298,7 @@ class LaBolao extends LitElement {
     if (this._erro) return html`<div class="tela"><div class="erro" role="alert"><span>${this._erro}</span>
       <m3e-button variant="outlined" @click=${() => this._carregar()}>${t('geral.tentar_de_novo')}</m3e-button></div></div>`;
     if (!this._ctx) return html`<div class="centro"><m3e-loading-indicator aria-label=${t('geral.carregando_pontos')}></m3e-loading-indicator></div>`;
-    const { info, ativado, souOrg, nPalpitesPend } = this._ctx;
+    const { info, ativado, souOrg, nPalpitesPend, precisaCpf } = this._ctx;
     const pago = info.status_pag === 'pago';
     const sub = [info.modalidade === 'multi' ? t('boloes.multi_loteria') : nomeLoteria(info.loteria), info.semana_inicio && info.semana_fim ? info.semana_inicio + ' – ' + info.semana_fim : ''].filter(Boolean).join(' · ');
     return html`
@@ -285,7 +309,8 @@ class LaBolao extends LitElement {
           <span class="tag ${ativado ? 'ok' : 'warn'}">${ativado ? t('v7.boloes.ativado') : t('boloes.aguardando_ativacao')}</span>
         </header>
         ${!ativado ? html`<div class="faixa warn"><m3e-icon name="schedule"></m3e-icon><span>${t('boloes.aguardando_ativacao_desc')}</span></div>` : ''}
-        ${!info.termos_aceitos_em && !ativado ? this._assinar() : html`
+        ${precisaCpf && !ativado ? this._cpfPendente() : !info.termos_aceitos_em && !ativado ? this._assinar() : html`
+        ${precisaCpf ? this._cpfPendente() : ''}
         ${this._cotas()}
         ${!pago && info.admin_pix ? html`<div class="faixa ok"><m3e-icon name="pix"></m3e-icon><span>${t('boloes.pague_cota_pix')}</span></div>
           <div class="faixa warn"><m3e-icon name="info"></m3e-icon><span>${t('boloes.aviso_status_apos_comprovante')} ${t('boloes.ver_aba_financeiro')}</span></div>` : ''}

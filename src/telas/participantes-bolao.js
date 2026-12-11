@@ -207,7 +207,8 @@ class LaParticipantesBolao extends LitElement {
     // completa pelo cadastro geral o que faltar na planilha (e-mail, WhatsApp e agora CPF)
     itens.forEach(it => { const a = porNome[norm(it.nome)]; if (!a) return; if (!it.email && a.email) it.email = a.email; if (!it.whatsapp && a.whatsapp) it.whatsapp = a.whatsapp; if (!it.cpf && a.cpf) it.cpf = String(a.cpf).replace(/\D/g, ''); });
     itens.forEach(it => { const w = String(it.whatsapp || '').trim(); if (w && w.charAt(0) !== '+' && w.replace(/\D/g, '').length) it.whatsapp = w.replace(/\D/g, ''); if (it.cpf) it.cpf = mascaraCpf(it.cpf); });
-    const ok = it => emailValido(it.email) && zapOk(it.whatsapp) && cpfValido(it.cpf);
+    // CPF pode faltar (a pessoa informa no app para participar); se veio na planilha, precisa ser válido
+    const ok = it => emailValido(it.email) && zapOk(it.whatsapp) && (!String(it.cpf || '').replace(/\D/g, '') || cpfValido(it.cpf));
     Object.assign(m, { msg: '', erro: '', validos: itens.filter(ok), rejeitados: itens.filter(it => !ok(it)), lista: '' });
     this._att();
   }
@@ -224,7 +225,7 @@ class LaParticipantesBolao extends LitElement {
   }
 
   // Carregar lista salva no bolão (cópia de _plCarregarLista / _plEscolheLista / _plConfirmaCarregar); quem não tem CPF
-  // válido no cadastro fica de fora, com aviso (regra do CPF obrigatório).
+  // válido no cadastro entra com aviso e só participa depois de informar o CPF no app.
   async _abrirListas() {
     let d; try { d = await carregarListas(); } catch (e) { await alertar(t('listas.erro', { msg: e.message })); return; }
     if (!d.listas.length) { if (await confirmar(t('listas.nenhuma_carregar'), t('listas.btn_gerenciar'))) ir('/organizador/listas'); return; }
@@ -236,9 +237,10 @@ class LaParticipantesBolao extends LitElement {
     this.parts.forEach(p => { nomes[norm(p.nome)] = 1; if (p.participante_user_id) contas[p.participante_user_id] = 1; });
     let novos = l.membros.filter(m => !nomes[norm(m.avulso.nome)] && !(m.avulso.participante_user_id && contas[m.avulso.participante_user_id]));
     if (!novos.length) { await alertar(t('listas.carregar_nada')); return; }
+    // Sem CPF no cadastro: entra no bolão, mas só participa depois de informar o CPF no app (pedido do usuário, 10/12).
     const semCpf = novos.filter(m => !cpfValido(m.avulso.cpf));
-    if (semCpf.length) { await alertar(t('v7.doc.lista_sem_cpf', { nomes: semCpf.map(m => m.avulso.nome).join(', ') })); novos = novos.filter(m => cpfValido(m.avulso.cpf)); if (!novos.length) return; }
-    const resumo = l.nome + '\n\n' + t('listas.carregar_resumo', { novos: novos.length, ja: l.membros.length - novos.length - semCpf.length }) + '\n\n' + novos.map(m => m.avulso.nome + ' (' + m.cotas + ')').join('\n');
+    if (semCpf.length) await alertar(t('v7.doc.lista_sem_cpf_entram', { nomes: semCpf.map(m => m.avulso.nome).join(', ') }));
+    const resumo = l.nome + '\n\n' + t('listas.carregar_resumo', { novos: novos.length, ja: l.membros.length - novos.length }) + '\n\n' + novos.map(m => m.avulso.nome + ' (' + m.cotas + ')').join('\n');
     if (!(await confirmar(resumo, t('listas.carregar_confirma', { n: novos.length })))) return;
     const r = await sb.rpc('rpc_bolao_adicionar_participantes', { p_bolao_id: this.bolaoId, p_itens: novos.map(m => ({ avulso_id: m.avulso.id, cotas: m.cotas })) });
     if (r.error) { await alertar(r.error.message); return; }

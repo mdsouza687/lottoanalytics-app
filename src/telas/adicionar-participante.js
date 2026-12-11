@@ -101,11 +101,12 @@ class LaAdicionarParticipante extends LitElement {
     const nome = this.novo.nome.trim();
     if (!nome) { this._erro = t('boloes.nome_obrigatorio'); return; }
     // CPF obrigatório para todo participante (isenção do ITCMD — pedido do usuário, 09/12).
-    if (!cpfValido(this.novo.cpf)) { this._erro = t('v7.doc.cpf_participante_obrigatorio'); if (!this.novo.cpf.replace(/\D/g, '')) explicarCpf(); return; }
+    // CPF pode ficar para depois (10/12): a pessoa só participa depois de informar o CPF no app. Se digitado, precisa ser válido.
+    if (this.novo.cpf.replace(/\D/g, '') && !cpfValido(this.novo.cpf)) { this._erro = t('v7.doc.cpf_invalido_ou_vazio'); return; }
     try {
       const { data: u } = await sb.auth.getUser();
       const uid = u && u.user && u.user.id;
-      const { data: novo, error } = await sb.from('participantes_avulsos').insert({ gestor_id: uid, nome, whatsapp: whatsappPais(this.novo.whatsapp, this.novo.pais) || null, email: this.novo.email.trim() || null, cpf: this.novo.cpf }).select().single();
+      const { data: novo, error } = await sb.from('participantes_avulsos').insert({ gestor_id: uid, nome, whatsapp: whatsappPais(this.novo.whatsapp, this.novo.pais) || null, email: this.novo.email.trim() || null, cpf: cpfValido(this.novo.cpf) ? this.novo.cpf : null }).select().single();
       if (error) throw error;
       this.modo = 'busca'; this.novo = { nome: '', pais: 'BR', whatsapp: '', email: '', cpf: '' };
       await this._carregar();
@@ -119,8 +120,8 @@ class LaAdicionarParticipante extends LitElement {
     const valor = parseMoedaBRL(this.vinc.valor) || 0;
     try {
       // Quem está no cadastro sem CPF precisa ganhar um antes de entrar no bolão (o CPF é copiado do cadastro para o bolão).
-      if (!cpfValido(this.sel.cpf)) {
-        if (!cpfValido(this.vinc.cpf)) { this._erro = t('v7.doc.cpf_participante_obrigatorio'); this._att(); if (!this.vinc.cpf.replace(/\D/g, '')) explicarCpf(); return; }
+      if (!cpfValido(this.sel.cpf) && this.vinc.cpf.replace(/\D/g, '')) {
+        if (!cpfValido(this.vinc.cpf)) { this._erro = t('v7.doc.cpf_invalido_ou_vazio'); this._att(); return; }
         const u = await sb.from('participantes_avulsos').update({ cpf: this.vinc.cpf }).eq('id', this.sel.id);
         if (u.error) throw u.error;
         this.sel.cpf = this.vinc.cpf;
@@ -157,8 +158,9 @@ class LaAdicionarParticipante extends LitElement {
     let novos = l.membros.filter(m => !nomes[norm(m.avulso.nome)] && !(m.avulso.participante_user_id && contas[m.avulso.participante_user_id]));
     if (!novos.length) { await alertar(t('listas.carregar_nada')); return; }
     // Sem CPF válido no cadastro, a pessoa não entra (isenção do ITCMD): avisa quem ficou de fora.
+    // Sem CPF no cadastro: entra no bolão, mas só participa depois de informar o CPF no app (pedido do usuário, 10/12).
     const semCpf = novos.filter(m => !cpfValido(m.avulso.cpf));
-    if (semCpf.length) { await alertar(t('v7.doc.lista_sem_cpf', { nomes: semCpf.map(m => m.avulso.nome).join(', ') })); novos = novos.filter(m => cpfValido(m.avulso.cpf)); if (!novos.length) return; }
+    if (semCpf.length) await alertar(t('v7.doc.lista_sem_cpf_entram', { nomes: semCpf.map(m => m.avulso.nome).join(', ') }));
     const resumo = l.nome + '\n\n' + t('listas.carregar_resumo', { novos: novos.length, ja: l.membros.length - novos.length }) + '\n\n' + novos.map(m => m.avulso.nome + ' (' + m.cotas + ')').join('\n');
     if (!(await confirmar(resumo, t('listas.carregar_confirma', { n: novos.length })))) return;
     const r = await sb.rpc('rpc_bolao_adicionar_participantes', { p_bolao_id: this.bolaoId, p_itens: novos.map(m => ({ avulso_id: m.avulso.id, cotas: m.cotas })) });
@@ -181,7 +183,7 @@ class LaAdicionarParticipante extends LitElement {
             <option value="outro" ?selected=${n.pais === 'outro'}>${t('boloes.pais_outro')}</option></select>`)}
           ${this._campo('WhatsApp', html`<input type="tel" inputmode="tel" .value=${live(n.whatsapp)} @input=${set('whatsapp')}>`)}
         </div>
-        ${this._campo('CPF', html`<input inputmode="numeric" required placeholder="000.000.000-00" .value=${live(n.cpf)} @input=${e => { e.target.value = mascaraCpf(e.target.value); n.cpf = e.target.value; this._att(); }}>`)}
+        ${this._campo(t('v7.doc.cpf_opcional'), html`<input inputmode="numeric" placeholder="000.000.000-00" .value=${live(n.cpf)} @input=${e => { e.target.value = mascaraCpf(e.target.value); n.cpf = e.target.value; this._att(); }}>`)}
         ${this._campo('E-mail', html`<input type="email" .value=${live(n.email)} @input=${set('email')} autocomplete="off">`)}
         ${botaoPorqueCpf()}
         <div class="botoes-linha">
@@ -194,7 +196,7 @@ class LaAdicionarParticipante extends LitElement {
       const v = this.vinc, set = k => e => { v[k] = e.target.value; this._att(); };
       return html`<section class="painel">
         <div><h2>${this.sel.nome}</h2><p class="meta">${this.sel.whatsapp || this.sel.email || '—'}${cpfValido(this.sel.cpf) ? ' · CPF ' + mascaraCpf(this.sel.cpf) : ''}</p></div>
-        ${!cpfValido(this.sel.cpf) ? html`${this._campo('CPF', html`<input inputmode="numeric" required placeholder="000.000.000-00" .value=${live(v.cpf)} @input=${e => { e.target.value = mascaraCpf(e.target.value); v.cpf = e.target.value; this._att(); }}>`)}
+        ${!cpfValido(this.sel.cpf) ? html`${this._campo(t('v7.doc.cpf_opcional'), html`<input inputmode="numeric" placeholder="000.000.000-00" .value=${live(v.cpf)} @input=${e => { e.target.value = mascaraCpf(e.target.value); v.cpf = e.target.value; this._att(); }}>`)}
           ${botaoPorqueCpf()}` : ''}
         <div class="ij-linha">
           ${this._campo(t('boloes.th_cotas'), html`<input type="number" min="1" .value=${live(v.cotas)} @input=${set('cotas')}>`)}
