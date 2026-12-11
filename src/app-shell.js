@@ -74,7 +74,13 @@ class LaApp extends LitElement {
     this._rota = rotaAtual();
     this._v = 0;
     const redesenhar = () => { this._v++; };
-    aoMudarIdioma(redesenhar);
+    // Troca de idioma instantânea (como nos apps 6.2.1): redesenha também a tela aberta e tudo dentro dela,
+    // não só a moldura — os componentes Lit só se redesenham sozinhos quando os dados deles mudam.
+    aoMudarIdioma(() => {
+      redesenhar();
+      this.updateComplete.then(() => document.querySelectorAll('*').forEach(el => { if (el !== this && typeof el.requestUpdate === 'function' && el.tagName.includes('-')) el.requestUpdate(); }));
+      window.dispatchEvent(new CustomEvent('la-idioma'));
+    });
     aoMudarTema(redesenhar);
     aoMudarConta(redesenhar);
     aoMudarSessao(u => { if (u) carregarConta().catch(() => {}); else limparConta(); redesenhar(); });

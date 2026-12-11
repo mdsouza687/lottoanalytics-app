@@ -59,7 +59,11 @@ class LaAnalises extends LitElement {
   async connectedCallback() {
     super.connectedCallback();
     try { await carregar(); this._pronto = true; } catch (e) { this._erro = e.message; }
+    // troca de idioma: o módulo das análises (HTML próprio) é redesenhado na hora, na análise que estiver aberta
+    this._idioma = () => { if (this._pronto) M.renderAnalises(this._ferrAtual()); };
+    window.addEventListener('la-idioma', this._idioma);
   }
+  disconnectedCallback() { super.disconnectedCallback(); window.removeEventListener('la-idioma', this._idioma); }
   // "Enviar ao gerador" do Desktop (Desvios e Resultados): modo de escolha — tocar num número marca/desmarca (no lugar
   // de abrir o detalhe) e o botão leva ao Gerar Jogos com esses números já fixos.
   _ferrAtual() { const s = [...this.querySelectorAll('.an-host select')].find(x => /anSelFerr/.test(x.getAttribute('onchange') || '')); return s ? s.value : (this.ferr || ''); }
