@@ -107,6 +107,9 @@ class LaApp extends LitElement {
         if (sub && p3 === 'bilhete') return html`<la-enviar-bilhete bolao-id=${sub}></la-enviar-bilhete>`;
         if (sub && p3 === 'palpites') return html`<la-palpites-recebidos bolao-id=${sub}></la-palpites-recebidos>`;
         if (sub && p3 === 'adicionar-jogos') return html`<la-adicionar-jogos bolao-id=${sub} modo="inserir"></la-adicionar-jogos>`;
+        // botões do organizador na aba Financeiro do bolão (antes caíam em "em breve" no celular)
+        if (sub && p3 === 'premio-saldo') return html`<la-premio-saldo bolao-id=${sub}></la-premio-saldo>`;
+        if (sub && p3 === 'transferir') return html`<la-transferir-saldo bolao-id=${sub}></la-transferir-saldo>`;
         return breve(t('boloes.bolao_label'));
       }
       case 'perfil': return sub === 'dados' ? html`<la-dados-pessoais></la-dados-pessoais>` : html`<la-perfil></la-perfil>`;

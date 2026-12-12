@@ -3,6 +3,7 @@
 // a conferência roda ao abrir, ao voltar para o app e a cada 30 s. Saída só neste aparelho (scope 'local').
 // No app único, "celular" = aparelho de toque e fora do Electron (o Desktop não tem essa regra).
 import { sb } from './supabase.js';
+import { biometriaAtiva, bloquearPorInatividade } from './biometria.js';
 
 const LIMITE = 30 * 60 * 1000;
 const CHAVE = 'la_ultima_atividade';
@@ -22,6 +23,8 @@ const expirou = ult => !!ult && Date.now() - ult >= LIMITE;
 async function encerrar() {
   if (encerrando) return; encerrando = true;
   try {
+    // biometria ligada: não sai da conta, só tranca — a tela de desbloqueio pede apenas a digital/Face ID
+    if (biometriaAtiva()) { bloquearPorInatividade(); marcar(true); return; }
     try { sessionStorage.setItem(CHAVE_AVISO, '1'); } catch (e) {}
     await sb.auth.signOut({ scope: 'local' }).catch(() => {});
     marcar(true);

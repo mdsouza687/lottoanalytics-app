@@ -5,7 +5,7 @@ import { sb } from '../lib/supabase.js';
 import { ir } from '../lib/rotas.js';
 import { aviso, confirmar } from '../lib/avisos.js';
 import { puro } from '../lib/texto.js';
-import { regras, R, concursoVigente } from '../lib/jogos.js';
+import { regras, R, concursoVigente, concursoDoBolao } from '../lib/jogos.js';
 import { meusBoloesOrganizador } from './organizador.js';
 import { enviarComProgresso } from '../lib/upload.js';
 
@@ -113,7 +113,7 @@ class LaEnviarBilhete extends LitElement {
 
   _preencherConcursos() {
     if (!carrinho) return;
-    carrinho.grupos.forEach(g => { if (!g.concurso) concursoVigente(g.loteria).then(v => { if (v && !g.concurso) { g.concurso = String(v); this._att(); } }); });
+    carrinho.grupos.forEach(g => { if (!g.concurso) concursoDoBolao(this.destino, g.loteria).then(v => { if (v.num && !g.concurso) { g.concurso = String(v.num); this._att(); } }); });
   }
 
   async _limparPendentes() {

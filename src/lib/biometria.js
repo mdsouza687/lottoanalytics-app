@@ -53,5 +53,7 @@ export async function entrarComSenha() {
 }
 /** Acabou de entrar com e-mail e senha: não pede a biometria em seguida. */
 export function marcarDesbloqueado() { try { if (biometriaAtiva()) localStorage.setItem(OK_ATE, String(Date.now() + PRAZO)); } catch (e) { /* ok */ } }
+/** 30 min sem uso com a biometria ligada: tranca o app (a sessão continua) — volta só com a digital/Face ID (12/12/2026). */
+export function bloquearPorInatividade() { try { localStorage.removeItem(OK_ATE); } catch (e) { /* ok */ } avisar(); }
 /** Ao sair da conta, a próxima abertura pede a biometria de novo. */
 export function limparPrazoBiometria() { try { localStorage.removeItem(OK_ATE); } catch (e) { /* ok */ } }

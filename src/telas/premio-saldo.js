@@ -198,7 +198,7 @@ class LaPremioSaldo extends LitElement {
 
   render() {
     const cab = html`<header class="cabeca">
-      <m3e-icon-button aria-label=${t('geral.voltar')} @click=${() => ir('/organizador/bolao/' + this.bolaoId)}><m3e-icon name="arrow_back"></m3e-icon></m3e-icon-button>
+      <m3e-icon-button aria-label=${t('geral.voltar')} @click=${() => (history.length > 1 ? history.back() : ir('/organizador/bolao/' + this.bolaoId))}><m3e-icon name="arrow_back"></m3e-icon></m3e-icon-button>
       <div class="cabeca-txt"><h1>${sem(t('boloes.premio_saldo_titulo'))}</h1>${this.c ? html`<p class="meta">${this.c.nome}</p>` : ''}</div></header>`;
     if (this.falha) return html`<div class="tela" style="max-width:720px">${cab}<div class="erro" role="alert"><span>${this.falha}</span></div>
       <m3e-button variant="filled" @click=${() => this._carregar()}>${sem(t('geral.tentar_de_novo'))}</m3e-button></div>`;

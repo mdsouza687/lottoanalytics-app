@@ -51,6 +51,7 @@ groups
 help
 history
 home
+hourglass_top
 info
 insights
 key

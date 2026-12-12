@@ -97,13 +97,16 @@ class LaLocaisPremiados extends LitElement {
       if (this.falha) return html`<div class="erro" role="alert"><span>${this.falha}</span></div>`;
       if (!this.d) return html`<div class="centro"><m3e-loading-indicator aria-label=${t('resultado.locais_carregando')}></m3e-loading-indicator></div>`;
       if (!this.d.rows || !this.d.rows.length) return html`<section class="painel"><div class="vazio"><m3e-icon name="info"></m3e-icon><span>${sem(t('resultado.locais_vazio'))}</span></div></section>`;
-      const vis = L._locaisFiltrar(this.d.rows, F), nf = this._nFiltros();
+      // Bolão e Teimosinha (pedido de 12/12/2026) são atalhos ao lado de Todos | Físico | Digital
+      const norm = v => String(v || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+      const vis = L._locaisFiltrar(this.d.rows, { ...F, canal: ['bolao', 'teimosinha'].includes(F.canal) ? 'todos' : F.canal })
+        .filter(x => F.canal === 'bolao' ? norm(x.b) === 'bolao' : F.canal === 'teimosinha' ? !!x.t : true), nf = this._nFiltros();
       return html`
         <section class="painel loc-barra">
           <m3e-form-field variant="outlined"><m3e-icon slot="prefix" name="search"></m3e-icon><label slot="label">${sem(t('locais.buscar'))}</label>
             <input type="search" .value=${F.q} @input=${e => { F.q = e.target.value; this._att(); }}></m3e-form-field>
           <div class="loc-chips">
-            ${[['todos', 'locais.todos'], ['fisico', 'locais.fisico'], ['digital', 'locais.digital']].map(([v, k]) => html`
+            ${[['todos', 'locais.todos'], ['fisico', 'locais.fisico'], ['digital', 'locais.digital'], ['bolao', 'locais.bolao'], ['teimosinha', 'resultado.teimosinha_tag']].map(([v, k]) => html`
               <m3e-filter-chip ?selected=${F.canal === v} @click=${() => { F.canal = v; this._att(); }}>${sem(t(k))}</m3e-filter-chip>`)}
             <m3e-filter-chip ?selected=${nf > 0} @click=${() => { this.av = { cidade: F.cidade, faixa: F.faixa, nome: F.nome, aposta: F.aposta }; this._att(); }}>
               <m3e-icon slot="icon" name="tune"></m3e-icon>${sem(t('locais.filtros'))}${nf ? ' (' + nf + ')' : ''}</m3e-filter-chip>

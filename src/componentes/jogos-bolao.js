@@ -75,7 +75,8 @@ export function jogoHtml(j, i) {
   const extraS = sorteado && j.bolaExtraSorteada != null ? Number(j.bolaExtraSorteada) : null;
   const extras = j.extras || {}, ds = duplaSorteios(j);
   const acertos = sorteadas ? (j.numeros || []).filter(n => sorteadas.has(Number(n))).length : null;
-  const situacao = j.premiado ? ['premiado', 'trophy', t('jogo.legenda_premiado')] : j.status === 'vigente' ? ['ativo', 'circle', t('jogo.legenda_ativo')] : ['finalizado', 'check_circle', t('jogo.legenda_finalizado')];
+  const aguarda = j.status === 'vigente' && !!extras.aguarda_bilhete; // vinculado sem bilhete ainda (o custo entra com o bilhete)
+  const situacao = j.premiado ? ['premiado', 'trophy', t('jogo.legenda_premiado')] : aguarda ? ['aguardando', 'hourglass_top', t('v7.jogo.aguardando_bilhete')] : j.status === 'vigente' ? ['ativo', 'circle', t('jogo.legenda_ativo')] : ['finalizado', 'check_circle', t('jogo.legenda_finalizado')];
   const nt = trevosS && j.trevos && j.trevos.length ? j.trevos.filter(x => trevosS.has(Number(x))).length : null;
   const extraBateu = extraS != null && extras.extra != null && Number(extras.extra) === extraS;
   const adicionais = html`${nt != null ? html` + <span class="pilula-acertos trevo">${nt} ${t(nt === 1 ? 'jogo.trevo_um' : 'jogo.trevo_varios')}</span>` : ''}${extraBateu ? html` + <span class="pilula-acertos extra">${t('jogo.bola_extra_acertou')}</span>` : ''}`;
@@ -95,6 +96,7 @@ export function jogoHtml(j, i) {
         <div class="jogo-acertos">${t('resultado.segundo_sorteio')} — ${t('jogo.acertos_label')} ${pilulaAcertos(conta(ds.d2), 'jogo.numero_um', 'jogo.numero_varios')}</div>`
         : acertos != null ? html`<div class="jogo-acertos">${t('jogo.acertos_label')} ${pilulaAcertos(acertos, 'jogo.numero_um', 'jogo.numero_varios')}${adicionais}</div>` : ''}
       ${j.premiado ? html`<div class="jogo-premio">${j.dataSorteio ? html`<span class="meta">${j.dataSorteio}</span>` : ''}<b><m3e-icon name="trophy"></m3e-icon>${brl(j.valor)}</b></div>` : ''}
+      ${aguarda ? html`<span class="tag aguarda-tag" title=${t('v7.jogo.aguardando_bilhete_tt')}><m3e-icon name="hourglass_top"></m3e-icon>${t('v7.jogo.aguardando_bilhete')}</span>` : ''}
       ${vinculadoEm(j.vinculadoEm)}
     </div>`;
 }
@@ -246,6 +248,7 @@ class LaJogosBolao extends LitElement {
     const e = f.extras || {}, conc = f.concursos.slice().sort((a, b) => parseInt(b, 10) - parseInt(a, 10));
     const sit = j => j.premiado ? html`<m3e-icon name="trophy" class="sit-premiado" title=${t('jogo.legenda_premiado')}></m3e-icon>`
       : j.status === 'sorteado' ? html`<m3e-icon name="check_circle" class="sit-finalizado" title=${t('jogo.status_sorteado_tt')}></m3e-icon>`
+      : j.extras && j.extras.aguarda_bilhete ? html`<m3e-icon name="hourglass_top" class="sit-aguarda" title=${t('v7.jogo.aguardando_bilhete')}></m3e-icon>`
       : html`<i class="ponto-ok" title=${t('jogo.status_vigente_tt')}></i>`;
     const americana = f.loteria === 'powerball' || f.loteria === 'megamillions';
     const vig = conc.map(c => f.porConcurso[c]).filter(j => j.status === 'vigente' && j.id);
@@ -277,7 +280,8 @@ class LaJogosBolao extends LitElement {
         </details>` : ''}
       ${jogos.length ? html`
         <div class="legenda-jogos"><span><i class="ponto-ok"></i>${t('jogo.legenda_ativo')}</span><span><m3e-icon name="check_circle"></m3e-icon>${t('jogo.legenda_finalizado')}</span>
-          <span><m3e-icon name="trophy"></m3e-icon>${t('jogo.legenda_premiado')}</span></div>
+          <span><m3e-icon name="trophy"></m3e-icon>${t('jogo.legenda_premiado')}</span>
+          ${jogos.some(j => j.status === 'vigente' && j.extras && j.extras.aguarda_bilhete) ? html`<span><m3e-icon name="hourglass_top"></m3e-icon>${t('v7.jogo.aguardando_bilhete')}</span>` : ''}</div>
         ${ativos.map(l => this._bloco(l, por[l]))}
         ${semJogo.length ? html`<details class="painel"><summary class="resumo-det">${t('boloes.loterias_sem_jogo_n', { n: semJogo.length })}</summary>${semJogo.map(l => this._bloco(l, por[l]))}</details>` : ''}`
         : !bilhetes.length ? html`<div class="vazio"><m3e-icon name="casino"></m3e-icon><span>${t('boloes.nenhum_jogo_bolao') !== 'boloes.nenhum_jogo_bolao' ? t('boloes.nenhum_jogo_bolao') : '—'}</span></div>` : ''}`;

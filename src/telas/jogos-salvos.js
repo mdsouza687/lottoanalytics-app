@@ -4,7 +4,7 @@ import { sb } from '../lib/supabase.js';
 import { ir } from '../lib/rotas.js';
 import { aviso, confirmar, pedirTexto } from '../lib/avisos.js';
 import { puro } from '../lib/texto.js';
-import { regras, R, concursoVigente, estiloLot } from '../lib/jogos.js';
+import { regras, R, concursoVigente, estiloLot, concursoDoBolao } from '../lib/jogos.js';
 import { meusBoloesOrganizador } from './organizador.js';
 
 // Jogos salvos (renderJogosSalvosPWA do app ativo, igual ao Desktop): jogos guardados sem bolão (destino 'salvo'),
@@ -106,7 +106,7 @@ class LaJogosSalvos extends LitElement {
           ${g.jogos.map(j => this._jogo(j, g.loteria))}
           ${st ? html`<div class="js-vinc">
             <m3e-form-field variant="outlined"><label slot="label">${sem(t('boloes.bolao_label'))}</label>
-              <select .value=${st.bolao} @change=${e => { st.bolao = e.target.value; }}><option value="">${sem(t('boloes.escolha_bolao'))}</option>
+              <select .value=${st.bolao} @change=${e => { st.bolao = e.target.value; concursoDoBolao(st.bolao, g.loteria).then(v => { if (v.especial || !st.concurso) { st.concurso = String(v.num || ''); this._att(); } }); }}><option value="">${sem(t('boloes.escolha_bolao'))}</option>
                 ${this.boloes.map(b => html`<option value=${b.id}>${b.nome}</option>`)}</select></m3e-form-field>
             <m3e-form-field variant="outlined"><label slot="label">${sem(t('organizador.numero_concurso'))}</label>
               <input type="number" min="1" inputmode="numeric" .value=${st.concurso} @input=${e => { st.concurso = e.target.value; }}></m3e-form-field>

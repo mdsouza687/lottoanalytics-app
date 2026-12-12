@@ -6,7 +6,7 @@ import { ir } from '../lib/rotas.js';
 import { aviso, confirmar } from '../lib/avisos.js';
 import { nomeLoteria } from '../lib/loterias.js';
 import { puro } from '../lib/texto.js';
-import { regras, R, gerarSurpresinha, concursoVigente, estiloLot, MOTORES, QTDS_SURPRESINHA, garantirAguardaBilhete } from '../lib/jogos.js';
+import { regras, R, gerarSurpresinha, concursoVigente, estiloLot, MOTORES, QTDS_SURPRESINHA, garantirAguardaBilhete, concursoDoBolao } from '../lib/jogos.js';
 
 // Enviar palpite (participante) e Inserir jogos (organizador) — a mesma tela do app ativo
 // (_renderInserirJogoOrganizadorBase + _ij*), com o mesmo volante de cada loteria, Surpresinha (6 motores), Teimosinha
@@ -77,7 +77,7 @@ class LaAdicionarJogos extends LitElement {
     this.mes = ''; this.time = ''; this.espMes = ''; this.espTime = '';
     this.qtd = cfg.min; this.teim = 0; this.erro = '';
     this.concurso = ''; this._att();
-    concursoVigente(l).then(v => { if (v && this.loteria === l && !this.concurso) { this.concurso = String(v); this._att(); } });
+    concursoDoBolao(this.bolaoId, l).then(v => { if (v.num && this.loteria === l && !this.concurso) { this.concurso = String(v.num); this._att(); } }); // sorteio especial: edição especial
     if (this.surp) this._surpPreencher();
   }
 
@@ -266,10 +266,12 @@ class LaAdicionarJogos extends LitElement {
     const L = R(), cfg = this.cfg, l = this.loteria;
     const falha = m => { this.erro = m; this._att(); };
     this.erro = '';
-    if (!this.concurso) { const v = await concursoVigente(l); if (v) this.concurso = String(v); }
+    if (!this.concurso) { const v = await concursoDoBolao(this.bolaoId, l); if (v.num) this.concurso = String(v.num); }
     let conc = parseInt(this.concurso, 10);
     if (!conc || conc <= 0) return falha(t('organizador.concurso_obrigatorio'));
-    const chk = await L._concursoJaRealizadoPWA(l, conc);
+    // edição especial (Mega da Virada…) fica alguns concursos à frente do vigente: não pergunta "usar o vigente?"
+    const esp = await concursoDoBolao(this.bolaoId, l);
+    const chk = esp.especial && conc === esp.num ? { realizado: false, distante: false } : await L._concursoJaRealizadoPWA(l, conc);
     if (chk.realizado) {
       if (!(await confirmar(t('organizador.concurso_ja_realizado_confirm', { concurso: conc, loteria: nomeLoteria(l), vigente: chk.vigente }), t('organizador.repetir_para_vigente'))))
         return falha(t('organizador.ajuste_concurso_bilhete'));

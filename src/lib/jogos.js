@@ -4,6 +4,7 @@
 import { t, idiomaAtual } from './i18n.js';
 import { sb } from './supabase.js';
 import { aviso, confirmar, alertar } from './avisos.js';
+import { LOTERIA_DO_SORTEIO, CONCURSOS_ESPECIAIS_DATA, proximoEspecialConhecido } from './especiais.js';
 
 let L = null;
 /** Carrega (uma vez) e devolve as regras do app ativo. */
@@ -74,6 +75,28 @@ export async function garantirAguardaBilhete(linhas) {
 /** Concurso vigente (número) da loteria, ou null. */
 export async function concursoVigente(loteria) {
   try { const v = await L._concursoVigenteCachePWA(loteria); return v && v.concursoNum ? Number(v.concursoNum) : null; } catch (e) { return null; }
+}
+
+/** Concurso certo para vincular jogos a um bolão (igual ao Desktop 6.2.1, _proximoEspecialConhecido no vínculo):
+ *  bolão de sorteio especial (Mega da Virada, Lotofácil da Independência…) trava no número e na data da edição especial,
+ *  não no concurso do dia a dia. Devolve { num, data, especial }. Correção pedida em 12/12/2026 (bolão da Virada caiu no 3098). */
+const _sorteioBolao = {};
+export async function concursoDoBolao(bolaoId, loteria) {
+  const Lr = await regras();
+  let v = null; try { v = await Lr._concursoVigenteCachePWA(loteria); } catch (e) { /* sem resultado */ }
+  const num = v && v.concursoNum ? Number(v.concursoNum) : null, data = v && v.concursoData && v.concursoData !== '—' ? v.concursoData : null;
+  if (bolaoId) {
+    if (!(bolaoId in _sorteioBolao)) {
+      const r = await sb.rpc('rpc_bolao_sorteio', { p_bolao_id: bolaoId }).then(x => x, () => null); // participante também lê
+      _sorteioBolao[bolaoId] = (r && !r.error && r.data) || 'normal';
+    }
+    const sorteio = _sorteioBolao[bolaoId];
+    if (sorteio && sorteio !== 'normal' && LOTERIA_DO_SORTEIO[sorteio] === loteria) {
+      const esp = proximoEspecialConhecido(loteria, num ? num - 1 : 0);
+      if (esp) return { num: esp, data: (CONCURSOS_ESPECIAIS_DATA[loteria] || {})[esp] || null, especial: true };
+    }
+  }
+  return { num, data, especial: false };
 }
 
 /** Cor da loteria (volante e bolinhas), como no app ativo. */

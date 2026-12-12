@@ -264,3 +264,8 @@ Object.assign(V7['pt-BR'], { 'v7.auth.lembrar_senha': 'Lembrar senha neste compu
 Object.assign(V7['en-US'], { 'v7.auth.lembrar_senha': 'Remember password on this computer' });
 Object.assign(V7['es-ES'], { 'v7.auth.lembrar_senha': 'Recordar contraseña en esta computadora' });
 Object.assign(V7['it-IT'], { 'v7.auth.lembrar_senha': 'Ricorda la password su questo computer' });
+// Jogo vinculado (palpite, gerar, inserir) ainda sem bilhete: aparece na aba Jogos como "Aguardando bilhete" (12/12/2026).
+Object.assign(V7['pt-BR'], { 'v7.jogo.aguardando_bilhete': 'Aguardando bilhete', 'v7.jogo.aguardando_bilhete_tt': 'Jogo já está no bolão; falta o organizador vincular o bilhete (o custo entra com ele).' });
+Object.assign(V7['en-US'], { 'v7.jogo.aguardando_bilhete': 'Awaiting ticket', 'v7.jogo.aguardando_bilhete_tt': 'This game is already in the pool; the organizer still has to link the ticket (the cost comes in with it).' });
+Object.assign(V7['es-ES'], { 'v7.jogo.aguardando_bilhete': 'Esperando boleto', 'v7.jogo.aguardando_bilhete_tt': 'El juego ya está en el grupo; falta que el organizador vincule el boleto (el costo entra con él).' });
+Object.assign(V7['it-IT'], { 'v7.jogo.aguardando_bilhete': 'In attesa del biglietto', 'v7.jogo.aguardando_bilhete_tt': 'La giocata è già nel gruppo; l\'organizzatore deve ancora collegare il biglietto (il costo entra con esso).' });

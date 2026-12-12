@@ -38,6 +38,9 @@ export default defineConfig({
         // Fonte de ícones reduzida aos usados (scripts/icones.mjs): tudo cabe no cache offline.
         maximumFileSizeToCacheInBytes: 3 * 1024 * 1024,
         navigateFallback: 'index.html',
+        // Manuais (e outras páginas estáticas do site) NÃO são o app: sem isto o service worker entregava o index.html do app
+        // no endereço do manual e a tela ficava em branco no celular/navegador que já tinha o app (achado em 12/12/2026).
+        navigateFallbackDenylist: [/\/manual\//, /\/manual\.html$/, /\/manual-img\//],
         importScripts: ['push-sw.js'], // notificações push (igual ao sw.js do celular)
         runtimeCaching: []
       }

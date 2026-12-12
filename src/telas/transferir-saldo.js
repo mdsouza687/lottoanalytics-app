@@ -72,7 +72,7 @@ class LaTransferirSaldo extends LitElement {
     return html`
       <div class="tela transferir" style="max-width:720px">
         <header class="cabeca">
-          <m3e-icon-button aria-label=${t('geral.voltar')} @click=${() => ir('/organizador/bolao/' + this.bolaoId)}><m3e-icon name="arrow_back"></m3e-icon></m3e-icon-button>
+          <m3e-icon-button aria-label=${t('geral.voltar')} @click=${() => (history.length > 1 ? history.back() : ir('/organizador/bolao/' + this.bolaoId))}><m3e-icon name="arrow_back"></m3e-icon></m3e-icon-button>
           <div class="cabeca-txt"><h1>${sem(t('boloes.ts_botao'))}</h1>${this.nome ? html`<p class="meta">${this.nome}</p>` : ''}</div>
         </header>
         <section class="painel">

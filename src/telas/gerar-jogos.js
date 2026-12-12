@@ -4,7 +4,7 @@ import { sb } from '../lib/supabase.js';
 import { ir } from '../lib/rotas.js';
 import { aviso } from '../lib/avisos.js';
 import { puro } from '../lib/texto.js';
-import { regras, R, estiloLot, garantirAguardaBilhete } from '../lib/jogos.js';
+import { regras, R, estiloLot, garantirAguardaBilhete, concursoDoBolao } from '../lib/jogos.js';
 import { imprimirVolantes } from '../lib/impressao.js';
 import { imprimirListaJogos } from '../lib/folha-jogos.js';
 import { meusBoloesOrganizador } from './organizador.js';
@@ -78,9 +78,9 @@ class LaGerarJogos extends LitElement {
     this.iaQtd = { fixos: String(opcoesIa(l, 'fixos').padrao), excluir: String(opcoesIa(l, 'excluir').padrao) }; this.previa = null; this.erro = ''; this.vinculado = false;
     const ops = this._opcoesTopN(); this.topN = String(ops[Math.min(2, ops.length - 1)]);
     this.concurso = null; this.concursoData = null; this._att();
-    const v = await L._concursoVigentePWA(l);
+    const v = await concursoDoBolao(this.destino || this.bolaoId, l); // bolão de sorteio especial: concurso da edição especial
     if (this.loteria !== l) return; // trocou de novo enquanto calculava
-    this.concurso = v && v.concursoNum; this.concursoData = v && v.concursoData; this._att();
+    this.concurso = v.num; this.concursoData = v.data; this._att();
   }
 
   // Volante: cada toque alterna livre → fixo → excluído → livre (como os botões do volante do Desktop).
@@ -198,8 +198,9 @@ class LaGerarJogos extends LitElement {
     const L = R(), P = this.previa; if (!P) return;
     this.erroAcao = '';
     if (!this.destino) { this.erroAcao = sem(t('boloes.escolha_bolao')); this._att(); return; }
+    { const cb = await concursoDoBolao(this.destino, P.loteria); if (cb.especial) { this.concurso = cb.num; this.concursoData = cb.data; } }
     if (!(parseInt(this.concurso, 10) > 0)) {
-      const v = await L._concursoVigentePWA(P.loteria); this.concurso = v && v.concursoNum; this.concursoData = v && v.concursoData;
+      const v = await concursoDoBolao(this.destino, P.loteria); this.concurso = v.num; this.concursoData = v.data;
       if (!(parseInt(this.concurso, 10) > 0)) { this.erroAcao = sem(t('organizador.concurso_nao_calculado')); this._att(); return; }
     }
     const sel = this._selecionados(P);
@@ -348,7 +349,7 @@ class LaGerarJogos extends LitElement {
       <div class="gj-acoes">
         ${this.boloes.length && !this.vinculado ? html`
           <m3e-form-field variant="outlined"><label slot="label">${sem(t('organizador.vincular_bolao_label'))}</label>
-            <select .value=${this.destino} @change=${e => { this.destino = e.target.value; }}><option value="">${sem(t('boloes.escolha_bolao'))}</option>
+            <select .value=${this.destino} @change=${e => { this.destino = e.target.value; concursoDoBolao(this.destino, this.loteria).then(v => { this.concurso = v.num; this.concursoData = v.data; this._att(); }); }}><option value="">${sem(t('boloes.escolha_bolao'))}</option>
               ${this.boloes.map(b => html`<option value=${b.id} ?selected=${b.id === this.destino}>${b.nome}</option>`)}</select></m3e-form-field>
           <m3e-button variant="filled" ?disabled=${this.ocupado} @click=${() => this._vincular()}><m3e-icon slot="icon" name="link"></m3e-icon>${sem(t('organizador.vincular_ao_bolao'))}</m3e-button>` : ''}
         ${!this.vinculado ? html`<m3e-button variant="tonal" ?disabled=${this.ocupado} @click=${() => this._salvarConferencia()}><m3e-icon slot="icon" name="bookmark"></m3e-icon>${sem(t('organizador.salvar_conferencia_btn'))}</m3e-button>` : ''}
