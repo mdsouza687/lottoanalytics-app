@@ -60,7 +60,13 @@ class LaBolao extends LitElement {
       this._ctx = { info, souOrg, comprovantes, confirmados: confirmados || [], emDebito: emDebito || [], aDevolver: aDevolver || [],
         palpAtivo, nPalpitesPend: palpitesPend, precisaCpf: precisaCpf === true, ativado: !!info.ativado_em, jogos: null, carregandoJogos: true };
       // Jogos "ao vivo" (conferidos com os resultados) chegam depois, sem travar a tela
-      if (!info.ativado_em) { this._ctx = { ...this._ctx, carregandoJogos: false }; return; } // a função recusa bolão não ativado
+      if (!info.ativado_em) {
+        // A função de jogos ao vivo recusa bolão não ativado. Quem ORGANIZA precisa ver os jogos já vinculados antes de ativar
+        // (12/12/2026): lê direto do banco (o organizador enxerga os jogos do próprio bolão) e mostra como vigentes, sem conferência.
+        if (souOrg) this._jogosSemAtivacao(id).then(jogos => { this._ctx = { ...this._ctx, jogos, bilhetes: [], carregandoJogos: false }; });
+        else this._ctx = { ...this._ctx, carregandoJogos: false };
+        return;
+      }
       dadosAoVivo(id).then(d => { this._ctx = { ...this._ctx, jogos: d && d.jogos, bilhetes: (d && d.bilhetes) || [], rodadas: d && d.rodadas, carregandoJogos: false }; }, () => { this._ctx = { ...this._ctx, carregandoJogos: false }; });
     } catch (e) {
       this._erro = t('boloes.erro_carregar_boloes', { msg: e.message === 'tempo' ? t('boloes.tempo_esgotado') : e.message });
@@ -68,7 +74,15 @@ class LaBolao extends LitElement {
   }
 
   // Depois de apagar um jogo (lixeira do organizador): recarrega só os jogos, sem sair da aba Jogos.
+  // Jogos de bolão ainda não ativado (só o organizador): direto do banco, como vigentes e sem conferência.
+  async _jogosSemAtivacao(id) {
+    const r = await sb.from('jogos').select('id,loteria,concurso_ref,numeros,trevos,extras,is_espelho,created_at').eq('bolao_id', id).eq('status', 'ativo').is('deleted_at', null)
+      .order('created_at', { ascending: true }).then(x => x, () => null);
+    return ((r && r.data) || []).map(j => ({ id: j.id, loteria: j.loteria, concurso: String(j.concurso_ref), numeros: j.numeros, trevos: j.trevos || null, extras: j.extras || null,
+      premiado: false, acertos: null, valor: 0, status: 'vigente', dataSorteio: null, dezenasSorteadas: null, vinculadoEm: j.created_at, isEspelho: !!j.is_espelho }));
+  }
   async _recarregarJogos() {
+    if (this._ctx && this._ctx.souOrg && !this._ctx.ativado) { this._ctx = { ...this._ctx, jogos: await this._jogosSemAtivacao(this.bolaoId), bilhetes: [] }; return; }
     try { const d = await dadosAoVivo(this.bolaoId); this._ctx = { ...this._ctx, jogos: d && d.jogos, bilhetes: (d && d.bilhetes) || [], rodadas: d && d.rodadas }; } catch (e) { /* mantém */ }
   }
 

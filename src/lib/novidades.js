@@ -5,6 +5,12 @@ import { t, idiomaAtual } from './i18n.js';
 import { aviso } from './avisos.js';
 
 const NOVIDADES = {
+  '6.3.2': {
+    'pt-BR': ['Quem organiza o bolão já vê os jogos vinculados na aba Jogos mesmo antes de ativar o bolão.', 'O selo "Aguardando bilhete" agora aparece abaixo dos números do jogo.'],
+    'en-US': ['Pool organizers can now see the linked games in the Games tab even before the pool is activated.', 'The "Awaiting ticket" tag now shows below the game numbers.'],
+    'es-ES': ['Quien organiza el grupo ya ve los juegos vinculados en la pestaña Juegos incluso antes de activar el grupo.', 'La etiqueta "Esperando boleto" ahora aparece debajo de los números del juego.'],
+    'it-IT': ['Chi organizza il gruppo vede le giocate collegate nella scheda Giocate anche prima di attivare il gruppo.', 'L\'etichetta "In attesa del biglietto" ora compare sotto i numeri della giocata.'],
+  },
   '6.3.1': {
     'pt-BR': ['Os manuais voltaram a abrir no celular e no navegador (ficavam em branco) e mostram a versão atual do app.', 'Jogos vinculados sem bilhete aparecem na aba Jogos como "Aguardando bilhete".', 'Bolão de sorteio especial (ex.: Mega da Virada): os jogos e palpites entram com o número e a data do concurso especial.', 'Locais premiados: novos filtros "Bolão" e "Teimosinha".', 'Com a biometria ligada, depois de 30 minutos sem uso só aparece a digital/Face ID; o e-mail e a senha surgem se ela falhar 2 vezes.', 'Prêmio → Saldo e Transferir saldo agora também abrem pelo celular, na aba Financeiro do bolão.'],
     'en-US': ['The manuals open again on phones and in the browser (they were blank) and show the current app version.', 'Games linked without a ticket show in the Games tab as "Awaiting ticket".', 'Special-draw pools (e.g. Mega da Virada): games and guesses go in with the special contest number and date.', 'Prize locations: new "Pool" and "Teimosinha" filters.', 'With biometrics on, after 30 minutes of inactivity only the fingerprint/Face ID shows; e-mail and password appear if it fails twice.', 'Prize → Balance and Transfer balance now also open on phones, from the pool Finance tab.'],
