@@ -269,3 +269,8 @@ Object.assign(V7['pt-BR'], { 'v7.jogo.aguardando_bilhete': 'Aguardando bilhete',
 Object.assign(V7['en-US'], { 'v7.jogo.aguardando_bilhete': 'Awaiting ticket', 'v7.jogo.aguardando_bilhete_tt': 'This game is already in the pool; the organizer still has to link the ticket (the cost comes in with it).' });
 Object.assign(V7['es-ES'], { 'v7.jogo.aguardando_bilhete': 'Esperando boleto', 'v7.jogo.aguardando_bilhete_tt': 'El juego ya está en el grupo; falta que el organizador vincule el boleto (el costo entra con él).' });
 Object.assign(V7['it-IT'], { 'v7.jogo.aguardando_bilhete': 'In attesa del biglietto', 'v7.jogo.aguardando_bilhete_tt': 'La giocata è già nel gruppo; l\'organizzatore deve ancora collegare il biglietto (il costo entra con esso).' });
+// Faixa fixa "atualização pronta" do Windows (igual ao Desktop 6.2.1: fica até instalar) — 15/12/2026
+Object.assign(V7['pt-BR'], { 'v7.update.instalando': 'Instalando…' });
+Object.assign(V7['en-US'], { 'v7.update.instalando': 'Installing…' });
+Object.assign(V7['es-ES'], { 'v7.update.instalando': 'Instalando…' });
+Object.assign(V7['it-IT'], { 'v7.update.instalando': 'Installazione…' });

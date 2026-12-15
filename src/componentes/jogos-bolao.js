@@ -212,7 +212,7 @@ class LaJogosBolao extends LitElement {
   // Cópia de renderJogosAgrupados do celular 6.2.1 (o mesmo vale para o filtro Premiados, como _filtrarSecaoJogos):
   //  • a mesma aposta (assinatura = números, trevos e extras, sem o concurso) em 2+ concursos vigentes vira UMA família
   //    teimosinha: o jogo aparece uma vez, com a grade dos concursos e a situação de cada um (_renderFamiliaTeimosinha);
-  //  • concurso de teimosinha que já saiu vira concurso avulso normal; avulsos agrupados por concurso, com título
+  //  • teimosinha com algum concurso ainda vigente mostra TODOS os concursos dela (15/12/2026); se todos já saíram, viram avulsos; avulsos agrupados por concurso, com título
   //    "Loteria — Concurso N" (_renderGrupoJogos);
   //  • vigentes à mostra; finalizados num grupo recolhido "Concursos finalizados (N)".
   _lista(jogos) {
@@ -223,11 +223,14 @@ class LaJogosBolao extends LitElement {
     const teim = [], avulsos = [];
     ordemAss.forEach(k => { const f = porAss[k];
       if (f.concursos.length > 1) {
+        // Teimosinha com ao menos 1 concurso ainda vigente: UMA família com TODOS os concursos (o que já saiu aparece marcado como
+        // finalizado/premiado) e o total certo (ex.: 2 ou 3). Antes o concurso já sorteado virava jogo avulso e a contagem só
+        // mostrava os vigentes (achado em 15/12/2026: teimosinha de 2 concursos aparecia como jogo comum). Se todos já saíram,
+        // continua como concursos avulsos no grupo "finalizados".
         const vigC = f.concursos.filter(c => f.porConcurso[c].status === 'vigente');
-        f.concursos.forEach(c => { if (f.porConcurso[c].status !== 'vigente') avulsos.push(f.porConcurso[c]); });
-        if (vigC.length > 1) { const porC = {}; vigC.forEach(c => { porC[c] = f.porConcurso[c]; });
-          teim.push({ ...f, tipo: 'teimosinha', status: 'vigente', concursos: vigC, porConcurso: porC, ordem: Math.max(...vigC.map(c => parseInt(c, 10) || 0)) }); }
-        else if (vigC.length === 1) avulsos.push(f.porConcurso[vigC[0]]);
+        if (vigC.length) { const todosC = f.concursos.slice().sort((x, y) => parseInt(x, 10) - parseInt(y, 10));
+          teim.push({ ...f, tipo: 'teimosinha', status: 'vigente', concursos: todosC, porConcurso: f.porConcurso, ordem: Math.max(...vigC.map(c => parseInt(c, 10) || 0)) }); }
+        else f.concursos.forEach(c => avulsos.push(f.porConcurso[c]));
       } else avulsos.push(f.porConcurso[f.concursos[0]]);
     });
     const grupos = {}, ordemG = [];

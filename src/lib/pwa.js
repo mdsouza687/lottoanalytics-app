@@ -22,6 +22,19 @@ export async function instalar() {
   return r.outcome === 'accepted';
 }
 
+// Faixa FIXA no meio da tela, como o Desktop 6.2.1: fica até a pessoa instalar (a mensagem rápida de antes sumia em poucos
+// segundos e passava despercebida — achado em 15/12/2026, atualização baixada e ninguém viu).
+function bannerAtualizacaoPronta(versao, instalar) {
+  if (document.getElementById('banner-update-pronta')) return;
+  const b = document.createElement('div'); b.id = 'banner-update-pronta'; b.setAttribute('role', 'alert');
+  b.style.cssText = 'position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:2147483000;display:flex;align-items:center;gap:16px;padding:14px 20px;border-radius:16px;background:#272e3e;color:#fff;border:2px solid #face4b;box-shadow:0 10px 40px rgba(0,0,0,.45);font:600 14px/1.35 Manrope Variable,Manrope,system-ui,sans-serif;max-width:min(92vw,560px)';
+  const tx = document.createElement('span'); tx.textContent = t('v7.update.pronta', { v: versao });
+  const bt = document.createElement('button'); bt.textContent = t('v7.update.instalar');
+  bt.style.cssText = 'border:none;border-radius:12px;padding:10px 18px;background:#face4b;color:#2a1f00;font:800 13px Manrope Variable,Manrope,system-ui,sans-serif;cursor:pointer;white-space:nowrap';
+  bt.onclick = () => { bt.disabled = true; bt.textContent = t('v7.update.instalando'); instalar(); };
+  b.append(tx, bt); document.body.appendChild(b);
+}
+
 // Na casca do Windows: avisos da atualização automática (como o banner do Desktop atual).
 function avisosElectron() {
   const up = window.lottoUpdater;
@@ -30,7 +43,7 @@ function avisosElectron() {
   up.onEvent(ev => {
     if (!ev) return;
     if (ev.type === 'available') aviso(t('v7.update.baixando', { v: ev.version }));
-    else if (ev.type === 'downloaded') aviso(t('v7.update.pronta', { v: ev.version }), t('v7.update.instalar'), () => up.instalarAgora());
+    else if (ev.type === 'downloaded') bannerAtualizacaoPronta(ev.version, () => up.instalarAgora());
     else if (ev.type === 'updated') mostrarNovidades(ev.version); // janela de novidades, como o Desktop
   });
 }

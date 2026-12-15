@@ -5,6 +5,12 @@ import { t, idiomaAtual } from './i18n.js';
 import { aviso } from './avisos.js';
 
 const NOVIDADES = {
+  '6.3.3': {
+    'pt-BR': ['Teimosinha na aba Jogos: o jogo aparece inteiro, com todos os concursos (o que já saiu fica marcado como finalizado) e o total certo, por exemplo 2 ou 3 concursos.', 'No Windows, o aviso de atualização pronta agora fica fixo na tela com o botão "Instalar e reiniciar", em vez de sumir sozinho.'],
+    'en-US': ['Teimosinha in the Games tab: the game shows in full, with every contest (already drawn ones are marked finished) and the right total, for example 2 or 3 contests.', 'On Windows, the "update ready" notice now stays on screen with the "Install and restart" button instead of disappearing.'],
+    'es-ES': ['Teimosinha en la pestaña Juegos: el juego aparece completo, con todos los sorteos (los ya realizados quedan marcados como finalizados) y el total correcto, por ejemplo 2 o 3 sorteos.', 'En Windows, el aviso de actualización lista ahora queda fijo en la pantalla con el botón "Instalar y reiniciar", en lugar de desaparecer.'],
+    'it-IT': ['Teimosinha nella scheda Giocate: la giocata compare intera, con tutti i concorsi (quelli già estratti sono segnati come conclusi) e il totale giusto, per esempio 2 o 3 concorsi.', 'Su Windows, l\'avviso di aggiornamento pronto resta fisso sullo schermo con il pulsante "Installa e riavvia", invece di sparire.'],
+  },
   '6.3.2': {
     'pt-BR': ['Quem organiza o bolão já vê os jogos vinculados na aba Jogos mesmo antes de ativar o bolão.', 'O selo "Aguardando bilhete" agora aparece abaixo dos números do jogo.'],
     'en-US': ['Pool organizers can now see the linked games in the Games tab even before the pool is activated.', 'The "Awaiting ticket" tag now shows below the game numbers.'],
