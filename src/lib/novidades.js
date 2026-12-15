@@ -5,6 +5,12 @@ import { t, idiomaAtual } from './i18n.js';
 import { aviso } from './avisos.js';
 
 const NOVIDADES = {
+  '6.3.8': {
+    'pt-BR': ['No computador, o app abre numa escala 15% menor, e a página inicial cabe na tela sem rolar.', 'A lista de senhas do navegador só abre depois de tocar em Entrar, e não mais a cada visita ao site.'],
+    'en-US': ['On computer, the app now opens at a 15% smaller scale, and the home page fits the screen without scrolling.', 'The browser password list only opens after you tap Sign in, no longer on every visit to the site.'],
+    'es-ES': ['En la computadora, la app abre con una escala 15% menor y la página de inicio cabe en la pantalla sin desplazarse.', 'La lista de contraseñas del navegador solo se abre después de tocar Ingresar, y ya no en cada visita al sitio.'],
+    'it-IT': ['Sul computer, l\'app si apre con una scala più piccola del 15% e la pagina iniziale entra nello schermo senza scorrere.', 'L\'elenco delle password del browser si apre solo dopo aver toccato Accedi, e non più a ogni visita al sito.'],
+  },
   '6.3.7': {
     'pt-BR': ['A tela de entrada no computador e na web ganhou a foto das bolas douradas, com o botão Criar conta gratuita sobre ela.'],
     'en-US': ['The sign-in screen on computer and web now has the golden balls photo, with the Create free account button over it.'],
