@@ -1,4 +1,5 @@
-import { sb } from './supabase.js';
+import { sb, EM_RECUPERACAO } from './supabase.js';
+import { concluirCadastroPendente } from './cadastro-pendente.js';
 import { iniciarInatividade } from './inatividade.js';
 import { limparPrazoBiometria, marcarDesbloqueado } from './biometria.js';
 import { aviso } from './avisos.js';
@@ -19,6 +20,11 @@ let pronto = false;
 const ouvintes = new Set();
 const avisar = () => ouvintes.forEach(f => f(usuario));
 
+// Troca de senha pelo link do e-mail: o link já entra na conta, e o app só segue depois de a pessoa escolher a senha nova.
+let recuperando = EM_RECUPERACAO;
+export function emRecuperacao() { return recuperando; }
+export function fimRecuperacao() { recuperando = false; avisar(); }
+
 export function usuarioAtual() { return usuario; }
 export function sessaoPronta() { return pronto; }
 export function aoMudarSessao(f) { ouvintes.add(f); return () => ouvintes.delete(f); }
@@ -33,7 +39,14 @@ export async function iniciarSessao() {
   pronto = true;
   avisar();
   registrarIdioma();
-  sb.auth.onAuthStateChange((ev, s) => { usuario = s ? s.user : null; if (ev === 'SIGNED_IN') registrarIdioma(); avisar(); });
+  sb.auth.onAuthStateChange((ev, s) => {
+    usuario = s ? s.user : null;
+    if (ev === 'PASSWORD_RECOVERY') recuperando = true;
+    if (ev === 'SIGNED_IN') registrarIdioma();
+    // cadastro com e-mail confirmado agora: grava CPF, PIX e o teste de 30 dias que ficaram esperando (fora do evento, para não travar o login)
+    if (s && s.user && (ev === 'SIGNED_IN' || ev === 'INITIAL_SESSION') && s.user.user_metadata && s.user.user_metadata.cadastro_pendente) setTimeout(() => concluirCadastroPendente(s.user), 0);
+    avisar();
+  });
 }
 
 export async function entrar(email, senha) {

@@ -1058,3 +1058,8 @@ html.land-sem-rolagem, html.land-sem-rolagem body { overflow: hidden !important;
   mask-image: linear-gradient(90deg, transparent 0, #000 22%, #000 90%, transparent 100%), linear-gradient(180deg, transparent 0, #000 8%, #000 92%, transparent 100%); mask-composite: intersect; }
 .land-hero .land-dir .land-card { position: relative; z-index: 1; }
 @media (max-width: 1240px) { .land-hero { grid-template-columns: 1fr; } .land-hero .land-esq, .land-hero .land-dir { grid-column: 1; grid-row: auto; } .land-hero .land-dir { min-height: 300px; } }
+/* e-mail de suporte, no pé do formulário de entrada */
+.suporte-linha { margin: 4px 0 0; text-align: center; font-size: 12.5px; line-height: 18px; color: var(--md-sys-color-on-surface-variant); }
+.suporte-linha a { color: var(--md-sys-color-primary); font-weight: 700; text-decoration: none; }
+.suporte-linha a:hover { text-decoration: underline; }
+

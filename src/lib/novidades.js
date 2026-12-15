@@ -5,6 +5,12 @@ import { t, idiomaAtual } from './i18n.js';
 import { aviso } from './avisos.js';
 
 const NOVIDADES = {
+  '6.4.1': {
+    'pt-BR': ['Cadastro com confirmação por e-mail e troca de senha por e-mail: em Esqueci minha senha, você recebe um link para escolher a senha nova.', 'O e-mail de suporte, suporte@lottoanalytics.com.br, agora aparece na tela de entrar e no Perfil.'],
+    'en-US': ['Sign-up with e-mail confirmation and password change by e-mail: under Forgot my password, you receive a link to choose a new one.', 'The support e-mail, suporte@lottoanalytics.com.br, now appears on the sign-in screen and in Profile.'],
+    'es-ES': ['Registro con confirmación por correo y cambio de contraseña por correo: en Olvidé mi contraseña, recibes un enlace para elegir una nueva.', 'El correo de soporte, suporte@lottoanalytics.com.br, ahora aparece en la pantalla de ingreso y en el Perfil.'],
+    'it-IT': ['Registrazione con conferma via email e cambio password via email: in Ho dimenticato la password ricevi un link per sceglierne una nuova.', 'L\'email di assistenza, suporte@lottoanalytics.com.br, ora compare nella schermata di accesso e nel Profilo.'],
+  },
   '6.4.0': {
     'pt-BR': ['O LottoAnalytics agora fica em lottoanalytics.com.br.', 'O aviso de Jogos Premiados ao abrir o app passou a conferir só os jogos salvos feitos para o concurso sorteado; jogos guardados sem concurso não geram mais aviso.'],
     'en-US': ['LottoAnalytics now lives at lottoanalytics.com.br.', 'The Winning Games notice shown when the app opens now only checks saved games made for the drawn contest; games saved without a contest no longer trigger it.'],

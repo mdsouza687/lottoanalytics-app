@@ -1,10 +1,13 @@
 import { LitElement, html } from 'lit';
 import { mqLargura } from '../lib/escala.js';
 import { t } from '../lib/i18n.js';
-import { sb, rpc } from '../lib/supabase.js';
+import { sb, rpc, ERRO_LINK } from '../lib/supabase.js';
 import { aviso, confirmar } from '../lib/avisos.js';
 import { temConviteLink, resolverConviteLink } from '../lib/convites.js';
 import { CHAVE_AVISO } from '../lib/inatividade.js';
+import { concluirCadastroPendente } from '../lib/cadastro-pendente.js';
+import { SITE, EMAIL_SUPORTE } from '../lib/site.js';
+import { sair, fimRecuperacao } from '../lib/sessao.js';
 import { emailValido, whatsappValido, cpfValido, sugerirDominio, mascaraCpf, mascaraPix, mascaraTelefone } from '../lib/formularios.js';
 import '../componentes/marca.js';
 import '../componentes/premios-pagos.js';
@@ -23,7 +26,7 @@ function irDestinoPendente() {
 const TOKEN_SENHA = new URLSearchParams(location.search).get('trocarSenha');
 
 class LaEntrar extends LitElement {
-  static properties = { _land: { state: true }, _modo: { state: true }, _msg: { state: true }, _ok: { state: true }, _enviando: { state: true }, _ver: { state: true }, _pixTipo: { state: true } };
+  static properties = { _land: { state: true }, _modo: { state: true }, _msg: { state: true }, _ok: { state: true }, _enviando: { state: true }, _ver: { state: true }, _pixTipo: { state: true }, _confirmar: { state: true }, _recup: { state: true } };
   createRenderRoot() { return this; }
   constructor() {
     super(); this._land = TOKEN_SENHA ? 'entrar' : 'inicio'; this._modo = TOKEN_SENHA ? 'trocar' : 'entrar'; this._pixTipo = 'cpf'; this._ver = {};
@@ -45,7 +48,8 @@ class LaEntrar extends LitElement {
     this._enviando = true;
     const { error } = await sb.auth.signInWithPassword({ email, password: senha }).catch(e => ({ error: e }));
     this._enviando = false;
-    if (error) return this._erro(!navigator.onLine ? t('v7.auth.sem_rede') : error.message === 'Invalid login credentials' ? t('auth.email_senha_incorretos') : error.message);
+    if (error) return this._erro(!navigator.onLine ? t('v7.auth.sem_rede') : error.message === 'Invalid login credentials' ? t('auth.email_senha_incorretos')
+      : (error.code === 'email_not_confirmed' || /not confirmed/i.test(error.message)) ? (this._confirmar = email, t('v7.auth.email_nao_confirmado')) : error.message);
     await resolverConviteLink().catch(() => null);
     saudar();
     // app do Windows: lembra o e-mail e, se marcado, a senha (criptografada pelo Windows)
@@ -67,18 +71,31 @@ class LaEntrar extends LitElement {
     if (!whatsappValido(whatsapp)) return this._erro(t('auth.informe_whatsapp_ddd'));
     if (!cpfValido(cpf)) return this._erro(t('auth.informe_cpf'));
     this._enviando = true;
-    const { data, error } = await sb.auth.signUp({ email, password: senha, options: { data: { nome_completo: nome, whatsapp: whatsapp.replace(/\D/g, '') } } }).catch(e => ({ error: e }));
+    const { data, error } = await sb.auth.signUp({ email, password: senha, options: { emailRedirectTo: SITE + '/', data: { nome_completo: nome, whatsapp: whatsapp.replace(/\D/g, ''), cpf, pix, pix_tipo: this._pixTipo, cadastro_pendente: true, quer_teste: !temConviteLink() } } }).catch(e => ({ error: e }));
     this._enviando = false;
     if (error) return this._erro(error.message);
+    // com a confirmação de e-mail ligada, e-mail que já tem conta volta sem erro e sem identidade: avisa em vez de dizer "conta criada"
+    if (data && data.user && !data.session && Array.isArray(data.user.identities) && !data.user.identities.length) return this._erro(t('v7.auth.email_ja_cadastrado'));
     if (data && data.session) {
-      try { await rpc('rpc_participante_salvar_perfil_inicial', { p_cpf: cpf, p_pix: pix, p_pix_tipo: this._pixTipo }); } catch (e) {}
-      if (!temConviteLink()) { try { await rpc('rpc_solicitar_teste_organizador'); } catch (e) {} }
+      await concluirCadastroPendente(data.user).catch(() => {}); // CPF, PIX e teste de 30 dias (também roda sozinho depois de confirmar o e-mail)
       await resolverConviteLink().catch(() => null);
       irDestinoPendente();
-    } else { this._msg = t('auth.conta_criada'); this._ok = true; }
+    } else { this._confirmar = email; this._msg = t('v7.auth.conta_criada_email', { email }); this._ok = true; }
   }
 
+  // Esqueci minha senha: manda o link por e-mail (o Supabase só envia se o e-mail tiver conta, e a resposta é a mesma nos dois casos)
   async _pedirSenha() {
+    const email = this._val('rs-email');
+    if (!email || !emailValido(email)) return this._erro(t('auth.email_formato_invalido'));
+    this._enviando = true;
+    const { error } = await sb.auth.resetPasswordForEmail(email, { redirectTo: SITE + '/' }).catch(e => ({ error: e }));
+    this._enviando = false;
+    if (error) return this._erro(/rate.?limit|over_email_send/i.test((error.code || '') + ' ' + (error.message || '')) ? t('v7.auth.limite_email') : error.message);
+    this._msg = t('v7.auth.link_enviado', { email }); this._ok = true;
+  }
+
+  // Plano B (sem e-mail): pedido ao suporte, que libera uma senha nova e avisa por WhatsApp
+  async _pedirSenhaSuporte() {
     const email = this._val('rs-email'), whatsapp = this._val('rs-whatsapp');
     if (!email || !whatsappValido(whatsapp)) return this._erro(t('auth.informe_email_whatsapp'));
     this._enviando = true;
@@ -88,10 +105,29 @@ class LaEntrar extends LitElement {
     this._msg = t('auth.solicitacao_enviada'); this._ok = true;
   }
 
+  async _reenviarConfirmacao() {
+    const email = this._confirmar; if (!email) return;
+    this._enviando = true;
+    const { error } = await sb.auth.resend({ type: 'signup', email, options: { emailRedirectTo: SITE + '/' } }).catch(e => ({ error: e }));
+    this._enviando = false;
+    if (error) return this._erro(/rate.?limit|over_email_send/i.test((error.code || '') + ' ' + (error.message || '')) ? t('v7.auth.limite_email') : error.message);
+    this._msg = t('v7.auth.confirmacao_reenviada', { email }); this._ok = true;
+  }
+
   async _trocarSenha() {
     const s1 = this.querySelector('#tk-senha').value, s2 = this.querySelector('#tk-senha2').value;
     if (s1.length < 6) return this._erro(t('auth.senha_minimo_6'));
     if (s1 !== s2) return this._erro(t('auth.senhas_nao_iguais'));
+    // veio do link do e-mail: a conta já está aberta, só falta gravar a senha nova
+    if (this._recup) {
+      this._enviando = true;
+      const { error } = await sb.auth.updateUser({ password: s1 }).catch(e => ({ error: e }));
+      this._enviando = false;
+      if (error) return this._erro(/different from the old|same.*password/i.test(error.message || '') ? t('v7.auth.senha_igual') : error.message);
+      aviso(t('auth.senha_trocada').replace(/<[^>]+>/g, ''));
+      fimRecuperacao();
+      return;
+    }
     this._enviando = true;
     try {
       const r = await fetch(import.meta.env.VITE_SUPABASE_URL + '/functions/v1/participante-trocar-senha-com-token', {
@@ -108,7 +144,7 @@ class LaEntrar extends LitElement {
 
   _enviar(e) {
     e.preventDefault();
-    ({ entrar: () => this._entrar(), criar: () => this._criar(), esqueci: () => this._pedirSenha(), trocar: () => this._trocarSenha() })[this._modo]();
+    ({ entrar: () => this._entrar(), criar: () => this._criar(), esqueci: () => this._pedirSenha(), esqueci_suporte: () => this._pedirSenhaSuporte(), trocar: () => this._trocarSenha() })[this._modo]();
   }
 
   _senha(id, rotulo, auto) {
@@ -135,16 +171,24 @@ class LaEntrar extends LitElement {
     const m = this._modo;
     if (m === 'esqueci') return html`
       <h2>${t('auth.esqueci_senha')}</h2>
+      <p class="meta">${t('v7.auth.esqueci_explica')}</p>
+      ${this._campo('rs-email', t('auth.email'), { tipo: 'email', auto: 'email', modo: 'email' })}
+      <m3e-button variant="filled" class="largo" @click=${() => this._pedirSenha()} ?disabled=${this._enviando}>${t('v7.auth.enviar_link')}</m3e-button>
+      <m3e-button variant="text" class="largo" @click=${() => this._mudar('esqueci_suporte')}>${t('v7.auth.nao_recebi')}</m3e-button>
+      <m3e-button variant="text" class="largo" @click=${() => this._mudar('entrar')}>${t('geral.voltar')}</m3e-button>`;
+    if (m === 'esqueci_suporte') return html`
+      <h2>${t('auth.esqueci_senha')}</h2>
       <p class="meta">${t('auth.confirme_email_whatsapp')}</p>
       ${this._campo('rs-email', t('auth.email'), { tipo: 'email', auto: 'email', modo: 'email' })}
       ${this._campo('rs-whatsapp', t('auth.whatsapp_ddd'), { auto: 'tel', modo: 'tel', ph: '(00) 00000-0000', mascara: mascaraTelefone })}
-      <m3e-button variant="filled" class="largo" @click=${() => this._pedirSenha()} ?disabled=${this._enviando}>${t('auth.solicitar_nova_senha')}</m3e-button>
-      <m3e-button variant="text" class="largo" @click=${() => this._mudar('entrar')}>${t('geral.voltar')}</m3e-button>`;
+      <m3e-button variant="filled" class="largo" @click=${() => this._pedirSenhaSuporte()} ?disabled=${this._enviando}>${t('auth.solicitar_nova_senha')}</m3e-button>
+      <m3e-button variant="text" class="largo" @click=${() => this._mudar('esqueci')}>${t('geral.voltar')}</m3e-button>`;
     if (m === 'trocar') return html`
       <h2>${t('auth.defina_nova_senha')}</h2>
       ${this._senha('tk-senha', t('auth.nova_senha'), 'new-password')}
       ${this._senha('tk-senha2', t('auth.confirmar_nova_senha'), 'new-password')}
-      <m3e-button variant="filled" class="largo" @click=${() => this._trocarSenha()} ?disabled=${this._enviando}>${t('auth.salvar_nova_senha')}</m3e-button>`;
+      <m3e-button variant="filled" class="largo" @click=${() => this._trocarSenha()} ?disabled=${this._enviando}>${t('auth.salvar_nova_senha')}</m3e-button>
+      ${this._recup ? html`<m3e-button variant="text" class="largo" @click=${() => sair()}>${t('v7.auth.cancelar_troca')}</m3e-button>` : ''}`;
     const criar = m === 'criar';
     return html`
       ${temConviteLink() ? html`<div class="entrar-aviso ok" role="status"><m3e-icon name="mail"></m3e-icon><span>${t('auth.convite_recebido')}</span></div>` : ''}
@@ -187,6 +231,9 @@ class LaEntrar extends LitElement {
 
   connectedCallback() {
     super.connectedCallback();
+    // veio do link de troca de senha do e-mail (já está na conta): só pede a senha nova. Link vencido ou já usado: avisa.
+    if (this.hasAttribute('recuperar')) { this._recup = true; this._land = 'entrar'; this._modo = 'trocar'; }
+    else if (ERRO_LINK) this._msg = t('v7.auth.link_vencido');
     // celular (formulário já visível): busca a senha guardada no gerenciador do aparelho. Na tela larga (web/Windows) o formulário
     // fica atrás do botão Entrar: o seletor de senhas do navegador só abre depois do clique (antes abria a cada visita à página).
     if (!LARGA.matches && this._modo === 'entrar') this._buscarSenhaGuardada();
@@ -256,6 +303,8 @@ class LaEntrar extends LitElement {
           @keydown=${e => { if (e.key === 'Enter' && e.target.tagName === 'INPUT') { e.preventDefault(); this._enviar(e); } }}>
           ${this._formulario()}
           ${this._msg ? html`<p class="entrar-aviso ${this._ok ? 'ok' : 'erro'}" role=${this._ok ? 'status' : 'alert'}>${this._msg}</p>` : ''}
+          ${this._confirmar ? html`<m3e-button variant="text" class="largo" @click=${() => this._reenviarConfirmacao()} ?disabled=${this._enviando}>${t('v7.auth.reenviar')}</m3e-button>` : ''}
+          <p class="suporte-linha">${t('v7.auth.duvidas')} <a href="mailto:${EMAIL_SUPORTE}">${EMAIL_SUPORTE}</a></p>
         </form>`;
   }
 

@@ -2,7 +2,7 @@ import { LitElement, html } from 'lit';
 import { SITE } from './lib/site.js';
 import { t, aoMudarIdioma } from './lib/i18n.js';
 import { PALETA, temaAtual, aoMudarTema } from './lib/tema.js';
-import { iniciarSessao, aoMudarSessao, usuarioAtual, sessaoPronta } from './lib/sessao.js';
+import { iniciarSessao, aoMudarSessao, usuarioAtual, sessaoPronta, emRecuperacao } from './lib/sessao.js';
 import { rotaAtual, aoMudarRota, ir } from './lib/rotas.js';
 import { registrarRota, etapas, irParaEtapa } from './lib/trilha.js';
 import { conta, aoMudarConta, carregarConta, limparConta } from './lib/conta.js';
@@ -174,6 +174,7 @@ class LaApp extends LitElement {
     let conteudo;
     if (!sessaoPronta()) conteudo = html`<div class="centro"><m3e-loading-indicator aria-label=${t('v7.carregando')}></m3e-loading-indicator></div>`;
     else if (!usuarioAtual()) conteudo = html`<la-entrar></la-entrar>`;
+    else if (emRecuperacao()) conteudo = html`<la-entrar recuperar></la-entrar>`; // veio do link do e-mail: escolher a senha nova
     else if (precisaDesbloquear()) conteudo = html`<la-desbloqueio></la-desbloqueio>`;
     else conteudo = html`
       <div class="app">

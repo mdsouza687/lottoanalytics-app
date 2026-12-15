@@ -469,4 +469,73 @@ Object.assign(V7['it-IT'], {
   'v7.mud.abrir': "Apri {site}",
   'v7.mud.depois': "Continua qui per ora"
 });
+// E-mail de cadastro e de troca de senha, e o e-mail de suporte (15/12/2026).
+Object.assign(V7['pt-BR'], {
+  'v7.auth.link_vencido': "Esse link venceu ou já foi usado. Peça um novo em \"Esqueci minha senha\".",
+  'v7.auth.email_nao_confirmado': "Seu e-mail ainda não foi confirmado. Abra o e-mail que enviamos e toque no link de confirmação. Se não achar, veja o spam ou peça o envio de novo abaixo.",
+  'v7.auth.conta_criada_email': "Conta criada! Enviamos um e-mail para {email}. Abra o e-mail, toque no link de confirmação e depois entre aqui com o seu e-mail e a sua senha. Confira também o spam.",
+  'v7.auth.email_ja_cadastrado': "Esse e-mail já tem conta. Toque em Entrar ou use \"Esqueci minha senha\".",
+  'v7.auth.link_enviado': "Se {email} tiver conta, enviamos um link para trocar a senha. Abra o e-mail e toque no botão. Confira também o spam.",
+  'v7.auth.limite_email': "Foram pedidos e-mails demais em pouco tempo. Aguarde alguns minutos e tente de novo.",
+  'v7.auth.confirmacao_reenviada': "Enviamos o e-mail de confirmação de novo para {email}. Confira também o spam.",
+  'v7.auth.senha_igual': "A senha nova precisa ser diferente da atual.",
+  'v7.auth.esqueci_explica': "Informe o e-mail da sua conta. Enviamos um link para você escolher uma senha nova.",
+  'v7.auth.enviar_link': "Enviar link por e-mail",
+  'v7.auth.nao_recebi': "Não recebi o e-mail",
+  'v7.auth.cancelar_troca': "Cancelar e sair",
+  'v7.auth.reenviar': "Reenviar e-mail de confirmação",
+  'v7.auth.duvidas': "Dúvidas? Escreva para",
+  'v7.perfil.suporte': "Suporte por e-mail"
+});
+Object.assign(V7['en-US'], {
+  'v7.auth.link_vencido': "This link has expired or was already used. Ask for a new one under \"Forgot my password\".",
+  'v7.auth.email_nao_confirmado': "Your e-mail has not been confirmed yet. Open the e-mail we sent and tap the confirmation link. If you cannot find it, check your spam folder or ask for it again below.",
+  'v7.auth.conta_criada_email': "Account created! We sent an e-mail to {email}. Open it, tap the confirmation link, then sign in here with your e-mail and password. Check your spam folder too.",
+  'v7.auth.email_ja_cadastrado': "That e-mail already has an account. Tap Sign in or use \"Forgot my password\".",
+  'v7.auth.link_enviado': "If {email} has an account, we sent a link to change the password. Open the e-mail and tap the button. Check your spam folder too.",
+  'v7.auth.limite_email': "Too many e-mails were requested in a short time. Wait a few minutes and try again.",
+  'v7.auth.confirmacao_reenviada': "We sent the confirmation e-mail again to {email}. Check your spam folder too.",
+  'v7.auth.senha_igual': "The new password must be different from the current one.",
+  'v7.auth.esqueci_explica': "Enter the e-mail of your account. We will send you a link to choose a new password.",
+  'v7.auth.enviar_link': "Send link by e-mail",
+  'v7.auth.nao_recebi': "I did not get the e-mail",
+  'v7.auth.cancelar_troca': "Cancel and sign out",
+  'v7.auth.reenviar': "Resend confirmation e-mail",
+  'v7.auth.duvidas': "Questions? Write to",
+  'v7.perfil.suporte': "Support by e-mail"
+});
+Object.assign(V7['es-ES'], {
+  'v7.auth.link_vencido': "Este enlace venció o ya se usó. Pide uno nuevo en \"Olvidé mi contraseña\".",
+  'v7.auth.email_nao_confirmado': "Tu correo aún no está confirmado. Abre el correo que enviamos y toca el enlace de confirmación. Si no lo encuentras, revisa el spam o pide el envío de nuevo abajo.",
+  'v7.auth.conta_criada_email': "¡Cuenta creada! Enviamos un correo a {email}. Ábrelo, toca el enlace de confirmación y luego ingresa aquí con tu correo y tu contraseña. Revisa también el spam.",
+  'v7.auth.email_ja_cadastrado': "Ese correo ya tiene cuenta. Toca Ingresar o usa \"Olvidé mi contraseña\".",
+  'v7.auth.link_enviado': "Si {email} tiene cuenta, enviamos un enlace para cambiar la contraseña. Abre el correo y toca el botón. Revisa también el spam.",
+  'v7.auth.limite_email': "Se pidieron demasiados correos en poco tiempo. Espera unos minutos e inténtalo de nuevo.",
+  'v7.auth.confirmacao_reenviada': "Enviamos de nuevo el correo de confirmación a {email}. Revisa también el spam.",
+  'v7.auth.senha_igual': "La contraseña nueva debe ser distinta de la actual.",
+  'v7.auth.esqueci_explica': "Indica el correo de tu cuenta. Te enviaremos un enlace para elegir una contraseña nueva.",
+  'v7.auth.enviar_link': "Enviar enlace por correo",
+  'v7.auth.nao_recebi': "No recibí el correo",
+  'v7.auth.cancelar_troca': "Cancelar y salir",
+  'v7.auth.reenviar': "Reenviar correo de confirmación",
+  'v7.auth.duvidas': "¿Dudas? Escribe a",
+  'v7.perfil.suporte': "Soporte por correo"
+});
+Object.assign(V7['it-IT'], {
+  'v7.auth.link_vencido': "Questo link è scaduto o è già stato usato. Chiedine uno nuovo in \"Ho dimenticato la password\".",
+  'v7.auth.email_nao_confirmado': "La tua email non è ancora confermata. Apri l'email che abbiamo inviato e tocca il link di conferma. Se non la trovi, controlla lo spam o chiedi di nuovo l'invio qui sotto.",
+  'v7.auth.conta_criada_email': "Account creato! Abbiamo inviato un'email a {email}. Aprila, tocca il link di conferma e poi accedi qui con la tua email e la tua password. Controlla anche lo spam.",
+  'v7.auth.email_ja_cadastrado': "Questa email ha già un account. Tocca Accedi o usa \"Ho dimenticato la password\".",
+  'v7.auth.link_enviado': "Se {email} ha un account, abbiamo inviato un link per cambiare la password. Apri l'email e tocca il pulsante. Controlla anche lo spam.",
+  'v7.auth.limite_email': "Sono state richieste troppe email in poco tempo. Attendi qualche minuto e riprova.",
+  'v7.auth.confirmacao_reenviada': "Abbiamo inviato di nuovo l'email di conferma a {email}. Controlla anche lo spam.",
+  'v7.auth.senha_igual': "La nuova password deve essere diversa da quella attuale.",
+  'v7.auth.esqueci_explica': "Inserisci l'email del tuo account. Ti invieremo un link per scegliere una nuova password.",
+  'v7.auth.enviar_link': "Invia il link per email",
+  'v7.auth.nao_recebi': "Non ho ricevuto l'email",
+  'v7.auth.cancelar_troca': "Annulla ed esci",
+  'v7.auth.reenviar': "Reinvia l'email di conferma",
+  'v7.auth.duvidas': "Dubbi? Scrivi a",
+  'v7.perfil.suporte': "Assistenza via email"
+});
 

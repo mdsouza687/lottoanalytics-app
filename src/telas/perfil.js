@@ -4,6 +4,7 @@ import { sb, rpc } from '../lib/supabase.js';
 import { usuarioAtual, sair } from '../lib/sessao.js';
 import { ir } from '../lib/rotas.js';
 import { aviso } from '../lib/avisos.js';
+import { EMAIL_SUPORTE } from '../lib/site.js';
 import { podeInstalar, instalar, aoMudarInstalacao, rodandoInstalado } from '../lib/pwa.js';
 import { enviarComprovante } from '../lib/pagamento.js';
 import { rico } from '../lib/texto.js';
@@ -146,6 +147,11 @@ class LaPerfil extends LitElement {
               </m3e-list-action>`)}
           </m3e-action-list>
         </section>
+
+        <m3e-action-list class="painel">
+          <m3e-list-action @click=${() => { location.href = 'mailto:' + EMAIL_SUPORTE; }}><m3e-icon slot="leading" name="mail"></m3e-icon>
+            <span class="nm">${t('v7.perfil.suporte')}</span><span slot="supporting-text" class="sub">${EMAIL_SUPORTE}</span></m3e-list-action>
+        </m3e-action-list>
 
         ${this._inst && !rodandoInstalado() ? html`<m3e-button variant="tonal" @click=${instalar}><m3e-icon slot="icon" name="install_mobile"></m3e-icon>${t('v7.pwa.instalar')}</m3e-button>` : ''}
         <m3e-button variant="outlined" @click=${sair}><m3e-icon slot="icon" name="logout"></m3e-icon>${t('geral.sair')}</m3e-button>

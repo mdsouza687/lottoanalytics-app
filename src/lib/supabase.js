@@ -1,5 +1,11 @@
 import { createClient } from '@supabase/supabase-js';
 
+// Link que chega do e-mail (troca de senha ou confirmação): o Supabase deixa o resultado no endereço (#...) e o apaga logo ao
+// lê-lo; por isso o que importa é guardado aqui, no carregamento do arquivo, antes de o cliente abaixo nascer.
+const HASH_INICIAL = location.hash || '';
+export const EM_RECUPERACAO = /[#&]type=recovery(&|$)/.test(HASH_INICIAL);
+export const ERRO_LINK = (/[#&]error_code=([a-z_]+)/.exec(HASH_INICIAL) || [])[1] || '';
+
 // Mesmo banco dos apps atuais. Em "npm run dev" usa o projeto de desenvolvimento (.env.development).
 export const AMBIENTE = import.meta.env.VITE_AMBIENTE || 'desenvolvimento';
 export const sb = createClient(import.meta.env.VITE_SUPABASE_URL, import.meta.env.VITE_SUPABASE_KEY, {
