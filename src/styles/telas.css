@@ -953,78 +953,70 @@ m3e-theme { --card: var(--md-sys-color-surface-container-low); --bg2: var(--md-s
 .tag.erro { background: var(--erro-bg); color: var(--erro); }
 .motivo-resumo { margin: 0; padding: 10px 12px; border-radius: 12px; background: var(--md-sys-color-surface-container); font: 600 13px/1.5 var(--font); white-space: pre-wrap; max-height: 30vh; overflow: auto; }
 
-/* ════ Página de apresentação da entrada em tela larga (web e Windows) — design de 15/12/2026 ════ */
-.entrada-larga.landing { display: block; width: min(1500px, 100%); padding: 0 48px 28px; min-height: 0; }
+/* ════ Página de apresentação da entrada em tela larga (web e Windows) — design aprovado em 15/12/2026 ════ */
+.entrada-larga.landing { overflow-x: clip; display: block; width: min(1520px, 100%); padding: 0 56px 24px; min-height: 0; --z: 1; }
 .entrada-larga.landing la-vitrine { display: block; }
-.land-topo { display: flex; align-items: center; gap: 36px; padding: 18px 0; border-bottom: 1px solid var(--md-sys-color-outline-variant, #e4e1d8); }
-.land-logo { display: inline-flex; align-items: center; gap: 12px; text-decoration: none; color: var(--md-sys-color-on-surface); padding-right: 36px; border-right: 1px solid var(--md-sys-color-outline-variant, #e4e1d8); }
-.land-logo img { width: 48px; height: 48px; border-radius: 12px; }
-.land-logo b { font-size: 26px; font-weight: 800; letter-spacing: .01em; }
-.land-logo em, .lj-marca em { font-style: normal; color: #b0860c; }
-.land-nav { display: flex; gap: 38px; flex: 1; }
-.land-nav a { color: var(--md-sys-color-on-surface); font-weight: 600; font-size: 17px; text-decoration: none; padding: 10px 2px; border-bottom: 2px solid transparent; }
-.land-nav a:hover, .land-nav a:focus-visible { border-bottom-color: #b0860c; outline: none; }
-.land-topo-dir { display: flex; align-items: center; gap: 18px; }
-.land-entrar { display: inline-flex; align-items: center; gap: 10px; padding: 14px 26px; border: 0; border-radius: 14px; background: #272e3e; color: #fff; font: 800 17px var(--font); cursor: pointer; }
-.land-entrar:hover { filter: brightness(1.18); } .land-entrar:focus-visible, .land-btn-ouro:focus-visible, .land-btn-contorno:focus-visible { outline: 3px solid #face4b; outline-offset: 2px; }
+.land-topo { display: flex; align-items: center; gap: 28px; padding: 16px 0; border-bottom: 1px solid var(--md-sys-color-outline-variant, #e4e1d8); }
+.land-logo { display: inline-flex; align-items: center; gap: 14px; text-decoration: none; color: var(--md-sys-color-on-surface); }
+.land-logo img { width: 52px; height: 52px; border-radius: 13px; } .land-logo b { font-size: 27px; font-weight: 800; }
+.land-logo em, .land-esq h1 em { font-style: normal; color: #a97a14; }
+.land-frase { padding-left: 28px; border-left: 1px solid var(--md-sys-color-outline-variant, #e4e1d8); font-size: 16px; color: var(--md-sys-color-on-surface-variant); flex: 1; }
+.land-nav { display: flex; gap: 34px; } .land-nav a { color: var(--md-sys-color-on-surface); font-weight: 600; font-size: 16px; text-decoration: none; padding: 10px 2px; border-bottom: 2px solid transparent; }
+.land-nav a:hover, .land-nav a:focus-visible { border-bottom-color: #a97a14; outline: none; }
+.land-entrar { padding: 13px 30px; border: 0; border-radius: 14px; background: #272e3e; color: #fff; font: 800 17px var(--font); cursor: pointer; }
+.land-entrar:hover { filter: brightness(1.2); } .land-entrar:focus-visible, .land-btn-escuro:focus-visible, .land-btn-ouro-contorno:focus-visible { outline: 3px solid #face4b; outline-offset: 2px; }
 
-.land-hero { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.12fr); gap: 36px; align-items: center; padding: 44px 0 30px; }
-.land-traco { display: block; width: 60px; height: 5px; border-radius: 3px; background: #b0860c; margin-bottom: 26px; }
-.land-texto h1 { margin: 0; font-size: clamp(38px, 4vw, 54px); line-height: 1.1; font-weight: 800; letter-spacing: -.01em; text-wrap: balance; color: var(--md-sys-color-on-surface); }
-.land-texto p { margin: 22px 0 0; font-size: 19px; line-height: 1.6; color: var(--md-sys-color-on-surface-variant); max-width: 46ch; text-wrap: pretty; }
-.land-cta { display: flex; flex-wrap: wrap; gap: 16px; margin-top: 34px; }
-.land-btn-ouro { padding: 17px 34px; border: 0; border-radius: 12px; background: linear-gradient(180deg, #cfa13a, #a97a14); color: #fff; font: 800 19px var(--font); cursor: pointer; box-shadow: 0 6px 18px rgba(169, 122, 20, .28); }
-.land-btn-ouro:hover { filter: brightness(1.07); }
-.land-btn-contorno { display: inline-flex; align-items: center; gap: 10px; padding: 16px 30px; border: 2px solid var(--md-sys-color-outline, #7a7f8c); border-radius: 12px; background: transparent; color: var(--md-sys-color-on-surface); font: 700 19px var(--font); cursor: pointer; }
-.land-btn-contorno:hover { background: var(--md-sys-color-surface-container); }
+.land-hero { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(340px, 440px); gap: 56px; align-items: center; padding: 40px 0 34px; scroll-margin-top: 8px; }
+.land-eyebrow { display: inline-flex; align-items: center; gap: 14px; font-size: 14px; font-weight: 800; letter-spacing: .16em; color: var(--md-sys-color-on-surface-variant); } .land-eyebrow i { width: 44px; height: 4px; border-radius: 2px; background: #d9a82b; }
+.land-esq h1 { margin: 18px 0 0; font-size: clamp(40px, 4.2vw, 62px); line-height: 1.08; font-weight: 800; letter-spacing: -.015em; text-wrap: balance; }
+.land-sub { margin: 22px 0 0; font-size: 20px; line-height: 1.55; color: var(--md-sys-color-on-surface-variant); max-width: 40ch; text-wrap: pretty; }
+.land-abas { display: flex; flex-wrap: wrap; margin-top: 28px; border: 1px solid var(--md-sys-color-outline-variant, #e4e1d8); border-radius: 14px; background: var(--md-sys-color-surface, #fff); width: fit-content; max-width: 100%; }
+.land-abas > button, .land-mais > button { display: inline-flex; align-items: center; gap: 9px; padding: 14px 20px; border: 0; background: transparent; color: var(--md-sys-color-on-surface); font: 700 16px var(--font); cursor: pointer; border-left: 1px solid var(--md-sys-color-outline-variant, #e4e1d8); }
+.land-abas > button:first-child { border-left: 0; border-radius: 13px 0 0 13px; } .land-mais > button { border-radius: 0 13px 13px 0; }
+.land-abas button:hover { background: var(--md-sys-color-surface-container); } .land-abas button:focus-visible { outline: 2px solid #a97a14; outline-offset: -2px; }
+.land-abas button.on { background: #272e3e; color: #fff; }
+.la-ponto { width: 12px; height: 12px; border-radius: 50%; background: var(--cor-lot, #3a9b4e); flex: none; }
+.land-mais { position: relative; } .land-mais m3e-icon { font-size: 20px; }
+.land-mais-lista { position: absolute; z-index: 5; top: calc(100% + 6px); right: 0; min-width: 210px; margin: 0; padding: 6px; list-style: none; border-radius: 14px; background: var(--md-sys-color-surface, #fff); box-shadow: 0 12px 36px rgba(39, 46, 62, .22); border: 1px solid var(--md-sys-color-outline-variant, #e4e1d8); }
+.land-mais-lista button { width: 100%; display: flex; align-items: center; gap: 10px; padding: 11px 12px; border: 0; border-radius: 10px; background: transparent; color: inherit; font: 600 15px var(--font); cursor: pointer; text-align: left; } .land-mais-lista button:hover, .land-mais-lista button[aria-selected=true] { background: var(--md-sys-color-surface-container); }
+.land-dados { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); gap: 18px; margin-top: 24px; }
+.land-loteria { position: relative; display: flex; flex-direction: column; gap: 8px; padding: 22px 26px; border-radius: 16px; background: var(--md-sys-color-surface, #fff); border: 1px solid var(--md-sys-color-outline-variant, #e4e1d8); border-left: 4px solid var(--cor-lot, #3a9b4e); box-shadow: 0 4px 16px rgba(39, 46, 62, .06); }
+.land-loteria h2 { margin: 0; display: flex; align-items: center; gap: 10px; font-size: 22px; font-weight: 800; flex-wrap: wrap; }
+.land-loteria small, .land-numeros small { font-size: 14px; color: var(--md-sys-color-on-surface-variant); }
+.land-premio { font-size: clamp(34px, 3.2vw, 48px); font-weight: 800; line-height: 1.1; color: #a97a14; }
+.land-meta { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; font-size: 14px; color: var(--md-sys-color-on-surface-variant); } .land-meta m3e-icon { font-size: 18px; } .land-meta i { width: 1px; height: 16px; background: var(--md-sys-color-outline-variant, #cfcabd); }
+.land-ult { display: flex; flex-direction: column; gap: 6px; margin-top: 6px; } .land-ult .bolas { display: flex; flex-wrap: wrap; gap: 4px; align-items: center; }
+.land-numeros { display: flex; flex-direction: column; gap: 12px; }
+.land-numeros article { display: flex; align-items: center; gap: 16px; padding: 14px 18px; border-radius: 14px; background: var(--md-sys-color-surface, #fff); border: 1px solid var(--md-sys-color-outline-variant, #e4e1d8); flex: 1; }
+.ln-ico { flex: none; width: 52px; height: 52px; border-radius: 13px; background: #fbf1d4; display: grid; place-items: center; } .ln-ico m3e-icon { font-size: 28px; color: #a97a14; }
+.land-numeros article > div { display: flex; flex-direction: column; min-width: 0; } .land-numeros b { font-size: 26px; font-weight: 800; line-height: 1.15; overflow-wrap: anywhere; }
 
-.land-visual { position: relative; padding-bottom: 12px; }
-.land-card { position: absolute; right: -4px; top: 56px; width: min(340px, 44%); padding: 22px 22px 14px; border-radius: 18px; background: var(--md-sys-color-surface, #fff); box-shadow: 0 14px 44px rgba(39, 46, 62, .22); border: 1px solid var(--md-sys-color-outline-variant, #e4e1d8); z-index: 2; }
-.land-card-tit { margin: 0 0 6px; font-size: 19px; font-weight: 800; }
+/* lado direito: bolas douradas e cartão */
+.land-dir { position: relative; min-height: 470px; display: flex; align-items: center; justify-content: center; }
+.land-bolas { position: absolute; inset: -30px -80px -30px -20px; pointer-events: none; z-index: 0; }
+.lb { position: absolute; border-radius: 50%; display: grid; place-items: center; background: radial-gradient(circle at 32% 28%, #fffdf6 0, #f4ead0 38%, #d9c18a 78%, #b99a54 100%); box-shadow: inset -14px -18px 34px rgba(120, 90, 20, .28), 0 18px 40px rgba(120, 90, 20, .28); }
+.lb b { font: 800 clamp(64px, 6vw, 96px)/1 var(--font); color: #7b5a12; text-shadow: 0 2px 2px rgba(255, 255, 255, .6), 0 -2px 3px rgba(80, 55, 5, .35); letter-spacing: -.04em; }
+.lb1 { width: 300px; height: 300px; right: -90px; top: 34px; } .lb2 { width: 260px; height: 260px; right: -70px; bottom: 6px; }
+.lb-fita { position: absolute; right: -40px; top: 60px; width: 520px; height: 230px; border-radius: 50%; border: 6px solid transparent; border-top-color: #e2bd55; border-right-color: #f1d98a; transform: rotate(-32deg); opacity: .8; filter: blur(.4px); }
+.land-card { position: relative; z-index: 1; width: min(400px, 100%); padding: 30px 30px 20px; border-radius: 20px; background: var(--md-sys-color-surface, #fff); box-shadow: 0 18px 54px rgba(39, 46, 62, .2); border: 1px solid var(--md-sys-color-outline-variant, #e4e1d8); }
+.land-card-tit { margin: 0; font-size: 26px; line-height: 1.2; font-weight: 800; letter-spacing: -.01em; } .land-card-sub { margin: 6px 0 18px; font-size: 15px; color: var(--md-sys-color-on-surface-variant); }
 .land-card .abertura-form { padding: 0; background: transparent; box-shadow: none; gap: 12px; max-width: none; width: 100%; }
-.land-card .abertura-versao { margin: 8px 0 0; text-align: center; font-size: 11.5px; }
-@media (max-width: 1260px) { .land-hero { grid-template-columns: 1fr; } .land-visual { display: flex; flex-direction: column; gap: 18px; } .land-card { position: static; width: min(460px, 100%); align-self: center; } }
+.land-card m3e-segmented-button { display: none; } /* as duas opções ficam no cartão inicial e no link abaixo do formulário */
+.land-card .abertura-versao { margin: 12px 0 0; text-align: center; font-size: 11.5px; }
+.land-btn-escuro { width: 100%; padding: 16px; border: 0; border-radius: 12px; background: #272e3e; color: #fff; font: 800 18px var(--font); cursor: pointer; } .land-btn-escuro:hover { filter: brightness(1.2); }
+.land-ou { display: flex; align-items: center; gap: 14px; margin: 16px 0; color: var(--md-sys-color-on-surface-variant); font-size: 14px; } .land-ou::before, .land-ou::after { content: ''; flex: 1; height: 1px; background: var(--md-sys-color-outline-variant, #e4e1d8); }
+.land-btn-ouro-contorno { width: 100%; padding: 15px; border: 2px solid #c9a24a; border-radius: 12px; background: #fffaf0; color: #5f4408; font: 800 17px var(--font); cursor: pointer; } .land-btn-ouro-contorno:hover { background: #fbf1d4; }
+.land-teste { display: flex; align-items: flex-start; gap: 8px; margin: 18px 0 0; font-size: 14px; line-height: 1.4; color: var(--md-sys-color-on-surface-variant); } .land-teste m3e-icon { font-size: 20px; color: #2e8b57; flex: none; }
+.land-troca { display: flex; justify-content: space-between; gap: 12px; margin-top: 14px; flex-wrap: wrap; }
+.land-link { border: 0; background: transparent; padding: 8px 2px; color: #5f4408; font: 800 14px var(--font); cursor: pointer; text-decoration: underline; text-underline-offset: 3px; } .land-link.suave { color: var(--md-sys-color-on-surface-variant); font-weight: 600; }
+@media (max-width: 1240px) { .land-hero { grid-template-columns: 1fr; } .land-dir { min-height: 0; } .land-bolas { display: none; } .land-frase { display: none; } .land-dados { grid-template-columns: 1fr; } }
 
-/* janela ilustrativa do app */
-.land-janela { width: 86%; border-radius: 14px; overflow: hidden; background: #fff; border: 1px solid #d9d6cc; box-shadow: 0 18px 50px rgba(39, 46, 62, .2); color: #272e3e; font-family: var(--font); }
-.lj-barra { display: flex; align-items: center; gap: 7px; padding: 10px 14px; background: #f0eee8; border-bottom: 1px solid #e2dfd5; }
-.lj-barra i { width: 11px; height: 11px; border-radius: 50%; background: #e0685d; } .lj-barra i:nth-child(2) { background: #e8b84a; } .lj-barra i:nth-child(3) { background: #5cb46d; }
-.lj-url { margin-left: 14px; flex: 1; display: flex; align-items: center; gap: 6px; padding: 5px 12px; border-radius: 8px; background: #fff; font-size: 11.5px; color: #5b6170; } .lj-url m3e-icon { font-size: 13px; }
-.lj-corpo { display: grid; grid-template-columns: 150px minmax(0, 1fr); }
-.lj-menu { display: flex; flex-direction: column; gap: 4px; padding: 14px 10px; background: #1e2433; color: #c9cedb; font-size: 12px; }
-.lj-marca { color: #fff; font-size: 11px; letter-spacing: .02em; padding: 2px 6px 12px; }
-.lj-menu span { display: flex; align-items: center; gap: 8px; padding: 8px 9px; border-radius: 8px; } .lj-menu span m3e-icon { font-size: 15px; }
-.lj-menu span.on { background: rgba(255, 255, 255, .12); color: #fff; font-weight: 700; }
-.lj-tela { padding: 16px 18px 18px; display: flex; flex-direction: column; gap: 14px; }
-.lj-cab { display: flex; align-items: center; justify-content: space-between; } .lj-cab b { font-size: 18px; }
-.lj-novo { padding: 6px 14px; border-radius: 8px; background: #b0860c; color: #fff; font-size: 11.5px; font-weight: 700; }
-.lj-tab { width: 100%; border-collapse: collapse; font-size: 11.5px; } .lj-tab th { text-align: left; color: #5b6170; font-weight: 600; padding: 6px 8px; border-bottom: 1px solid #e2dfd5; }
-.lj-tab td { padding: 8px; border-bottom: 1px solid #efede6; }
-.lj-lot { display: inline-block; padding: 2px 9px; border-radius: 6px; background: color-mix(in srgb, var(--cor-lot) 16%, #fff); color: #272e3e; font-weight: 700; font-size: 10.5px; border-left: 3px solid var(--cor-lot); }
-.lj-ativo { display: inline-block; padding: 2px 10px; border-radius: 6px; background: #d3f5e3; color: #0b6b3f; font-weight: 700; font-size: 10.5px; }
-.lj-duo { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
-.lj-duo > div { padding: 10px 12px; border: 1px solid #e2dfd5; border-radius: 10px; display: flex; flex-direction: column; gap: 8px; } .lj-duo small { font-size: 10.5px; font-weight: 700; color: #5b6170; }
-.lj-bolas { display: flex; gap: 5px; } .lj-bolas i { width: 24px; height: 24px; border-radius: 50%; border: 1.5px solid #b0860c; display: grid; place-items: center; font: 700 10px var(--font); font-style: normal; color: #7a5a06; }
-.lj-barras { display: flex; align-items: flex-end; gap: 6px; height: 56px; } .lj-barras i { flex: 1; border-radius: 3px 3px 0 0; background: linear-gradient(180deg, #d9b24c, #efe0b0); }
-
-/* loterias, dados reais, números e recursos */
-.land-loterias { display: flex; align-items: center; gap: 28px; padding: 18px 0 14px; border-top: 1px solid var(--md-sys-color-outline-variant, #e4e1d8); scroll-margin-top: 12px; }
-.land-loterias-rot { margin: 0; max-width: 18ch; font-weight: 700; font-size: 15px; line-height: 1.35; padding-right: 26px; border-right: 1px solid var(--md-sys-color-outline-variant, #e4e1d8); }
-.land-loterias .p-loterias { flex: 1; flex-wrap: wrap; }
-.land-dados { display: flex; flex-wrap: wrap; gap: 14px 48px; align-items: center; padding: 14px 22px; margin-bottom: 8px; border-radius: 16px; background: var(--md-sys-color-surface-container-low); }
-.land-dados > div { display: flex; flex-direction: column; gap: 4px; min-width: 0; } .land-dados small { font-size: 12px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; color: var(--md-sys-color-on-surface-variant); }
-.land-dados .p-premio { font-size: 26px; } .land-dados .bolas { display: flex; flex-wrap: wrap; gap: 4px; align-items: center; }
-.land-numeros { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 0; padding: 20px 0; border-top: 1px solid var(--md-sys-color-outline-variant, #e4e1d8); border-bottom: 1px solid var(--md-sys-color-outline-variant, #e4e1d8); margin: 12px 0 22px; }
-.land-numeros > div { display: flex; align-items: center; justify-content: center; gap: 18px; padding: 4px 20px; border-left: 1px solid var(--md-sys-color-outline-variant, #e4e1d8); } .land-numeros > div:first-child { border-left: 0; }
-.land-numeros m3e-icon { font-size: 40px; color: #b0860c; } .land-numeros span { display: flex; flex-direction: column; }
-.land-numeros b { font-size: 31px; font-weight: 800; line-height: 1.1; } .land-numeros small { font-size: 15px; color: var(--md-sys-color-on-surface-variant); }
-.land-recursos { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 18px; scroll-margin-top: 12px; }
-@media (max-width: 1200px) { .land-recursos { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-.land-recursos article { display: flex; gap: 16px; align-items: flex-start; padding: 20px; border-radius: 16px; border: 1px solid var(--md-sys-color-outline-variant, #e4e1d8); background: var(--md-sys-color-surface, #fff); }
-.lr-ico { flex: none; width: 54px; height: 54px; border-radius: 14px; background: #fbf1d4; display: grid; place-items: center; } .lr-ico m3e-icon { font-size: 28px; color: #b0860c; }
-.land-recursos h2 { margin: 0 0 6px; font-size: 21px; font-weight: 800; } .land-recursos p { margin: 0; font-size: 15px; line-height: 1.5; color: var(--md-sys-color-on-surface-variant); }
-.land-aviso { display: flex; align-items: center; justify-content: center; gap: 8px; margin: 26px 0 0; padding-top: 18px; border-top: 1px solid var(--md-sys-color-outline-variant, #e4e1d8); font-size: 14px; color: var(--md-sys-color-on-surface-variant); text-align: center; }
-:root[data-s='dark'] .land-janela { border-color: #3a4152; } :root[data-s='dark'] .lr-ico { background: #3a2f10; }
-/* só zoom para telas muito grandes (o layout novo já usa a largura toda) */
-.entrada-larga.landing { --z: 1; }
+/* os quatro recursos */
+.land-recursos { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); border-top: 1px solid var(--md-sys-color-outline-variant, #e4e1d8); padding-top: 26px; margin-top: 8px; scroll-margin-top: 8px; }
+@media (max-width: 1240px) { .land-recursos { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px 0; } }
+.land-recursos article { display: flex; gap: 14px; align-items: flex-start; padding: 0 22px; border-left: 1px solid var(--md-sys-color-outline-variant, #e4e1d8); } .land-recursos article:first-child { border-left: 0; padding-left: 0; }
+.lr-ico { flex: none; width: 52px; height: 52px; border-radius: 14px; background: #fbf1d4; display: grid; place-items: center; } .lr-ico m3e-icon { font-size: 28px; color: #a97a14; }
+.land-recursos h2 { margin: 0 0 4px; font-size: 19px; font-weight: 800; } .land-recursos p { margin: 0; font-size: 14.5px; line-height: 1.45; color: var(--md-sys-color-on-surface-variant); }
+.land-aviso { display: flex; align-items: center; justify-content: center; gap: 8px; margin: 26px 0 0; padding-top: 16px; border-top: 1px solid var(--md-sys-color-outline-variant, #e4e1d8); font-size: 13.5px; color: var(--md-sys-color-on-surface-variant); text-align: center; }
+:root[data-s='dark'] .lr-ico, :root[data-s='dark'] .ln-ico { background: #3a2f10; } :root[data-s='dark'] .land-btn-ouro-contorno { background: #2b2412; color: #f3d98a; border-color: #8a6d2a; } :root[data-s='dark'] .land-link { color: #f3d98a; }
 @media (min-width: 1880px) { .entrada-larga.landing { --z: 1.15; } } @media (min-width: 2400px) { .entrada-larga.landing { --z: 1.4; } }

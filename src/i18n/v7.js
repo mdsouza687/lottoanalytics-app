@@ -398,3 +398,49 @@ Object.assign(V7['it-IT'], {
   'v7.land.mock_titulo': 'I miei gruppi', 'v7.land.mock_novo': 'Nuovo gruppo', 'v7.land.col_bolao': 'Gruppo', 'v7.land.col_loteria': 'Lotteria', 'v7.land.col_part': 'Partecipanti', 'v7.land.col_cotas': 'Quote', 'v7.land.col_sit': 'Stato',
   'v7.land.mock_ativo': 'Attivo', 'v7.land.mock_ultimo': 'Ultimo risultato', 'v7.land.mock_stats': 'Statistiche'
 });
+
+// Entrada em tela larga — design correto (15/12/2026): duas opções no cartão e teste de 30 dias
+Object.assign(V7['pt-BR'], {
+  'v7.land.nav_planos': 'Planos', 'v7.land.plataforma': 'PLATAFORMA COMPLETA', 'v7.land.h1_a': 'Gestão de bolões e análises de', 'v7.land.h1_b': 'loterias da Caixa',
+  'v7.land.sub': 'Crie e organize seus jogos, administre bolões, acompanhe os resultados e use estatísticas para jogar com mais estratégia.',
+  'v7.land.proximo': 'Próximo concurso: {n}', 'v7.land.sorteio_dia': 'Sorteio: {dia}', 'v7.land.stat_premios': 'Prêmios já recebidos',
+  'v7.land.card_titulo_ini': 'Bem-vindo ao LottoAnalytics', 'v7.land.card_sub_ini': 'Entre na sua conta ou comece agora, de graça.',
+  'v7.land.card_sub': 'Gerencie seus bolões, jogos e resultados.', 'v7.land.card_titulo_criar': 'Criar conta gratuita', 'v7.land.ou': 'ou',
+  'v7.land.cta_criar_cartao': 'Criar minha conta gratuitamente', 'v7.land.ja_tenho': 'Já tenho conta: entrar',
+  'v7.land.teste30': 'Conta gratuita com 30 dias de teste das ferramentas de organizador.',
+  'v7.land.r1_d': 'Organize participantes, cotas e pagamentos com segurança.', 'v7.land.r2_d': 'Gere jogos com estratégias inteligentes e múltiplas combinações.',
+  'v7.land.r3_d': 'Acompanhe os sorteios e receba notificações dos seus jogos.', 'v7.land.r4_d': 'Frequências, atrasos, padrões e probabilidades para suas apostas.'
+});
+Object.assign(V7['en-US'], {
+  'v7.land.nav_planos': 'Plans', 'v7.land.plataforma': 'COMPLETE PLATFORM', 'v7.land.h1_a': 'Pool management and analysis of', 'v7.land.h1_b': 'Caixa lotteries',
+  'v7.land.sub': 'Create and organize your games, manage pools, follow the results and use statistics to play with more strategy.',
+  'v7.land.proximo': 'Next draw: {n}', 'v7.land.sorteio_dia': 'Draw: {dia}', 'v7.land.stat_premios': 'Prizes already received',
+  'v7.land.card_titulo_ini': 'Welcome to LottoAnalytics', 'v7.land.card_sub_ini': 'Sign in to your account or start now, for free.',
+  'v7.land.card_sub': 'Manage your pools, games and results.', 'v7.land.card_titulo_criar': 'Create a free account', 'v7.land.ou': 'or',
+  'v7.land.cta_criar_cartao': 'Create my free account', 'v7.land.ja_tenho': 'I already have an account: sign in',
+  'v7.land.teste30': 'Free account with a 30-day trial of the organizer tools.',
+  'v7.land.r1_d': 'Organize participants, shares and payments safely.', 'v7.land.r2_d': 'Generate games with smart strategies and multiple combinations.',
+  'v7.land.r3_d': 'Follow the draws and get notifications about your games.', 'v7.land.r4_d': 'Frequencies, delays, patterns and probabilities for your bets.'
+});
+Object.assign(V7['es-ES'], {
+  'v7.land.nav_planos': 'Planes', 'v7.land.plataforma': 'PLATAFORMA COMPLETA', 'v7.land.h1_a': 'Gestión de grupos y análisis de las', 'v7.land.h1_b': 'loterías de la Caixa',
+  'v7.land.sub': 'Crea y organiza tus juegos, administra grupos, sigue los resultados y usa estadísticas para jugar con más estrategia.',
+  'v7.land.proximo': 'Próximo sorteo: {n}', 'v7.land.sorteio_dia': 'Sorteo: {dia}', 'v7.land.stat_premios': 'Premios ya recibidos',
+  'v7.land.card_titulo_ini': 'Bienvenido a LottoAnalytics', 'v7.land.card_sub_ini': 'Entra en tu cuenta o empieza ahora, gratis.',
+  'v7.land.card_sub': 'Gestiona tus grupos, juegos y resultados.', 'v7.land.card_titulo_criar': 'Crear cuenta gratuita', 'v7.land.ou': 'o',
+  'v7.land.cta_criar_cartao': 'Crear mi cuenta gratis', 'v7.land.ja_tenho': 'Ya tengo cuenta: ingresar',
+  'v7.land.teste30': 'Cuenta gratuita con 30 días de prueba de las herramientas de organizador.',
+  'v7.land.r1_d': 'Organiza participantes, cuotas y pagos con seguridad.', 'v7.land.r2_d': 'Genera juegos con estrategias inteligentes y múltiples combinaciones.',
+  'v7.land.r3_d': 'Sigue los sorteos y recibe notificaciones de tus juegos.', 'v7.land.r4_d': 'Frecuencias, atrasos, patrones y probabilidades para tus apuestas.'
+});
+Object.assign(V7['it-IT'], {
+  'v7.land.nav_planos': 'Piani', 'v7.land.plataforma': 'PIATTAFORMA COMPLETA', 'v7.land.h1_a': 'Gestione dei gruppi e analisi delle', 'v7.land.h1_b': 'lotterie della Caixa',
+  'v7.land.sub': 'Crea e organizza le tue giocate, gestisci i gruppi, segui i risultati e usa le statistiche per giocare con più strategia.',
+  'v7.land.proximo': 'Prossimo concorso: {n}', 'v7.land.sorteio_dia': 'Estrazione: {dia}', 'v7.land.stat_premios': 'Premi già ricevuti',
+  'v7.land.card_titulo_ini': 'Benvenuto su LottoAnalytics', 'v7.land.card_sub_ini': 'Accedi al tuo account o inizia ora, gratis.',
+  'v7.land.card_sub': 'Gestisci i tuoi gruppi, le giocate e i risultati.', 'v7.land.card_titulo_criar': 'Crea un account gratuito', 'v7.land.ou': 'oppure',
+  'v7.land.cta_criar_cartao': 'Crea il mio account gratis', 'v7.land.ja_tenho': 'Ho già un account: accedi',
+  'v7.land.teste30': 'Account gratuito con 30 giorni di prova degli strumenti da organizzatore.',
+  'v7.land.r1_d': 'Organizza partecipanti, quote e pagamenti in sicurezza.', 'v7.land.r2_d': 'Genera giocate con strategie intelligenti e più combinazioni.',
+  'v7.land.r3_d': 'Segui le estrazioni e ricevi notifiche sulle tue giocate.', 'v7.land.r4_d': 'Frequenze, ritardi, schemi e probabilità per le tue giocate.'
+});

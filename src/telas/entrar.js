@@ -23,10 +23,10 @@ function irDestinoPendente() {
 const TOKEN_SENHA = new URLSearchParams(location.search).get('trocarSenha');
 
 class LaEntrar extends LitElement {
-  static properties = { _modo: { state: true }, _msg: { state: true }, _ok: { state: true }, _enviando: { state: true }, _ver: { state: true }, _pixTipo: { state: true } };
+  static properties = { _land: { state: true }, _modo: { state: true }, _msg: { state: true }, _ok: { state: true }, _enviando: { state: true }, _ver: { state: true }, _pixTipo: { state: true } };
   createRenderRoot() { return this; }
   constructor() {
-    super(); this._modo = TOKEN_SENHA ? 'trocar' : 'entrar'; this._pixTipo = 'cpf'; this._ver = {};
+    super(); this._land = TOKEN_SENHA ? 'entrar' : 'inicio'; this._modo = TOKEN_SENHA ? 'trocar' : 'entrar'; this._pixTipo = 'cpf'; this._ver = {};
     // Saiu por 30 min sem uso: avisa na tela de entrada (como o app ativo)
     try { if (sessionStorage.getItem(CHAVE_AVISO)) { sessionStorage.removeItem(CHAVE_AVISO); this._msg = t('auth.sessao_inatividade'); } } catch (e) {}
   }
@@ -202,6 +202,7 @@ class LaEntrar extends LitElement {
     // Botões da vitrine que pedem login (ex.: Jogos Premiados, como no Desktop): mostra o motivo, guarda o destino e
     // leva o foco ao e-mail; depois de entrar, o app abre o destino.
     this.addEventListener('la-pedir-login', ev => {
+      if (this._land === 'inicio') { this._land = 'entrar'; this._mudar('entrar'); }
       try { sessionStorage.setItem('la7_apos_login', ev.detail.destino); } catch (x) { /* ok */ }
       if (this._modo !== 'entrar') this._mudar('entrar');
       this._msg = ev.detail.msg; this._ok = true; this.requestUpdate();
@@ -220,13 +221,32 @@ class LaEntrar extends LitElement {
 
   render() {
     const versao = html`<p class="abertura-versao">${t('perfil.versao_n', { n: __VERSAO__ })} · ${t('geral.desde_ano', { ano: '2026' })}</p>`;
-    // Tela larga (web e Windows): página de apresentação (design de 15/12/2026) com o cartão de entrada sobre a janela do app.
-    if (this._larga) return html`
-      <div class="entrada-larga landing"
-        @land-entrar=${() => { this._mudar('entrar'); this._irAoCartao(); }}
-        @land-criar=${() => { this._mudar('criar'); this._irAoCartao(); }}>
-        <la-vitrine .cartao=${html`<h2 class="land-card-tit">${t('v7.land.card_titulo')}</h2>${this._form()}${versao}`}></la-vitrine>
-      </div>`;
+    // Tela larga (web e Windows): página de apresentação (design aprovado em 15/12/2026). O cartão começa com as duas opções
+    // (Entrar / Criar conta gratuita, com o teste de 30 dias); o formulário só aparece depois de escolher.
+    if (this._larga) {
+      const vai = (l, m) => { this._land = l; this._mudar(m); this._irAoCartao(); };
+      const cartao = this._land === 'inicio' ? html`
+          <h2 class="land-card-tit">${t('v7.land.card_titulo_ini')}</h2><p class="land-card-sub">${t('v7.land.card_sub_ini')}</p>
+          <button type="button" class="land-btn-escuro" @click=${() => vai('entrar', 'entrar')}>${t('auth.entrar')}</button>
+          <div class="land-ou"><span>${t('v7.land.ou')}</span></div>
+          <button type="button" class="land-btn-ouro-contorno" @click=${() => vai('criar', 'criar')}>${t('v7.land.cta_criar_cartao')}</button>
+          <p class="land-teste"><m3e-icon name="verified"></m3e-icon>${t('v7.land.teste30')}</p>${versao}`
+        : html`
+          <h2 class="land-card-tit">${t(this._land === 'criar' ? 'v7.land.card_titulo_criar' : 'v7.land.card_titulo')}</h2>
+          <p class="land-card-sub">${t(this._land === 'criar' ? 'v7.land.teste30' : 'v7.land.card_sub')}</p>
+          ${this._form()}
+          <div class="land-troca">
+            ${this._land === 'entrar' ? html`<button type="button" class="land-link" @click=${() => vai('criar', 'criar')}>${t('v7.land.cta_criar_cartao')}</button>`
+              : html`<button type="button" class="land-link" @click=${() => vai('entrar', 'entrar')}>${t('v7.land.ja_tenho')}</button>`}
+            <button type="button" class="land-link suave" @click=${() => { this._land = 'inicio'; this._msg = ''; }}>${t('geral.voltar')}</button>
+          </div>${versao}`;
+      return html`
+        <div class="entrada-larga landing"
+          @land-entrar=${() => vai('entrar', 'entrar')}
+          @land-criar=${() => vai('criar', 'criar')}>
+          <la-vitrine .cartao=${cartao}></la-vitrine>
+        </div>`;
+    }
     return html`
       <div class="abertura">
         <div class="abertura-topo"><la-seletor-idioma></la-seletor-idioma></div>

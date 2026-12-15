@@ -23,7 +23,9 @@ export const CONCURSOS_ESPECIAIS_DATA = { lotofacil: { 3780: '15/09/2026' }, meg
 // Início das VENDAS de cada edição especial (anúncio da Caixa; o sistema da Caixa que o app consulta não informa).
 // O cartão do especial aparece a partir desta data; sem data cadastrada, aparece desde que a edição está cadastrada acima.
 // Decisão de 15/12/2026: data cadastrada por edição, junto com o número e a data do sorteio.
-export const CONCURSOS_ESPECIAIS_INICIO_VENDAS = { megasena: {} };
+export const CONCURSOS_ESPECIAIS_INICIO_VENDAS = { megasena: { 3100: '03/11/2026' } };
+// Dupla Sena de Páscoa 2027: a Caixa ainda não divulga a edição no portal (15/12/2026: próximo concurso aparece como comum).
+// Cadastrar número, data, prêmio e início das vendas no PRIMEIRO dia em que aparecer no site da Caixa.
 // Prêmio oficial divulgado da edição especial.
 // Mega da Virada 2026: R$ 1 bilhão estimado pela Caixa (apostas até 31/12/2026 às 22h).
 export const CONCURSOS_ESPECIAIS_PREMIO = { lotofacil: { 3780: 300000000 }, megasena: { 3100: 1000000000 } };
