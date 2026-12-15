@@ -47,7 +47,7 @@ const IMAGEM_BOLAS = html`<svg class="land-bolas" viewBox="0 0 340 560" preserve
 </svg>`;
 
 class LaVitrine extends LitElement {
-  static properties = { cartao: { attribute: false }, _lot: { state: true }, _base: { state: true }, _ult: { state: true }, _pronto: { state: true }, _est: { state: true }, _menu: { state: true } };
+  static properties = { cartao: { attribute: false }, aberto: { type: Boolean }, _lot: { state: true }, _base: { state: true }, _ult: { state: true }, _pronto: { state: true }, _est: { state: true }, _menu: { state: true } };
   createRenderRoot() { return this; }
   constructor() {
     super();
@@ -97,7 +97,7 @@ class LaVitrine extends LitElement {
         <button type="button" class="land-entrar" @click=${() => this.dispatchEvent(new CustomEvent('land-entrar', { bubbles: true }))}>${t('auth.entrar')}</button>
       </header>
 
-      <section class="land-hero" id="land-hero">
+      <section class="land-hero ${this.aberto ? '' : 'livre'}" id="land-hero">
         ${IMAGEM_BOLAS}
         <div class="land-esq">
           <span class="land-eyebrow"><i></i>${t('v7.land.plataforma')}</span>
@@ -125,7 +125,7 @@ class LaVitrine extends LitElement {
           </div>`}
         </div>
         <div class="land-dir">
-          <div class="land-card" id="land-login">${this.cartao || ''}</div>
+          <div class="land-card ${this.aberto ? '' : 'botoes'}" id="land-login">${this.cartao || ''}</div>
         </div>
       </section>
 

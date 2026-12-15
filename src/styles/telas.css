@@ -1024,3 +1024,12 @@ m3e-theme { --card: var(--md-sys-color-surface-container-low); --bg2: var(--md-s
 .land-abas > button, .land-mais > button { padding: 13px 15px; font-size: 15px; gap: 8px; }
 .land-dados { grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); }
 .land-numeros b { font-size: 23px; }
+
+/* Antes do clique: só dois botões sobre a imagem; o cartão (formulário) aparece depois de pressionado — pedido de 15/12/2026 */
+.land-card.botoes { width: min(300px, 100%); padding: 0; background: transparent; border: 0; box-shadow: none; display: flex; flex-direction: column; gap: 14px; }
+.land-img-btn { width: 100%; padding: 18px 26px; border: 0; border-radius: 12px; font: 800 20px var(--font); color: #fff; cursor: pointer; box-shadow: 0 8px 22px rgba(39, 46, 62, .22); }
+.land-img-btn.ouro { background: linear-gradient(180deg, #cfa13a, #a97a14); box-shadow: 0 8px 22px rgba(169, 122, 20, .35); }
+.land-img-btn.escuro { background: #272e3e; }
+.land-img-btn:hover { filter: brightness(1.1); } .land-img-btn:focus-visible { outline: 3px solid #face4b; outline-offset: 3px; }
+.land-hero.livre .land-bolas { grid-column: 2 / 4; width: calc(100% + 56px); height: 560px; margin: 0 -56px 0 0; }
+.land-hero { min-height: 620px; }

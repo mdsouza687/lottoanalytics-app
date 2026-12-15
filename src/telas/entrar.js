@@ -226,11 +226,8 @@ class LaEntrar extends LitElement {
     if (this._larga) {
       const vai = (l, m) => { this._land = l; this._mudar(m); this._irAoCartao(); };
       const cartao = this._land === 'inicio' ? html`
-          <h2 class="land-card-tit">${t('v7.land.card_titulo_ini')}</h2><p class="land-card-sub">${t('v7.land.card_sub_ini')}</p>
-          <button type="button" class="land-btn-escuro" @click=${() => vai('entrar', 'entrar')}>${t('auth.entrar')}</button>
-          <div class="land-ou"><span>${t('v7.land.ou')}</span></div>
-          <button type="button" class="land-btn-ouro-contorno" @click=${() => vai('criar', 'criar')}>${t('v7.land.cta_criar_cartao')}</button>
-          <p class="land-teste"><m3e-icon name="verified"></m3e-icon>${t('v7.land.teste30')}</p>${versao}`
+          <button type="button" class="land-img-btn ouro" @click=${() => vai('criar', 'criar')}>${t('v7.land.cta_criar')}</button>
+          <button type="button" class="land-img-btn escuro" @click=${() => vai('entrar', 'entrar')}>${t('auth.entrar')}</button>`
         : html`
           <h2 class="land-card-tit">${t(this._land === 'criar' ? 'v7.land.card_titulo_criar' : 'v7.land.card_titulo')}</h2>
           <p class="land-card-sub">${t(this._land === 'criar' ? 'v7.land.teste30' : 'v7.land.card_sub')}</p>
@@ -244,7 +241,7 @@ class LaEntrar extends LitElement {
         <div class="entrada-larga landing"
           @land-entrar=${() => vai('entrar', 'entrar')}
           @land-criar=${() => vai('criar', 'criar')}>
-          <la-vitrine .cartao=${cartao}></la-vitrine>
+          <la-vitrine .cartao=${cartao} .aberto=${this._land !== 'inicio'}></la-vitrine>
         </div>`;
     }
     return html`
