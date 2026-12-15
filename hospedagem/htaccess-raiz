@@ -1,0 +1,57 @@
+# LottoAnalytics: configuração do Apache na hospedagem da Locaweb (preparada em 15/12/2026).
+# Cada bloco fica dentro de <IfModule>: se o módulo não existir no servidor, o bloco é ignorado, sem derrubar o site.
+Options -Indexes
+DirectoryIndex index.html
+
+# --- HTTPS sempre ---------------------------------------------------------------------------------------------
+# ATIVAR SÓ DEPOIS que o certificado do site estiver funcionando (tire o # das linhas): antes disso o site sai do ar.
+#<IfModule mod_rewrite.c>
+#  RewriteEngine On
+#  RewriteCond %{HTTPS} !=on
+#  RewriteCond %{HTTP:X-Forwarded-Proto} !https
+#  RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [L,R=301]
+#  RewriteCond %{HTTP_HOST} ^www\.(.+)$ [NC]
+#  RewriteRule ^ https://%1%{REQUEST_URI} [L,R=301]
+#</IfModule>
+
+<IfModule mod_mime.c>
+  AddType application/manifest+json .webmanifest
+  AddType text/javascript .js .mjs
+  AddType image/webp .webp
+  AddType font/woff2 .woff2
+</IfModule>
+
+<IfModule mod_deflate.c>
+  AddOutputFilterByType DEFLATE text/html text/css text/plain text/xml text/javascript application/javascript application/json application/manifest+json image/svg+xml
+</IfModule>
+
+<IfModule mod_headers.c>
+  Header always set X-Content-Type-Options "nosniff"
+  Header always set Referrer-Policy "strict-origin-when-cross-origin"
+  # HSTS: ativar só quando o HTTPS estiver estável (depois de voltar atrás fica difícil): 
+  # Header always set Strict-Transport-Security "max-age=31536000"
+
+  # O app e o service worker NUNCA podem ficar presos no cache (é por eles que as versões novas chegam ao celular).
+  <FilesMatch "^(index\.html|sw\.js|push-sw\.js|manifest\.webmanifest|manifest\.json|workbox-.*\.js)$">
+    Header set Cache-Control "no-cache"
+  </FilesMatch>
+  # Manuais e documentos legais (HTML): sempre revalidam.
+  <FilesMatch "\.html$">
+    Header set Cache-Control "no-cache"
+  </FilesMatch>
+  # Imagens (manuais, volantes, documentos): 1 dia.
+  <FilesMatch "\.(webp|png|jpg|jpeg|gif|svg|ico)$">
+    Header set Cache-Control "public, max-age=86400"
+  </FilesMatch>
+</IfModule>
+
+# Nada de arquivos ocultos (exceto .well-known, usado na emissão do certificado) nem de arquivos de trabalho.
+<FilesMatch "^\.(?!well-known)|\.(ps1|log|bak|map)$">
+  <IfModule mod_authz_core.c>
+    Require all denied
+  </IfModule>
+  <IfModule !mod_authz_core.c>
+    Order allow,deny
+    Deny from all
+  </IfModule>
+</FilesMatch>

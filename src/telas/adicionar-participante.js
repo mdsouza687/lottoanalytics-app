@@ -1,4 +1,5 @@
 import { LitElement, html } from 'lit';
+import { SITE } from '../lib/site.js';
 import { live } from 'lit/directives/live.js';
 import { t } from '../lib/i18n.js';
 import { sb } from '../lib/supabase.js';
@@ -25,7 +26,7 @@ export function whatsappPais(raw, pais) {
   return d;
 }
 // Endereço do app para o link de convite: o próprio site; no Windows (arquivo local) e em testes locais, o site publicado.
-const SITE = 'https://lottoanalytics-participante.netlify.app';
+// SITE vem de lib/site.js
 const baseConvite = () => (/^https:/.test(location.origin) ? location.origin : SITE);
 
 /** Gera o convite e abre o compartilhamento / WhatsApp (cópia de _apbConvidar). Devolve true se já tinha conta. */

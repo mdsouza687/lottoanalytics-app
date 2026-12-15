@@ -5,6 +5,12 @@ import { t, idiomaAtual } from './i18n.js';
 import { aviso } from './avisos.js';
 
 const NOVIDADES = {
+  '6.3.9': {
+    'pt-BR': ['Os documentos Regras de Funcionamento e ITCMD e rateio de prêmios voltaram a abrir normalmente dentro do app.'],
+    'en-US': ['The Operating Rules and ITCMD and prize split documents open normally again inside the app.'],
+    'es-ES': ['Los documentos Reglas de funcionamiento e ITCMD y reparto de premios vuelven a abrirse con normalidad dentro de la app.'],
+    'it-IT': ['I documenti Regole di funzionamento e ITCMD e ripartizione dei premi si aprono di nuovo normalmente nell\'app.'],
+  },
   '6.3.8': {
     'pt-BR': ['No computador, o app abre numa escala 15% menor, e a página inicial cabe na tela sem rolar.', 'A lista de senhas do navegador só abre depois de tocar em Entrar, e não mais a cada visita ao site.'],
     'en-US': ['On computer, the app now opens at a 15% smaller scale, and the home page fits the screen without scrolling.', 'The browser password list only opens after you tap Sign in, no longer on every visit to the site.'],

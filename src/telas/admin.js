@@ -1,4 +1,5 @@
 import { LitElement, html } from 'lit';
+import { SITE } from '../lib/site.js';
 import { t } from '../lib/i18n.js';
 import { sb } from '../lib/supabase.js';
 import { ir } from '../lib/rotas.js';
@@ -84,7 +85,7 @@ class LaAdmin extends LitElement {
     this._acao(async () => {
       const out = await this._funcao('admin-resetar-senha-participante', { solicitacao_id: s.id, email: s.email });
       // No app do Windows a página é um arquivo local: o link vai sempre para o site (como o PARTICIPANTE_APP_URL do Desktop).
-      const base = /^https:/.test(location.origin) ? location.origin : 'https://lottoanalytics-participante.netlify.app';
+      const base = SITE;
       const link = base + '/?trocarSenha=' + out.token;
       const texto = t('v7.fx.whatsapp_texto_link', { link });
       if (s.whatsapp) window.open('https://wa.me/' + waNumero(s.whatsapp) + '?text=' + encodeURIComponent(texto), '_blank');

@@ -1,4 +1,5 @@
 import { LitElement, html } from 'lit';
+import { SITE } from '../lib/site.js';
 import { unsafeHTML } from 'lit/directives/unsafe-html.js';
 import { t, moeda } from '../lib/i18n.js';
 import { sb, rpc } from '../lib/supabase.js';
@@ -22,8 +23,8 @@ import { nomeNaTrilha } from '../lib/trilha.js';
 // Parte A: avisos, abas, Financeiro (informações gerais, sua cota, valores, pagamento, PIX do organizador,
 // em débito, saldo a devolver, atalhos Prêmio → Saldo e Transferir saldo) e Informações (confirmados,
 // ações do organizador e do palpite, documentos). Partes B e C: comprovante, cotas, assinatura, mensagens e Jogos.
-const URL_REGRAS = 'https://unrivaled-shortbread-cdc8cb.netlify.app/regras-funcionamento.html';
-const URL_ITCMD = 'https://unrivaled-shortbread-cdc8cb.netlify.app/itcmd-rateio-de-premios.html';
+const URL_REGRAS = SITE + '/regras-funcionamento.html';
+const URL_ITCMD = SITE + '/itcmd-rateio-de-premios.html';
 const semHtml = s => String(s || '').replace(/<[^>]+>/g, '').trim();
 const opcional = p => p.then(d => d, () => null); // RPC que pode não existir no banco (ex.: teste atrasado)
 

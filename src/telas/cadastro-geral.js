@@ -1,4 +1,5 @@
 import { LitElement, html } from 'lit';
+import { SITE } from '../lib/site.js';
 import { t } from '../lib/i18n.js';
 import { sb } from '../lib/supabase.js';
 import { ir } from '../lib/rotas.js';
@@ -106,7 +107,7 @@ class LaCadastroGeral extends LitElement {
     try {
       const { data, error } = await sb.rpc('rpc_criar_convite_avulso', { p_participante_avulso_id: p.id, p_canal: 'link' });
       if (error) throw error;
-      const base = /^https:/.test(location.origin) ? location.origin : 'https://lottoanalytics-participante.netlify.app'; // Windows: arquivo local → site
+      const base = SITE; // Windows: arquivo local → site
       const link = base + '/?convite=' + data.token + '&tipo=avulso';
       if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(link).catch(() => {});
       wa.enviar(whatsapp, t('boloes.whatsapp_convite_msg', { nome: p.nome, link }));

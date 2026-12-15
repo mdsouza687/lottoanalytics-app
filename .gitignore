@@ -19,3 +19,8 @@ teste/*.png
 dist-teste/
 publicar-site/
 .netlify/
+
+# Hospedagem Locaweb: cópia pronta com segredo e registro de envios (nunca versionar)
+hospedagem/pronto/
+hospedagem/.ultimo-envio.json
+*.local.txt

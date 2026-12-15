@@ -1,4 +1,5 @@
 import { LitElement, html } from 'lit';
+import { SITE } from './lib/site.js';
 import { t, aoMudarIdioma } from './lib/i18n.js';
 import { PALETA, temaAtual, aoMudarTema } from './lib/tema.js';
 import { iniciarSessao, aoMudarSessao, usuarioAtual, sessaoPronta } from './lib/sessao.js';
@@ -17,7 +18,7 @@ import { precisaDesbloquear, aoMudarBiometria } from './lib/biometria.js';
 import './telas/em-breve.js';
 
 // Manual atual (no site do celular) até os manuais novos ficarem prontos.
-const MANUAL = 'https://lottoanalytics-participante.netlify.app/manual/';
+const MANUAL = SITE + '/manual/';
 
 // Mesmos itens e mesma ordem da barra do app ativo (6.2.1):
 // Bolões · Avisos (ponto quando há não lidos) · Relatórios · Histórico · Análises · Organizador (só para quem é) · Manual.
