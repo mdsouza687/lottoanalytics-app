@@ -5,6 +5,12 @@ import { t, idiomaAtual } from './i18n.js';
 import { aviso } from './avisos.js';
 
 const NOVIDADES = {
+  '6.3.6': {
+    'pt-BR': ['Nova tela de entrada no computador e na web: tudo cabe na janela, sem rolagem, com a imagem das bolas e os botões Criar conta gratuita e Entrar.', 'O tema claro passa a ser o padrão do app.'],
+    'en-US': ['New sign-in screen on computer and web: everything fits the window with no scrolling, with the balls image and the Create free account and Sign in buttons.', 'The light theme is now the app default.'],
+    'es-ES': ['Nueva pantalla de entrada en computadora y web: todo cabe en la ventana, sin desplazamiento, con la imagen de las bolas y los botones Crear cuenta gratuita e Ingresar.', 'El tema claro pasa a ser el predeterminado de la app.'],
+    'it-IT': ['Nuova schermata di accesso su computer e web: tutto entra nella finestra, senza scorrimento, con l\'immagine delle palline e i pulsanti Crea account gratuito e Accedi.', 'Il tema chiaro diventa quello predefinito dell\'app.'],
+  },
   '6.3.5': {
     'pt-BR': ['Nova tela de entrada no computador e na web, com o teste gratuito de 30 dias.', 'Convite pelo WhatsApp com o link para instalar o app.', 'Todas as listas de opções seguem o visual do app.', 'Trilha de navegação com as últimas 4 telas.', 'O aviso aos participantes traz loterias, concursos e os jogos adicionados.', 'Compliance: excluir jogo, bilhete ou rodada exige motivo, todos os participantes são avisados e fica o registro "Jogos excluídos".', 'Concursos especiais: cartão do especial do início das vendas até a apuração.'],
     'en-US': ['New sign-in screen on computer and web, with the free 30-day trial.', 'WhatsApp invite with the link to install the app.', 'All option lists follow the app look.', 'Navigation trail with the last 4 screens.', 'The notice to participants lists lotteries, draws and the games added.', 'Compliance: deleting a game, ticket or round requires a reason, all participants are notified and the "Deleted games" record is kept.', 'Special draws: the special card shows from the start of sales until the draw.'],

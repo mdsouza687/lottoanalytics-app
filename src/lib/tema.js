@@ -23,6 +23,6 @@ export function aoMudarTema(f) { ouvintes.add(f); return () => ouvintes.delete(f
 export function iniciarTema() {
   let s = null;
   try { s = localStorage.getItem('la7_tema'); } catch (e) {}
-  if (!s) s = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+  if (s !== 'dark' && s !== 'light') s = 'light'; // padrão: tema claro (pedido de 15/12/2026); quem já escolheu o escuro mantém
   definirTema(s);
 }

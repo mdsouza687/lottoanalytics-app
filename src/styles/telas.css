@@ -954,7 +954,7 @@ m3e-theme { --card: var(--md-sys-color-surface-container-low); --bg2: var(--md-s
 .motivo-resumo { margin: 0; padding: 10px 12px; border-radius: 12px; background: var(--md-sys-color-surface-container); font: 600 13px/1.5 var(--font); white-space: pre-wrap; max-height: 30vh; overflow: auto; }
 
 /* ════ Página de apresentação da entrada em tela larga (web e Windows) — design aprovado em 15/12/2026 ════ */
-.entrada-larga.landing { overflow-x: clip; display: block; width: min(1520px, 100%); padding: 0 56px 24px; min-height: 0; --z: 1; }
+.entrada-larga.landing { overflow-x: clip; display: block; width: 100%; --lp: clamp(28px, 3vw, 64px); padding: 0 var(--lp) 24px; min-height: 0; --z: 1; }
 .entrada-larga.landing la-vitrine { display: block; }
 .land-topo { display: flex; align-items: center; gap: 28px; padding: 16px 0; border-bottom: 1px solid var(--md-sys-color-outline-variant, #e4e1d8); }
 .land-logo { display: inline-flex; align-items: center; gap: 14px; text-decoration: none; color: var(--md-sys-color-on-surface); }
@@ -1018,7 +1018,7 @@ m3e-theme { --card: var(--md-sys-color-surface-container-low); --bg2: var(--md-s
 
 /* imagem das bolas: terceira coluna, ao lado do cartão (como no mockup), entrando um pouco por baixo dele e sangrando até a borda */
 .land-esq { grid-column: 1; grid-row: 1; } .land-dir { grid-column: 2; grid-row: 1; z-index: 1; min-height: 0; }
-.land-bolas { grid-column: 3; grid-row: 1; align-self: center; width: calc(100% + 170px); height: min(560px, 100%); margin: 0 -56px 0 -114px; pointer-events: none; z-index: 0;
+.land-bolas { grid-column: 3; grid-row: 1; align-self: center; width: calc(100% + 170px); height: min(560px, 100%); margin: 0 calc(var(--lp) * -1) 0 -114px; pointer-events: none; z-index: 0;
   -webkit-mask-image: linear-gradient(180deg, transparent 0, #000 14%, #000 86%, transparent 100%); mask-image: linear-gradient(180deg, transparent 0, #000 14%, #000 86%, transparent 100%); }
 @media (max-width: 1240px) { .land-hero { grid-template-columns: 1fr; } .land-bolas { display: none; } .land-esq, .land-dir { grid-column: 1; grid-row: auto; } }
 .land-abas > button, .land-mais > button { padding: 13px 15px; font-size: 15px; gap: 8px; }
@@ -1031,7 +1031,7 @@ m3e-theme { --card: var(--md-sys-color-surface-container-low); --bg2: var(--md-s
 .land-img-btn.ouro { background: linear-gradient(180deg, #cfa13a, #a97a14); box-shadow: 0 8px 22px rgba(169, 122, 20, .35); }
 .land-img-btn.escuro { background: #272e3e; }
 .land-img-btn:hover { filter: brightness(1.1); } .land-img-btn:focus-visible { outline: 3px solid #face4b; outline-offset: 3px; }
-.land-hero.livre .land-bolas { position: absolute; top: -8px; right: -56px; bottom: auto; width: min(560px, 40%); height: calc(100% + 8px); margin: 0; grid-column: auto; -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 16%), linear-gradient(180deg, transparent 0, #000 9%, #000 91%, transparent 100%); -webkit-mask-composite: source-in; mask-image: linear-gradient(90deg, transparent 0, #000 16%), linear-gradient(180deg, transparent 0, #000 9%, #000 91%, transparent 100%); mask-composite: intersect; } /* sem o cartão, a imagem preenche todo o espaço livre atrás do botão */
+.land-hero.livre .land-bolas { position: absolute; top: -8px; right: calc(var(--lp) * -1); bottom: auto; width: min(560px, 40%); height: calc(100% + 8px); margin: 0; grid-column: auto; -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 16%, #000 88%, transparent 100%), linear-gradient(180deg, transparent 0, #000 9%, #000 91%, transparent 100%); -webkit-mask-composite: source-in; mask-image: linear-gradient(90deg, transparent 0, #000 16%, #000 88%, transparent 100%), linear-gradient(180deg, transparent 0, #000 9%, #000 91%, transparent 100%); mask-composite: intersect; } /* sem o cartão, a imagem preenche todo o espaço livre atrás do botão */
 .land-hero.livre .land-dir { grid-column: 2 / 4; justify-content: center; }
 .land-hero { min-height: 620px; }
 

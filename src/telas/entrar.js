@@ -228,6 +228,11 @@ class LaEntrar extends LitElement {
     if (Math.abs(alvo - atual) > 0.004) { el.dataset.z = String(alvo); }
     el.style.setProperty('--z', String(Math.max(0.35, parseFloat(el.dataset.z || alvo))));
     document.documentElement.classList.add('land-sem-rolagem');
+    // confere com o zoom já aplicado (o texto quebra diferente em outra largura): se ainda passar, reduz até caber
+    let zz = parseFloat(el.style.getPropertyValue('--z')) || 1;
+    for (let i = 0; i < 10 && document.documentElement.scrollHeight > window.innerHeight && zz > 0.35; i++) {
+      zz = Math.floor(zz * 97) / 100; el.style.setProperty('--z', String(zz)); el.dataset.z = String(zz);
+    }
   }
   _agendarAjuste() { if (this._ajq) return; this._ajq = requestAnimationFrame(() => { this._ajq = 0; if (this._larga) this._ajustar(); }); }
   updated() {
