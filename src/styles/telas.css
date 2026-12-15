@@ -916,3 +916,29 @@ m3e-theme { --card: var(--md-sys-color-surface-container-low); --bg2: var(--md-s
   border: 3px solid var(--md-sys-color-secondary-container, #fde9a8); border-top-color: var(--md-sys-color-primary, #272e3e); animation: la-gira .8s linear infinite; }
 @keyframes la-gira { to { transform: rotate(360deg); } }
 @media (prefers-reduced-motion: reduce) { [data-carregando]::before { animation-duration: 2.4s; } }
+/* Lista de opções no visual do app (lib/seletor.js) — substitui a lista padrão do Android/Windows */
+.sel-fundo { position: fixed; inset: 0; z-index: 2147482000; display: flex; align-items: flex-end; justify-content: center; background: rgba(15, 18, 26, 0); transition: background .18s; }
+.sel-fundo.on { background: rgba(15, 18, 26, .48); }
+.sel-folha { width: min(560px, 100%); max-height: min(78dvh, 640px); display: flex; flex-direction: column; background: var(--md-sys-color-surface-container-low, #f4f2ec); color: var(--md-sys-color-on-surface, #1d1b16);
+  border-radius: 28px 28px 0 0; box-shadow: 0 -8px 32px rgba(0, 0, 0, .25); transform: translateY(24px); opacity: 0; transition: transform .18s ease-out, opacity .18s; padding: 8px 0 calc(8px + env(safe-area-inset-bottom, 0px)); font-family: var(--font); }
+.sel-fundo.on .sel-folha { transform: none; opacity: 1; }
+@media (min-width: 720px) { .sel-fundo { align-items: center; } .sel-folha { border-radius: 28px; max-height: 70dvh; } }
+.sel-folha::before { content: ''; align-self: center; width: 36px; height: 4px; border-radius: 2px; background: var(--md-sys-color-outline-variant, #cbc6b9); margin: 6px 0 4px; }
+.sel-titulo { font-size: 13px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; color: var(--md-sys-color-on-surface-variant, #5b6170); padding: 10px 24px 8px; }
+.sel-lista { overflow-y: auto; overscroll-behavior: contain; padding: 0 12px; }
+.sel-grupo { font-size: 12px; font-weight: 800; text-transform: uppercase; letter-spacing: .06em; color: var(--md-sys-color-on-surface-variant, #5b6170); padding: 14px 12px 6px; }
+.sel-item { width: 100%; min-height: 52px; display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 14px; border: 0; border-radius: 16px; background: transparent;
+  color: inherit; font: 600 16px/1.3 var(--font); text-align: left; cursor: pointer; }
+.sel-item:hover, .sel-item:focus-visible { background: var(--md-sys-color-surface-container-high, #e9e6de); outline: none; }
+.sel-item:focus-visible { box-shadow: inset 0 0 0 2px var(--md-sys-color-primary, #272e3e); }
+.sel-item.on { background: var(--md-sys-color-secondary-container, #fde9a8); color: var(--md-sys-color-on-secondary-container, #2a1f00); }
+.sel-item[disabled] { opacity: .45; cursor: default; }
+.sel-radio { flex: none; width: 20px; height: 20px; border-radius: 50%; border: 2px solid var(--md-sys-color-outline, #7a7f8c); }
+.sel-item.on .sel-radio { border-color: var(--md-sys-color-primary, #272e3e); background: radial-gradient(circle, var(--md-sys-color-primary, #272e3e) 0 4.5px, transparent 5.5px); }
+.sel-cancelar { margin: 8px 24px 4px; align-self: flex-end; border: 0; background: transparent; color: var(--md-sys-color-primary, #272e3e); font: 800 15px var(--font); padding: 10px 16px; border-radius: 20px; cursor: pointer; }
+.sel-cancelar:hover, .sel-cancelar:focus-visible { background: var(--md-sys-color-surface-container-high, #e9e6de); outline: none; }
+/* Trilha com até 4 etapas (lib/trilha.js): rola de lado no celular, a etapa atual sempre à vista */
+.trilha ol { display: flex; align-items: center; gap: 2px; list-style: none; margin: 0; padding: 0; min-width: 0; flex: 1; overflow-x: auto; scrollbar-width: none; white-space: nowrap; }
+.trilha ol::-webkit-scrollbar { display: none; }
+.trilha li { display: inline-flex; align-items: center; gap: 2px; flex: none; max-width: 42vw; }
+.trilha li a, .trilha li span { overflow: hidden; text-overflow: ellipsis; }
