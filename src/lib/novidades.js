@@ -5,6 +5,12 @@ import { t, idiomaAtual } from './i18n.js';
 import { aviso } from './avisos.js';
 
 const NOVIDADES = {
+  '6.3.7': {
+    'pt-BR': ['A tela de entrada no computador e na web ganhou a foto das bolas douradas, com o botão Criar conta gratuita sobre ela.'],
+    'en-US': ['The sign-in screen on computer and web now has the golden balls photo, with the Create free account button over it.'],
+    'es-ES': ['La pantalla de entrada en computadora y web ahora tiene la foto de las bolas doradas, con el botón Crear cuenta gratuita encima.'],
+    'it-IT': ['La schermata di accesso su computer e web ora ha la foto delle palline dorate, con il pulsante Crea account gratuito sopra.'],
+  },
   '6.3.6': {
     'pt-BR': ['Nova tela de entrada no computador e na web: tudo cabe na janela, sem rolagem, com a imagem das bolas e os botões Criar conta gratuita e Entrar.', 'O tema claro passa a ser o padrão do app.'],
     'en-US': ['New sign-in screen on computer and web: everything fits the window with no scrolling, with the balls image and the Create free account and Sign in buttons.', 'The light theme is now the app default.'],
