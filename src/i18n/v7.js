@@ -337,3 +337,64 @@ Object.assign(V7['it-IT'], {
   'v7.exc.nenhum_jogo': 'Ancora nessuna giocata in questo gruppo.',
   'notif.tipo_jogo_excluido': 'Giocata eliminata dal gruppo {bolao}. Motivo: {motivo}', 'notif.tipo_bilhete_excluido': 'Biglietto eliminato dal gruppo {bolao}. Motivo: {motivo}'
 });
+// Página de apresentação da entrada em tela larga (web e Windows) — design de 15/12/2026
+Object.assign(V7['pt-BR'], {
+  'v7.land.nav_como': 'Como funciona', 'v7.land.nav_recursos': 'Recursos', 'v7.land.nav_loterias': 'Loterias',
+  'v7.land.titulo': 'Gestão de bolões e análises de loterias da Caixa',
+  'v7.land.sub': 'Crie e organize jogos, administre participantes e cotas, acompanhe os resultados dos concursos e consulte estatísticas históricas das loterias da Caixa, tudo em um só lugar.',
+  'v7.land.cta_criar': 'Criar conta gratuita', 'v7.land.cta_demo': 'Ver demonstração', 'v7.land.card_titulo': 'Acesse sua conta',
+  'v7.land.loterias_rot': 'Loterias da Caixa com suporte na plataforma',
+  'v7.land.stat_bilhetes': 'Bilhetes ganhadores', 'v7.land.stat_loterias': 'Loterias acompanhadas, do Brasil e dos EUA',
+  'v7.land.r1_t': 'Gestão de bolões', 'v7.land.r1_d': 'Organize participantes, cotas e pagamentos com controle simples e transparente.',
+  'v7.land.r2_t': 'Criação de jogos', 'v7.land.r2_d': 'Monte seus jogos de forma prática, com conferência automática e organização por loteria.',
+  'v7.land.r3_t': 'Resultados e alertas', 'v7.land.r3_d': 'Acompanhe os resultados dos concursos e receba alertas dos seus jogos.',
+  'v7.land.r4_t': 'Estatísticas e análises', 'v7.land.r4_d': 'Consulte históricos, frequências, atrasos e outras análises para apoiar suas escolhas.',
+  'v7.land.aviso': 'O LottoAnalytics é uma plataforma independente, sem vínculo com a Caixa Econômica Federal. Utilizamos dados públicos das loterias da Caixa.',
+  'v7.land.mock_titulo': 'Meus bolões', 'v7.land.mock_novo': 'Novo bolão', 'v7.land.col_bolao': 'Bolão', 'v7.land.col_loteria': 'Loteria', 'v7.land.col_part': 'Participantes', 'v7.land.col_cotas': 'Cotas', 'v7.land.col_sit': 'Situação',
+  'v7.land.mock_ativo': 'Ativo', 'v7.land.mock_ultimo': 'Último resultado', 'v7.land.mock_stats': 'Estatísticas'
+});
+Object.assign(V7['en-US'], {
+  'v7.land.nav_como': 'How it works', 'v7.land.nav_recursos': 'Features', 'v7.land.nav_loterias': 'Lotteries',
+  'v7.land.titulo': 'Pool management and analysis of Caixa lotteries',
+  'v7.land.sub': 'Create and organize games, manage participants and shares, follow the draw results and check the historical statistics of the Caixa lotteries, all in one place.',
+  'v7.land.cta_criar': 'Create free account', 'v7.land.cta_demo': 'Watch the demo', 'v7.land.card_titulo': 'Sign in to your account',
+  'v7.land.loterias_rot': 'Caixa lotteries supported on the platform',
+  'v7.land.stat_bilhetes': 'Winning tickets', 'v7.land.stat_loterias': 'Lotteries followed, from Brazil and the US',
+  'v7.land.r1_t': 'Pool management', 'v7.land.r1_d': 'Organize participants, shares and payments with simple and transparent control.',
+  'v7.land.r2_t': 'Game creation', 'v7.land.r2_d': 'Build your games in a practical way, with automatic checking and organization by lottery.',
+  'v7.land.r3_t': 'Results and alerts', 'v7.land.r3_d': 'Follow the draw results and get alerts about your games.',
+  'v7.land.r4_t': 'Statistics and analysis', 'v7.land.r4_d': 'Check histories, frequencies, delays and other analyses to support your choices.',
+  'v7.land.aviso': 'LottoAnalytics is an independent platform, not affiliated with Caixa Econômica Federal. We use public data from the Caixa lotteries.',
+  'v7.land.mock_titulo': 'My pools', 'v7.land.mock_novo': 'New pool', 'v7.land.col_bolao': 'Pool', 'v7.land.col_loteria': 'Lottery', 'v7.land.col_part': 'Participants', 'v7.land.col_cotas': 'Shares', 'v7.land.col_sit': 'Status',
+  'v7.land.mock_ativo': 'Active', 'v7.land.mock_ultimo': 'Latest result', 'v7.land.mock_stats': 'Statistics'
+});
+Object.assign(V7['es-ES'], {
+  'v7.land.nav_como': 'Cómo funciona', 'v7.land.nav_recursos': 'Recursos', 'v7.land.nav_loterias': 'Loterías',
+  'v7.land.titulo': 'Gestión de grupos y análisis de las loterías de la Caixa',
+  'v7.land.sub': 'Crea y organiza juegos, administra participantes y cuotas, sigue los resultados de los sorteos y consulta estadísticas históricas de las loterías de la Caixa, todo en un solo lugar.',
+  'v7.land.cta_criar': 'Crear cuenta gratuita', 'v7.land.cta_demo': 'Ver demostración', 'v7.land.card_titulo': 'Accede a tu cuenta',
+  'v7.land.loterias_rot': 'Loterías de la Caixa con soporte en la plataforma',
+  'v7.land.stat_bilhetes': 'Boletos ganadores', 'v7.land.stat_loterias': 'Loterías seguidas, de Brasil y de EE. UU.',
+  'v7.land.r1_t': 'Gestión de grupos', 'v7.land.r1_d': 'Organiza participantes, cuotas y pagos con un control simple y transparente.',
+  'v7.land.r2_t': 'Creación de juegos', 'v7.land.r2_d': 'Arma tus juegos de forma práctica, con verificación automática y organización por lotería.',
+  'v7.land.r3_t': 'Resultados y alertas', 'v7.land.r3_d': 'Sigue los resultados de los sorteos y recibe alertas de tus juegos.',
+  'v7.land.r4_t': 'Estadísticas y análisis', 'v7.land.r4_d': 'Consulta historiales, frecuencias, atrasos y otros análisis para apoyar tus elecciones.',
+  'v7.land.aviso': 'LottoAnalytics es una plataforma independiente, sin vínculo con la Caixa Econômica Federal. Usamos datos públicos de las loterías de la Caixa.',
+  'v7.land.mock_titulo': 'Mis grupos', 'v7.land.mock_novo': 'Nuevo grupo', 'v7.land.col_bolao': 'Grupo', 'v7.land.col_loteria': 'Lotería', 'v7.land.col_part': 'Participantes', 'v7.land.col_cotas': 'Cuotas', 'v7.land.col_sit': 'Estado',
+  'v7.land.mock_ativo': 'Activo', 'v7.land.mock_ultimo': 'Último resultado', 'v7.land.mock_stats': 'Estadísticas'
+});
+Object.assign(V7['it-IT'], {
+  'v7.land.nav_como': 'Come funziona', 'v7.land.nav_recursos': 'Funzioni', 'v7.land.nav_loterias': 'Lotterie',
+  'v7.land.titulo': 'Gestione dei gruppi e analisi delle lotterie della Caixa',
+  'v7.land.sub': 'Crea e organizza giocate, gestisci partecipanti e quote, segui i risultati delle estrazioni e consulta le statistiche storiche delle lotterie della Caixa, tutto in un unico posto.',
+  'v7.land.cta_criar': 'Crea account gratuito', 'v7.land.cta_demo': 'Guarda la dimostrazione', 'v7.land.card_titulo': 'Accedi al tuo account',
+  'v7.land.loterias_rot': 'Lotterie della Caixa supportate sulla piattaforma',
+  'v7.land.stat_bilhetes': 'Biglietti vincenti', 'v7.land.stat_loterias': 'Lotterie seguite, del Brasile e degli USA',
+  'v7.land.r1_t': 'Gestione dei gruppi', 'v7.land.r1_d': 'Organizza partecipanti, quote e pagamenti con un controllo semplice e trasparente.',
+  'v7.land.r2_t': 'Creazione di giocate', 'v7.land.r2_d': 'Componi le tue giocate in modo pratico, con verifica automatica e organizzazione per lotteria.',
+  'v7.land.r3_t': 'Risultati e avvisi', 'v7.land.r3_d': 'Segui i risultati delle estrazioni e ricevi avvisi sulle tue giocate.',
+  'v7.land.r4_t': 'Statistiche e analisi', 'v7.land.r4_d': 'Consulta storici, frequenze, ritardi e altre analisi per sostenere le tue scelte.',
+  'v7.land.aviso': 'LottoAnalytics è una piattaforma indipendente, senza legami con la Caixa Econômica Federal. Utilizziamo dati pubblici delle lotterie della Caixa.',
+  'v7.land.mock_titulo': 'I miei gruppi', 'v7.land.mock_novo': 'Nuovo gruppo', 'v7.land.col_bolao': 'Gruppo', 'v7.land.col_loteria': 'Lotteria', 'v7.land.col_part': 'Partecipanti', 'v7.land.col_cotas': 'Quote', 'v7.land.col_sit': 'Stato',
+  'v7.land.mock_ativo': 'Attivo', 'v7.land.mock_ultimo': 'Ultimo risultato', 'v7.land.mock_stats': 'Statistiche'
+});

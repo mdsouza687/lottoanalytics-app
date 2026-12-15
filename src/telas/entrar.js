@@ -31,6 +31,10 @@ class LaEntrar extends LitElement {
     try { if (sessionStorage.getItem(CHAVE_AVISO)) { sessionStorage.removeItem(CHAVE_AVISO); this._msg = t('auth.sessao_inatividade'); } } catch (e) {}
   }
 
+  // leva o foco ao cartão de entrada (botões "Entrar" e "Criar conta gratuita" do cabeçalho e do texto principal)
+  _irAoCartao() {
+    this.updateComplete.then(() => { const c = this.querySelector('#land-login'); if (c) c.scrollIntoView({ behavior: 'smooth', block: 'center' }); setTimeout(() => { const i = this.querySelector('#land-login input'); if (i) i.focus({ preventScroll: true }); }, 350); });
+  }
   _mudar(modo) { this._modo = modo; this._msg = ''; this._ok = false; }
   _erro(m) { this._msg = m; this._ok = false; }
   _val(id) { const el = this.querySelector('#' + id); return el ? el.value.trim() : ''; }
@@ -216,16 +220,12 @@ class LaEntrar extends LitElement {
 
   render() {
     const versao = html`<p class="abertura-versao">${t('perfil.versao_n', { n: __VERSAO__ })} · ${t('geral.desde_ano', { ano: '2026' })}</p>`;
-    // Tela larga (web e Windows): vitrine com dados reais à esquerda e o formulário à direita (conceito revisto em 09/12).
+    // Tela larga (web e Windows): página de apresentação (design de 15/12/2026) com o cartão de entrada sobre a janela do app.
     if (this._larga) return html`
-      <div class="entrada-larga">
-        <la-vitrine></la-vitrine>
-        <div class="entrada-coluna">
-          <div class="abertura-topo"><la-seletor-idioma></la-seletor-idioma></div>
-          <la-premios-pagos></la-premios-pagos>
-          ${this._form()}
-          ${versao}
-        </div>
+      <div class="entrada-larga landing"
+        @land-entrar=${() => { this._mudar('entrar'); this._irAoCartao(); }}
+        @land-criar=${() => { this._mudar('criar'); this._irAoCartao(); }}>
+        <la-vitrine .cartao=${html`<h2 class="land-card-tit">${t('v7.land.card_titulo')}</h2>${this._form()}${versao}`}></la-vitrine>
       </div>`;
     return html`
       <div class="abertura">
