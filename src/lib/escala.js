@@ -8,8 +8,15 @@ let zoom = 1;
 const originais = new WeakMap(); // regra @media → texto original
 const ouvintes = new Set();
 
+// Computador (sem toque), tela larga: a página inicial e as demais telas ficavam grandes demais (pedido de 15/12/2026,
+// "tudo muito grande"). Reduz a escala em 15% a partir de 1500 px (cobre o Chrome com zoom de 125%, onde a janela de 1920 px
+// vira ~1536). A tela larga de entrada (web/Windows) tem o próprio ajuste e fica fora (classe land-sem-rolagem).
+const ESCALA_COMPUTADOR = 0.85;
 function medir() {
   const larg = window.innerWidth || 0, alt = window.innerHeight || 0;
+  if (!((navigator.maxTouchPoints || 0) > 0)) {
+    return (larg >= 1500 && !document.documentElement.classList.contains('land-sem-rolagem')) ? ESCALA_COMPUTADOR : 1;
+  }
   const paisagem = larg > alt;
   const sw = screen.width || 0, sh = screen.height || 0;
   const tela = paisagem ? Math.max(sw, sh) : Math.min(sw, sh);
@@ -53,9 +60,9 @@ function percorrer(regras, w) {
 
 function aplicar(z) {
   const de = document.documentElement;
-  zoom = z > 1 ? z : 1;
+  zoom = z > 0 && z !== 1 ? z : 1;
   let st = document.getElementById('la-escala-css');
-  if (zoom > 1) {
+  if (zoom !== 1) {
     de.style.zoom = zoom.toFixed(3); de.setAttribute('data-escala-auto', zoom.toFixed(2));
     // o zoom também amplia as medidas em "dvh" e "vw": usa a altura e a largura reais da tela ÷ zoom (--la-vw no CSS)
     const h = (window.innerHeight || 0) / zoom;
@@ -74,7 +81,8 @@ let tm = null;
 function ajustarEscala() {
   const z = medir();
   clearTimeout(tm);
-  if (z <= 1) aplicar(1);
+  if (z === 1) aplicar(1);
+  else if (z < 1) aplicar(z); // computador: reduz na hora (não há giro nem teclado)
   // ampliar só se a medida se mantiver depois de assentar (giro, retomada do app e teclado passam por medidas falsas)
   else tm = setTimeout(() => { const z2 = medir(); aplicar(z2 > 1 && Math.abs(z2 - z) < 0.05 ? z2 : 1); }, 350);
   setTimeout(() => aplicar(medir()), 1200);
@@ -95,11 +103,10 @@ export function mqLargura(min) {
   };
 }
 
-if (zoomAtivo()) aplicar(medir());
-function zoomAtivo() { return medir() > 1; }
+if (medir() !== 1) aplicar(medir());
 ajustarEscala();
 // folhas de estilo que entram depois (montagem de produção carrega o CSS em <link>; telas novas podem trazer <style>)
-new MutationObserver(() => { if (zoom > 1) ajustarMedias(); }).observe(document.head, { childList: true });
+new MutationObserver(() => { if (zoom !== 1) ajustarMedias(); }).observe(document.head, { childList: true });
 window.addEventListener('load', () => ajustarMedias());
 window.addEventListener('resize', ajustarEscala);
 window.addEventListener('orientationchange', ajustarEscala);

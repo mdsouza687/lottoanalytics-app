@@ -217,12 +217,13 @@ class LaEntrar extends LitElement {
   }
   disconnectedCallback() {
     super.disconnectedCallback(); LARGA.removeEventListener('change', this._mq);
-    window.removeEventListener('resize', this._ajusta); if (this._ro) this._ro.disconnect();
-    document.documentElement.classList.remove('land-sem-rolagem');
+    window.removeEventListener('resize', this._ajusta); if (this._ro) this._ro.disconnect(); if (this._ajq) { cancelAnimationFrame(this._ajq); this._ajq = 0; }
+    if (document.documentElement.classList.contains('land-sem-rolagem')) { document.documentElement.classList.remove('land-sem-rolagem'); window.dispatchEvent(new Event('resize')); } // devolve a escala do app
   }
   // Tela larga sem rolagem (pedido de 15/12/2026): mede a altura natural da página e aplica o zoom que faz tudo caber na janela
   // (reduz em janelas baixas, amplia em telas grandes sem passar de 1,6x). Refaz ao redimensionar e quando o conteúdo muda.
   _ajustar() {
+    if (!this.isConnected) return; // a tela de entrada já saiu (login feito): não religa o modo sem rolagem
     const el = this.querySelector('.entrada-larga.landing'); if (!el) return;
     el.style.setProperty('--z', '1');
     const topo = el.getBoundingClientRect().top + window.scrollY, h = el.offsetHeight;
@@ -233,7 +234,7 @@ class LaEntrar extends LitElement {
     const atual = parseFloat(el.dataset.z || '1');
     if (Math.abs(alvo - atual) > 0.004) { el.dataset.z = String(alvo); }
     el.style.setProperty('--z', String(Math.max(0.35, parseFloat(el.dataset.z || alvo))));
-    document.documentElement.classList.add('land-sem-rolagem');
+    if (!document.documentElement.classList.contains('land-sem-rolagem')) { document.documentElement.classList.add('land-sem-rolagem'); window.dispatchEvent(new Event('resize')); } // sem a escala do app: a tela de entrada tem a dela
     // confere com o zoom já aplicado (o texto quebra diferente em outra largura): se ainda passar, reduz até caber
     let zz = parseFloat(el.style.getPropertyValue('--z')) || 1;
     for (let i = 0; i < 10 && document.documentElement.scrollHeight > window.innerHeight && zz > 0.35; i++) {
