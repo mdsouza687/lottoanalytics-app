@@ -8,6 +8,7 @@ import { iconeBolao } from '../lib/loterias.js';
 import { regras, R } from '../lib/jogos.js';
 import { abrirDocumentoOrganizador } from '../lib/documentos.js';
 import { meusBoloesOrganizador } from './organizador.js';
+import { nomeNaTrilha } from '../lib/trilha.js';
 
 // Painel do bolão do organizador (renderDashboardBolao do app ativo): resumo — arrecadação, custo das apostas (dólar
 // convertido), saldo ou déficit, participantes e quantos pagaram — e os mesmos 15 atalhos, na mesma ordem. Atualiza
@@ -115,7 +116,7 @@ class LaPainelBolao extends LitElement {
       <div class="tela" style="max-width:880px">
         <header class="cabeca">
           <m3e-icon-button aria-label=${t('geral.voltar')} @click=${() => ir('/organizador/boloes')}><m3e-icon name="arrow_back"></m3e-icon></m3e-icon-button>
-          <div class="cabeca-txt"><h1>${b.nome}</h1><p class="meta">${t(b.ativado_em ? 'organizador.status_ativado' : 'organizador.status_nao_ativado')}</p></div>
+          ${(nomeNaTrilha(this.bolaoId, b.nome), '')}<div class="cabeca-txt"><h1>${b.nome}</h1><p class="meta">${t(b.ativado_em ? 'organizador.status_ativado' : 'organizador.status_nao_ativado')}</p></div>
           <span class="selo-icone"><m3e-icon name=${iconeBolao(b.icone)}></m3e-icon></span>
         </header>
         <section class="painel resumo-bolao">

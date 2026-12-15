@@ -3,6 +3,7 @@ import { t, aoMudarIdioma } from './lib/i18n.js';
 import { PALETA, temaAtual, aoMudarTema } from './lib/tema.js';
 import { iniciarSessao, aoMudarSessao, usuarioAtual, sessaoPronta } from './lib/sessao.js';
 import { rotaAtual, aoMudarRota, ir } from './lib/rotas.js';
+import { registrarRota, etapas, irParaEtapa } from './lib/trilha.js';
 import { conta, aoMudarConta, carregarConta, limparConta } from './lib/conta.js';
 import { AMBIENTE } from './lib/supabase.js';
 import { videoComoFazer, abrirVideo, aoMudarComoFazer } from './lib/videos.js';
@@ -57,7 +58,9 @@ class LaApp extends LitElement {
       else limparConta();
       redesenhar();
     });
-    aoMudarRota(r => { this._rota = r; window.scrollTo(0, 0); });
+    registrarRota(location.hash); // a trilha começa com a tela aberta
+    aoMudarRota(r => { registrarRota(location.hash); this._rota = r; window.scrollTo(0, 0); });
+    window.addEventListener('la-trilha', () => this.requestUpdate()); // nome do bolão chegou
     aoMudarComoFazer(() => this.requestUpdate());
     aoMudarBiometria(redesenhar);
     iniciarSessao().catch(() => { this._v++; });
@@ -136,21 +139,22 @@ class LaApp extends LitElement {
       </m3e-nav-item>`;
   }
 
-  // Trilha "Início › Tela" (máx. 3 etapas), como o breadcrumb do app ativo.
+  // a etapa atual da trilha sempre à vista (no celular a trilha rola de lado)
+  updated() { const ol = this.querySelector('.trilha ol'); if (ol) ol.scrollLeft = ol.scrollWidth; }
+
+  // Trilha de navegação com as últimas 4 etapas, clicáveis (lib/trilha.js — como o breadcrumb do celular 6.2.1, que tinha 3).
   _trilha(secao) {
     if (secao === 'inicio') return '';
-    const nomes = { boloes: t('nav.boloes'), avisos: t('nav.avisos'), relatorios: t('nav.relatorios'), historico: t('nav.historico'),
-      analises: t('nav.analises'), organizador: t('nav.organizador'), perfil: t('geral.perfil'), agenda: t('home.atalho_agenda'),
-      lotericas: t('home.atalho_lotericas'), bolao: t('boloes.bolao_label'), premiados: t('boloes.trofeu_jogos_premiados').replace(/<[^>]+>/g, '').trim() };
+    const et = etapas();
     return html`
       <nav class="trilha" aria-label=${t('crumb.aria')}>
-        <a href="#/inicio">${t('crumb.home')}</a><m3e-icon name="chevron_right" aria-hidden="true"></m3e-icon>
-        <span aria-current="page">${nomes[secao] || ''}</span>
+        <ol>${et.map((e, i) => html`<li>${i ? html`<m3e-icon name="chevron_right" aria-hidden="true"></m3e-icon>` : ''}${e.atual
+          ? html`<span aria-current="page">${e.rot}</span>`
+          : html`<a href=${e.hash} @click=${ev => { ev.preventDefault(); irParaEtapa(e.hash); }}>${e.rot}</a>`}</li>`)}</ol>
         ${this._comoFazer(secao)}
       </nav>`;
   }
 
-  // Botão "Como fazer" do app ativo: redondo, ▶, com o texto em arco embaixo; abre o vídeo de visão geral.
   _comoFazer(secao) {
     const url = videoComoFazer(secao);
     if (!url) return '';

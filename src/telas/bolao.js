@@ -14,6 +14,7 @@ import { mascaraCpf, cpfValido } from '../lib/formularios.js';
 import '../componentes/mensagens-bolao.js';
 import { abrirDocumento } from '../lib/documentos.js';
 import { videoDoc, abrirVideo } from '../lib/videos.js';
+import { nomeNaTrilha } from '../lib/trilha.js';
 
 // Detalhe do bolão (participante e organizador), com o conteúdo do app ativo (renderDetalheBolao /
 // _renderizarDetalheBolao) no padrão novo: cabeçalho com voltar, nome, loteria e situação; avisos; abas
@@ -319,7 +320,7 @@ class LaBolao extends LitElement {
       <div class="tela bolao">
         <header class="cabeca">
           <m3e-icon-button aria-label=${t('boloes.meus_boloes')} @click=${() => ir('/boloes')}><m3e-icon name="arrow_back"></m3e-icon></m3e-icon-button>
-          <div class="cabeca-txt"><h1>${info.bolao_nome}</h1><p class="meta">${sub}</p></div>
+          ${(nomeNaTrilha(this.bolaoId, info.bolao_nome), '')}<div class="cabeca-txt"><h1>${info.bolao_nome}</h1><p class="meta">${sub}</p></div>
           <span class="tag ${ativado ? 'ok' : 'warn'}">${ativado ? t('v7.boloes.ativado') : t('boloes.aguardando_ativacao')}</span>
         </header>
         ${!ativado ? html`<div class="faixa warn"><m3e-icon name="schedule"></m3e-icon><span>${t('boloes.aguardando_ativacao_desc')}</span></div>` : ''}
