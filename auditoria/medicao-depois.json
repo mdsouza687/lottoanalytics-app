@@ -1,0 +1,217 @@
+{
+ "rotulo": "depois",
+ "quando": "2026-12-15T11:33:21.101Z",
+ "celular": {
+  "abertura": {
+   "pedidos": 10,
+   "kb": 866,
+   "js_kb": 393,
+   "api": 1,
+   "repetidos": [],
+   "ms_load": 2553,
+   "ms_tela_entrar": 2696
+  },
+  "login": {
+   "pedidos": 34,
+   "kb": 50,
+   "js_kb": 32,
+   "api": 16,
+   "repetidos": [
+    "4× GET /auth/v1/user",
+    "2× GET /rest/v1/perfis"
+   ],
+   "ms_inicio": 3823
+  },
+  "menu": {
+   "boloes": {
+    "pedidos": 27,
+    "kb": 97,
+    "js_kb": 42,
+    "api": 5,
+    "repetidos": [],
+    "ms": 4151,
+    "telas_no_dom": [
+     "la-boloes",
+     "la-premios-estimados"
+    ]
+   },
+   "avisos": {
+    "pedidos": 14,
+    "kb": 58,
+    "js_kb": 2,
+    "api": 6,
+    "repetidos": [
+     "2× POST /rest/v1/rpc/rpc_participante_minhas_notificacoes"
+    ],
+    "ms": 4132,
+    "telas_no_dom": [
+     "la-avisos"
+    ]
+   },
+   "relatorios": {
+    "pedidos": 5,
+    "kb": 51,
+    "js_kb": 0,
+    "api": 2,
+    "repetidos": [],
+    "ms": 4132,
+    "telas_no_dom": [
+     "la-relatorios"
+    ]
+   },
+   "historico": {
+    "pedidos": 5,
+    "kb": 51,
+    "js_kb": 0,
+    "api": 2,
+    "repetidos": [],
+    "ms": 4119,
+    "telas_no_dom": [
+     "la-historico"
+    ]
+   },
+   "analises": {
+    "pedidos": 2,
+    "kb": 70,
+    "js_kb": 21,
+    "api": 0,
+    "repetidos": [],
+    "ms": 4146,
+    "telas_no_dom": [
+     "la-analises"
+    ]
+   },
+   "organizador": {
+    "pedidos": 7,
+    "kb": 52,
+    "js_kb": 0,
+    "api": 3,
+    "repetidos": [],
+    "ms": 4135,
+    "telas_no_dom": [
+     "la-organizador"
+    ]
+   },
+   "boloes-de-novo": {
+    "pedidos": 7,
+    "kb": 52,
+    "js_kb": 0,
+    "api": 3,
+    "repetidos": [],
+    "ms": 4148,
+    "telas_no_dom": [
+     "la-boloes",
+     "la-premios-estimados"
+    ]
+   }
+  },
+  "heap_mb": 11
+ },
+ "computador": {
+  "abertura": {
+   "pedidos": 17,
+   "kb": 947,
+   "js_kb": 425,
+   "api": 4,
+   "repetidos": [],
+   "ms_load": 303,
+   "ms_tela_entrar": 398
+  },
+  "login": {
+   "pedidos": 39,
+   "kb": 23,
+   "js_kb": 0,
+   "api": 19,
+   "repetidos": [
+    "4× GET /auth/v1/user",
+    "2× POST /rest/v1/rpc/rpc_historico_lote",
+    "2× GET /rest/v1/perfis"
+   ],
+   "ms_inicio": 3435
+  },
+  "menu": {
+   "boloes": {
+    "pedidos": 28,
+    "kb": 100,
+    "js_kb": 46,
+    "api": 5,
+    "repetidos": [],
+    "ms": 4043,
+    "telas_no_dom": [
+     "la-boloes",
+     "la-premios-estimados"
+    ]
+   },
+   "avisos": {
+    "pedidos": 13,
+    "kb": 56,
+    "js_kb": 0,
+    "api": 6,
+    "repetidos": [
+     "2× POST /rest/v1/rpc/rpc_participante_minhas_notificacoes"
+    ],
+    "ms": 4061,
+    "telas_no_dom": [
+     "la-avisos"
+    ]
+   },
+   "relatorios": {
+    "pedidos": 5,
+    "kb": 51,
+    "js_kb": 0,
+    "api": 2,
+    "repetidos": [],
+    "ms": 4044,
+    "telas_no_dom": [
+     "la-relatorios"
+    ]
+   },
+   "historico": {
+    "pedidos": 5,
+    "kb": 51,
+    "js_kb": 0,
+    "api": 2,
+    "repetidos": [],
+    "ms": 4029,
+    "telas_no_dom": [
+     "la-historico"
+    ]
+   },
+   "analises": {
+    "pedidos": 2,
+    "kb": 70,
+    "js_kb": 21,
+    "api": 0,
+    "repetidos": [],
+    "ms": 4062,
+    "telas_no_dom": [
+     "la-analises"
+    ]
+   },
+   "organizador": {
+    "pedidos": 7,
+    "kb": 52,
+    "js_kb": 0,
+    "api": 3,
+    "repetidos": [],
+    "ms": 4034,
+    "telas_no_dom": [
+     "la-organizador"
+    ]
+   },
+   "boloes-de-novo": {
+    "pedidos": 7,
+    "kb": 52,
+    "js_kb": 0,
+    "api": 3,
+    "repetidos": [],
+    "ms": 4052,
+    "telas_no_dom": [
+     "la-boloes",
+     "la-premios-estimados"
+    ]
+   }
+  },
+  "heap_mb": 11
+ }
+}

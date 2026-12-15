@@ -1,0 +1,229 @@
+{
+ "rotulo": "antes",
+ "quando": "2026-12-15T11:25:13.758Z",
+ "celular": {
+  "abertura": {
+   "pedidos": 10,
+   "kb": 957,
+   "js_kb": 483,
+   "api": 1,
+   "repetidos": [],
+   "ms_load": 2623,
+   "ms_tela_entrar": 2780
+  },
+  "login": {
+   "pedidos": 44,
+   "kb": 55,
+   "js_kb": 32,
+   "api": 21,
+   "repetidos": [
+    "5× GET /auth/v1/user",
+    "3× GET /rest/v1/perfis",
+    "2× HEAD /rest/v1/boloes",
+    "2× POST /rest/v1/rpc/rpc_participante_minhas_notificacoes",
+    "2× POST /rest/v1/rpc/rpc_participante_obter_foto"
+   ],
+   "ms_inicio": 3916
+  },
+  "menu": {
+   "boloes": {
+    "pedidos": 51,
+    "kb": 82,
+    "js_kb": 0,
+    "api": 25,
+    "repetidos": [
+     "11× GET /rest/v1/resultados",
+     "11× GET /rest/v1/us_jackpots"
+    ],
+    "ms": 4273,
+    "telas_no_dom": [
+     "la-boloes",
+     "la-premios-estimados"
+    ]
+   },
+   "avisos": {
+    "pedidos": 13,
+    "kb": 56,
+    "js_kb": 0,
+    "api": 6,
+    "repetidos": [
+     "2× POST /rest/v1/rpc/rpc_participante_minhas_notificacoes"
+    ],
+    "ms": 4126,
+    "telas_no_dom": [
+     "la-avisos"
+    ]
+   },
+   "relatorios": {
+    "pedidos": 5,
+    "kb": 51,
+    "js_kb": 0,
+    "api": 2,
+    "repetidos": [],
+    "ms": 4149,
+    "telas_no_dom": [
+     "la-relatorios"
+    ]
+   },
+   "historico": {
+    "pedidos": 5,
+    "kb": 51,
+    "js_kb": 0,
+    "api": 2,
+    "repetidos": [],
+    "ms": 4168,
+    "telas_no_dom": [
+     "la-historico"
+    ]
+   },
+   "analises": {
+    "pedidos": 2,
+    "kb": 70,
+    "js_kb": 21,
+    "api": 0,
+    "repetidos": [],
+    "ms": 4121,
+    "telas_no_dom": [
+     "la-analises"
+    ]
+   },
+   "organizador": {
+    "pedidos": 7,
+    "kb": 52,
+    "js_kb": 0,
+    "api": 3,
+    "repetidos": [],
+    "ms": 4135,
+    "telas_no_dom": [
+     "la-organizador"
+    ]
+   },
+   "boloes-de-novo": {
+    "pedidos": 7,
+    "kb": 52,
+    "js_kb": 0,
+    "api": 3,
+    "repetidos": [],
+    "ms": 4137,
+    "telas_no_dom": [
+     "la-boloes",
+     "la-premios-estimados"
+    ]
+   }
+  },
+  "heap_mb": 12
+ },
+ "computador": {
+  "abertura": {
+   "pedidos": 17,
+   "kb": 1038,
+   "js_kb": 515,
+   "api": 4,
+   "repetidos": [],
+   "ms_load": 346,
+   "ms_tela_entrar": 436
+  },
+  "login": {
+   "pedidos": 49,
+   "kb": 28,
+   "js_kb": 0,
+   "api": 24,
+   "repetidos": [
+    "5× GET /auth/v1/user",
+    "2× POST /rest/v1/rpc/rpc_historico_lote",
+    "3× GET /rest/v1/perfis",
+    "2× HEAD /rest/v1/boloes",
+    "2× POST /rest/v1/rpc/rpc_participante_minhas_notificacoes",
+    "2× POST /rest/v1/rpc/rpc_participante_obter_foto"
+   ],
+   "ms_inicio": 3599
+  },
+  "menu": {
+   "boloes": {
+    "pedidos": 51,
+    "kb": 82,
+    "js_kb": 0,
+    "api": 25,
+    "repetidos": [
+     "11× GET /rest/v1/resultados",
+     "11× GET /rest/v1/us_jackpots"
+    ],
+    "ms": 4052,
+    "telas_no_dom": [
+     "la-boloes",
+     "la-premios-estimados"
+    ]
+   },
+   "avisos": {
+    "pedidos": 13,
+    "kb": 56,
+    "js_kb": 0,
+    "api": 6,
+    "repetidos": [
+     "2× POST /rest/v1/rpc/rpc_participante_minhas_notificacoes"
+    ],
+    "ms": 4043,
+    "telas_no_dom": [
+     "la-avisos"
+    ]
+   },
+   "relatorios": {
+    "pedidos": 5,
+    "kb": 51,
+    "js_kb": 0,
+    "api": 2,
+    "repetidos": [],
+    "ms": 4044,
+    "telas_no_dom": [
+     "la-relatorios"
+    ]
+   },
+   "historico": {
+    "pedidos": 5,
+    "kb": 51,
+    "js_kb": 0,
+    "api": 2,
+    "repetidos": [],
+    "ms": 4043,
+    "telas_no_dom": [
+     "la-historico"
+    ]
+   },
+   "analises": {
+    "pedidos": 2,
+    "kb": 70,
+    "js_kb": 21,
+    "api": 0,
+    "repetidos": [],
+    "ms": 4056,
+    "telas_no_dom": [
+     "la-analises"
+    ]
+   },
+   "organizador": {
+    "pedidos": 7,
+    "kb": 52,
+    "js_kb": 0,
+    "api": 3,
+    "repetidos": [],
+    "ms": 4028,
+    "telas_no_dom": [
+     "la-organizador"
+    ]
+   },
+   "boloes-de-novo": {
+    "pedidos": 7,
+    "kb": 52,
+    "js_kb": 0,
+    "api": 3,
+    "repetidos": [],
+    "ms": 4042,
+    "telas_no_dom": [
+     "la-boloes",
+     "la-premios-estimados"
+    ]
+   }
+  },
+  "heap_mb": 12
+ }
+}
