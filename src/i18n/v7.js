@@ -279,3 +279,8 @@ Object.assign(V7['pt-BR'], { 'boloes.title_convidar_app': 'Convidar pelo WhatsAp
 Object.assign(V7['en-US'], { 'boloes.title_convidar_app': 'Invite on WhatsApp (link to install the app)', 'boloes.title_ja_instalou': 'Already installed the app — tap to resend the invite' });
 Object.assign(V7['es-ES'], { 'boloes.title_convidar_app': 'Invitar por WhatsApp (enlace para instalar la app)', 'boloes.title_ja_instalou': 'Ya instaló la app — toca para reenviar la invitación' });
 Object.assign(V7['it-IT'], { 'boloes.title_convidar_app': 'Invita su WhatsApp (link per installare l\'app)', 'boloes.title_ja_instalou': 'Ha già installato l\'app — tocca per inviare di nuovo l\'invito' });
+// Aviso aos participantes com os jogos adicionados (loteria, concursos e números) — 15/12/2026
+Object.assign(V7['pt-BR'], { 'v7.aviso.jogos_adicionados': 'Jogos adicionados:', 'v7.aviso.concurso': 'concurso {n}', 'v7.aviso.concursos': 'concursos {lista}' });
+Object.assign(V7['en-US'], { 'v7.aviso.jogos_adicionados': 'Games added:', 'v7.aviso.concurso': 'draw {n}', 'v7.aviso.concursos': 'draws {lista}' });
+Object.assign(V7['es-ES'], { 'v7.aviso.jogos_adicionados': 'Juegos agregados:', 'v7.aviso.concurso': 'sorteo {n}', 'v7.aviso.concursos': 'sorteos {lista}' });
+Object.assign(V7['it-IT'], { 'v7.aviso.jogos_adicionados': 'Giocate aggiunte:', 'v7.aviso.concurso': 'concorso {n}', 'v7.aviso.concursos': 'concorsi {lista}' });

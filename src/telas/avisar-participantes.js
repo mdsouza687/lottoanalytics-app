@@ -5,6 +5,7 @@ import { ir } from '../lib/rotas.js';
 import { aviso } from '../lib/avisos.js';
 import { puro } from '../lib/texto.js';
 import { nomeLoteria } from '../lib/loterias.js';
+import { regras } from '../lib/jogos.js';
 
 // Avisar participantes (renderAvisarParticipantesOrganizador do app ativo): junta o que ainda não foi avisado — rodadas
 // com jogos novos (jogos_avisados_em vazio), bilhetes novos (notificado_em vazio) e quem enviou os jogos vindos de
@@ -12,6 +13,35 @@ import { nomeLoteria } from '../lib/loterias.js';
 // (todos ou só quem não pagou), que abre o wa.me com a mensagem pronta para cada um.
 const sem = s => puro(String(s || '').replace(/<[^>]+>/g, '')).trim();
 
+// Lista dos jogos novos para o aviso (pedido de 15/12/2026: o aviso traz loterias, concursos e os jogos):
+// "Mega-Sena — concurso 3097" e, embaixo, cada jogo; a mesma aposta em vários concursos (teimosinha) aparece uma vez,
+// com todos os concursos. Trevos, mês da sorte e time do coração entram junto (também premiam).
+function listaJogos(jogos, L) {
+  const dois = n => String(n).padStart(2, '0');
+  const porLot = {};
+  for (const j of jogos) {
+    const e = j.extras || {};
+    let txt = (j.numeros || []).slice().sort((a, b) => a - b).map(dois).join(' ');
+    if (j.trevos && j.trevos.length) txt += ' + ' + t('jogo.trevo_abrev') + ' ' + j.trevos.map(dois).join(' ');
+    if (e.mes != null && L && L.MESES_PWA) txt += ' + ' + (L.MESES_PWA[e.mes - 1] || e.mes);
+    if (e.time != null && L && L.LA_TIMEMANIA_TIMES) txt += ' + ' + (L.LA_TIMEMANIA_TIMES[e.time] || e.time);
+    if (e.extra != null) txt += ' + ' + dois(e.extra);
+    const lot = (porLot[j.loteria] = porLot[j.loteria] || {});
+    (lot[txt] = lot[txt] || new Set()).add(Number(j.concurso_ref));
+  }
+  const linhas = [];
+  for (const [l, apostas] of Object.entries(porLot)) {
+    // agrupa por conjunto de concursos: "concurso 3097" ou "concursos 3097, 3098 e 3099"
+    const porConc = {};
+    for (const [txt, cs] of Object.entries(apostas)) { const k = [...cs].sort((a, b) => a - b).join(','); (porConc[k] = porConc[k] || []).push(txt); }
+    for (const [k, lista] of Object.entries(porConc)) {
+      const cs = k.split(',');
+      linhas.push('', nomeLoteria(l) + ' — ' + (cs.length > 1 ? t('v7.aviso.concursos', { lista: juntarNomes(cs) }) : t('v7.aviso.concurso', { n: cs[0] })));
+      lista.forEach((txt, i) => linhas.push((i + 1) + ') ' + txt));
+    }
+  }
+  return linhas.join('\n').trim();
+}
 function juntarNomes(n) { const e = t('organizador.aviso_e'); return n.length < 2 ? (n[0] || '') : n.slice(0, -1).join(', ') + e + n[n.length - 1]; }
 // Autores dos palpites vinculados DEPOIS do último aviso que tocam algum concurso pendente (_avisoAutoresPalpite).
 function autoresPalpite(pend, palpites, ultimo) {
@@ -43,6 +73,7 @@ class LaAvisarParticipantes extends LitElement {
 
   async _carregar() {
     const id = this.bolaoId;
+    const L = await regras().catch(() => null);
     const [rJ, rB, rP, rU, rNome] = await Promise.all([
       sb.from('bolao_concursos').select('id,loteria,concurso_ref').eq('bolao_id', id).is('jogos_avisados_em', null),
       sb.from('bolao_bilhetes').select('id').eq('bolao_id', id).is('notificado_em', null),
@@ -65,6 +96,13 @@ class LaAvisarParticipantes extends LitElement {
       if (bN.length) partes.push(bN.length + ' ' + (bN.length > 1 ? t('organizador.bilhetes_novos') : t('organizador.bilhete_novo')));
       this.titulo = '🔔 ' + t('boloes.aviso_organizador');
       this.corpo = sem(t('organizador.corpo_aviso_sugerido', { lista: partes.join(', ') }));
+      // jogos novos de cada loteria/concurso, com os números
+      if (jN.length) {
+        const ors = jN.map(j => `and(loteria.eq.${j.loteria},concurso_ref.eq.${j.concurso_ref})`).join(',');
+        const rJogos = await sb.from('jogos').select('loteria,concurso_ref,numeros,trevos,extras').eq('bolao_id', id).eq('status', 'ativo').eq('is_espelho', false).is('deleted_at', null).or(ors);
+        const det = !rJogos.error && rJogos.data && rJogos.data.length ? listaJogos(rJogos.data, L) : '';
+        if (det) this.corpo += '\n\n' + t('v7.aviso.jogos_adicionados') + '\n' + det;
+      }
       this.waCorpo = this.corpo;
     }
     this._att();
