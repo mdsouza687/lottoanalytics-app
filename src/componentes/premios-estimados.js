@@ -35,6 +35,8 @@ class LaPremiosEstimados extends LitElement {
     // Sinal de jogo vigente (_loteriasComJogoVigente / _concursoEspecialVigente do celular): a bolinha pulsante no cartão
     // da loteria em que a pessoa tem jogo ainda não sorteado; o concurso especial tem a sua própria e não acende o cartão normal.
     const esp = especiaisAtivos(), excluir = esp.map(e => ({ loteria: e.l, concurso: e.concurso }));
+    // uma consulta só: os 11 cartões pediam juntos antes de o cache existir (11× resultados + 11× us_jackpots — auditoria 15/12/2026)
+    await Promise.resolve(L._buscarPremiosTodos()).catch(() => {});
     const [itens, vig, vigEsp] = await Promise.all([
       Promise.all(L.LOTERIAS_HOME.map(l => L._buscarPremioAtual(l).then(p => ({ l, p }), () => ({ l, p: null })))),
       sb.rpc('rpc_participante_loterias_com_jogo_vigente', { p_excluir: excluir }).then(r => (r && r.data) || [], () => []),

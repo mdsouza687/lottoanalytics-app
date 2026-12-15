@@ -14,7 +14,13 @@ function acessoOrganizador(p) {
   return !!(p.acesso_expira_em && new Date(p.acesso_expira_em) > new Date());
 }
 
-export async function carregarConta() {
+// Duas partes do app pediam a conta ao mesmo tempo (a casca ao entrar e a Página Inicial): a segunda chamada agora
+// reaproveita a que já está em andamento, em vez de repetir as 4 consultas (auditoria de 15/12/2026).
+let _emAndamento = null;
+export function carregarConta() {
+  return _emAndamento || (_emAndamento = _carregarConta().finally(() => { _emAndamento = null; }));
+}
+async function _carregarConta() {
   const { data } = await sb.auth.getUser();
   const u = data && data.user;
   if (!u) return estado;
