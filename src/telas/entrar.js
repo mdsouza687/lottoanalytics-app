@@ -1,6 +1,6 @@
 import { LitElement, html } from 'lit';
 import { mqLargura } from '../lib/escala.js';
-import { t } from '../lib/i18n.js';
+import { t, idiomaAtual } from '../lib/i18n.js';
 import { sb, rpc, ERRO_LINK } from '../lib/supabase.js';
 import { aviso, confirmar } from '../lib/avisos.js';
 import { temConviteLink, resolverConviteLink } from '../lib/convites.js';
@@ -71,7 +71,7 @@ class LaEntrar extends LitElement {
     if (!whatsappValido(whatsapp)) return this._erro(t('auth.informe_whatsapp_ddd'));
     if (!cpfValido(cpf)) return this._erro(t('auth.informe_cpf'));
     this._enviando = true;
-    const { data, error } = await sb.auth.signUp({ email, password: senha, options: { emailRedirectTo: SITE + '/', data: { nome_completo: nome, whatsapp: whatsapp.replace(/\D/g, ''), cpf, pix, pix_tipo: this._pixTipo, cadastro_pendente: true, quer_teste: !temConviteLink() } } }).catch(e => ({ error: e }));
+    const { data, error } = await sb.auth.signUp({ email, password: senha, options: { emailRedirectTo: SITE + '/', data: { nome_completo: nome, whatsapp: whatsapp.replace(/\D/g, ''), cpf, pix, pix_tipo: this._pixTipo, cadastro_pendente: true, quer_teste: !temConviteLink(), idioma: idiomaAtual() } } }).catch(e => ({ error: e }));
     this._enviando = false;
     if (error) return this._erro(error.message);
     // com a confirmação de e-mail ligada, e-mail que já tem conta volta sem erro e sem identidade: avisa em vez de dizer "conta criada"

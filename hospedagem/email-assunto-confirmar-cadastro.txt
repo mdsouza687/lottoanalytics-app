@@ -1,0 +1,1 @@
+{{ $l := "multi" }}{{ if .Data.idioma }}{{ $l = .Data.idioma }}{{ end }}{{ if eq $l "en-US" "en-GB" }}Confirm your e-mail{{ else if eq $l "es-ES" }}Confirma tu correo{{ else if eq $l "it-IT" }}Conferma la tua email{{ else if eq $l "pt-BR" }}Confirme seu e-mail{{ else }}Confirme seu e-mail · Confirm your e-mail · Confirma tu correo · Conferma la tua email{{ end }}

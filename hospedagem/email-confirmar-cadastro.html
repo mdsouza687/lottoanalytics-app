@@ -1,0 +1,19 @@
+{{ $l := "multi" }}{{ if .Data.idioma }}{{ $l = .Data.idioma }}{{ end }}
+<div style="font-family:Arial,Helvetica,sans-serif;max-width:520px;margin:0 auto;color:#1f2a37">
+  <h2 style="color:#1f2a37;margin-bottom:4px">{{ if eq $l "en-US" "en-GB" }}Welcome to LottoAnalytics!{{ else if eq $l "es-ES" }}¡Bienvenido a LottoAnalytics!{{ else if eq $l "it-IT" }}Benvenuto su LottoAnalytics!{{ else }}Bem-vindo ao LottoAnalytics!{{ end }}</h2>
+  <p style="margin-top:0">{{ if eq $l "en-US" "en-GB" }}To activate your account, confirm that this e-mail is yours.{{ else if eq $l "es-ES" }}Para activar tu cuenta, confirma que este correo es tuyo.{{ else if eq $l "it-IT" }}Per attivare il tuo account, conferma che questa email è tua.{{ else }}Para ativar a sua conta, confirme que este e-mail é seu.{{ end }}</p>
+  <p style="margin:28px 0">
+    <a href="{{ .ConfirmationURL }}" style="background:#c9a227;color:#1f2a37;text-decoration:none;font-weight:bold;padding:14px 24px;border-radius:10px;display:inline-block">{{ if eq $l "en-US" "en-GB" }}Confirm my e-mail{{ else if eq $l "es-ES" }}Confirmar mi correo{{ else if eq $l "it-IT" }}Conferma la mia email{{ else }}Confirmar meu e-mail{{ end }}</a>
+  </p>
+  {{ if not (or (eq $l "pt-BR") (eq $l "en-US") (eq $l "en-GB") (eq $l "es-ES") (eq $l "it-IT")) }}
+  <p style="font-size:13px;color:#5b6573;line-height:20px">
+    <b>English:</b> To activate your account, confirm that this e-mail is yours.<br>
+    <b>Español:</b> Para activar tu cuenta, confirma que este correo es tuyo.<br>
+    <b>Italiano:</b> Per attivare il tuo account, conferma che questa email è tua.
+  </p>
+  {{ end }}
+  <p style="font-size:13px;color:#5b6573">{{ if eq $l "en-US" "en-GB" }}If the button does not open, copy and paste this address into your browser:{{ else if eq $l "es-ES" }}Si el botón no abre, copia y pega esta dirección en el navegador:{{ else if eq $l "it-IT" }}Se il pulsante non si apre, copia e incolla questo indirizzo nel browser:{{ else }}Se o botão não abrir, copie e cole este endereço no navegador:{{ end }}<br>{{ .ConfirmationURL }}</p>
+  <p style="font-size:13px;color:#5b6573">{{ if eq $l "en-US" "en-GB" }}If you did not create an account, ignore this message.{{ else if eq $l "es-ES" }}Si no creaste una cuenta, ignora este mensaje.{{ else if eq $l "it-IT" }}Se non hai creato un account, ignora questo messaggio.{{ else }}Se você não criou uma conta, ignore esta mensagem.{{ end }}</p>
+  <hr style="border:none;border-top:1px solid #e5e7eb;margin:24px 0">
+  <p style="font-size:12px;color:#5b6573">{{ if eq $l "en-US" "en-GB" }}Questions? Write to{{ else if eq $l "es-ES" }}¿Dudas? Escribe a{{ else if eq $l "it-IT" }}Dubbi? Scrivi a{{ else }}Dúvidas? Escreva para{{ end }} suporte@lottoanalytics.com.br</p>
+</div>

@@ -11,6 +11,10 @@ function registrarIdioma() {
   if (!usuario) return;
   const c = idiomaAtual();
   try { Promise.resolve(sb.rpc('rpc_definir_meu_idioma', { p_idioma: c === 'en-GB' ? 'en-US' : c })).catch(() => {}); } catch (e) { /* ok */ }
+  // Também nos dados da conta (user_metadata.idioma): os e-mails do Supabase (confirmação do cadastro e troca de senha) escolhem
+  // o texto por esse campo. Só grava quando mudou; fora do evento de login, para não travá-lo.
+  const m = usuario.user_metadata || {};
+  if (m.idioma !== c) setTimeout(() => { try { Promise.resolve(sb.auth.updateUser({ data: { idioma: c } })).catch(() => {}); } catch (e) { /* ok */ } }, 0);
 }
 aoMudarIdioma(() => registrarIdioma());
 

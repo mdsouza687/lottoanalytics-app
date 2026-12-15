@@ -1,64 +1,38 @@
-# Modelos de e-mail do Supabase (LottoAnalytics) — versão em 4 idiomas
+# E-mails do Supabase por idioma (LottoAnalytics)
 
-Onde colar: Supabase › projeto de produção › Authentication › Emails › Templates.
-Em cada modelo, troque o "Subject" (assunto) e o conteúdo (Message body, aba "Source") pelos textos abaixo.
-Não apague as expressões entre chaves duplas, como {{ .ConfirmationURL }}: o Supabase as preenche.
+O Supabase guarda UM modelo por tipo de e-mail, mas o modelo pode escolher o texto pelo idioma que o app grava
+na conta de cada pessoa (campo "idioma"). Os modelos abaixo já fazem isso para os 5 idiomas do app:
+português (pt-BR), inglês (en-US e en-GB), espanhol (es-ES) e italiano (it-IT).
 
-O Supabase usa UM texto só para todos os usuários, por isso cada e-mail traz as quatro línguas do app
-(português, inglês, espanhol e italiano). Se você já colou a versão só em português, troque por esta.
+Quem ainda não tem o idioma gravado (contas antigas, até o próximo login) recebe o e-mail com o português
+no topo e as outras três línguas logo abaixo do botão. O assunto também sai nas quatro línguas.
 
----------------------------------------------------------------------------------------------------
+## Arquivos (abra no Bloco de Notas, selecione tudo com Ctrl+A e copie com Ctrl+C)
 
-## 1) Confirm signup (confirmação do cadastro)
+Para o e-mail "Confirm signup" (confirmação do cadastro):
+- Assunto:  email-assunto-confirmar-cadastro.txt
+- Conteúdo: email-confirmar-cadastro.html
 
-Subject:
-Confirme seu e-mail · Confirm your e-mail · Confirma tu correo · Conferma la tua email
+Para o e-mail "Reset password" (troca de senha):
+- Assunto:  email-assunto-trocar-senha.txt
+- Conteúdo: email-trocar-senha.html
 
-Message body:
+Pasta: C:\Users\mario\Documents\lottoanalytics-v7\hospedagem\
 
-<div style="font-family:Arial,Helvetica,sans-serif;max-width:520px;margin:0 auto;color:#1f2a37">
-  <h2 style="color:#1f2a37;margin-bottom:4px">Bem-vindo ao LottoAnalytics!</h2>
-  <p style="margin-top:0">Para ativar a sua conta, confirme que este e-mail é seu.</p>
-  <p style="margin:28px 0">
-    <a href="{{ .ConfirmationURL }}" style="background:#c9a227;color:#1f2a37;text-decoration:none;font-weight:bold;padding:14px 24px;border-radius:10px;display:inline-block">Confirmar meu e-mail</a>
-  </p>
-  <p style="font-size:13px;color:#5b6573;line-height:20px">
-    <b>English:</b> To activate your account, confirm that this e-mail is yours (gold button above).<br>
-    <b>Español:</b> Para activar tu cuenta, confirma que este correo es tuyo (botón dorado de arriba).<br>
-    <b>Italiano:</b> Per attivare il tuo account, conferma che questa email è tua (pulsante dorato qui sopra).
-  </p>
-  <p style="font-size:13px;color:#5b6573">Se o botão não abrir, copie e cole este endereço no navegador / If the button does not open, copy and paste this address into your browser:<br>{{ .ConfirmationURL }}</p>
-  <p style="font-size:13px;color:#5b6573">Se você não criou uma conta, ignore esta mensagem. / If you did not create an account, ignore this message.</p>
-  <hr style="border:none;border-top:1px solid #e5e7eb;margin:24px 0">
-  <p style="font-size:12px;color:#5b6573">Dúvidas? / Questions? / ¿Dudas? / Dubbi? — suporte@lottoanalytics.com.br</p>
-</div>
+## Como colar
 
----------------------------------------------------------------------------------------------------
+Supabase › projeto de produção › Authentication › Emails › Templates › abra o modelo.
+1. Campo "Subject": apague tudo e cole o conteúdo do arquivo .txt.
+2. Conteúdo (aba "Source"): apague tudo e cole o conteúdo do arquivo .html.
+3. Clique em Save changes.
+Repita para o segundo modelo. Os outros quatro modelos o app não usa.
 
-## 2) Reset password (troca de senha)
+Atenção: cole o texto COMPLETO, inclusive a primeira linha, que começa com {{ $l := "multi" }}. É ela que escolhe o idioma.
+As expressões entre chaves duplas ({{ ... }}) são do Supabase: não as altere.
 
-Subject:
-Troque a sua senha · Change your password · Cambia tu contraseña · Cambia la tua password
+## Como testar
 
-Message body:
-
-<div style="font-family:Arial,Helvetica,sans-serif;max-width:520px;margin:0 auto;color:#1f2a37">
-  <h2 style="color:#1f2a37;margin-bottom:4px">Troca de senha do LottoAnalytics</h2>
-  <p style="margin-top:0">Recebemos um pedido para trocar a senha da sua conta. Toque no botão para escolher uma senha nova.</p>
-  <p style="margin:28px 0">
-    <a href="{{ .ConfirmationURL }}" style="background:#c9a227;color:#1f2a37;text-decoration:none;font-weight:bold;padding:14px 24px;border-radius:10px;display:inline-block">Escolher senha nova</a>
-  </p>
-  <p style="font-size:13px;color:#5b6573;line-height:20px">
-    <b>English:</b> We received a request to change your account password. Tap the gold button above to choose a new one.<br>
-    <b>Español:</b> Recibimos un pedido para cambiar la contraseña de tu cuenta. Toca el botón dorado de arriba para elegir una nueva.<br>
-    <b>Italiano:</b> Abbiamo ricevuto una richiesta per cambiare la password del tuo account. Tocca il pulsante dorato qui sopra per sceglierne una nuova.
-  </p>
-  <p style="font-size:13px;color:#5b6573">Se o botão não abrir, copie e cole este endereço no navegador / If the button does not open, copy and paste this address into your browser:<br>{{ .ConfirmationURL }}</p>
-  <p style="font-size:13px;color:#5b6573">Se não foi você, ignore esta mensagem: a sua senha continua a mesma. / If it was not you, ignore this message: your password stays the same.</p>
-  <hr style="border:none;border-top:1px solid #e5e7eb;margin:24px 0">
-  <p style="font-size:12px;color:#5b6573">Dúvidas? / Questions? / ¿Dudas? / Dubbi? — suporte@lottoanalytics.com.br</p>
-</div>
-
----------------------------------------------------------------------------------------------------
-
-Os outros modelos (Magic link, Change email address, Invite user, Reauthentication) o app não usa hoje: podem ficar como estão.
+No app, em https://lottoanalytics.com.br, toque em "Esqueci minha senha", escreva o e-mail de uma conta sua e confira
+o e-mail recebido (remetente LottoAnalytics <suporte@lottoanalytics.com.br>). Depois crie uma conta nova com outro e-mail seu
+e confira o e-mail de confirmação. Se o e-mail não chegar, o modelo pode ter ficado com algum erro de colagem: me avise com o
+texto que aparecer em Authentication › Logs.

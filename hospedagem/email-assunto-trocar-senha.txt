@@ -1,0 +1,1 @@
+{{ $l := "multi" }}{{ if .Data.idioma }}{{ $l = .Data.idioma }}{{ end }}{{ if eq $l "en-US" "en-GB" }}Change your password{{ else if eq $l "es-ES" }}Cambia tu contraseña{{ else if eq $l "it-IT" }}Cambia la tua password{{ else if eq $l "pt-BR" }}Troque a sua senha{{ else }}Troque a sua senha · Change your password · Cambia tu contraseña · Cambia la tua password{{ end }}

@@ -5,6 +5,12 @@ import { t, idiomaAtual } from './i18n.js';
 import { aviso } from './avisos.js';
 
 const NOVIDADES = {
+  '6.4.2': {
+    'pt-BR': ['Os e-mails de confirmação do cadastro e de troca de senha agora chegam no idioma do app.'],
+    'en-US': ['The sign-up confirmation and password change e-mails now arrive in the app language.'],
+    'es-ES': ['Los correos de confirmación del registro y de cambio de contraseña ahora llegan en el idioma de la app.'],
+    'it-IT': ['Le email di conferma della registrazione e di cambio password ora arrivano nella lingua dell\'app.'],
+  },
   '6.4.1': {
     'pt-BR': ['Cadastro com confirmação por e-mail e troca de senha por e-mail: em Esqueci minha senha, você recebe um link para escolher a senha nova.', 'O e-mail de suporte, suporte@lottoanalytics.com.br, agora aparece na tela de entrar e no Perfil.'],
     'en-US': ['Sign-up with e-mail confirmation and password change by e-mail: under Forgot my password, you receive a link to choose a new one.', 'The support e-mail, suporte@lottoanalytics.com.br, now appears on the sign-in screen and in Profile.'],
