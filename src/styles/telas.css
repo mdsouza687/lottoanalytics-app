@@ -970,7 +970,7 @@ m3e-theme { --card: var(--md-sys-color-surface-container-low); --bg2: var(--md-s
 .land-eyebrow { display: inline-flex; align-items: center; gap: 14px; font-size: 14px; font-weight: 800; letter-spacing: .16em; color: var(--md-sys-color-on-surface-variant); } .land-eyebrow i { width: 44px; height: 4px; border-radius: 2px; background: #d9a82b; }
 .land-esq h1 { margin: 18px 0 0; font-size: clamp(40px, 4.2vw, 62px); line-height: 1.08; font-weight: 800; letter-spacing: -.015em; text-wrap: balance; }
 .land-sub { margin: 22px 0 0; font-size: 20px; line-height: 1.55; color: var(--md-sys-color-on-surface-variant); max-width: 36ch; text-wrap: pretty; }
-.land-abas { display: flex; flex-wrap: wrap; margin-top: 28px; border: 1px solid var(--md-sys-color-outline-variant, #e4e1d8); border-radius: 14px; background: var(--md-sys-color-surface, #fff); width: fit-content; max-width: 100%; }
+.land-abas { display: flex; flex-wrap: wrap; margin-top: 28px; border: 1px solid var(--md-sys-color-outline-variant, #e4e1d8); border-radius: 14px; background: var(--md-sys-color-surface, #fff); width: 100%; max-width: 100%; }
 .land-abas > button, .land-mais > button { display: inline-flex; align-items: center; gap: 9px; padding: 14px 20px; border: 0; background: transparent; color: var(--md-sys-color-on-surface); font: 700 16px var(--font); cursor: pointer; border-left: 1px solid var(--md-sys-color-outline-variant, #e4e1d8); }
 .land-abas > button:first-child { border-left: 0; border-radius: 13px 0 0 13px; } .land-mais > button { border-radius: 0 13px 13px 0; }
 .land-abas button:hover { background: var(--md-sys-color-surface-container); } .land-abas button:focus-visible { outline: 2px solid #a97a14; outline-offset: -2px; }
@@ -1034,3 +1034,9 @@ m3e-theme { --card: var(--md-sys-color-surface-container-low); --bg2: var(--md-s
 .land-hero.livre .land-bolas { position: absolute; top: -8px; right: -56px; bottom: auto; width: min(560px, 40%); height: calc(100% + 8px); margin: 0; grid-column: auto; -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 16%), linear-gradient(180deg, transparent 0, #000 9%, #000 91%, transparent 100%); -webkit-mask-composite: source-in; mask-image: linear-gradient(90deg, transparent 0, #000 16%), linear-gradient(180deg, transparent 0, #000 9%, #000 91%, transparent 100%); mask-composite: intersect; } /* sem o cartão, a imagem preenche todo o espaço livre atrás do botão */
 .land-hero.livre .land-dir { grid-column: 2 / 4; justify-content: center; }
 .land-hero { min-height: 620px; }
+
+/* alinhamento (mockup de 15/12/2026): a barra de loterias, o cartão e os números têm a mesma largura e as bordas coincidem */
+.land-abas { flex-wrap: nowrap; }
+.land-abas > button { flex: 1 1 auto; justify-content: center; }
+.land-abas > .land-mais { flex: 1 1 auto; display: flex; } .land-abas > .land-mais > button { width: 100%; justify-content: center; }
+.land-dados { align-items: stretch; }
