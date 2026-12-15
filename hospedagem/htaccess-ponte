@@ -1,6 +1,6 @@
 # Pasta da ponte da Caixa: sem listagem, sem cache e fora dos buscadores.
 Options -Indexes
 <IfModule mod_headers.c>
-  Header set Cache-Control "no-store"
-  Header set X-Robots-Tag "noindex, nofollow"
+  Header always set Cache-Control "no-store"
+  Header always set X-Robots-Tag "noindex, nofollow"
 </IfModule>

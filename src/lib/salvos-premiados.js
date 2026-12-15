@@ -5,8 +5,10 @@ import { calcPremioJogo, resultadoParaPremio } from './premio-jogo.js';
 import { alertar } from './avisos.js';
 
 // conferirJogosSalvos + exibirAlertaPremiacao do Desktop: ao abrir o app, confere os Jogos Salvos com o último resultado
-// de cada loteria (só os que valiam para esse concurso: concurso salvo igual ao do resultado, ou sem concurso) e, se
-// algum ganhou, mostra "Parabéns! Jogos Premiados". Avisa uma vez por loteria e concurso (la_premios_avisados).
+// de cada loteria (SÓ os feitos para esse concurso: concurso salvo igual ao do resultado) e, se algum ganhou, mostra
+// "Parabéns! Jogos Premiados". Avisa uma vez por loteria e concurso (la_premios_avisados).
+// Jogo salvo SEM concurso (ex.: "Manual multi-loteria" guardado semanas antes) é só uma ideia guardada: não foi apostado para
+// nenhum sorteio, então nunca é conferido aqui (corrigido em 15/12/2026: gerava "jogo premiado" sem nenhum bilhete premiado).
 let feito = false;
 export async function avisarSalvosPremiados() {
   if (feito) return; feito = true;
@@ -22,7 +24,7 @@ export async function avisarSalvosPremiados() {
       const res = data && resultadoParaPremio(L, l, data.dados); if (!res || !res.dezenas || !res.dezenas.length) return;
       const conc = String(res.concurso); if (avisados[l] === conc) return;
       let melhor = 0, valor = 0, qtd = 0;
-      porLot[l].filter(j => j.concurso_ref == null || String(j.concurso_ref) === conc).forEach(j => {
+      porLot[l].filter(j => j.concurso_ref != null && String(j.concurso_ref) === conc).forEach(j => {
         const p = calcPremioJogo(l, j, res, L.LA_TIMEMANIA_TIMES); if (!p) return;
         if (p.acertos > melhor) melhor = p.acertos;
         if (p.valor > 0) { qtd++; valor += p.valor; }

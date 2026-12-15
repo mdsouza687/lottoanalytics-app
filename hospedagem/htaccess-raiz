@@ -1,18 +1,20 @@
 # LottoAnalytics: configuração do Apache na hospedagem da Locaweb (preparada em 15/12/2026).
 # Cada bloco fica dentro de <IfModule>: se o módulo não existir no servidor, o bloco é ignorado, sem derrubar o site.
-Options -Indexes
-DirectoryIndex index.html
+# (sem listagem de pastas: o servidor da Locaweb já responde 403 numa pasta sem página inicial)
 
-# --- HTTPS sempre ---------------------------------------------------------------------------------------------
-# ATIVAR SÓ DEPOIS que o certificado do site estiver funcionando (tire o # das linhas): antes disso o site sai do ar.
-#<IfModule mod_rewrite.c>
-#  RewriteEngine On
-#  RewriteCond %{HTTPS} !=on
-#  RewriteCond %{HTTP:X-Forwarded-Proto} !https
-#  RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [L,R=301]
-#  RewriteCond %{HTTP_HOST} ^www\.(.+)$ [NC]
-#  RewriteRule ^ https://%1%{REQUEST_URI} [L,R=301]
-#</IfModule>
+# --- HTTPS sempre (certificado Let's Encrypt ligado em 15/12/2026) ---------------------------------------------------
+<IfModule mod_rewrite.c>
+  RewriteEngine On
+  RewriteCond %{HTTPS} !=on
+  RewriteCond %{HTTP:X-Forwarded-Proto} !https
+  RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [L,R=301]
+  RewriteCond %{HTTP_HOST} ^www\.(.+)$ [NC]
+  RewriteRule ^ https://%1%{REQUEST_URI} [L,R=301]
+</IfModule>
+
+<IfModule mod_expires.c>
+  ExpiresActive Off
+</IfModule>
 
 <IfModule mod_mime.c>
   AddType application/manifest+json .webmanifest
@@ -33,15 +35,15 @@ DirectoryIndex index.html
 
   # O app e o service worker NUNCA podem ficar presos no cache (é por eles que as versões novas chegam ao celular).
   <FilesMatch "^(index\.html|sw\.js|push-sw\.js|manifest\.webmanifest|manifest\.json|workbox-.*\.js)$">
-    Header set Cache-Control "no-cache"
+    Header always set Cache-Control "no-cache"
   </FilesMatch>
   # Manuais e documentos legais (HTML): sempre revalidam.
   <FilesMatch "\.html$">
-    Header set Cache-Control "no-cache"
+    Header always set Cache-Control "no-cache"
   </FilesMatch>
   # Imagens (manuais, volantes, documentos): 1 dia.
   <FilesMatch "\.(webp|png|jpg|jpeg|gif|svg|ico)$">
-    Header set Cache-Control "public, max-age=86400"
+    Header always set Cache-Control "public, max-age=86400"
   </FilesMatch>
 </IfModule>
 
@@ -55,3 +57,14 @@ DirectoryIndex index.html
     Deny from all
   </IfModule>
 </FilesMatch>
+
+# Arquivo de teste de IP da Caixa (temporário): fechado para o público mesmo que ainda esteja na pasta.
+<Files "testar-caixa.php">
+  <IfModule mod_authz_core.c>
+    Require all denied
+  </IfModule>
+  <IfModule !mod_authz_core.c>
+    Order allow,deny
+    Deny from all
+  </IfModule>
+</Files>

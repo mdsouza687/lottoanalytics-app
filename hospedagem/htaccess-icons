@@ -1,6 +1,6 @@
 # Ícones: cache longo e imutável (igual ao _headers do Netlify). Trocou a arte? Use um NOME NOVO de arquivo.
 <IfModule mod_headers.c>
   <FilesMatch ".*">
-    Header set Cache-Control "public, max-age=31536000, immutable"
+    Header always set Cache-Control "public, max-age=31536000, immutable"
   </FilesMatch>
 </IfModule>

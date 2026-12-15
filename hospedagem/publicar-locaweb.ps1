@@ -28,6 +28,7 @@ param(
   [switch]$Verificar,
   [switch]$Tudo,
   [switch]$LimparAntigos,
+  [switch]$SemHtaccess,               # não envia os arquivos de regras do Apache (use no 1º envio; depois envie só eles)
   [switch]$Inseguro                   # só para teste local em http://127.0.0.1
 )
 $ErrorActionPreference = 'Stop'
@@ -102,9 +103,11 @@ Get-ChildItem -LiteralPath $origemFull -Recurse -File |
     $rel = $_.FullName.Substring($origemFull.Length + 1).Replace('\', '/')
     if (-not $rel.StartsWith('ponte/')) { $itens += Novo-Item $rel $_.FullName }
   }
-foreach ($e in @(@('htaccess-raiz', '.htaccess'), @('htaccess-assets', 'assets/.htaccess'), @('htaccess-icons', 'icons/.htaccess'))) {
-  $p = Join-Path $PSScriptRoot $e[0]
-  if (Test-Path -LiteralPath $p) { $itens += Novo-Item $e[1] $p }
+if (-not $SemHtaccess) {
+  foreach ($e in @(@('htaccess-raiz', '.htaccess'), @('htaccess-assets', 'assets/.htaccess'), @('htaccess-icons', 'icons/.htaccess'))) {
+    $p = Join-Path $PSScriptRoot $e[0]
+    if (Test-Path -LiteralPath $p) { $itens += Novo-Item $e[1] $p }
+  }
 }
 
 # ---------- 2) o que mudou ----------

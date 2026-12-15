@@ -5,6 +5,12 @@ import { t, idiomaAtual } from './i18n.js';
 import { aviso } from './avisos.js';
 
 const NOVIDADES = {
+  '6.4.0': {
+    'pt-BR': ['O LottoAnalytics agora fica em lottoanalytics.com.br.', 'O aviso de Jogos Premiados ao abrir o app passou a conferir só os jogos salvos feitos para o concurso sorteado; jogos guardados sem concurso não geram mais aviso.'],
+    'en-US': ['LottoAnalytics now lives at lottoanalytics.com.br.', 'The Winning Games notice shown when the app opens now only checks saved games made for the drawn contest; games saved without a contest no longer trigger it.'],
+    'es-ES': ['LottoAnalytics ahora está en lottoanalytics.com.br.', 'El aviso de Juegos premiados al abrir la app ahora solo revisa los juegos guardados para el concurso sorteado; los juegos guardados sin concurso ya no lo activan.'],
+    'it-IT': ['LottoAnalytics ora si trova su lottoanalytics.com.br.', 'L\'avviso di Giocate vincenti all\'apertura dell\'app ora controlla solo le giocate salvate per il concorso estratto; le giocate salvate senza concorso non lo attivano più.'],
+  },
   '6.3.9': {
     'pt-BR': ['Os documentos Regras de Funcionamento e ITCMD e rateio de prêmios voltaram a abrir normalmente dentro do app.'],
     'en-US': ['The Operating Rules and ITCMD and prize split documents open normally again inside the app.'],

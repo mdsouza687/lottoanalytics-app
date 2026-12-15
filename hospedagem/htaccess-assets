@@ -2,6 +2,6 @@
 # As demais imagens desta pasta (volantes) NÃO têm hash no nome e seguem a regra de 1 dia da pasta principal.
 <IfModule mod_headers.c>
   <FilesMatch "^.+-[A-Za-z0-9_-]{8,}\.(js|css|woff2)$">
-    Header set Cache-Control "public, max-age=31536000, immutable"
+    Header always set Cache-Control "public, max-age=31536000, immutable"
   </FilesMatch>
 </IfModule>

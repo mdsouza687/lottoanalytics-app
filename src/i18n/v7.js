@@ -444,3 +444,29 @@ Object.assign(V7['it-IT'], {
   'v7.land.r1_d': 'Organizza partecipanti, quote e pagamenti in sicurezza.', 'v7.land.r2_d': 'Genera giocate con strategie intelligenti e più combinazioni.',
   'v7.land.r3_d': 'Segui le estrazioni e ricevi notifiche sulle tue giocate.', 'v7.land.r4_d': 'Frequenze, ritardi, schemi e probabilità per le tue giocate.'
 });
+// Aviso "Mudamos de endereço" (15/12/2026): o app passa a viver em lottoanalytics.com.br.
+Object.assign(V7['pt-BR'], {
+  'v7.mud.titulo': "Mudamos de endereço",
+  'v7.mud.texto': "O LottoAnalytics agora fica em {site}. É o mesmo app, com os mesmos dados.\n\nPara continuar:\n1. Toque em Abrir {site}.\n2. Entre com o seu e-mail e a sua senha.\n3. Se você tinha o app instalado, instale de novo a partir do endereço novo e apague o antigo.\n4. Ative as notificações de novo, em Perfil.",
+  'v7.mud.abrir': "Abrir {site}",
+  'v7.mud.depois': "Continuar aqui por enquanto"
+});
+Object.assign(V7['en-US'], {
+  'v7.mud.titulo': "We have moved",
+  'v7.mud.texto': "LottoAnalytics now lives at {site}. It is the same app, with the same data.\n\nTo continue:\n1. Tap Open {site}.\n2. Sign in with your email and password.\n3. If you had the app installed, install it again from the new address and delete the old one.\n4. Turn notifications on again, in Profile.",
+  'v7.mud.abrir': "Open {site}",
+  'v7.mud.depois': "Keep using this one for now"
+});
+Object.assign(V7['es-ES'], {
+  'v7.mud.titulo': "Cambiamos de dirección",
+  'v7.mud.texto': "LottoAnalytics ahora está en {site}. Es la misma app, con los mismos datos.\n\nPara continuar:\n1. Toca Abrir {site}.\n2. Ingresa con tu correo y tu contraseña.\n3. Si tenías la app instalada, instálala de nuevo desde la dirección nueva y borra la anterior.\n4. Activa las notificaciones otra vez, en Perfil.",
+  'v7.mud.abrir': "Abrir {site}",
+  'v7.mud.depois': "Seguir aquí por ahora"
+});
+Object.assign(V7['it-IT'], {
+  'v7.mud.titulo': "Abbiamo cambiato indirizzo",
+  'v7.mud.texto': "LottoAnalytics ora si trova su {site}. È la stessa app, con gli stessi dati.\n\nPer continuare:\n1. Tocca Apri {site}.\n2. Accedi con la tua email e la tua password.\n3. Se avevi l'app installata, installala di nuovo dal nuovo indirizzo ed elimina quella vecchia.\n4. Attiva di nuovo le notifiche, in Profilo.",
+  'v7.mud.abrir': "Apri {site}",
+  'v7.mud.depois': "Continua qui per ora"
+});
+
