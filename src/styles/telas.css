@@ -910,3 +910,9 @@ m3e-theme { --card: var(--md-sys-color-surface-container-low); --bg2: var(--md-s
 .jogo .aguarda-tag { display: inline-flex; align-items: center; gap: 4px; background: var(--warn-bg); color: var(--warn); font-weight: 700; }
 .jogo .aguarda-tag m3e-icon, .sit-aguarda { font-size: 16px; color: var(--warn); }
 .jogo.aguardando .jogo-sit m3e-icon { color: var(--warn); }
+/* Tela sob demanda ainda chegando (lib/telas-sob-demanda.js): indicador discreto no lugar dela */
+[data-carregando] { display: block; min-height: 40vh; position: relative; }
+[data-carregando]::before { content: ''; position: absolute; left: 50%; top: 18vh; width: 34px; height: 34px; margin-left: -17px; border-radius: 50%;
+  border: 3px solid var(--md-sys-color-secondary-container, #fde9a8); border-top-color: var(--md-sys-color-primary, #272e3e); animation: la-gira .8s linear infinite; }
+@keyframes la-gira { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { [data-carregando]::before { animation-duration: 2.4s; } }

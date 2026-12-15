@@ -7,42 +7,10 @@ import { conta, aoMudarConta, carregarConta, limparConta } from './lib/conta.js'
 import { AMBIENTE } from './lib/supabase.js';
 import { videoComoFazer, abrirVideo, aoMudarComoFazer } from './lib/videos.js';
 import './styles/telas.css';
+// As demais telas são baixadas quando aparecem (lib/telas-sob-demanda.js — auditoria de 15/12/2026).
+import { precarregar } from './lib/telas-sob-demanda.js';
 import './telas/entrar.js';
 import './telas/inicio.js';
-import './telas/boloes.js';
-import './telas/bolao.js';
-import './telas/avisos.js';
-import './telas/relatorios.js';
-import './telas/historico.js';
-import './telas/premiados.js';
-import './telas/dados-pessoais.js';
-import './telas/agenda.js';
-import './telas/lotericas.js';
-import './telas/perfil.js';
-import './telas/adicionar-jogos.js';
-import './telas/organizador.js';
-import './telas/criar-bolao.js';
-import './telas/adicionar-participante.js';
-import './telas/painel-bolao.js';
-import './telas/participantes-bolao.js';
-import './telas/palpites-recebidos.js';
-import './telas/enviar-bilhete.js';
-import './telas/avisar-participantes.js';
-import './telas/premio-saldo.js';
-import './telas/transferir-saldo.js';
-import './telas/enviar-mensagem.js';
-import './telas/cadastro-geral.js';
-import './telas/minhas-listas.js';
-import './telas/mensagens-organizador.js';
-import './telas/jogos-salvos.js';
-import './telas/gerar-jogos.js';
-import './telas/resultado.js';
-import './telas/locais-premiados.js';
-import './telas/analises.js';
-import './telas/conferir.js';
-import './telas/ferramentas.js';
-import './telas/qualidade.js';
-import './telas/admin.js';
 import './telas/desbloqueio.js';
 import { precisaDesbloquear, aoMudarBiometria } from './lib/biometria.js';
 import './telas/em-breve.js';
@@ -83,7 +51,12 @@ class LaApp extends LitElement {
     });
     aoMudarTema(redesenhar);
     aoMudarConta(redesenhar);
-    aoMudarSessao(u => { if (u) carregarConta().catch(() => {}); else limparConta(); redesenhar(); });
+    aoMudarSessao(u => {
+      // pré-carrega as telas mais usadas só depois que a Página Inicial terminou de abrir (no celular lento elas disputavam a CPU)
+      if (u) { carregarConta().catch(() => {}); setTimeout(() => precarregar(['la-boloes', 'la-bolao', 'la-avisos', 'la-relatorios', 'la-historico', 'la-analises', 'la-perfil', 'la-resultado', 'la-premiados', 'la-organizador']), 5000); }
+      else limparConta();
+      redesenhar();
+    });
     aoMudarRota(r => { this._rota = r; window.scrollTo(0, 0); });
     aoMudarComoFazer(() => this.requestUpdate());
     aoMudarBiometria(redesenhar);
