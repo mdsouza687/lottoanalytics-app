@@ -6,12 +6,13 @@ const VERSAO = JSON.parse(readFileSync(new URL('./package.json', import.meta.url
 
 // Um app só: web (celular e computador), instalável como PWA,
 // e o mesmo build carregado pela casca Electron do Windows (pasta electron/).
-export default defineConfig({
+export default defineConfig(({ mode }) => ({
   base: './',
   define: { __VERSAO__: JSON.stringify(VERSAO) },
   server: { port: 5200, strictPort: true },
   preview: { port: 5201, strictPort: true },
-  build: { target: 'es2022', sourcemap: true },
+  // Mapas do código só no build de teste: em produção eles publicavam o código-fonte inteiro (~5 MB) no site (auditoria 15/12/2026)
+  build: { target: 'es2022', sourcemap: mode !== 'production' },
   plugins: [
     VitePWA({
       registerType: 'prompt',
@@ -46,4 +47,4 @@ export default defineConfig({
       }
     })
   ]
-});
+}));
