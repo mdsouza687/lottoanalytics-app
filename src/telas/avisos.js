@@ -29,6 +29,7 @@ export function tituloAviso(tipo, p) {
   }
   if (tipo === 'saldo_a_devolver') return t('notif.tipo_saldo_a_devolver', { valor: n2(p.valor), bolao: p.bolao_nome || '' });
   if (tipo === 'ocr_comprovante') return t(p.ok ? 'notif.tipo_ocr_ok' : 'notif.tipo_ocr_falha', { nome: p.participante_nome || '?', bolao: p.bolao_nome || '' });
+  if (tipo === 'jogo_excluido' || tipo === 'bilhete_excluido') return t('notif.tipo_' + tipo, { bolao: p.bolao_nome || '', motivo: p.motivo || '—' }); // compliance (15/12/2026)
   if (tipo === 'novo_organizador_teste') return t('notif.tipo_novo_organizador_teste', { nome: p.nome || '?' });
   const fixo = { confirmacao_pagamento: 'notif.tipo_confirmacao_pagamento', resultado_sem_premio: 'notif.tipo_resultado_sem_premio', resultado_com_premio: 'notif.tipo_resultado_com_premio',
     convite_criado: 'notif.tipo_convite_criado', convite_aceito: 'notif.tipo_convite_aceito', novo_bolao: 'notif.tipo_novo_bolao' }[tipo];

@@ -3,7 +3,7 @@ import { live } from 'lit/directives/live.js';
 import { t, idiomaAtual } from '../lib/i18n.js';
 import { sb } from '../lib/supabase.js';
 import { ir } from '../lib/rotas.js';
-import { aviso, confirmar } from '../lib/avisos.js';
+import { aviso, confirmar, pedirMotivo } from '../lib/avisos.js';
 import { puro } from '../lib/texto.js';
 import { regras, R, concursoVigente, concursoDoBolao } from '../lib/jogos.js';
 import { meusBoloesOrganizador } from './organizador.js';
@@ -50,10 +50,15 @@ class LaEnviarBilhete extends LitElement {
 
   _voltarDestino() { return !this.bolaoId ? '/organizador' : '/organizador/bolao/' + this.bolaoId; }
 
+  // mesma regra de compliance da aba Jogos: motivo (obrigatório com 2+ participantes), aviso a todos e registro
   async _excluirBilhete(id) {
-    if (!(await confirmar(t('organizador.confirma_excluir_bilhete'), sem(t('geral.remover')), true))) return;
-    const { error } = await sb.from('bolao_bilhetes').delete().eq('id', id);
-    if (error) { aviso(sem(t('organizador.erro_excluir_bilhete', { msg: error.message }))); return; }
+    const n = await sb.rpc('rpc_bolao_participantes_ativos', { p_bolao_id: this.bolaoId }).then(r => Number(r.data) || 0, () => 0);
+    const obrig = n >= 2;
+    const motivo = await pedirMotivo({ titulo: t('v7.exc.titulo_bilhete'), explicacao: t(obrig ? 'v7.exc.explica_obrig' : 'v7.exc.explica_opc', { n }), obrigatorio: obrig, rotuloConfirmar: sem(t('geral.remover')) });
+    if (motivo === null) return;
+    const { error } = await sb.rpc('rpc_excluir_bilhete_bolao', { p_bilhete_id: id, p_motivo: motivo });
+    if (error) { aviso(/MOTIVO_OBRIGATORIO/.test(error.message) ? t('v7.exc.motivo_obrig') : sem(t('organizador.erro_excluir_bilhete', { msg: error.message }))); return; }
+    if (obrig) sb.rpc('rpc_admin_enviar_push', { p_modo: 'bolao', p_bolao_id: this.bolaoId, p_participante_user_id: null, p_titulo: t('v7.exc.push_titulo_bilhete'), p_corpo: t('v7.exc.push_corpo', { motivo }) }).then(() => {}, () => {});
     aviso(sem(t('organizador.bilhete_excluido')));
     this._carregarBilhetes();
   }
@@ -172,7 +177,7 @@ class LaEnviarBilhete extends LitElement {
         if (!val.ok) return falha(t('organizador.jogo_invalido_n', { n: j + 1 }) + ' ' + val.msg);
         const extras = Object.assign({}, base, { teimosinhaConcursos: teimStr, teimosinhaTipo: teimStr ? (g.teimTipo || 'online') : null, ssCols: cfg.superSete ? numeros.map(d => [d]) : null });
         custo += L._calcCustoJogoPWA(loteria, cfg.superSete ? 7 : numeros.length);
-        concursos.forEach(c => itens.push({ loteria, numeros, trevos, extras, concurso_ref: c }));
+        concursos.forEach(c => itens.push({ loteria, numeros, trevos, extras, concurso_ref: c, _grupo: gi })); // _grupo: de qual bilhete veio
       }
       concursos.forEach(c => rodadas.push({ loteria, concurso: c, custo }));
     }
@@ -195,7 +200,7 @@ class LaEnviarBilhete extends LitElement {
       const aCobrar = L._unicosPorChave(coleta.itens).filter(it => { const e = existentes[K(it)]; return !e || (e.extras && e.extras.aguarda_bilhete); });
       const sg = await L._guardaSaldoBolao(bolaoId, L._rodadasDeItens(aCobrar).map(r => ({ loteria: r.loteria, custo: r.custo })));
       if (sg) { this.erro = sem(sg); return; }
-      const { data, error } = await sb.rpc('rpc_vincular_jogos_bolao', { p_jogos: coleta.itens, p_bolao_id: bolaoId });
+      const { data, error } = await sb.rpc('rpc_vincular_jogos_bolao', { p_jogos: coleta.itens.map(({ _grupo, ...it }) => it), p_bolao_id: bolaoId });
       if (error) throw error;
       const recebidos = (data || []).length;
       aviso(recebidos < coleta.itens.length ? sem(t('organizador.jogo_ja_existia_parcial', { n: coleta.itens.length - recebidos })) : '✓ ' + sem(t('organizador.jogos_vinculados')));
@@ -222,8 +227,12 @@ class LaEnviarBilhete extends LitElement {
           if (ru.error) throw ru.error;
         }
       }
-      for (const g of carrinho.grupos) if (g.fotoUrl) {
-        const { error: eb } = await sb.from('bolao_bilhetes').insert({ bolao_id: bolaoId, user_id: user.id, foto_url: g.fotoUrl });
+      // cada bilhete guarda os jogos que trouxe: quando o último deles for excluído, o bilhete some junto (compliance, 15/12/2026)
+      const idPorChave = {}; (data || []).forEach(r => { idPorChave[L._chaveJogoBilhete(r.loteria, r.concurso_ref, r.numeros, r.trevos)] = r.id; });
+      Object.entries(existentes).forEach(([k, e]) => { if (e && e.id && !idPorChave[k]) idPorChave[k] = e.id; });
+      for (const [gi, g] of carrinho.grupos.entries()) if (g.fotoUrl) {
+        const jogoIds = [...new Set(coleta.itens.filter(it => it._grupo === gi).map(it => idPorChave[K(it)]).filter(Boolean))];
+        const { error: eb } = await sb.from('bolao_bilhetes').insert({ bolao_id: bolaoId, user_id: user.id, foto_url: g.fotoUrl, jogo_ids: jogoIds.length ? jogoIds : null });
         if (eb) console.warn('[vincular] falha ao registrar bilhete', eb.message);
       }
       carrinho = null;

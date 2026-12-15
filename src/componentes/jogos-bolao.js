@@ -1,7 +1,7 @@
 import { LitElement, html } from 'lit';
 import { t, idiomaAtual } from '../lib/i18n.js';
 import { sb } from '../lib/supabase.js';
-import { aviso, confirmar } from '../lib/avisos.js';
+import { aviso, confirmar, pedirMotivo } from '../lib/avisos.js';
 import { nomeLoteria } from '../lib/loterias.js';
 import { estiloLot, R, regras } from '../lib/jogos.js';
 
@@ -111,11 +111,11 @@ function vinculadoEm(iso) {
 
 
 class LaJogosBolao extends LitElement {
-  static properties = { org: { type: Boolean }, bolaoId: { attribute: 'bolao-id' }, jogos: { attribute: false }, bilhetes: { attribute: false }, info: { attribute: false }, _premios: { state: true }, _filtro: { state: true } };
+  static properties = { org: { type: Boolean }, bolaoId: { attribute: 'bolao-id' }, jogos: { attribute: false }, bilhetes: { attribute: false }, info: { attribute: false }, _excluidos: { state: true }, _premios: { state: true }, _filtro: { state: true } };
   createRenderRoot() { return this; }
   constructor() { super(); this._filtro = {}; }
   connectedCallback() {
-    super.connectedCallback(); premiosEstimados().then(p => { this._premios = p; }, () => { this._premios = {}; });
+    super.connectedCallback(); this._carregarExcluidos(); premiosEstimados().then(p => { this._premios = p; }, () => { this._premios = {}; });
     // Nomes de meses/times e cores das loterias vêm das regras: redesenha quando carregarem (sem isso o mês e o time sumiam).
     if (!R()) regras().then(() => this.requestUpdate(), () => {});
   }
@@ -131,47 +131,70 @@ class LaJogosBolao extends LitElement {
     return html`<m3e-icon-button class="jogo-lixeira" aria-label=${t('organizador.jb_excluir')} title=${t('organizador.jb_excluir')} @click=${() => this._apagar(jogos)}><m3e-icon name="delete"></m3e-icon></m3e-icon-button>`;
   }
 
-  async _apagar(jogos) {
-    if (!(await confirmar(jogos.length > 1 ? t('organizador.jb_confirma_familia', { n: jogos.length }) : t('organizador.jb_confirma'), t('organizador.jb_excluir'), true))) return;
-    const L = R(), rodadas = {};
-    try {
-      for (const j of jogos) {
-        const esp = await sb.from('jogos').select('id').eq('espelho_of', j.id).is('deleted_at', null);
-        for (const e of (esp && esp.data) || []) { const e1 = await sb.rpc('rpc_excluir_jogo', { p_jogo_id: e.id }); if (e1.error) throw e1.error; }
-        const rr = await sb.rpc('rpc_excluir_jogo', { p_jogo_id: j.id }); if (rr.error) throw rr.error;
-        const k = j.loteria + '|' + j.concurso;
-        if (!rodadas[k]) rodadas[k] = { loteria: j.loteria, concurso: j.concurso, v: 0 };
-        if (!(j.extras && j.extras.aguarda_bilhete)) { const cfg = L.LOTERIA_CFG_PWA[j.loteria]; rodadas[k].v += L._calcCustoJogoPWA(j.loteria, cfg && cfg.superSete ? 7 : (j.numeros || []).length); }
-      }
-      for (const k in rodadas) await this._ajustarRodada(rodadas[k].loteria, rodadas[k].concurso == null || rodadas[k].concurso === '' ? null : Number(rodadas[k].concurso), rodadas[k].v);
-      aviso('✓ ' + t('organizador.jb_excluido'));
-    } catch (e) { aviso(t('organizador.jb_erro', { msg: (e && e.message) || String(e) })); }
-    this.dispatchEvent(new CustomEvent('recarregar', { bubbles: true, composed: true }));
+  // Exclusão com COMPLIANCE (pedido de 15/12/2026): em bolão com 2+ participantes o motivo é obrigatório, todos os
+  // participantes recebem o jogo excluído e o motivo (aviso no app + notificação no celular) e tudo fica no registro
+  // "Jogos excluídos" (data, hora, quem e motivo), que todos podem consultar. O custo do jogo que já tinha bilhete volta
+  // ao saldo; o bilhete some junto quando não sobra nenhum jogo dele no bolão (rpc_excluir_jogos_bolao).
+  _resumo(jogos) {
+    const dois = n => String(n).padStart(2, '0'), por = {};
+    for (const j of jogos) { const k = nomeLoteria(j.loteria) + ' — ' + t('v7.aviso.concurso', { n: j.concurso }); (por[k] = por[k] || []).push((j.numeros || []).slice().sort((a, b) => a - b).map(dois).join(' ') + (j.trevos && j.trevos.length ? ' + ' + t('jogo.trevo_abrev') + ' ' + j.trevos.map(dois).join(' ') : '')); }
+    return Object.entries(por).map(([k, v]) => k + '\n' + v.map((x, i) => (i + 1) + ') ' + x).join('\n')).join('\n\n');
   }
-
-  // Organizador apaga um bilhete (_excluirBilheteOrganizadorPWA do celular / _excluirBilheteBolao do Desktop).
-  async _excluirBilhete(id) {
-    if (!(await confirmar(t('organizador.confirma_excluir_bilhete'), t('geral.remover'), true))) return;
-    const { error } = await sb.from('bolao_bilhetes').delete().eq('id', id);
-    if (error) { aviso(t('organizador.erro_excluir_bilhete', { msg: error.message })); return; }
-    aviso(t('organizador.bilhete_excluido'));
-    this.bilhetes = (this.bilhetes || []).filter(b => b.id !== id);
-    this.dispatchEvent(new CustomEvent('recarregar', { bubbles: true, composed: true }));
-  }
-
-  // Excluir a rodada inteira (excluirRodadaDoBolao do Desktop): os jogos do concurso saem do bolão e voltam a ser
-  // Jogos Salvos (rpc_desvincular_jogo, não apaga), e a rodada some — o custo dela volta ao saldo.
-  async _excluirRodada(loteria, concurso) {
+  async _excluirComMotivo(jogos, modo) {
+    const L = R();
+    const n = await sb.rpc('rpc_bolao_participantes_ativos', { p_bolao_id: this.bolaoId }).then(r => Number(r.data) || 0, () => 0);
+    const obrig = n >= 2, resumo = this._resumo(jogos);
+    const motivo = await pedirMotivo({
+      titulo: t(modo === 'rodada' ? 'v7.exc.titulo_rodada' : 'v7.exc.titulo'), resumo, obrigatorio: obrig,
+      explicacao: t(obrig ? 'v7.exc.explica_obrig' : 'v7.exc.explica_opc', { n }),
+      rotuloConfirmar: t(modo === 'rodada' ? 'v7.fx.btn_excluir_rodada_inteira' : 'organizador.jb_excluir')
+    });
+    if (motivo === null) return;
+    const custos = {}, rodadas = {};
+    for (const j of jogos) {
+      const cfg = L.LOTERIA_CFG_PWA[j.loteria];
+      const v = j.extras && j.extras.aguarda_bilhete ? 0 : L._calcCustoJogoPWA(j.loteria, cfg && cfg.superSete ? 7 : (j.numeros || []).length);
+      custos[j.id] = v;
+      const k = j.loteria + '|' + j.concurso; (rodadas[k] = rodadas[k] || { loteria: j.loteria, concurso: j.concurso, v: 0 }).v += v;
+    }
     try {
-      const { data: lista, error } = await sb.from('jogos').select('id').eq('bolao_id', this.bolaoId).eq('loteria', loteria).eq('concurso_ref', Number(concurso)).is('deleted_at', null);
+      const { data, error } = await sb.rpc('rpc_excluir_jogos_bolao', { p_bolao_id: this.bolaoId, p_jogo_ids: jogos.map(j => j.id), p_motivo: motivo, p_custos: custos, p_modo: modo === 'rodada' ? 'rodada' : 'excluir' });
       if (error) throw error;
-      const ids = (lista || []).map(x => x.id), nJogos = (this.jogos || []).filter(j => j.loteria === loteria && String(j.concurso) === String(concurso) && !j.isEspelho).length || ids.length;
-      if (!(await confirmar(t(nJogos !== 1 ? 'v7.fx.confirm_excluir_rodada_pl' : 'v7.fx.confirm_excluir_rodada_sing', { num: concurso, n: nJogos }), t('v7.fx.btn_excluir_rodada_inteira'), true))) return;
-      for (const id of ids) { const r = await sb.rpc('rpc_desvincular_jogo', { p_jogo_id: id }); if (r.error) throw r.error; }
-      const d = await sb.from('bolao_concursos').delete().eq('bolao_id', this.bolaoId).eq('loteria', loteria).eq('concurso_ref', Number(concurso)); if (d.error) throw d.error;
-      aviso(t('v7.fx.rodada_excluida_toast'));
-    } catch (e) { console.warn('[excluir rodada]', e && e.message); aviso(t('v7.fx.erro_excluir_rodada')); }
+      // custo de volta ao saldo: a rodada inteira sai; jogo avulso tira o custo dele (e a rodada vazia some)
+      for (const k in rodadas) {
+        const r = rodadas[k], conc = r.concurso == null || r.concurso === '' ? null : Number(r.concurso);
+        if (modo === 'rodada') { const d = await sb.from('bolao_concursos').delete().eq('bolao_id', this.bolaoId).eq('loteria', r.loteria).eq('concurso_ref', conc); if (d.error) throw d.error; }
+        else await this._ajustarRodada(r.loteria, conc, r.v);
+      }
+      if (obrig) sb.rpc('rpc_admin_enviar_push', { p_modo: 'bolao', p_bolao_id: this.bolaoId, p_participante_user_id: null, p_titulo: t('v7.exc.push_titulo'), p_corpo: t('v7.exc.push_corpo', { motivo }) + '\n' + resumo }).then(() => {}, () => {});
+      aviso('✓ ' + t(modo === 'rodada' ? 'v7.fx.rodada_excluida_toast' : 'organizador.jb_excluido') + (data && data.avisados ? ' · ' + t('v7.exc.avisados', { n: data.avisados }) : '') + (data && data.bilhetes_removidos ? ' · ' + t('v7.exc.bilhetes_removidos', { n: data.bilhetes_removidos }) : ''));
+    } catch (e) { aviso(/MOTIVO_OBRIGATORIO/.test((e && e.message) || '') ? t('v7.exc.motivo_obrig') : t('organizador.jb_erro', { msg: (e && e.message) || String(e) })); }
+    this._excluidos = null;
     this.dispatchEvent(new CustomEvent('recarregar', { bubbles: true, composed: true }));
+  }
+
+  async _apagar(jogos) { await this._excluirComMotivo(jogos, 'excluir'); }
+
+  // Organizador apaga um bilhete (foto/PDF): mesma regra de motivo, aviso e registro.
+  async _excluirBilhete(id) {
+    const n = await sb.rpc('rpc_bolao_participantes_ativos', { p_bolao_id: this.bolaoId }).then(r => Number(r.data) || 0, () => 0);
+    const obrig = n >= 2;
+    const motivo = await pedirMotivo({ titulo: t('v7.exc.titulo_bilhete'), explicacao: t(obrig ? 'v7.exc.explica_obrig' : 'v7.exc.explica_opc', { n }), obrigatorio: obrig, rotuloConfirmar: t('geral.remover') });
+    if (motivo === null) return;
+    const { error } = await sb.rpc('rpc_excluir_bilhete_bolao', { p_bilhete_id: id, p_motivo: motivo });
+    if (error) { aviso(/MOTIVO_OBRIGATORIO/.test(error.message) ? t('v7.exc.motivo_obrig') : t('organizador.erro_excluir_bilhete', { msg: error.message })); return; }
+    if (obrig) sb.rpc('rpc_admin_enviar_push', { p_modo: 'bolao', p_bolao_id: this.bolaoId, p_participante_user_id: null, p_titulo: t('v7.exc.push_titulo_bilhete'), p_corpo: t('v7.exc.push_corpo', { motivo }) }).then(() => {}, () => {});
+    aviso(t('organizador.bilhete_excluido'));
+    this.bilhetes = (this.bilhetes || []).filter(b => b.id !== id); this._excluidos = null;
+    this.dispatchEvent(new CustomEvent('recarregar', { bubbles: true, composed: true }));
+  }
+
+  // Excluir a rodada inteira: os jogos do concurso saem do bolão e voltam a ser Jogos Salvos; a rodada some e o custo
+  // dela volta ao saldo — com a mesma regra de motivo, aviso e registro.
+  async _excluirRodada(loteria, concurso) {
+    const jogos = (this.jogos || []).filter(j => j.loteria === loteria && String(j.concurso) === String(concurso) && j.id && !j.isEspelho);
+    if (!jogos.length) return;
+    await this._excluirComMotivo(jogos, 'rodada');
   }
 
   // _jbAjustarRodada: tira o custo devolvido da rodada; sem nenhum jogo restante, a rodada sai do bolão.
@@ -267,6 +290,31 @@ class LaJogosBolao extends LitElement {
     </div>`;
   }
 
+  // Registro de exclusões do bolão (compliance): todos os participantes veem data, hora, quem, o quê e o motivo.
+  async _carregarExcluidos() {
+    if (!this.bolaoId) return;
+    const r = await sb.rpc('rpc_jogos_excluidos', { p_bolao_id: this.bolaoId }).then(x => x, () => null);
+    this._excluidos = (r && !r.error && r.data) || [];
+  }
+  updated(m) { if (m.has('jogos') && this._excluidos === null) this._carregarExcluidos(); }
+  _secaoExcluidos() {
+    const lista = this._excluidos || [];
+    if (!lista.length) return '';
+    const dois = n => String(n).padStart(2, '0');
+    const quando = d => new Date(d).toLocaleString(idiomaAtual(), { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' });
+    return html`<details class="painel excluidos">
+      <summary class="resumo-det"><m3e-icon name="history"></m3e-icon>${t('v7.exc.secao', { n: lista.length })}</summary>
+      <p class="meta">${t('v7.exc.secao_desc')}</p>
+      <ul class="exc-lista">${lista.map(e => html`<li>
+        <div class="exc-cab"><b>${e.tipo === 'bilhete' ? t('v7.exc.tipo_bilhete') : nomeLoteria(e.loteria) + ' — ' + t('v7.aviso.concurso', { n: e.concurso_ref })}</b>
+          <span class="tag ${e.tipo === 'rodada' ? 'warn' : 'erro'}">${t('v7.exc.tipo_' + e.tipo)}</span></div>
+        ${e.numeros && e.numeros.length ? html`<div class="exc-nums num">${e.numeros.slice().sort((a, b) => a - b).map(dois).join(' ')}${e.trevos && e.trevos.length ? ' + ' + t('jogo.trevo_abrev') + ' ' + e.trevos.map(dois).join(' ') : ''}</div>` : ''}
+        <div class="exc-motivo"><m3e-icon name="chat"></m3e-icon><span>${e.motivo || t('v7.exc.sem_motivo')}</span></div>
+        <small class="meta">${quando(e.excluido_em)} · ${e.excluido_por_nome || ''}${Number(e.custo_devolvido) > 0 ? ' · ' + t('v7.exc.devolvido', { valor: brl(e.custo_devolvido) }) : ''}${e.participantes_avisados ? ' · ' + t('v7.exc.avisados', { n: e.participantes_avisados }) : ''}</small>
+        ${e.bilhete_url ? html`<a class="exc-bilhete" href=${e.bilhete_url} target="_blank" rel="noopener"><m3e-icon name="receipt_long"></m3e-icon>${t('v7.exc.ver_bilhete')}</a>` : ''}
+      </li>`)}</ul></details>`;
+  }
+
   render() {
     const jogos = this.jogos || [], bilhetes = this.bilhetes || [];
     const ordem = [], por = {};
@@ -287,7 +335,8 @@ class LaJogosBolao extends LitElement {
           ${jogos.some(j => j.status === 'vigente' && j.extras && j.extras.aguarda_bilhete) ? html`<span><m3e-icon name="hourglass_top"></m3e-icon>${t('v7.jogo.aguardando_bilhete')}</span>` : ''}</div>
         ${ativos.map(l => this._bloco(l, por[l]))}
         ${semJogo.length ? html`<details class="painel"><summary class="resumo-det">${t('boloes.loterias_sem_jogo_n', { n: semJogo.length })}</summary>${semJogo.map(l => this._bloco(l, por[l]))}</details>` : ''}`
-        : !bilhetes.length ? html`<div class="vazio"><m3e-icon name="casino"></m3e-icon><span>${t('boloes.nenhum_jogo_bolao') !== 'boloes.nenhum_jogo_bolao' ? t('boloes.nenhum_jogo_bolao') : '—'}</span></div>` : ''}`;
+        : !bilhetes.length ? html`<div class="vazio"><m3e-icon name="casino"></m3e-icon><span>${t('v7.exc.nenhum_jogo')}</span></div>` : ''}
+      ${this._secaoExcluidos()}`;
   }
 }
 customElements.define('la-jogos-bolao', LaJogosBolao);

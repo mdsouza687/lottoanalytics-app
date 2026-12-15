@@ -284,3 +284,56 @@ Object.assign(V7['pt-BR'], { 'v7.aviso.jogos_adicionados': 'Jogos adicionados:',
 Object.assign(V7['en-US'], { 'v7.aviso.jogos_adicionados': 'Games added:', 'v7.aviso.concurso': 'draw {n}', 'v7.aviso.concursos': 'draws {lista}' });
 Object.assign(V7['es-ES'], { 'v7.aviso.jogos_adicionados': 'Juegos agregados:', 'v7.aviso.concurso': 'sorteo {n}', 'v7.aviso.concursos': 'sorteos {lista}' });
 Object.assign(V7['it-IT'], { 'v7.aviso.jogos_adicionados': 'Giocate aggiunte:', 'v7.aviso.concurso': 'concorso {n}', 'v7.aviso.concursos': 'concorsi {lista}' });
+// Compliance na exclusão de jogos (15/12/2026): motivo obrigatório com 2+ participantes, aviso a todos e registro auditável
+Object.assign(V7['pt-BR'], {
+  'v7.exc.titulo': 'Excluir jogo do bolão', 'v7.exc.titulo_rodada': 'Excluir toda a rodada', 'v7.exc.titulo_bilhete': 'Excluir bilhete',
+  'v7.exc.explica_obrig': 'Este bolão tem {n} participantes. Para excluir, escreva o motivo: todos vão receber o que foi excluído e o motivo, e a exclusão fica registrada em "Jogos excluídos", com data e hora.',
+  'v7.exc.explica_opc': 'Se quiser, escreva o motivo. A exclusão fica registrada em "Jogos excluídos", com data e hora.',
+  'v7.exc.motivo': 'Motivo da exclusão', 'v7.exc.motivo_obrig': 'Escreva o motivo da exclusão (pelo menos 5 letras).',
+  'v7.exc.push_titulo': 'Jogo excluído do bolão', 'v7.exc.push_titulo_bilhete': 'Bilhete excluído do bolão', 'v7.exc.push_corpo': 'Motivo: {motivo}',
+  'v7.exc.avisados': '{n} participante(s) avisado(s)', 'v7.exc.bilhetes_removidos': '{n} bilhete(s) removido(s)',
+  'v7.exc.secao': 'Jogos excluídos ({n})', 'v7.exc.secao_desc': 'Tudo o que o organizador excluiu deste bolão, com data, hora e motivo. Fica guardado para todos os participantes conferirem.',
+  'v7.exc.tipo_jogo': 'Jogo excluído', 'v7.exc.tipo_rodada': 'Rodada excluída', 'v7.exc.tipo_bilhete': 'Bilhete excluído',
+  'v7.exc.sem_motivo': 'Sem motivo informado', 'v7.exc.devolvido': '{valor} devolvido ao saldo', 'v7.exc.ver_bilhete': 'Ver o bilhete',
+  'v7.exc.nenhum_jogo': 'Nenhum jogo neste bolão ainda.',
+  'notif.tipo_jogo_excluido': 'Jogo excluído do bolão {bolao}. Motivo: {motivo}', 'notif.tipo_bilhete_excluido': 'Bilhete excluído do bolão {bolao}. Motivo: {motivo}'
+});
+Object.assign(V7['en-US'], {
+  'v7.exc.titulo': 'Delete game from the pool', 'v7.exc.titulo_rodada': 'Delete the whole round', 'v7.exc.titulo_bilhete': 'Delete ticket',
+  'v7.exc.explica_obrig': 'This pool has {n} participants. To delete, write the reason: everyone will receive what was deleted and the reason, and the deletion is recorded in "Deleted games", with date and time.',
+  'v7.exc.explica_opc': 'If you like, write the reason. The deletion is recorded in "Deleted games", with date and time.',
+  'v7.exc.motivo': 'Reason for deletion', 'v7.exc.motivo_obrig': 'Write the reason for the deletion (at least 5 letters).',
+  'v7.exc.push_titulo': 'Game deleted from the pool', 'v7.exc.push_titulo_bilhete': 'Ticket deleted from the pool', 'v7.exc.push_corpo': 'Reason: {motivo}',
+  'v7.exc.avisados': '{n} participant(s) notified', 'v7.exc.bilhetes_removidos': '{n} ticket(s) removed',
+  'v7.exc.secao': 'Deleted games ({n})', 'v7.exc.secao_desc': 'Everything the organizer deleted from this pool, with date, time and reason. It stays on record for every participant to check.',
+  'v7.exc.tipo_jogo': 'Game deleted', 'v7.exc.tipo_rodada': 'Round deleted', 'v7.exc.tipo_bilhete': 'Ticket deleted',
+  'v7.exc.sem_motivo': 'No reason given', 'v7.exc.devolvido': '{valor} returned to the balance', 'v7.exc.ver_bilhete': 'View ticket',
+  'v7.exc.nenhum_jogo': 'No games in this pool yet.',
+  'notif.tipo_jogo_excluido': 'Game deleted from pool {bolao}. Reason: {motivo}', 'notif.tipo_bilhete_excluido': 'Ticket deleted from pool {bolao}. Reason: {motivo}'
+});
+Object.assign(V7['es-ES'], {
+  'v7.exc.titulo': 'Eliminar juego del grupo', 'v7.exc.titulo_rodada': 'Eliminar toda la ronda', 'v7.exc.titulo_bilhete': 'Eliminar boleto',
+  'v7.exc.explica_obrig': 'Este grupo tiene {n} participantes. Para eliminar, escribe el motivo: todos recibirán lo que se eliminó y el motivo, y la eliminación queda registrada en "Juegos eliminados", con fecha y hora.',
+  'v7.exc.explica_opc': 'Si quieres, escribe el motivo. La eliminación queda registrada en "Juegos eliminados", con fecha y hora.',
+  'v7.exc.motivo': 'Motivo de la eliminación', 'v7.exc.motivo_obrig': 'Escribe el motivo de la eliminación (al menos 5 letras).',
+  'v7.exc.push_titulo': 'Juego eliminado del grupo', 'v7.exc.push_titulo_bilhete': 'Boleto eliminado del grupo', 'v7.exc.push_corpo': 'Motivo: {motivo}',
+  'v7.exc.avisados': '{n} participante(s) avisado(s)', 'v7.exc.bilhetes_removidos': '{n} boleto(s) eliminado(s)',
+  'v7.exc.secao': 'Juegos eliminados ({n})', 'v7.exc.secao_desc': 'Todo lo que el organizador eliminó de este grupo, con fecha, hora y motivo. Queda guardado para que todos los participantes lo consulten.',
+  'v7.exc.tipo_jogo': 'Juego eliminado', 'v7.exc.tipo_rodada': 'Ronda eliminada', 'v7.exc.tipo_bilhete': 'Boleto eliminado',
+  'v7.exc.sem_motivo': 'Sin motivo informado', 'v7.exc.devolvido': '{valor} devuelto al saldo', 'v7.exc.ver_bilhete': 'Ver el boleto',
+  'v7.exc.nenhum_jogo': 'Todavía no hay juegos en este grupo.',
+  'notif.tipo_jogo_excluido': 'Juego eliminado del grupo {bolao}. Motivo: {motivo}', 'notif.tipo_bilhete_excluido': 'Boleto eliminado del grupo {bolao}. Motivo: {motivo}'
+});
+Object.assign(V7['it-IT'], {
+  'v7.exc.titulo': 'Elimina giocata dal gruppo', 'v7.exc.titulo_rodada': 'Elimina tutto il turno', 'v7.exc.titulo_bilhete': 'Elimina biglietto',
+  'v7.exc.explica_obrig': 'Questo gruppo ha {n} partecipanti. Per eliminare, scrivi il motivo: tutti riceveranno ciò che è stato eliminato e il motivo, e l\'eliminazione resta registrata in "Giocate eliminate", con data e ora.',
+  'v7.exc.explica_opc': 'Se vuoi, scrivi il motivo. L\'eliminazione resta registrata in "Giocate eliminate", con data e ora.',
+  'v7.exc.motivo': 'Motivo dell\'eliminazione', 'v7.exc.motivo_obrig': 'Scrivi il motivo dell\'eliminazione (almeno 5 lettere).',
+  'v7.exc.push_titulo': 'Giocata eliminata dal gruppo', 'v7.exc.push_titulo_bilhete': 'Biglietto eliminato dal gruppo', 'v7.exc.push_corpo': 'Motivo: {motivo}',
+  'v7.exc.avisados': '{n} partecipante/i avvisato/i', 'v7.exc.bilhetes_removidos': '{n} biglietto/i rimosso/i',
+  'v7.exc.secao': 'Giocate eliminate ({n})', 'v7.exc.secao_desc': 'Tutto ciò che l\'organizzatore ha eliminato da questo gruppo, con data, ora e motivo. Resta salvato perché ogni partecipante possa controllare.',
+  'v7.exc.tipo_jogo': 'Giocata eliminata', 'v7.exc.tipo_rodada': 'Turno eliminato', 'v7.exc.tipo_bilhete': 'Biglietto eliminato',
+  'v7.exc.sem_motivo': 'Nessun motivo indicato', 'v7.exc.devolvido': '{valor} restituito al saldo', 'v7.exc.ver_bilhete': 'Vedi il biglietto',
+  'v7.exc.nenhum_jogo': 'Ancora nessuna giocata in questo gruppo.',
+  'notif.tipo_jogo_excluido': 'Giocata eliminata dal gruppo {bolao}. Motivo: {motivo}', 'notif.tipo_bilhete_excluido': 'Biglietto eliminato dal gruppo {bolao}. Motivo: {motivo}'
+});

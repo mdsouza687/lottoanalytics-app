@@ -12,6 +12,7 @@ bookmark
 campaign
 casino
 celebration
+chat
 check
 check_circle
 chevron_left

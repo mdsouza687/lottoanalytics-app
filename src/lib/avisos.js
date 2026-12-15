@@ -90,3 +90,32 @@ export function pedirTexto(mensagem, tipo = 'text', valorInicial = '') {
     requestAnimationFrame(() => { d.show(); setTimeout(() => inp.focus(), 50); });
   });
 }
+
+/** Motivo da exclusão (compliance, 15/12/2026): mostra o que será excluído e pede o motivo, que vai para todos os
+ *  participantes e para o registro de exclusões. Com `obrigatorio`, o botão só libera com 5+ letras. Devolve o texto ou null. */
+export function pedirMotivo({ titulo, explicacao, resumo, obrigatorio, rotuloConfirmar }) {
+  return new Promise(resolve => {
+    const d = document.createElement('m3e-dialog');
+    const h = document.createElement('span'); h.slot = 'header'; h.textContent = titulo;
+    const corpo = document.createElement('div'); corpo.style.cssText = 'display:flex;flex-direction:column;gap:12px';
+    const p = document.createElement('p'); p.style.cssText = 'margin:0;font-size:15px;line-height:22px'; p.textContent = explicacao;
+    corpo.appendChild(p);
+    if (resumo) { const r = document.createElement('pre'); r.className = 'motivo-resumo'; r.textContent = resumo; corpo.appendChild(r); }
+    const campo = document.createElement('m3e-form-field'); campo.setAttribute('variant', 'outlined'); campo.style.width = '100%';
+    const lb = document.createElement('label'); lb.slot = 'label'; lb.textContent = t('v7.exc.motivo');
+    const tx = document.createElement('textarea'); tx.rows = 3; tx.maxLength = 500;
+    campo.append(lb, tx); corpo.appendChild(campo);
+    const acoes = document.createElement('div'); acoes.slot = 'actions'; acoes.style.cssText = 'display:flex;gap:8px;justify-content:flex-end';
+    const cancelar = document.createElement('m3e-button'); cancelar.setAttribute('variant', 'text');
+    const ca = document.createElement('m3e-dialog-action'); ca.setAttribute('return-value', 'nao'); ca.textContent = t('geral.cancelar'); cancelar.appendChild(ca);
+    const ok = document.createElement('m3e-button'); ok.setAttribute('variant', 'filled');
+    const oa = document.createElement('m3e-dialog-action'); oa.setAttribute('return-value', 'sim'); oa.textContent = rotuloConfirmar || t('geral.continuar'); ok.appendChild(oa);
+    const conferir = () => { const curto = obrigatorio && tx.value.trim().length < 5; ok.toggleAttribute('disabled', curto); };
+    tx.addEventListener('input', conferir); conferir();
+    acoes.append(cancelar, ok);
+    d.append(h, corpo, acoes);
+    (document.querySelector('m3e-theme') || document.body).appendChild(d);
+    d.addEventListener('closed', () => { const v = tx.value.trim(); resolve(d.returnValue === 'sim' && (!obrigatorio || v.length >= 5) ? v : null); d.remove(); });
+    requestAnimationFrame(() => { d.show(); setTimeout(() => tx.focus(), 60); });
+  });
+}
