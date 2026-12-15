@@ -1040,3 +1040,8 @@ m3e-theme { --card: var(--md-sys-color-surface-container-low); --bg2: var(--md-s
 .land-abas > button { flex: 1 1 auto; justify-content: center; }
 .land-abas > .land-mais { flex: 1 1 auto; display: flex; } .land-abas > .land-mais > button { width: 100%; justify-content: center; }
 .land-dados { align-items: stretch; }
+
+/* tela larga sem rolagem: o zoom (--z) é calculado em telas/entrar.js; espaços verticais enxutos para a página caber na janela */
+.entrada-larga.landing { overflow-y: clip; }
+.land-topo { padding: 12px 0; } .land-hero { padding: 24px 0 20px; min-height: 0; } .land-esq h1 { margin-top: 14px; } .land-sub { margin-top: 16px; }
+.land-abas { margin-top: 20px; } .land-dados { margin-top: 18px; } .land-recursos { padding-top: 18px; } .land-aviso { margin-top: 16px; padding-top: 12px; }

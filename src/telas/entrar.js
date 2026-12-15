@@ -209,7 +209,33 @@ class LaEntrar extends LitElement {
       this.updateComplete.then(() => { const i = this.querySelector('#au-email'); if (i) i.focus(); });
     });
   }
-  disconnectedCallback() { super.disconnectedCallback(); LARGA.removeEventListener('change', this._mq); }
+  disconnectedCallback() {
+    super.disconnectedCallback(); LARGA.removeEventListener('change', this._mq);
+    window.removeEventListener('resize', this._ajusta); if (this._ro) this._ro.disconnect();
+  }
+  // Tela larga sem rolagem (pedido de 15/12/2026): mede a altura natural da página e aplica o zoom que faz tudo caber na janela
+  // (reduz em janelas baixas, amplia em telas grandes sem passar de 1,6x). Refaz ao redimensionar e quando o conteúdo muda.
+  _ajustar() {
+    const el = this.querySelector('.entrada-larga.landing'); if (!el) return;
+    el.style.setProperty('--z', '1');
+    const topo = el.getBoundingClientRect().top + window.scrollY, h = el.offsetHeight;
+    const dispo = window.innerHeight - Math.max(0, topo);
+    const zAlt = dispo / Math.max(1, h), zLar = window.innerWidth / 1360;
+    const z = Math.max(0.5, Math.min(zAlt, Math.max(1, zLar), 1.6));
+    const alvo = Math.floor(z * 100) / 100 - 0.005;
+    const atual = parseFloat(el.dataset.z || '1');
+    if (Math.abs(alvo - atual) > 0.004) { el.dataset.z = String(alvo); }
+    el.style.setProperty('--z', String(Math.max(0.5, parseFloat(el.dataset.z || alvo))));
+  }
+  _agendarAjuste() { if (this._ajq) return; this._ajq = requestAnimationFrame(() => { this._ajq = 0; if (this._larga) this._ajustar(); }); }
+  updated() {
+    if (!this._larga) return;
+    if (!this._ajusta) { this._ajusta = () => this._agendarAjuste(); window.addEventListener('resize', this._ajusta); }
+    const el = this.querySelector('.entrada-larga.landing');
+    if (el && !this._ro && window.ResizeObserver) { this._ro = new ResizeObserver(this._ajusta); this._ro.observe(el); }
+    this._agendarAjuste();
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(this._ajusta);
+  }
 
   _form() {
     return html`<form class="abertura-form" novalidate @submit=${e => this._enviar(e)}
