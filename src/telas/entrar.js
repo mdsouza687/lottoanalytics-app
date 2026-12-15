@@ -172,18 +172,24 @@ class LaEntrar extends LitElement {
       ${!criar ? html`<m3e-button variant="text" class="largo" @click=${() => this._mudar('esqueci')}>${t('auth.esqueci_senha')}</m3e-button>` : ''}`;
   }
 
+  // busca a senha guardada no gerenciador do navegador e preenche os campos (não entra sozinho); uma vez por abertura da tela
+  _buscarSenhaGuardada() {
+    if (this._credPedida || window.lottoCred || !window.PasswordCredential || !navigator.credentials) return;
+    this._credPedida = true;
+    navigator.credentials.get({ password: true, mediation: 'optional' }).then(c => {
+      if (!c || c.type !== 'password') return;
+      this.updateComplete.then(() => {
+        const e = this.querySelector('#au-email'), p = this.querySelector('#au-senha');
+        if (e && !e.value) e.value = c.id; if (p && !p.value && c.password) p.value = c.password;
+      });
+    }).catch(() => {});
+  }
+
   connectedCallback() {
     super.connectedCallback();
-    // celular e navegador: busca a senha guardada no gerenciador do aparelho e preenche os campos (não entra sozinho)
-    if (!window.lottoCred && window.PasswordCredential && navigator.credentials && this._modo === 'entrar') {
-      navigator.credentials.get({ password: true, mediation: 'optional' }).then(c => {
-        if (!c || c.type !== 'password') return;
-        this.updateComplete.then(() => {
-          const e = this.querySelector('#au-email'), p = this.querySelector('#au-senha');
-          if (e && !e.value) e.value = c.id; if (p && !p.value && c.password) p.value = c.password;
-        });
-      }).catch(() => {});
-    }
+    // celular (formulário já visível): busca a senha guardada no gerenciador do aparelho. Na tela larga (web/Windows) o formulário
+    // fica atrás do botão Entrar: o seletor de senhas do navegador só abre depois do clique (antes abria a cada visita à página).
+    if (!LARGA.matches && this._modo === 'entrar') this._buscarSenhaGuardada();
     // app do Windows (sem o gerenciador de senhas do navegador): preenche o e-mail e a senha lembrados
     if (window.lottoCred) {
       window.lottoCred.disponivel().then(ok => { this._credOk = ok; this.requestUpdate(); }).catch(() => {});
@@ -202,7 +208,7 @@ class LaEntrar extends LitElement {
     // Botões da vitrine que pedem login (ex.: Jogos Premiados, como no Desktop): mostra o motivo, guarda o destino e
     // leva o foco ao e-mail; depois de entrar, o app abre o destino.
     this.addEventListener('la-pedir-login', ev => {
-      if (this._land === 'inicio') { this._land = 'entrar'; this._mudar('entrar'); }
+      if (this._land === 'inicio') { this._land = 'entrar'; this._mudar('entrar'); this._buscarSenhaGuardada(); }
       try { sessionStorage.setItem('la7_apos_login', ev.detail.destino); } catch (x) { /* ok */ }
       if (this._modo !== 'entrar') this._mudar('entrar');
       this._msg = ev.detail.msg; this._ok = true; this.requestUpdate();
@@ -257,7 +263,7 @@ class LaEntrar extends LitElement {
     // Tela larga (web e Windows): página de apresentação (design aprovado em 15/12/2026). O cartão começa com as duas opções
     // (Entrar / Criar conta gratuita, com o teste de 30 dias); o formulário só aparece depois de escolher.
     if (this._larga) {
-      const vai = (l, m) => { this._land = l; this._mudar(m); this._irAoCartao(); };
+      const vai = (l, m) => { this._land = l; this._mudar(m); if (l === 'entrar') this._buscarSenhaGuardada(); this._irAoCartao(); };
       const cartao = this._land === 'inicio' ? html`
           <button type="button" class="land-img-btn ouro" @click=${() => vai('criar', 'criar')}>${t('v7.land.cta_criar')}</button>`
         : html`
