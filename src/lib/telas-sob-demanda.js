@@ -23,7 +23,7 @@ function preparar(el) {
   if (customElements.get(tag)) return;
   el.setAttribute('data-carregando', ''); // CSS mostra um indicador enquanto a tela chega
   const p = carregarTela(tag);
-  if (p) p.then(() => customElements.whenDefined(tag)).then(() => el.removeAttribute('data-carregando'), () => {});
+  if (p) p.then(() => customElements.whenDefined(tag)).then(() => el.removeAttribute('data-carregando'), e => console.error('[tela sob demanda] ' + tag + ':', e && e.message));
 }
 function varrer(no) {
   if (no.nodeType !== 1) return;

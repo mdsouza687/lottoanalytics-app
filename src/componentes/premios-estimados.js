@@ -6,7 +6,7 @@ import { aviso, alertar } from '../lib/avisos.js';
 import { sb } from '../lib/supabase.js';
 import { regras, R, estiloLot } from '../lib/jogos.js';
 import { atualizarResultados, textoSemNovidade } from '../lib/resultados.js';
-import { SORTEIOS_ESPECIAIS, CONCURSOS_ESPECIAIS_DATA, CONCURSOS_ESPECIAIS_PREMIO } from '../lib/especiais.js';
+import { SORTEIOS_ESPECIAIS, CONCURSOS_ESPECIAIS_DATA, CONCURSOS_ESPECIAIS_INICIO_VENDAS, CONCURSOS_ESPECIAIS_PREMIO } from '../lib/especiais.js';
 
 // Prêmios estimados (_secaoPremiosEstimadosHtml do app ativo, embaixo de Meus Bolões): um cartão por loteria com o
 // prêmio estimado (Cash nas americanas) que abre o resultado; o botão Atualizar em largura total no topo da grade (as 12 loterias ficam alinhadas, sem sobra) (portal da Caixa
@@ -16,13 +16,24 @@ import { SORTEIOS_ESPECIAIS, CONCURSOS_ESPECIAIS_DATA, CONCURSOS_ESPECIAIS_PREMI
 const sem = s => puro(String(s || '').replace(/<[^>]+>/g, '')).trim();
 const nomeEspecial = l => { const s = SORTEIOS_ESPECIAIS.find(x => x.loteria === l); return s ? sem(t('boloes.sorteio_' + s.valor)) : ''; };
 
-// Especiais vigentes: data conhecida e hoje até 3 dias depois do sorteio (_concursosEspeciaisAtivosHoje).
-function especiaisAtivos() {
-  const hoje = new Date(), out = []; hoje.setHours(0, 0, 0, 0);
-  Object.entries(CONCURSOS_ESPECIAIS_DATA).forEach(([l, datas]) => Object.entries(datas).forEach(([conc, dataBR]) => {
-    const [d, m, a] = dataBR.split('/').map(Number), sorteio = new Date(a, m - 1, d), limite = new Date(a, m - 1, d + 3, 23, 59, 59);
-    if (hoje <= limite) out.push({ l, concurso: Number(conc), data: dataBR, jaSorteou: hoje >= sorteio, premio: (CONCURSOS_ESPECIAIS_PREMIO[l] || {})[conc] });
-  }));
+// Concursos especiais (regra de 15/12/2026):
+//  • o cartão do especial aparece a partir do INÍCIO DAS VENDAS da edição (CONCURSOS_ESPECIAIS_INICIO_VENDAS), em paralelo
+//    ao cartão do concurso normal, apontando para o concurso especial e com o prêmio previsto dele;
+//  • quando as apostas dos concursos normais se encerram (o próximo concurso da loteria JÁ É o especial), o cartão normal
+//    some e fica só o especial;
+//  • depois da apuração (o próximo concurso passou do especial), o especial some e volta o cartão normal.
+async function especiaisDaVez(L) {
+  const hoje = new Date(); hoje.setHours(0, 0, 0, 0);
+  const dt = br => { const [d, m, a] = br.split('/').map(Number); return new Date(a, m - 1, d); };
+  const out = [];
+  for (const [l, datas] of Object.entries(CONCURSOS_ESPECIAIS_DATA)) for (const [conc, dataBR] of Object.entries(datas)) {
+    const n = Number(conc), ini = (CONCURSOS_ESPECIAIS_INICIO_VENDAS[l] || {})[conc];
+    if (ini && hoje < dt(ini)) continue; // vendas ainda não começaram
+    let prox = null; try { const v = await L._concursoVigenteCachePWA(l); prox = v && v.concursoNum ? Number(v.concursoNum) : null; } catch (e) { /* sem resultado */ }
+    if (prox && prox > n) continue; // já apurado
+    const sorteio = dt(dataBR); if (!prox && hoje > new Date(sorteio.getFullYear(), sorteio.getMonth(), sorteio.getDate() + 2)) continue; // sem dado e já passou
+    out.push({ l, concurso: n, data: dataBR, jaSorteou: false, premio: (CONCURSOS_ESPECIAIS_PREMIO[l] || {})[conc], soEspecial: prox === n });
+  }
   return out;
 }
 
@@ -34,7 +45,8 @@ class LaPremiosEstimados extends LitElement {
     const L = await regras();
     // Sinal de jogo vigente (_loteriasComJogoVigente / _concursoEspecialVigente do celular): a bolinha pulsante no cartão
     // da loteria em que a pessoa tem jogo ainda não sorteado; o concurso especial tem a sua própria e não acende o cartão normal.
-    const esp = especiaisAtivos(), excluir = esp.map(e => ({ loteria: e.l, concurso: e.concurso }));
+    const esp = await especiaisDaVez(L); this._esp = esp;
+    const excluir = esp.map(e => ({ loteria: e.l, concurso: e.concurso }));
     // uma consulta só: os 11 cartões pediam juntos antes de o cache existir (11× resultados + 11× us_jackpots — auditoria 15/12/2026)
     await Promise.resolve(L._buscarPremiosTodos()).catch(() => {});
     const [itens, vig, vigEsp] = await Promise.all([
@@ -44,7 +56,8 @@ class LaPremiosEstimados extends LitElement {
     ]);
     const comVig = new Set((vig || []).map(x => x.loteria));
     this._vigEsp = {}; esp.forEach((e, i) => { this._vigEsp[e.l + '|' + e.concurso] = vigEsp[i]; });
-    this._itens = itens.map(x => ({ ...x, nome: L.loterianome(x.l), vigente: comVig.has(x.l) }));
+    const soEsp = new Set(esp.filter(e => e.soEspecial).map(e => e.l)); // concursos normais encerrados: fica só o especial
+    this._itens = itens.filter(x => !soEsp.has(x.l)).map(x => ({ ...x, nome: L.loterianome(x.l), vigente: comVig.has(x.l) }));
   }
 
   async _atualizar() {
@@ -130,7 +143,7 @@ class LaPremiosEstimados extends LitElement {
           <m3e-icon name="sync" class=${this._atualizando ? 'girando' : ''}></m3e-icon><b>${sem(t('v7.pe.atualizar'))}</b><small class="meta">${sem(t('v7.pe.atualizar_sub'))}</small>
         </button>
         ${primeiro ? this._cartao(primeiro) : ''}
-        ${especiaisAtivos().map(e => this._especial(e))}
+        ${(this._esp || []).map(e => this._especial(e))}
         ${resto.map(x => this._cartao(x))}
       </div>
     </section>`;
