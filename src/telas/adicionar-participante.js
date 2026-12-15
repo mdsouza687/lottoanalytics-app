@@ -8,6 +8,7 @@ import { puro } from '../lib/texto.js';
 import { botaoPorqueCpf, explicarCpf } from '../lib/cpf.js';
 import { parseMoedaBRL } from './criar-bolao.js';
 import { mascaraCpf, cpfValido } from '../lib/formularios.js';
+import { prepararWhatsapp } from '../lib/whatsapp.js';
 
 // Adicionar participante a um bolão (renderVincularParticipanteBolao do app ativo, com _vpb*, _apbConvidar e
 // "Carregar lista" (_plCarregarLista/_plEscolheLista/_plConfirmaCarregar)): busca no cadastro geral do organizador,
@@ -34,18 +35,17 @@ export async function convidarParticipante(p) {
     whatsapp = ((await pedirTexto(puro(t('boloes.whatsapp_prompt', { nome: p.nome })), 'tel')) || '').trim().replace(/\D/g, '');
     if (!whatsapp) { aviso(t('boloes.whatsapp_necessario')); return false; }
   }
-  const { data, error } = await sb.rpc('rpc_criar_convite', { p_participante_id: p.id, p_canal: 'link', p_telefone: null, p_whatsapp: whatsapp, p_email: p.email || null });
-  if (error) throw error;
-  if (data.auto_vinculado) { aviso(puro(t('boloes.ja_tem_conta', { nome: p.nome }))); return true; }
-  const link = baseConvite() + '/?convite=' + data.token;
-  const msg = t('boloes.whatsapp_convite_msg', { nome: p.nome, link });
-  if (navigator.share) await navigator.share({ title: puro(t('organizador.adicionar_participante_titulo')), text: msg, url: link }).catch(() => {});
-  else {
+  // WhatsApp direto com o convite e o link para instalar/entrar no app (como o 6.2.1 — pedido de 15/12/2026)
+  const wa = prepararWhatsapp();
+  try {
+    const { data, error } = await sb.rpc('rpc_criar_convite', { p_participante_id: p.id, p_canal: 'link', p_telefone: null, p_whatsapp: whatsapp, p_email: p.email || null });
+    if (error) throw error;
+    if (data.auto_vinculado) { wa.cancelar(); aviso(puro(t('boloes.ja_tem_conta', { nome: p.nome }))); return true; }
+    const link = baseConvite() + '/?convite=' + data.token;
     if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(link).catch(() => {});
-    const d = whatsapp.charAt(0) === '+' ? whatsapp.replace(/\D/g, '') : (whatsapp.length <= 11 ? '55' + whatsapp : whatsapp);
-    window.open('https://wa.me/' + d + '?text=' + encodeURIComponent(msg), '_blank');
-  }
-  return false;
+    wa.enviar(whatsapp, t('boloes.whatsapp_convite_msg', { nome: p.nome, link }));
+    return false;
+  } catch (e) { wa.cancelar(); throw e; }
 }
 
 /** Listas do organizador com os membros (cópia de _lstCarregar). */

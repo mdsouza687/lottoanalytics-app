@@ -274,3 +274,8 @@ Object.assign(V7['pt-BR'], { 'v7.update.instalando': 'Instalando…' });
 Object.assign(V7['en-US'], { 'v7.update.instalando': 'Installing…' });
 Object.assign(V7['es-ES'], { 'v7.update.instalando': 'Instalando…' });
 Object.assign(V7['it-IT'], { 'v7.update.instalando': 'Installazione…' });
+// Convite pelo WhatsApp com o link para instalar o app (como o 6.2.1) — 15/12/2026
+Object.assign(V7['pt-BR'], { 'boloes.title_convidar_app': 'Convidar pelo WhatsApp (link para instalar o app)', 'boloes.title_ja_instalou': 'Já instalou o app — toque para reenviar o convite' });
+Object.assign(V7['en-US'], { 'boloes.title_convidar_app': 'Invite on WhatsApp (link to install the app)', 'boloes.title_ja_instalou': 'Already installed the app — tap to resend the invite' });
+Object.assign(V7['es-ES'], { 'boloes.title_convidar_app': 'Invitar por WhatsApp (enlace para instalar la app)', 'boloes.title_ja_instalou': 'Ya instaló la app — toca para reenviar la invitación' });
+Object.assign(V7['it-IT'], { 'boloes.title_convidar_app': 'Invita su WhatsApp (link per installare l\'app)', 'boloes.title_ja_instalou': 'Ha già installato l\'app — tocca per inviare di nuovo l\'invito' });

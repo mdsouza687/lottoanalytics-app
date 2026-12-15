@@ -7,6 +7,7 @@ import { puro } from '../lib/texto.js';
 import { mascaraCpf, mascaraCnpj, cpfValido } from '../lib/formularios.js';
 import { botaoPorqueCpf, explicarCpf } from '../lib/cpf.js';
 import { whatsappPais } from './adicionar-participante.js';
+import { prepararWhatsapp } from '../lib/whatsapp.js';
 
 // Cadastro geral de participantes (renderParticipantesAvulsosOrganizador do app ativo): adicionar ou editar (nome,
 // WhatsApp com país, e-mail, CPF, endereço com busca por CEP, chave PIX) e a lista em ordem alfabética com editar e
@@ -100,20 +101,17 @@ class LaCadastroGeral extends LitElement {
       if (!whatsapp) { aviso(sem(t('boloes.whatsapp_necessario'))); return; }
       await sb.from('participantes_avulsos').update({ whatsapp }).eq('id', p.id);
     }
+    // WhatsApp direto com o convite e o link para instalar/entrar no app (como o 6.2.1 — pedido de 15/12/2026)
+    const wa = prepararWhatsapp();
     try {
       const { data, error } = await sb.rpc('rpc_criar_convite_avulso', { p_participante_avulso_id: p.id, p_canal: 'link' });
       if (error) throw error;
       const base = /^https:/.test(location.origin) ? location.origin : 'https://lottoanalytics-participante.netlify.app'; // Windows: arquivo local → site
       const link = base + '/?convite=' + data.token + '&tipo=avulso';
-      const msg = t('boloes.whatsapp_convite_msg', { nome: p.nome, link });
-      if (navigator.share) await navigator.share({ title: t('organizador.avulsos_titulo'), text: msg, url: link }).catch(() => {});
-      else {
-        if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(link).catch(() => {});
-        const d = whatsapp.charAt(0) === '+' ? whatsapp.replace(/\D/g, '') : (whatsapp.length <= 11 ? '55' + whatsapp : whatsapp);
-        window.open('https://wa.me/' + d + '?text=' + encodeURIComponent(msg), '_blank', 'noopener');
-      }
+      if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(link).catch(() => {});
+      wa.enviar(whatsapp, t('boloes.whatsapp_convite_msg', { nome: p.nome, link }));
       this._carregar();
-    } catch (e) { aviso(sem(t('boloes.erro_gerar_convite'))); console.warn('[convite avulso]', e.message); }
+    } catch (e) { wa.cancelar(); aviso(sem(t('boloes.erro_gerar_convite'))); console.warn('[convite avulso]', e.message); }
   }
 
   render() {
@@ -174,7 +172,7 @@ class LaCadastroGeral extends LitElement {
               <span slot="supporting-text">${p.whatsapp || p.email || '—'} · ${sem(t(aceito ? 'boloes.status_aceito' : 'boloes.status_pendente'))}</span>
               <span slot="trailing" class="cg-acoes">
                 <m3e-icon-button aria-label=${sem(t('v7.cg.editar'))} @click=${() => this._editar(p)}><m3e-icon name="edit"></m3e-icon></m3e-icon-button>
-                ${aceito ? '' : html`<m3e-icon-button aria-label=${sem(t('organizador.avulsos_titulo'))} @click=${() => this._convidar(p)}><m3e-icon name="send"></m3e-icon></m3e-icon-button>`}
+                <m3e-icon-button aria-label=${sem(t(aceito ? 'boloes.title_ja_instalou' : 'boloes.title_convidar_app'))} title=${sem(t(aceito ? 'boloes.title_ja_instalou' : 'boloes.title_convidar_app'))} @click=${() => this._convidar(p)}><m3e-icon name="send"></m3e-icon></m3e-icon-button>
               </span>
             </m3e-list-item>`; })}</m3e-action-list>`}
       </div>`;
