@@ -19,7 +19,7 @@ const rolarPara = id => { const e = document.getElementById(id); if (e) e.scroll
 
 // Imagem das bolas (como no mockup): bolas perolizadas com anel dourado fino, números cinza-amarronzados, bolas desfocadas ao
 // fundo e fita dourada com brilho. SVG desenhado aqui (nítido em qualquer tela, sem arquivo de imagem).
-const IMAGEM_BOLAS = html`<svg class="land-bolas" viewBox="0 0 340 560" preserveAspectRatio="xMaxYMid meet" aria-hidden="true" focusable="false">
+const imagemBolas = preencher => html`<svg class="land-bolas" viewBox="0 0 340 560" preserveAspectRatio=${preencher ? 'xMidYMid slice' : 'xMaxYMid meet'} aria-hidden="true" focusable="false">
   <defs>
     <radialGradient id="lb-perola" cx="36%" cy="28%" r="78%"><stop offset="0" stop-color="#ffffff"/><stop offset=".42" stop-color="#fbf6e9"/><stop offset=".8" stop-color="#e9dec2"/><stop offset="1" stop-color="#c9b685"/></radialGradient>
     <radialGradient id="lb-fundo" cx="40%" cy="35%" r="70%"><stop offset="0" stop-color="#f7efd9"/><stop offset="1" stop-color="#d8c797"/></radialGradient>
@@ -98,7 +98,7 @@ class LaVitrine extends LitElement {
       </header>
 
       <section class="land-hero ${this.aberto ? '' : 'livre'}" id="land-hero">
-        ${IMAGEM_BOLAS}
+        ${imagemBolas(!this.aberto)}
         <div class="land-esq">
           <span class="land-eyebrow"><i></i>${t('v7.land.plataforma')}</span>
           <h1>${t('v7.land.h1_a')} <em>${t('v7.land.h1_b')}</em></h1>

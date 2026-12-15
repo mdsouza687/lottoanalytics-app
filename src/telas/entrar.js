@@ -226,8 +226,7 @@ class LaEntrar extends LitElement {
     if (this._larga) {
       const vai = (l, m) => { this._land = l; this._mudar(m); this._irAoCartao(); };
       const cartao = this._land === 'inicio' ? html`
-          <button type="button" class="land-img-btn ouro" @click=${() => vai('criar', 'criar')}>${t('v7.land.cta_criar')}</button>
-          <button type="button" class="land-img-btn escuro" @click=${() => vai('entrar', 'entrar')}>${t('auth.entrar')}</button>`
+          <button type="button" class="land-img-btn ouro" @click=${() => vai('criar', 'criar')}>${t('v7.land.cta_criar')}</button>`
         : html`
           <h2 class="land-card-tit">${t(this._land === 'criar' ? 'v7.land.card_titulo_criar' : 'v7.land.card_titulo')}</h2>
           <p class="land-card-sub">${t(this._land === 'criar' ? 'v7.land.teste30' : 'v7.land.card_sub')}</p>

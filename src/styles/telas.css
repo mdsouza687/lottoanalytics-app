@@ -1031,5 +1031,6 @@ m3e-theme { --card: var(--md-sys-color-surface-container-low); --bg2: var(--md-s
 .land-img-btn.ouro { background: linear-gradient(180deg, #cfa13a, #a97a14); box-shadow: 0 8px 22px rgba(169, 122, 20, .35); }
 .land-img-btn.escuro { background: #272e3e; }
 .land-img-btn:hover { filter: brightness(1.1); } .land-img-btn:focus-visible { outline: 3px solid #face4b; outline-offset: 3px; }
-.land-hero.livre .land-bolas { grid-column: 2 / 4; width: calc(100% + 56px); height: 560px; margin: 0 -56px 0 0; }
+.land-hero.livre .land-bolas { position: absolute; top: -8px; right: -56px; bottom: auto; width: min(560px, 40%); height: calc(100% + 8px); margin: 0; grid-column: auto; -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 16%), linear-gradient(180deg, transparent 0, #000 9%, #000 91%, transparent 100%); -webkit-mask-composite: source-in; mask-image: linear-gradient(90deg, transparent 0, #000 16%), linear-gradient(180deg, transparent 0, #000 9%, #000 91%, transparent 100%); mask-composite: intersect; } /* sem o cartão, a imagem preenche todo o espaço livre atrás do botão */
+.land-hero.livre .land-dir { grid-column: 2 / 4; justify-content: center; }
 .land-hero { min-height: 620px; }
