@@ -5,6 +5,12 @@ import { t, idiomaAtual } from './i18n.js';
 import { aviso } from './avisos.js';
 
 const NOVIDADES = {
+  '6.3.4': {
+    'pt-BR': ['O app abre mais leve: cada tela é baixada só quando você a usa.', 'A tela de Bolões consulta o servidor 5 vezes em vez de 25, e o login ficou mais rápido.'],
+    'en-US': ['The app opens lighter: each screen is downloaded only when you use it.', 'The Pools screen queries the server 5 times instead of 25, and signing in is faster.'],
+    'es-ES': ['La app abre más ligera: cada pantalla se descarga solo cuando la usas.', 'La pantalla de Grupos consulta el servidor 5 veces en lugar de 25, y el ingreso es más rápido.'],
+    'it-IT': ['L\'app si apre più leggera: ogni schermata viene scaricata solo quando la usi.', 'La schermata Gruppi interroga il server 5 volte invece di 25, e l\'accesso è più veloce.'],
+  },
   '6.3.3': {
     'pt-BR': ['Teimosinha na aba Jogos: o jogo aparece inteiro, com todos os concursos (o que já saiu fica marcado como finalizado) e o total certo, por exemplo 2 ou 3 concursos.', 'No Windows, o aviso de atualização pronta agora fica fixo na tela com o botão "Instalar e reiniciar", em vez de sumir sozinho.'],
     'en-US': ['Teimosinha in the Games tab: the game shows in full, with every contest (already drawn ones are marked finished) and the right total, for example 2 or 3 contests.', 'On Windows, the "update ready" notice now stays on screen with the "Install and restart" button instead of disappearing.'],
