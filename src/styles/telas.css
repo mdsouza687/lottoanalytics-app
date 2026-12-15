@@ -1048,3 +1048,13 @@ m3e-theme { --card: var(--md-sys-color-surface-container-low); --bg2: var(--md-s
 
 /* enquanto a tela larga de entrada está aberta, a página não rola (ela se ajusta sozinha à janela) */
 html.land-sem-rolagem, html.land-sem-rolagem body { overflow: hidden !important; }
+
+/* foto das bolas na lateral direita (substitui a ilustração): preenche a coluna da direita até a borda, atrás do botão/cartão */
+.land-hero { grid-template-columns: minmax(0, 1fr) clamp(420px, 34vw, 640px); gap: 28px; }
+.land-hero .land-esq { grid-column: 1; grid-row: 1; }
+.land-hero .land-dir, .land-hero.livre .land-dir { grid-column: 2; grid-row: 1; position: relative; align-self: stretch; display: flex; align-items: center; justify-content: center; min-height: 0; z-index: 1; }
+.land-hero .land-dir .land-bolas { position: absolute; z-index: 0; top: -8px; bottom: -4px; left: 0; right: calc(var(--lp) * -1); width: auto; height: calc(100% + 12px); margin: 0; grid-column: auto; object-fit: cover; object-position: 40% 50%; border-radius: 0; pointer-events: none;
+  -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 22%, #000 90%, transparent 100%), linear-gradient(180deg, transparent 0, #000 8%, #000 92%, transparent 100%); -webkit-mask-composite: source-in;
+  mask-image: linear-gradient(90deg, transparent 0, #000 22%, #000 90%, transparent 100%), linear-gradient(180deg, transparent 0, #000 8%, #000 92%, transparent 100%); mask-composite: intersect; }
+.land-hero .land-dir .land-card { position: relative; z-index: 1; }
+@media (max-width: 1240px) { .land-hero { grid-template-columns: 1fr; } .land-hero .land-esq, .land-hero .land-dir { grid-column: 1; grid-row: auto; } .land-hero .land-dir { min-height: 300px; } }

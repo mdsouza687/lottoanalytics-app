@@ -17,34 +17,8 @@ const pad2 = n => String(n).padStart(2, '0');
 const CHAVE_LOT = 'la7_painel_loteria';
 const rolarPara = id => { const e = document.getElementById(id); if (e) e.scrollIntoView({ behavior: 'smooth', block: 'start' }); };
 
-// Imagem das bolas (como no mockup): bolas perolizadas com anel dourado fino, números cinza-amarronzados, bolas desfocadas ao
-// fundo e fita dourada com brilho. SVG desenhado aqui (nítido em qualquer tela, sem arquivo de imagem).
-const imagemBolas = preencher => html`<svg class="land-bolas" viewBox="0 0 340 560" preserveAspectRatio=${preencher ? 'xMidYMid slice' : 'xMaxYMid meet'} aria-hidden="true" focusable="false">
-  <defs>
-    <radialGradient id="lb-perola" cx="36%" cy="28%" r="78%"><stop offset="0" stop-color="#ffffff"/><stop offset=".42" stop-color="#fbf6e9"/><stop offset=".8" stop-color="#e9dec2"/><stop offset="1" stop-color="#c9b685"/></radialGradient>
-    <radialGradient id="lb-fundo" cx="40%" cy="35%" r="70%"><stop offset="0" stop-color="#f7efd9"/><stop offset="1" stop-color="#d8c797"/></radialGradient>
-    <linearGradient id="lb-ouro" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f6e3a1"/><stop offset=".35" stop-color="#d6a93e"/><stop offset=".7" stop-color="#b98818"/><stop offset="1" stop-color="#ecd488"/></linearGradient>
-    <linearGradient id="lb-neblina" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#faf8f2" stop-opacity="0"/><stop offset=".5" stop-color="#f3ead3" stop-opacity=".55"/><stop offset="1" stop-color="#e9dcb7" stop-opacity=".8"/></linearGradient>
-    <filter id="lb-desfoca" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="9"/></filter>
-    <filter id="lb-sombra" x="-30%" y="-30%" width="170%" height="170%"><feGaussianBlur stdDeviation="9"/></filter>
-    <filter id="lb-relevo" x="-10%" y="-10%" width="120%" height="120%"><feDropShadow dx="0" dy="2.2" stdDeviation=".6" flood-color="#ffffff" flood-opacity=".9"/><feDropShadow dx="0" dy="-1" stdDeviation=".5" flood-color="#5a4a2a" flood-opacity=".35"/></filter>
-    <filter id="lb-brilho" x="-5%" y="-5%" width="110%" height="110%"><feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="2" seed="7" result="n"/><feColorMatrix in="n" type="matrix" values="0 0 0 0 1  0 0 0 0 .96  0 0 0 0 .78  0 0 0 11 -6.2" result="p"/><feComposite in="p" in2="SourceGraphic" operator="in" result="g"/><feMerge><feMergeNode in="SourceGraphic"/><feMergeNode in="g"/></feMerge></filter>
-  </defs>
-  <rect width="340" height="560" fill="url(#lb-neblina)"/>
-  <g filter="url(#lb-desfoca)" opacity=".85"><circle cx="150" cy="60" r="62" fill="url(#lb-fundo)"/><circle cx="296" cy="150" r="70" fill="url(#lb-fundo)"/><circle cx="60" cy="250" r="56" fill="url(#lb-fundo)"/><circle cx="318" cy="330" r="66" fill="url(#lb-fundo)"/><circle cx="120" cy="520" r="60" fill="url(#lb-fundo)"/></g>
-  <path d="M340 70 C 250 170, 120 300, 20 560" fill="none" stroke="#d6a93e" stroke-width="1.4" opacity=".75"/>
-  <ellipse cx="176" cy="316" rx="90" ry="14" fill="#8a6d2a" opacity=".22" filter="url(#lb-sombra)"/>
-  <g><circle cx="196" cy="188" r="104" fill="url(#lb-perola)"/><ellipse cx="196" cy="188" rx="82" ry="94" fill="none" stroke="#d6b45a" stroke-width="1.6" opacity=".55" transform="rotate(-14 196 188)"/>
-    <ellipse cx="160" cy="132" rx="38" ry="20" fill="#fff" opacity=".7" transform="rotate(-28 160 132)" filter="url(#lb-desfoca)"/>
-    <text x="196" y="226" text-anchor="middle" font-family="Manrope Variable, Manrope, sans-serif" font-size="92" font-weight="700" fill="#7f735d" opacity=".93" filter="url(#lb-relevo)" letter-spacing="-3">10</text></g>
-  <path d="M340 250 C 280 300, 210 380, 150 470 L 120 520 C 200 440, 290 370, 340 345 Z" fill="url(#lb-ouro)" filter="url(#lb-brilho)" opacity=".96"/>
-  <path d="M340 250 C 280 300, 210 380, 150 470" fill="none" stroke="#fff2c2" stroke-width="1.4" opacity=".8"/>
-  <ellipse cx="150" cy="468" rx="96" ry="14" fill="#8a6d2a" opacity=".2" filter="url(#lb-sombra)"/>
-  <g><circle cx="178" cy="396" r="116" fill="url(#lb-perola)"/><ellipse cx="178" cy="396" rx="92" ry="106" fill="none" stroke="#d6b45a" stroke-width="1.6" opacity=".55" transform="rotate(-18 178 396)"/>
-    <ellipse cx="134" cy="334" rx="40" ry="20" fill="#fff" opacity=".7" transform="rotate(-30 134 334)" filter="url(#lb-desfoca)"/>
-    <text x="178" y="436" text-anchor="middle" font-family="Manrope Variable, Manrope, sans-serif" font-size="100" font-weight="700" fill="#7f735d" opacity=".93" filter="url(#lb-relevo)" letter-spacing="-3">33</text></g>
-  <path d="M340 520 C 250 470, 150 520, 60 560 L 340 560 Z" fill="#fbf8ef" opacity=".7"/>
-</svg>`;
+// Foto das bolas douradas (enviada pelo usuário em 15/12/2026): ocupa a lateral direita, com o botão ou o cartão de entrada por cima.
+const FOTO_BOLAS = './imagens/bolas-douradas.webp';
 
 class LaVitrine extends LitElement {
   static properties = { cartao: { attribute: false }, aberto: { type: Boolean }, _lot: { state: true }, _base: { state: true }, _ult: { state: true }, _pronto: { state: true }, _est: { state: true }, _menu: { state: true } };
@@ -98,7 +72,6 @@ class LaVitrine extends LitElement {
       </header>
 
       <section class="land-hero ${this.aberto ? '' : 'livre'}" id="land-hero">
-        ${imagemBolas(!this.aberto)}
         <div class="land-esq">
           <span class="land-eyebrow"><i></i>${t('v7.land.plataforma')}</span>
           <h1>${t('v7.land.h1_a')} <em>${t('v7.land.h1_b')}</em></h1>
@@ -124,7 +97,7 @@ class LaVitrine extends LitElement {
             </div>
           </div>`}
         </div>
-        <div class="land-dir">
+        <div class="land-dir"><img class="land-bolas" src=${FOTO_BOLAS} alt="" decoding="async">
           <div class="land-card ${this.aberto ? '' : 'botoes'}" id="land-login">${this.cartao || ''}</div>
         </div>
       </section>
