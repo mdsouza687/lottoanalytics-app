@@ -185,7 +185,7 @@ class LaAdmin extends LitElement {
     const aba = (id, txt) => html`<button type="button" role="tab" aria-selected=${filtro === id} class=${filtro === id ? 'on' : ''} @click=${() => { this.aba = id; this._att(); }}>${txt} (${contagem[id]})</button>`;
     const kpi = (rot, v) => html`<div class="la-cartao"><small>${rot}</small><b>${v}</b></div>`;
     return html`<div class="adm">${cab}
-      <div class="conf-indic adm-kpis">${kpi(sem(t('v7.ad.kpi_usuarios')), d.perfis.length)}${kpi(sem(t('v7.ad.kpi_pro')), contagem.organizador)}${kpi(sem(t('v7.ad.kpi_senhas')), pend.length)}${kpi(sem(t('v7.ad.kpi_gestores')), contagem.gestor)}</div>
+      <div class="conf-indic adm-kpis">${kpi(sem(t('v7.ad.kpi_usuarios')), d.perfis.length)}${kpi(sem(t('v7.ad.kpi_pro')), d.perfis.filter(p => !p.bloqueio_organizador && (p.permanente || (p.acesso_expira_em && new Date(p.acesso_expira_em) > new Date()))).length)}${kpi(sem(t('v7.ad.kpi_senhas')), pend.length)}${kpi(sem(t('v7.ad.kpi_gestores')), contagem.gestor)}</div>
 
       <section class="la-cartao"><div class="la-secao-cab"><h2>${sem(t('v7.fx.saude_sistema'))}</h2>
           ${ult ? html`<span class="la-selo ${atrasado ? 'erro' : 'ok'}">${mins < 2 ? sem(t('v7.fx.agora_mesmo')) : sem(t('v7.fx.ha_n_min', { n: mins }))}</span>` : ''}</div>
