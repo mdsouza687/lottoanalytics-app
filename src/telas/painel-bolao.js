@@ -4,8 +4,8 @@ import { sb } from '../lib/supabase.js';
 import { ir } from '../lib/rotas.js';
 import { aviso } from '../lib/avisos.js';
 import { puro } from '../lib/texto.js';
-import { iconeBolao } from '../lib/loterias.js';
-import { regras, R } from '../lib/jogos.js';
+import { iconeBolao, nomeLoteria } from '../lib/loterias.js';
+import { regras, R, estiloLot, logoLoteria } from '../lib/jogos.js';
 import { abrirDocumentoOrganizador } from '../lib/documentos.js';
 import { meusBoloesOrganizador } from './organizador.js';
 import { nomeNaTrilha } from '../lib/trilha.js';
@@ -27,7 +27,7 @@ class LaPainelBolao extends LitElement {
       if (!meus.some(b => b.id === this.bolaoId)) { this._erro = t('organizador.bolao_nao_e_seu'); return; }
       await regras();
       const [b, part, conc, palp] = await Promise.all([
-        sb.from('boloes').select('nome,icone,modalidade,ativado_em,arrecadacao_total,premio_creditado,tipo_organizacao,palpites_ativos').eq('id', this.bolaoId).maybeSingle(),
+        sb.from('boloes').select('nome,icone,loteria,modalidade,ativado_em,arrecadacao_total,premio_creditado,tipo_organizacao,palpites_ativos').eq('id', this.bolaoId).maybeSingle(),
         sb.from('bolao_participantes').select('id,status,status_pag,cotas').eq('bolao_id', this.bolaoId).is('deleted_at', null),
         sb.from('bolao_concursos').select('custo,loteria').eq('bolao_id', this.bolaoId),
         sb.from('palpites').select('id', { count: 'exact', head: true }).eq('bolao_id', this.bolaoId).eq('status', 'pendente')
@@ -93,16 +93,16 @@ class LaPainelBolao extends LitElement {
     const naoPagos = d.ativos - d.pagos;
     // Mesmos atalhos e ordem do app ativo, divididos como no Figma: ações do bolão e documentos.
     const acoes = [
-      ['groups', t('organizador.participantes_financeiro_titulo'), () => ir('/organizador/bolao/' + id + '/participantes')],
+      ['groups', t('organizador.participantes_financeiro_titulo'), () => ir('/organizador/bolao/' + id + '/participantes'), 'v7.org.sub_cotas'],
       ['auto_awesome', t('organizador.gerar_jogos_titulo'), () => ir('/bolao/' + id + '/gerar')],
-      ['edit_note', t('organizador.adicionar_jogos'), () => ir('/bolao/' + id + '/adicionar-jogos')],
-      ['mail', t('palpite.recebidos_btn') + (d.palpites > 0 ? ' (' + d.palpites + ')' : ''), () => ir('/organizador/bolao/' + id + '/palpites')],
+      ['edit_note', t('organizador.adicionar_jogos'), () => ir('/bolao/' + id + '/adicionar-jogos'), 'v7.org.sub_add'],
+      ['mail', t('palpite.recebidos_btn') + (d.palpites > 0 ? ' (' + d.palpites + ')' : ''), () => ir('/organizador/bolao/' + id + '/palpites'), 'v7.org.sub_palpites'],
       ['receipt_long', t('organizador.btn_enviar_bilhete'), () => ir('/bolao/' + id + '/bilhete')],
-      ['notifications_active', t('organizador.btn_avisar_participantes'), () => ir('/bolao/' + id + '/avisar')],
-      ['trophy', t('boloes.premio_saldo_titulo'), () => ir('/organizador/bolao/' + id + '/premio-saldo')],
+      ['notifications_active', t('organizador.btn_avisar_participantes'), () => ir('/bolao/' + id + '/avisar'), 'v7.org.sub_avisar'],
+      ['trophy', t('boloes.premio_saldo_titulo'), () => ir('/organizador/bolao/' + id + '/premio-saldo'), 'v7.org.sub_premio'],
       ['sync_alt', t('boloes.ts_botao'), () => ir('/organizador/bolao/' + id + '/transferir')],
-      ['published_with_changes', t('organizador.aplicar_reservas_titulo'), () => this._aplicarReservas()],
-      ['campaign', t('boloes.enviar_msg_participantes'), () => ir('/bolao/' + id + '/mensagem')]
+      ['published_with_changes', t('organizador.aplicar_reservas_titulo'), () => this._aplicarReservas(), 'v7.org.sub_reservas'],
+      ['campaign', t('boloes.enviar_msg_participantes'), () => ir('/bolao/' + id + '/mensagem'), 'v7.org.sub_msgp']
     ];
     const docs = [
       ['summarize', t('boloes.relatorio_do_bolao_h1'), doc('relatorio')],
@@ -117,16 +117,20 @@ class LaPainelBolao extends LitElement {
         <header class="la-cartao bl-cab">
           <div class="bl-titulo"><span class="la-icone-q"><m3e-icon name=${iconeBolao(b.icone)}></m3e-icon></span><h1>${b.nome}</h1>
             <span class="la-selo ${b.ativado_em ? 'ok' : 'alerta'}">${t(b.ativado_em ? 'organizador.status_ativado' : 'organizador.status_nao_ativado')}</span></div>
+          ${b.modalidade === 'multi' ? html`<div class="bl-chips"><span class="la-selo ouro"><m3e-icon name="layers"></m3e-icon>${t('boloes.multi_loteria')}</span></div>`
+            : b.loteria && logoLoteria(b.loteria) ? html`<div class="bl-chips"><span class="la-chip-lot" style=${estiloLot(b.loteria)}><img src=${logoLoteria(b.loteria)} alt=${nomeLoteria(b.loteria)} height="20"></span></div>` : ''}
           <div class="adm-botoes"><button type="button" class="la-btn" @click=${() => ir('/organizador/bolao/' + id + '/editar')}><m3e-icon name="edit"></m3e-icon>${t('organizador.editar_bolao_titulo')}</button></div>
         </header>
         <div class="conf-indic org-kpis">
-          <div class="la-cartao"><small>${t('boloes.arrecadacao_total_maiusc')}</small><b>${moeda(d.arrec)}</b></div>
+          <div class="la-cartao"><small>${t('boloes.arrecadacao_total_maiusc')}</small><b class="org-ouro">${moeda(d.arrec)}</b></div>
           <div class="la-cartao"><small>${t('boloes.custo_apostas_maiusc')}</small><b>${moeda(d.custo)}</b></div>
           <div class="la-cartao"><small>${t(d.saldo >= 0 ? 'boloes.saldo_disponivel_maiusc' : 'geral.deficit')}</small><b class=${d.saldo >= 0 ? 'ok' : 'erro-txt'}>${moeda(d.saldo)}</b></div>
           <div class="la-cartao"><small>${t('boloes.participantes')}</small><b>${d.ativos} · ${t('organizador.n_pagos', { n: d.pagos })}</b></div>
         </div>
         ${naoPagos > 0 ? html`<div class="faixa warn"><m3e-icon name="info"></m3e-icon><span>${t('v7.org.nao_pagaram', { n: naoPagos })}</span></div>` : ''}
-        <div class="la-atalhos">${acoes.map(([ic, txt, acao]) => html`<button type="button" class="la-atalho" @click=${acao}><span class="la-icone-q"><m3e-icon name=${ic}></m3e-icon></span><b>${puro(txt)}</b></button>`)}</div>
+        <div class="la-atalhos tres">${acoes.map(([ic, txt, acao, sub]) => html`<button type="button" class="la-atalho" @click=${acao}>
+          <span class="la-atalho-topo"><span class="la-icone-q"><m3e-icon name=${ic}></m3e-icon></span>${ic === 'mail' && d.palpites > 0 ? html`<span class="la-selo alerta">${t('v7.org.novos', { n: d.palpites })}</span>` : ''}</span>
+          <b>${puro(txt.replace(/\s*\(\d+\)$/, ''))}</b>${sub ? html`<small class="la-linha-sub">${t(sub)}</small>` : ''}</button>`)}</div>
         <section class="la-cartao"><div class="la-secao-cab"><h2>${t('v7.org.documentos')}</h2></div>
           <div>${docs.map(([ic, txt, acao]) => html`<button type="button" class="la-linha" @click=${acao}><span class="la-icone-q"><m3e-icon name=${ic}></m3e-icon></span>
             <span class="la-linha-txt"><span class="la-linha-tit">${puro(txt)}</span></span><m3e-icon name="chevron_right" aria-hidden="true"></m3e-icon></button>`)}</div></section>

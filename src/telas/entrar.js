@@ -258,7 +258,7 @@ class LaEntrar extends LitElement {
     return html`<div class="ac">
       ${topoAcesso({ aoMarca: () => this._paraInicio(), aoEntrar: () => this._paraEntrar() })}
       <form novalidate style="display:contents" @submit=${e => this._enviar(e)} @keydown=${e => this._naoEnviar(e)}>
-        ${cartaoAcesso('lock_reset', t('v7.ac.esqueci_titulo'), suporte ? t('auth.confirme_email_whatsapp') : t('v7.auth.esqueci_explica'), corpo)}
+        ${cartaoAcesso('key', t('v7.ac.esqueci_titulo'), suporte ? t('auth.confirme_email_whatsapp') : t('v7.auth.esqueci_explica'), corpo)}
       </form>${rodapeAcesso()}</div>`;
   }
 

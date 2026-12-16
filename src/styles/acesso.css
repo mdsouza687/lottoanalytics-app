@@ -85,3 +85,8 @@
 .ac-aceite { margin: 6px 0 2px; }
 .ac-regras { margin: 6px 0 8px; }
 .ac-selo { margin-bottom: 8px; }
+
+/* Criar conta: o painel azul fica à ESQUERDA no computador, como no Figma */
+.ac-painel { order: -1; }
+.ac-form-col .ac-cartao > h1, .ac-form-col .ac-cartao > .ac-sub { text-align: center; }
+@media (max-width: 1023px) { .ac-painel { order: 0; } }
