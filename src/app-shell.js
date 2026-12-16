@@ -27,6 +27,8 @@ const MANUAL = SITE + '/manual/';
 // Análises · Organizador (só para quem é) · Manual. No celular a barra de baixo tem Início, Bolões, Análises, Avisos e Mais;
 // o resto fica no "Mais".
 const NA_BARRA = ['inicio', 'boloes', 'analises', 'avisos'];
+// Telas principais (as da barra de baixo e as listas de nível raiz): o celular mostra o logo; as de detalhe mostram a seta de voltar (Figma)
+const RAIZ = ['inicio', 'boloes', 'avisos', 'perfil', 'relatorios', 'historico', 'analises', 'organizador', 'admin'];
 const iniciais = n => (n || '').trim().split(/\s+/).filter(Boolean).map(p => p[0]).slice(0, 2).join('').toUpperCase() || '?';
 function destinos(c) {
   return [
@@ -228,10 +230,10 @@ class LaApp extends LitElement {
         </nav>
         <header class="topo">
           <div class="topo-cel">
-            ${secao === 'inicio' || !anterior
+            ${(RAIZ.includes(secao) && this._rota.partes.length <= 1) || !anterior
               ? html`<img class="topo-logo" src="/icons/icon-192.png" alt="" width="36" height="36">`
               : html`<button type="button" class="topo-voltar" aria-label=${t('geral.voltar')} @click=${() => irParaEtapa(anterior.hash)}><m3e-icon name="arrow_back" aria-hidden="true"></m3e-icon></button>`}
-            <span class="topo-titulo">${secao === 'inicio' ? t('v7.nav.inicio') : (atual && atual.rot) || ''}</span>
+            <span class="topo-titulo">${secao === 'inicio' ? t('v7.nav.inicio') : secao === 'boloes' && this._rota.partes.length <= 1 ? t('boloes.meus_boloes') : (atual && atual.rot) || ''}</span>
           </div>
           <div class="topo-trilha">${secao === 'inicio' ? html`<span class="topo-inicio">${t('v7.nav.inicio')}</span>` : this._trilha(secao)}</div>
           <div class="topo-acoes">${this._sino(c)}<la-seletor-idioma class="topo-idioma"></la-seletor-idioma></div>

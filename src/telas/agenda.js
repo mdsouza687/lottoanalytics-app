@@ -109,10 +109,9 @@ class LaAgenda extends LitElement {
               ${d.feriado ? html`<div class="ac-nota"><m3e-icon name="warning" aria-hidden="true"></m3e-icon><span>${t('agenda.feriado')}</span></div>` : ''}
               ${d.itens.map(it => { const p = premioCurto(it.est, it.k); const logo = logoLoteria(it.k); return html`
                 <button type="button" class="la-linha ag-sorteio" style=${estiloLot(it.k)} title=${t('geral.ver_resultado_ultimo')} @click=${() => ir('/resultado/' + it.k)}>
-                  ${logo ? html`<span class="la-chip-lot"><img src=${logo} alt=${nomeLoteria(it.k)} height="20"></span>` : html`<span class="la-selo">${nomeLoteria(it.k)}</span>`}
-                  <span class="la-linha-txt"><span class="la-linha-tit">${t('resultado.concurso_n', { n: it.num })}</span>
-                    <span class="la-linha-sub">${AMERICANA[it.k] ? t('agenda.hora_ny') : ''}${AMERICANA[it.k] && it.cash ? ' · Cash ' + traduzirValor(it.cash) : ''}</span></span>
-                  ${p ? html`<b class="num">${p}</b>` : ''}
+                  <span class="ag-l1">${logo ? html`<span class="la-chip-lot"><img src=${logo} alt=${nomeLoteria(it.k)} height="20"></span>` : html`<span class="la-selo">${nomeLoteria(it.k)}</span>`}
+                    <span class="ag-conc">${t('resultado.concurso_n', { n: it.num })}</span></span>
+                  <span class="ag-l2">${p ? html`${String(t('geral.premio_estimado')).replace(/<[^>]+>/g, '').replace(/:\s*$/, '')}: <b class="num">${p}</b>` : ''}${AMERICANA[it.k] ? html` <span class="ag-nota">${t('agenda.hora_ny')}${it.cash ? ' · Cash ' + traduzirValor(it.cash) : ''}</span>` : ''}</span>
                 </button>`; })}
             </section>`)}</div>`}
         <p class="la-linha-sub" style="white-space:normal">${rico(t('agenda.aviso'))}</p>
