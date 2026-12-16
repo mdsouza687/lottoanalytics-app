@@ -210,7 +210,7 @@ html.land-sem-rolagem, html.land-sem-rolagem body { overflow: hidden !important;
 .entrada-estreita .land-hero, .entrada-estreita .land-hero.aberto { grid-template-columns: minmax(0, 1fr); gap: 14px; padding: 24px 16px 0; }
 .entrada-estreita .land-esq { gap: 14px; }
 .entrada-estreita .land-eyebrow { letter-spacing: .1em; } .entrada-estreita .land-eyebrow i { width: 32px; }
-.entrada-estreita .land-esq h1 { font-size: 32px; line-height: 38px; }
+.entrada-estreita .land-esq h1 { font-size: clamp(21px, calc(6.4 * var(--la-vw, 1vw)), 32px); line-height: 1.2; letter-spacing: -.015em; max-width: none; text-wrap: balance; } /* título em duas linhas */
 .entrada-estreita .land-abas { position: relative; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); padding: 0; gap: 8px; border: 0; background: transparent; border-radius: 0; }
 .entrada-estreita .land-abas > button, .entrada-estreita .land-mais > button { width: 100%; min-height: 46px; padding: 11px 8px; border-radius: 999px; background: var(--la-fundo-superficie); border: 1px solid var(--la-borda-padrao); }
 .entrada-estreita .land-abas img { height: auto; max-height: 22px; width: 100%; max-width: 117px; object-fit: contain; }
