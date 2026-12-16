@@ -188,8 +188,8 @@ class LaAdicionarParticipante extends LitElement {
         ${this._campo('E-mail', html`<input type="email" .value=${live(n.email)} @input=${set('email')} autocomplete="off">`)}
         ${botaoPorqueCpf()}
         <div class="botoes-linha">
-          <m3e-button variant="filled" @click=${() => this._cadastrarNovo()}>${t('geral.continuar')}</m3e-button>
-          <m3e-button variant="text" @click=${() => { this.modo = 'busca'; this._erro = ''; this._att(); }}>${t('geral.cancelar')}</m3e-button>
+          <button type="button" class="la-btn ouro" @click=${() => this._cadastrarNovo()}>${t('geral.continuar')}</button>
+          <button type="button" class="la-btn texto" @click=${() => { this.modo = 'busca'; this._erro = ''; this._att(); }}>${t('geral.cancelar')}</button>
         </div>
       </section>`;
     }
@@ -207,8 +207,8 @@ class LaAdicionarParticipante extends LitElement {
           <option value="naopagou" ?selected=${v.status === 'naopagou'}>${t('geral.pendente')}</option>
           <option value="pago" ?selected=${v.status === 'pago'}>${puro(t('boloes.check_pago'))}</option></select>`)}
         <div class="botoes-linha">
-          <m3e-button variant="filled" @click=${() => this._vincular()}><m3e-icon slot="icon" name="check"></m3e-icon>${puro(t('organizador.confirmar_vinculo'))}</m3e-button>
-          <m3e-button variant="text" @click=${() => { this.sel = null; this._erro = ''; this._att(); }}>${t('geral.cancelar')}</m3e-button>
+          <button type="button" class="la-btn ouro" @click=${() => this._vincular()}><m3e-icon name="check"></m3e-icon>${puro(t('organizador.confirmar_vinculo'))}</button>
+          <button type="button" class="la-btn texto" @click=${() => { this.sel = null; this._erro = ''; this._att(); }}>${t('geral.cancelar')}</button>
         </div>
       </section>`;
     }
@@ -220,8 +220,8 @@ class LaAdicionarParticipante extends LitElement {
           <m3e-icon slot="leading" name="person"></m3e-icon><span class="nm">${p.nome}</span>
           <span slot="supporting-text" class="sub">${p.whatsapp || p.email || '—'}</span></m3e-list-action>`)}</m3e-action-list>`}
       <div class="botoes-linha">
-        <m3e-button variant="tonal" @click=${() => { this.modo = 'novo'; this._att(); }}><m3e-icon slot="icon" name="person_add"></m3e-icon>${t('organizador.cadastrar_novo_titulo')}</m3e-button>
-        <m3e-button variant="tonal" @click=${() => this._abrirListas()}><m3e-icon slot="icon" name="folder_open"></m3e-icon>${t('listas.btn_carregar')}</m3e-button>
+        <button type="button" class="la-btn" @click=${() => { this.modo = 'novo'; this._att(); }}><m3e-icon name="person_add"></m3e-icon>${t('organizador.cadastrar_novo_titulo')}</button>
+        <button type="button" class="la-btn" @click=${() => this._abrirListas()}><m3e-icon name="folder_open"></m3e-icon>${t('listas.btn_carregar')}</button>
       </div>
     </section>`;
   }
@@ -244,7 +244,7 @@ class LaAdicionarParticipante extends LitElement {
             <ul class="ij-lista">${this.participantes.map(p => html`<li>
               <span><b>${p.nome}</b><small class="meta">${p.whatsapp || p.email || '—'} · ${p.cotas} ${p.cotas === 1 ? t('boloes.cota_singular') : t('boloes.cotas_plural')}</small></span>
               ${p.participante_user_id ? html`<span class="tag ok"><m3e-icon name="verified"></m3e-icon>${t('boloes.status_aceito')}</span>`
-                : html`<m3e-button variant="tonal" size="small" @click=${() => this._convidar(p)}><m3e-icon slot="icon" name="mail"></m3e-icon>${t('v7.org.convidar')}</m3e-button>`}
+                : html`<button type="button" class="la-btn" @click=${() => this._convidar(p)}><m3e-icon name="mail"></m3e-icon>${t('v7.org.convidar')}</button>`}
             </li>`)}</ul>`}
         </section>
 
@@ -253,7 +253,7 @@ class LaAdicionarParticipante extends LitElement {
           <m3e-action-list>${this.listasModal.map(l => html`<m3e-list-action @click=${() => this._escolherLista(l)}>
             <m3e-icon slot="leading" name="folder"></m3e-icon><span class="nm">${l.nome}</span>
             <span slot="supporting-text" class="sub">${t(l.membros.length === 1 ? 'listas.uma_pessoa' : 'listas.n_pessoas', { n: l.membros.length })}</span></m3e-list-action>`)}</m3e-action-list>
-          <m3e-button slot="actions" variant="text" @click=${() => { this.listasModal = null; this._att(); }}>${t('geral.cancelar')}</m3e-button>
+          <button type="button" class="la-btn texto" slot="actions" @click=${() => { this.listasModal = null; this._att(); }}>${t('geral.cancelar')}</button>
         </m3e-dialog>` : ''}
       </div>`;
   }

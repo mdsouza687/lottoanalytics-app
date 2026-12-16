@@ -83,7 +83,7 @@ class LaTransferirSaldo extends LitElement {
               ${this.lista.length ? this.lista.map(b => html`<option value=${b.id} ?selected=${b.id === this.destino}>${b.nome}</option>`) : html`<option value="">${sem(t('boloes.ts_sem_destino'))}</option>`}</select></m3e-form-field>
           <m3e-form-field variant="outlined"><label slot="label">${sem(t('boloes.ts_valor'))}</label><span slot="prefix">R$</span>
             <input type="text" inputmode="decimal" placeholder="0,00" .value=${this.valor} @input=${e => { this.valor = e.target.value; this._limpar(); }}></m3e-form-field>
-          <m3e-button variant="tonal" ?disabled=${this.ocupado} @click=${() => this._simular()}><m3e-icon slot="icon" name="calculate"></m3e-icon>${sem(t('boloes.ts_simular'))}</m3e-button>
+          <button type="button" class="la-btn" ?disabled=${this.ocupado} @click=${() => this._simular()}><m3e-icon name="calculate"></m3e-icon>${sem(t('boloes.ts_simular'))}</button>
           ${s ? html`<ul class="ts-divisao">${(s.divisao || []).map(d => html`<li>
             <span>${d.nome} · ${d.cotas} ${sem(t('boloes.ts_col_cotas'))} (${Number(d.percentual).toFixed(2)}%)</span>
             <span class="ts-valores">${sem(t('boloes.ts_recebe'))} <b class="ok">${m(d.valor)}</b><br>${sem(t('boloes.ts_paga'))} <b class=${d.a_pagar_destino > 0 ? 'warn' : 'fraco'}>${d.a_pagar_destino == null ? '—' : m(d.a_pagar_destino)}</b>
@@ -91,7 +91,7 @@ class LaTransferirSaldo extends LitElement {
             ${(s.erros || []).length ? html`<div class="erro" role="alert"><span>${s.erros.map(e => html`• ${e}<br>`)}
               ${s.max_transferivel > 0 ? html`<b>${sem(t('boloes.ts_max', { valor: m(s.max_transferivel) }))}</b>` : ''}</span></div>` : ''}` : ''}
           ${this.erro ? html`<div class="erro" role="alert"><span>${this.erro}</span></div>` : ''}
-          <m3e-button variant="filled" ?disabled=${this.ocupado || !(s && s.ok)} @click=${() => this._transferir()}><m3e-icon slot="icon" name="check_circle"></m3e-icon>${sem(t('boloes.ts_transferir'))}</m3e-button>
+          <button type="button" class="la-btn ouro" ?disabled=${this.ocupado || !(s && s.ok)} @click=${() => this._transferir()}><m3e-icon name="check_circle"></m3e-icon>${sem(t('boloes.ts_transferir'))}</button>
         </section>
       </div>`;
   }

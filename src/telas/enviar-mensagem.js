@@ -138,12 +138,12 @@ class LaEnviarMensagem extends LitElement {
           <m3e-form-field variant="outlined"><label slot="label">${sem(t('boloes.mensagem'))}</label>
             <textarea rows="8" .value=${this.corpo} @input=${e => { this.corpo = e.target.value; }}></textarea></m3e-form-field>
           ${this.msg ? html`<div class=${this.msg[0] === 'ok' ? 'entrar-aviso ok' : 'erro'} role="alert"><span>${this.msg[1]}</span></div>` : ''}
-          <m3e-button variant="filled" ?disabled=${this.ocupado} @click=${() => this._enviar()}><m3e-icon slot="icon" name="send"></m3e-icon>${sem(t('geral.enviar'))}</m3e-button>
-          <m3e-button variant="tonal" ?disabled=${this.ocupado} @click=${() => this._whats()}><m3e-icon slot="icon" name="chat"></m3e-icon>${sem(t('whats.abrir'))}</m3e-button>
+          <button type="button" class="la-btn ouro" ?disabled=${this.ocupado} @click=${() => this._enviar()}><m3e-icon name="send"></m3e-icon>${sem(t('geral.enviar'))}</button>
+          <button type="button" class="la-btn" ?disabled=${this.ocupado} @click=${() => this._whats()}><m3e-icon name="chat"></m3e-icon>${sem(t('whats.abrir'))}</button>
           <p class="meta">${sem(t('whats.desc'))}</p>
           ${this.waDest ? html`<p class="rotulo-campo">${sem(t('whats.um_por_um', { n: this.waDest.length }))}</p>
             <ul class="lista-whats">${this.waDest.map(p => html`<li><span>${p.nome || p.whatsapp}</span>
-              <m3e-button variant="outlined" size="small" @click=${() => abrirWhats(p.whatsapp, this.waMsg)}><m3e-icon slot="icon" name="chat"></m3e-icon>${sem(t('whats.abrir_conversa'))}</m3e-button></li>`)}</ul>` : ''}
+              <button type="button" class="la-btn" @click=${() => abrirWhats(p.whatsapp, this.waMsg)}><m3e-icon name="chat"></m3e-icon>${sem(t('whats.abrir_conversa'))}</button></li>`)}</ul>` : ''}
         </section>
       </div>`;
   }

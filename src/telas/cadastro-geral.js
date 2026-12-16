@@ -163,8 +163,8 @@ class LaCadastroGeral extends LitElement {
               <input type="text" .value=${f.pix} @input=${e => { const v = e.target.value; f.pix = f.pixTipo === 'cpf' ? mascaraCpf(v) : f.pixTipo === 'cnpj' ? mascaraCnpj(v) : v; e.target.value = f.pix; }}></m3e-form-field>
           </div>
           ${this.erro ? html`<div class="erro" role="alert"><span>${this.erro}</span></div>` : ''}
-          <m3e-button variant="filled" @click=${() => this._salvar()}><m3e-icon slot="icon" name=${ed ? 'save' : 'person_add'}></m3e-icon>${sem(t(ed ? 'geral.salvar' : 'boloes.adicionar'))}</m3e-button>
-          ${ed ? html`<m3e-button variant="text" @click=${() => this._cancelar()}>${sem(t('geral.cancelar'))}</m3e-button>` : ''}
+          <button type="button" class="la-btn ouro" @click=${() => this._salvar()}><m3e-icon name=${ed ? 'save' : 'person_add'}></m3e-icon>${sem(t(ed ? 'geral.salvar' : 'boloes.adicionar'))}</button>
+          ${ed ? html`<button type="button" class="la-btn texto" @click=${() => this._cancelar()}>${sem(t('geral.cancelar'))}</button>` : ''}
         </section>
         ${!this.lista.length ? html`<section class="painel"><div class="vazio"><m3e-icon name="info"></m3e-icon><span>${sem(t('boloes.nenhum_avulso'))}</span></div></section>` : html`
           <m3e-action-list class="painel">${this.lista.map(p => { const aceito = p.convite_status === 'aceito'; return html`

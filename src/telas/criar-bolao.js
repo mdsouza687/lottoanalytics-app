@@ -350,15 +350,15 @@ class LaCriarBolao extends LitElement {
           <p class="meta">${t('boloes.title_avisar_premio')}</p>
         </section>` : ''}
 
-        <m3e-button variant="filled" ?disabled=${this._enviando} @click=${() => this._criar()}><m3e-icon slot="icon" name=${this.editando ? 'save' : 'add'}></m3e-icon>${puro(t(this.editando ? 'geral.salvar' : 'organizador.criar_bolao_titulo'))}</m3e-button>
+        <button type="button" class="la-btn ouro" ?disabled=${this._enviando} @click=${() => this._criar()}><m3e-icon name=${this.editando ? 'save' : 'add'}></m3e-icon>${puro(t(this.editando ? 'geral.salvar' : 'organizador.criar_bolao_titulo'))}</button>
         ${this._erro ? html`<div class="erro" role="alert"><span>${this._erro}</span></div>` : ''}
 
         ${this.editando ? html`<section class="painel eb-acoes">
           ${this.ativado ? html`<p class="meta">${t('organizador.bolao_ja_ativado')}</p>`
-            : html`<m3e-button variant="tonal" @click=${() => this._ativar()}><m3e-icon slot="icon" name="lock"></m3e-icon>${t('organizador.ativar_bolao_titulo')}</m3e-button>`}
+            : html`<button type="button" class="la-btn" @click=${() => this._ativar()}><m3e-icon name="lock"></m3e-icon>${t('organizador.ativar_bolao_titulo')}</button>`}
           ${this.encerrado ? html`<p class="meta">${t('organizador.bolao_ja_encerrado')}</p>`
-            : html`<m3e-button variant="text" class="perigo" @click=${() => this._encerrar()}><m3e-icon slot="icon" name="block"></m3e-icon>${t('organizador.encerrar_bolao_titulo')}</m3e-button>`}
-          <m3e-button variant="text" class="perigo" @click=${() => this._excluir()}><m3e-icon slot="icon" name="delete"></m3e-icon>${t('organizador.excluir_bolao_titulo')}</m3e-button>
+            : html`<button type="button" class="la-btn texto perigo" @click=${() => this._encerrar()}><m3e-icon name="block"></m3e-icon>${t('organizador.encerrar_bolao_titulo')}</button>`}
+          <button type="button" class="la-btn texto perigo" @click=${() => this._excluir()}><m3e-icon name="delete"></m3e-icon>${t('organizador.excluir_bolao_titulo')}</button>
           ${this._erroAcao ? html`<div class="erro" role="alert"><span>${this._erroAcao}</span></div>` : ''}
         </section>` : ''}
       </div>`;

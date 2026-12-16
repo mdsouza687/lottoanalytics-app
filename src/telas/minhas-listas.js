@@ -76,8 +76,8 @@ class LaMinhasListas extends LitElement {
         <m3e-form-field variant="outlined"><m3e-icon slot="prefix" name="search"></m3e-icon><label slot="label">${sem(t('listas.buscar'))}</label>
           <input autocomplete="off" .value=${this.busca} @input=${e => { this.busca = e.target.value; this._att(); }}></m3e-form-field>
         <div class="lst-botoes">
-          <m3e-button variant="tonal" @click=${() => this._marcarTodos(true)}>${sem(t('listas.marcar_todos'))}</m3e-button>
-          <m3e-button variant="outlined" @click=${() => this._marcarTodos(false)}>${sem(t('listas.limpar'))}</m3e-button>
+          <button type="button" class="la-btn" @click=${() => this._marcarTodos(true)}>${sem(t('listas.marcar_todos'))}</button>
+          <button type="button" class="la-btn" @click=${() => this._marcarTodos(false)}>${sem(t('listas.limpar'))}</button>
         </div>
         ${!this.d.avulsos.length ? html`<div class="vazio"><m3e-icon name="info"></m3e-icon><span>${sem(t('listas.sem_cadastro'))}</span></div>` : html`
           <ul class="lst-pessoas">${itens.map(a => { const on = ed.sel[a.id] != null; return html`<li>
@@ -88,8 +88,8 @@ class LaMinhasListas extends LitElement {
       </section>
       <section class="painel">
         ${this.erro ? html`<div class="erro" role="alert"><span>${this.erro}</span></div>` : ''}
-        <m3e-button variant="filled" @click=${() => this._salvar()}><m3e-icon slot="icon" name="save"></m3e-icon>${sem(t('listas.salvar'))}</m3e-button>
-        ${ed.id ? html`<m3e-button variant="text" class="perigo" @click=${() => this._excluir()}><m3e-icon slot="icon" name="delete"></m3e-icon>${sem(t('listas.excluir'))}</m3e-button>` : ''}
+        <button type="button" class="la-btn ouro" @click=${() => this._salvar()}><m3e-icon name="save"></m3e-icon>${sem(t('listas.salvar'))}</button>
+        ${ed.id ? html`<button type="button" class="la-btn texto perigo" @click=${() => this._excluir()}><m3e-icon name="delete"></m3e-icon>${sem(t('listas.excluir'))}</button>` : ''}
       </section>
     </div>`;
   }
@@ -100,7 +100,7 @@ class LaMinhasListas extends LitElement {
     if (this.ed) return this._editor();
     return html`<div class="tela listas" style="max-width:720px">
       ${this._cab(sem(t('listas.titulo')), sem(t('listas.desc')), '/organizador')}
-      <m3e-button variant="filled" @click=${() => ir('/organizador/listas/nova')}><m3e-icon slot="icon" name="add"></m3e-icon>${sem(t('listas.nova'))}</m3e-button>
+      <button type="button" class="la-btn ouro" @click=${() => ir('/organizador/listas/nova')}><m3e-icon name="add"></m3e-icon>${sem(t('listas.nova'))}</button>
       ${!this.d.listas.length ? html`<section class="painel"><div class="vazio"><m3e-icon name="info"></m3e-icon><span>${sem(t('listas.nenhuma'))}</span></div></section>` : html`
         <m3e-action-list class="painel">${this.d.listas.map(l => html`
           <m3e-list-action @click=${() => ir('/organizador/listas/' + l.id)}>

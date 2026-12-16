@@ -110,9 +110,9 @@ class LaJogosSalvos extends LitElement {
                 ${this.boloes.map(b => html`<option value=${b.id}>${b.nome}</option>`)}</select></m3e-form-field>
             <m3e-form-field variant="outlined"><label slot="label">${sem(t('organizador.numero_concurso'))}</label>
               <input type="number" min="1" inputmode="numeric" .value=${st.concurso} @input=${e => { st.concurso = e.target.value; }}></m3e-form-field>
-            <m3e-button variant="filled" @click=${() => this._vincular(g)}><m3e-icon slot="icon" name="link"></m3e-icon>${sem(t('organizador.confirmar_vinculo'))}</m3e-button>
-            <m3e-button variant="text" @click=${() => { delete this.vinc[g.chave]; this._att(); }}>${sem(t('geral.cancelar'))}</m3e-button></div>`
-            : html`<m3e-button variant="text" @click=${() => this._abrirVinculo(g)}><m3e-icon slot="icon" name="link"></m3e-icon>${sem(t('organizador.vincular_a_um_bolao'))}</m3e-button>`}
+            <button type="button" class="la-btn ouro" @click=${() => this._vincular(g)}><m3e-icon name="link"></m3e-icon>${sem(t('organizador.confirmar_vinculo'))}</button>
+            <button type="button" class="la-btn texto" @click=${() => { delete this.vinc[g.chave]; this._att(); }}>${sem(t('geral.cancelar'))}</button></div>`
+            : html`<button type="button" class="la-btn texto" @click=${() => this._abrirVinculo(g)}><m3e-icon name="link"></m3e-icon>${sem(t('organizador.vincular_a_um_bolao'))}</button>`}
         </section>`; })}
     </div>`;
   }

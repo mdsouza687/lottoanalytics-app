@@ -272,8 +272,8 @@ class LaEnviarBilhete extends LitElement {
           <p class="meta">${sem(t(teste ? 'organizador.testar_bilhete_desc' : 'organizador.enviar_bilhete_desc'))}</p>
           ${teste ? '' : html`<p class="meta gj-modo-desc"><m3e-icon name="info"></m3e-icon>${sem(t('v7.fx.ajuda_custo_bilhete'))}</p>`}
           <div class="bilhete-botoes">
-            <m3e-button variant="filled" ?disabled=${this.ocupado} @click=${() => this.querySelector('#bil-arquivos').click()}><m3e-icon slot="icon" name="attach_file"></m3e-icon>${sem(t('boloes.bilhetes'))}</m3e-button>
-            <m3e-button variant="tonal" ?disabled=${this.ocupado} @click=${() => this.querySelector('#bil-camera').click()}><m3e-icon slot="icon" name="photo_camera"></m3e-icon>${sem(t('organizador.tirar_foto'))}</m3e-button>
+            <button type="button" class="la-btn ouro" ?disabled=${this.ocupado} @click=${() => this.querySelector('#bil-arquivos').click()}><m3e-icon name="attach_file"></m3e-icon>${sem(t('boloes.bilhetes'))}</button>
+            <button type="button" class="la-btn" ?disabled=${this.ocupado} @click=${() => this.querySelector('#bil-camera').click()}><m3e-icon name="photo_camera"></m3e-icon>${sem(t('organizador.tirar_foto'))}</button>
           </div>
           <input id="bil-arquivos" type="file" accept="image/*,application/pdf" multiple hidden @change=${e => this._arquivos(e.target)}>
           <input id="bil-camera" type="file" accept="image/*" capture="environment" hidden @change=${e => this._arquivos(e.target)}>
@@ -299,7 +299,7 @@ class LaEnviarBilhete extends LitElement {
     if (!ops.length) ops = [2];
     return html`<section class="painel bil-grupo">
       <div class="bil-grupo-cab"><h2>${sem(t('organizador.bilhete_n', { n: gi + 1 }))}</h2>
-        ${n > 1 ? html`<m3e-button variant="text" @click=${() => this._removerGrupo(gi)}><m3e-icon slot="icon" name="close"></m3e-icon>${sem(t('geral.remover'))}</m3e-button>` : ''}</div>
+        ${n > 1 ? html`<button type="button" class="la-btn texto" @click=${() => this._removerGrupo(gi)}><m3e-icon name="close"></m3e-icon>${sem(t('geral.remover'))}</button>` : ''}</div>
       ${g.confianca === 'baixa' ? html`<div class="erro" role="alert"><span>${sem(t('organizador.ocr_confianca_baixa'))}
         <a href="#" @click=${e => { e.preventDefault(); g.verTexto = !g.verTexto; this._att(); }}>${sem(t('organizador.ver_texto_lido'))}</a></span></div>
         ${g.verTexto ? html`<pre class="bil-texto">${g.textoOriginal}</pre>` : ''}` : ''}
@@ -323,7 +323,7 @@ class LaEnviarBilhete extends LitElement {
       ${!g.jogos.length ? html`<div class="vazio"><m3e-icon name="info"></m3e-icon><span>${sem(t('organizador.nenhum_jogo_reconhecido'))}</span></div>` : g.jogos.map((j, i) => html`<div class="bil-jogo">
         <m3e-form-field variant="outlined"><label slot="label">${i + 1}.</label><input type="text" inputmode="numeric" .value=${live(j.texto)} @input=${e => { j.texto = e.target.value; j.numeros = L._parseDezenasTexto(e.target.value); }}></m3e-form-field>
         <m3e-icon-button aria-label=${t('geral.remover')} @click=${() => { g.jogos.splice(i, 1); this._att(); }}><m3e-icon name="close"></m3e-icon></m3e-icon-button></div>`)}
-      <m3e-button variant="text" @click=${() => { g.jogos.push({ texto: '', numeros: [] }); this._att(); }}><m3e-icon slot="icon" name="add"></m3e-icon>${sem(t('organizador.adicionar_jogo_manual'))}</m3e-button>
+      <button type="button" class="la-btn texto" @click=${() => { g.jogos.push({ texto: '', numeros: [] }); this._att(); }}><m3e-icon name="add"></m3e-icon>${sem(t('organizador.adicionar_jogo_manual'))}</button>
       ${cfg.hasTrevo ? campo(sem(t('organizador.trevos_placeholder', { min: cfg.trevosMin, max: cfg.trevosMax })), html`<input type="text" inputmode="numeric" .value=${live(g.trevos)} @input=${e => { g.trevos = e.target.value; }}>`) : ''}
     </section>`;
   }
@@ -333,14 +333,14 @@ class LaEnviarBilhete extends LitElement {
       <div class="tela bilhete" style="max-width:720px">
         ${this._cabeca(sem(t('organizador.revisao_bilhete_titulo')), sem(t('organizador.revisao_bilhete_desc')))}
         ${carrinho.grupos.map((g, gi) => this._grupo(g, gi))}
-        <m3e-button variant="text" ?disabled=${this.ocupado} @click=${() => { this.revisao = false; this._carregarBilhetes(); }}><m3e-icon slot="icon" name="attach_file"></m3e-icon>${sem(t('organizador.enviar_outro_bilhete'))}</m3e-button>
+        <button type="button" class="la-btn texto" ?disabled=${this.ocupado} @click=${() => { this.revisao = false; this._carregarBilhetes(); }}><m3e-icon name="attach_file"></m3e-icon>${sem(t('organizador.enviar_outro_bilhete'))}</button>
         <section class="painel">
           ${this.erro ? html`<div class="erro" role="alert"><span>${this.erro}</span></div>` : ''}
           <m3e-form-field variant="outlined"><label slot="label">${sem(t('organizador.vincular_bolao_label'))}</label>
             <select .value=${live(this.destino)} @change=${e => { this.destino = e.target.value; }}><option value="">${sem(t('boloes.escolha_bolao'))}</option>
               ${this.boloes.map(b => html`<option value=${b.id} ?selected=${b.id === this.destino}>${b.nome}</option>`)}</select></m3e-form-field>
-          <m3e-button variant="filled" ?disabled=${this.ocupado} @click=${() => this._vincular()}><m3e-icon slot="icon" name="check_circle"></m3e-icon>${sem(t('organizador.vincular_ao_bolao_btn'))}</m3e-button>
-          <m3e-button variant="outlined" ?disabled=${this.ocupado} @click=${() => this._salvarConferencia()}><m3e-icon slot="icon" name="bookmark"></m3e-icon>${sem(t('organizador.salvar_conferencia_btn'))}</m3e-button>
+          <button type="button" class="la-btn ouro" ?disabled=${this.ocupado} @click=${() => this._vincular()}><m3e-icon name="check_circle"></m3e-icon>${sem(t('organizador.vincular_ao_bolao_btn'))}</button>
+          <button type="button" class="la-btn" ?disabled=${this.ocupado} @click=${() => this._salvarConferencia()}><m3e-icon name="bookmark"></m3e-icon>${sem(t('organizador.salvar_conferencia_btn'))}</button>
         </section>
       </div>`;
   }

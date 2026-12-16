@@ -164,7 +164,7 @@ class LaPalpitesRecebidos extends LitElement {
           <dl class="linhas"><dt>${sem(t('palpite.n_palpites', { n: pend.length }))}</dt><dd class="destaque">${moeda(total)}</dd></dl>
           <h2>${sem(t('palpite.por_pessoa'))}</h2>
           <dl class="linhas">${nomes.map(nm => html`<dt>${nm} · ${sem(t('palpite.n_palpites', { n: por[nm].n }))}</dt><dd>${moeda(por[nm].v)}</dd>`)}</dl>
-          ${completos ? html`<m3e-button variant="filled" ?disabled=${this._ocupado} @click=${() => this._vincularTodos(completos)}><m3e-icon slot="icon" name="link"></m3e-icon>${sem(t('palpite.vincular_todos_btn', { n: completos }))}</m3e-button>` : ''}
+          ${completos ? html`<button type="button" class="la-btn ouro" ?disabled=${this._ocupado} @click=${() => this._vincularTodos(completos)}><m3e-icon name="link"></m3e-icon>${sem(t('palpite.vincular_todos_btn', { n: completos }))}</button>` : ''}
           ${pend.length > completos ? html`<p class="meta warn">${sem(t('palpite.n_precisam_complemento', { n: pend.length - completos }))}</p>` : ''}
         </section>` : ''}
 
@@ -181,12 +181,12 @@ class LaPalpitesRecebidos extends LitElement {
                     <select @change=${e => { this._sel[p.id] = e.target.value; }}><option value=""></option>
                       ${f === 'time' ? (L.LA_TIMEMANIA_TIMES || []).map((nm, i) => html`<option value=${String(i)}>${nm}</option>`)
                         : (L.MESES_PWA || []).map((m, i) => html`<option value=${String(i + 1)}>${m}</option>`)}</select></m3e-form-field>
-                  <m3e-button variant="tonal" ?disabled=${this._ocupado} @click=${() => this._completar(p.id, f)}>${sem(t('geral.salvar'))}</m3e-button>
+                  <button type="button" class="la-btn" ?disabled=${this._ocupado} @click=${() => this._completar(p.id, f)}>${sem(t('geral.salvar'))}</button>
                 </div>` : ''}
               ${falhas[p.id] && !f ? html`<div class="erro" role="alert"><span>${falhas[p.id]}</span></div>` : ''}
               <div class="palpite-acoes">
-                <m3e-button variant="filled" ?disabled=${this._ocupado} @click=${() => this._analisar(p.id, 'vincular')}><m3e-icon slot="icon" name="link"></m3e-icon>${sem(t('palpite.vincular_btn'))}</m3e-button>
-                <m3e-button variant="outlined" ?disabled=${this._ocupado} @click=${() => this._analisar(p.id, 'recusar')}><m3e-icon slot="icon" name="close"></m3e-icon>${sem(t('palpite.recusar_btn'))}</m3e-button>
+                <button type="button" class="la-btn ouro" ?disabled=${this._ocupado} @click=${() => this._analisar(p.id, 'vincular')}><m3e-icon name="link"></m3e-icon>${sem(t('palpite.vincular_btn'))}</button>
+                <button type="button" class="la-btn" ?disabled=${this._ocupado} @click=${() => this._analisar(p.id, 'recusar')}><m3e-icon name="close"></m3e-icon>${sem(t('palpite.recusar_btn'))}</button>
               </div>
             </article>`;
           })}

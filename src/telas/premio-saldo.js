@@ -187,13 +187,13 @@ class LaPremioSaldo extends LitElement {
         sem(t('geral.ate')), moeda(e.f2ate, v => { e.f2ate = v; this._att(); }))}
       ${linha(sem(t('organizador.faixa3_titulo_curto')), null, moeda(f3de, null, true), sem(t('geral.ate')), moeda(e.f3ate, v => { e.f3ate = v; }))}
       <p class="meta">${sem(t('organizador.de_automatico'))}</p>
-      <m3e-button variant="text" @click=${() => { this.exemplo = !this.exemplo; this._att(); }}>${sem(t(this.exemplo ? 'organizador.faixas_ler_menos' : 'organizador.faixas_ver_exemplo'))}</m3e-button>
+      <button type="button" class="la-btn texto" @click=${() => { this.exemplo = !this.exemplo; this._att(); }}>${sem(t(this.exemplo ? 'organizador.faixas_ler_menos' : 'organizador.faixas_ver_exemplo'))}</button>
       ${this.exemplo ? html`<div class="ps-exemplo">
         <p class="meta">${sem(t('organizador.faixas_exemplo_titulo_dinamico', { pct: L._fmtPctPWA(c.f1Pct), faixa1: brl(L._faixa1PorCotaEstimada(c.f1Pct, c.precoCota)), faixa2: brl(c.f2Teto), cota: brl(c.precoCota) }))}</p>
         ${exemplos.map(x => html`<b>${sem(x.titulo)}</b><p class="ps-notif">${x.notif}</p>`)}
         <p class="meta">${sem(t('organizador.faixas_exemplo_rodape'))}</p></div>` : ''}
       ${this.faixasMsg ? html`<div class="erro" role="alert"><span>${this.faixasMsg}</span></div>` : ''}
-      <m3e-button variant="filled" @click=${() => this._salvarFaixas()}><m3e-icon slot="icon" name="save"></m3e-icon>${sem(t('geral.salvar'))}</m3e-button>`;
+      <button type="button" class="la-btn ouro" @click=${() => this._salvarFaixas()}><m3e-icon name="save"></m3e-icon>${sem(t('geral.salvar'))}</button>`;
   }
 
   render() {
@@ -201,7 +201,7 @@ class LaPremioSaldo extends LitElement {
       <m3e-icon-button aria-label=${t('geral.voltar')} @click=${() => (history.length > 1 ? history.back() : ir('/organizador/bolao/' + this.bolaoId))}><m3e-icon name="arrow_back"></m3e-icon></m3e-icon-button>
       <div class="cabeca-txt"><h1>${sem(t('boloes.premio_saldo_titulo'))}</h1>${this.c ? html`<p class="meta">${this.c.nome}</p>` : ''}</div></header>`;
     if (this.falha) return html`<div class="tela" style="max-width:720px">${cab}<div class="erro" role="alert"><span>${this.falha}</span></div>
-      <m3e-button variant="filled" @click=${() => this._carregar()}>${sem(t('geral.tentar_de_novo'))}</m3e-button></div>`;
+      <button type="button" class="la-btn ouro" @click=${() => this._carregar()}>${sem(t('geral.tentar_de_novo'))}</button></div>`;
     if (!this.c) return html`<div class="centro"><m3e-loading-indicator aria-label=${t('geral.carregando_pontos')}></m3e-loading-indicator></div>`;
     const L = R(), c = this.c, m = L._bMoney;
     const reserva = c.todos.reduce((a, p) => a + Number(p.valor_reservado_proximo_bolao || 0), 0), pix = c.todos.reduce((a, p) => a + Number(p.valor_pix_premio || 0), 0);
@@ -222,11 +222,11 @@ class LaPremioSaldo extends LitElement {
           <div class="ps-valor">
             <m3e-form-field variant="outlined"><label slot="label">${sem(t('boloes.valor_a_creditar'))}</label><span slot="prefix">R$</span>
               <input type="text" inputmode="decimal" placeholder="0,00" .value=${this.valor} @input=${ev => { this.valor = ev.target.value; this._att(); }}></m3e-form-field>
-            <m3e-button variant="outlined" ?disabled=${!(c.disponivel > 0)} @click=${() => { this.valor = fmt2(c.disponivel); this._att(); }}>${sem(t('boloes.usar_tudo'))}</m3e-button>
+            <button type="button" class="la-btn" ?disabled=${!(c.disponivel > 0)} @click=${() => { this.valor = fmt2(c.disponivel); this._att(); }}>${sem(t('boloes.usar_tudo'))}</button>
           </div>
           ${this._previa()}
           ${this.erro ? html`<div class="erro" role="alert"><span>${this.erro}</span></div>` : ''}
-          <m3e-button variant="filled" ?disabled=${this.ocupado} @click=${() => this._creditar()}><m3e-icon slot="icon" name="check_circle"></m3e-icon>${sem(t('boloes.creditar'))}</m3e-button>
+          <button type="button" class="la-btn ouro" ?disabled=${this.ocupado} @click=${() => this._creditar()}><m3e-icon name="check_circle"></m3e-icon>${sem(t('boloes.creditar'))}</button>
         </section>
 
         <section class="painel">
@@ -237,7 +237,7 @@ class LaPremioSaldo extends LitElement {
           <m3e-form-field variant="outlined"><label slot="label">${sem(t('boloes.deposito_descricao'))}</label>
             <input type="text" maxlength="120" .value=${this.depDesc} @input=${ev => { this.depDesc = ev.target.value; }}></m3e-form-field>
           ${this.depErro ? html`<div class="erro" role="alert"><span>${this.depErro}</span></div>` : ''}
-          <m3e-button variant="filled" ?disabled=${this.ocupado} @click=${() => this._depositar()}><m3e-icon slot="icon" name="check_circle"></m3e-icon>${sem(t('boloes.deposito_btn'))}</m3e-button>
+          <button type="button" class="la-btn ouro" ?disabled=${this.ocupado} @click=${() => this._depositar()}><m3e-icon name="check_circle"></m3e-icon>${sem(t('boloes.deposito_btn'))}</button>
           <h3>${sem(t('boloes.deposito_historico'))}</h3>
           ${c.depositos.length ? html`<dl class="linhas">${c.depositos.map(d => html`<dt>${dataHora(d.criado_em)}${d.descricao ? ' · ' + d.descricao : ''}</dt><dd class="ok">${m(d.valor)}</dd>`)}</dl>`
             : html`<div class="vazio"><m3e-icon name="info"></m3e-icon><span>${sem(t('boloes.deposito_nenhum'))}</span></div>`}
@@ -253,7 +253,7 @@ class LaPremioSaldo extends LitElement {
         ${c.todos.length ? html`<section class="painel">
           <h2><m3e-icon name="pending_actions"></m3e-icon>${sem(t('organizador.reserva_pix_pendentes_titulo'))}</h2>
           <dl class="linhas">${c.todos.map(p => html`<dt>${p.nome}</dt><dd><span class="ps-reserva">${m(p.valor_reservado_proximo_bolao || 0)}</span> · <span class="warn">PIX ${m(p.valor_pix_premio || 0)}</span></dd>`)}</dl>
-          <m3e-button variant="text" @click=${() => this._aplicarReservas()}><m3e-icon slot="icon" name="published_with_changes"></m3e-icon>${sem(t('organizador.aplicar_reservas_titulo'))}</m3e-button>
+          <button type="button" class="la-btn texto" @click=${() => this._aplicarReservas()}><m3e-icon name="published_with_changes"></m3e-icon>${sem(t('organizador.aplicar_reservas_titulo'))}</button>
         </section>` : ''}
 
         <section class="painel">

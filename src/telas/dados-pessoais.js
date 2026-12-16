@@ -123,7 +123,7 @@ class LaDadosPessoais extends LitElement {
           <div class="grade-3">${this._campo('bairro', t('organizador.bairro'), d.bairro, { max: 80 })}
             ${this._campo('cidade', t('organizador.cidade'), d.cidade, { max: 80 })}
             ${this._campo('uf', 'UF', d.uf, { max: 2, mascara: v => v.toUpperCase() })}</div>
-          <m3e-button variant="filled" @click=${() => this._salvar()}>${t('geral.salvar')}</m3e-button>
+          <button type="button" class="la-btn ouro" @click=${() => this._salvar()}>${t('geral.salvar')}</button>
         </section>
       </div>`;
   }

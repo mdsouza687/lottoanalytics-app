@@ -282,7 +282,7 @@ class LaParticipantesBolao extends LitElement {
       <div class="botoes-linha">
         ${!this.ativado && p.participante_user_id ? html`<label class="botao-arquivo"><m3e-icon name="attach_file"></m3e-icon>${t('organizador.enviar_comprovante_em_nome')}
           <input type="file" accept="image/*,application/pdf" hidden @change=${e => this._enviarComprovante(p, e.target.files[0])}></label>` : ''}
-        <m3e-button variant="text" class="perigo" @click=${() => this._remover(p)}><m3e-icon slot="icon" name="delete"></m3e-icon>${t('organizador.remover_participante')}</m3e-button>
+        <button type="button" class="la-btn texto perigo" @click=${() => this._remover(p)}><m3e-icon name="delete"></m3e-icon>${t('organizador.remover_participante')}</button>
       </div>
     </section>`;
   }
@@ -294,7 +294,7 @@ class LaParticipantesBolao extends LitElement {
       <m3e-action-list>${m.listas.map(l => html`<m3e-list-action @click=${() => this._escolherLista(l)}>
         <m3e-icon slot="leading" name="folder"></m3e-icon><span class="nm">${l.nome}</span>
         <span slot="supporting-text" class="sub">${t(l.membros.length === 1 ? 'listas.uma_pessoa' : 'listas.n_pessoas', { n: l.membros.length })}</span></m3e-list-action>`)}</m3e-action-list>
-      <m3e-button slot="actions" variant="text" @click=${fechar}>${t('geral.cancelar')}</m3e-button></m3e-dialog>`;
+      <button type="button" class="la-btn texto" slot="actions" @click=${fechar}>${t('geral.cancelar')}</button></m3e-dialog>`;
     if (m.tipo === 'salvar') {
       const existe = m.nome.trim() && m.listas.some(l => norm(l.nome) === norm(m.nome));
       return html`<m3e-dialog open @closed=${fechar}><span slot="header">${t('listas.salvar_titulo')}</span>
@@ -305,8 +305,8 @@ class LaParticipantesBolao extends LitElement {
             <label class="radio-linha"><input type="radio" name="pl-modo" .checked=${m.modo === 'substituir'} @change=${() => { m.modo = 'substituir'; }}> ${t('listas.salvar_substituir')}</label>
             <label class="radio-linha"><input type="radio" name="pl-modo" .checked=${m.modo === 'adicionar'} @change=${() => { m.modo = 'adicionar'; }}> ${t('listas.salvar_acrescentar')}</label>` : ''}
           ${m.erro ? html`<div class="erro" role="alert"><span>${m.erro}</span></div>` : ''}</div>
-        <div slot="actions" class="botoes-linha"><m3e-button variant="text" @click=${fechar}>${t('geral.cancelar')}</m3e-button>
-          <m3e-button variant="filled" @click=${() => this._confirmarSalvar()}>${t('listas.salvar')}</m3e-button></div>
+        <div slot="actions" class="botoes-linha"><button type="button" class="la-btn texto" @click=${fechar}>${t('geral.cancelar')}</button>
+          <button type="button" class="la-btn ouro" @click=${() => this._confirmarSalvar()}>${t('listas.salvar')}</button></div>
       </m3e-dialog>`;
     }
     return html`<m3e-dialog open @closed=${fechar}><span slot="header">${t('listas.importar_titulo')}</span>
@@ -319,8 +319,8 @@ class LaParticipantesBolao extends LitElement {
           ${m.rejeitados.length ? html`<p class="meta">${t('listas.importar_rejeitados')} ${m.rejeitados.slice(0, 12).map(r => r.nome).join(', ')}${m.rejeitados.length > 12 ? '…' : ''}</p>` : ''}
           ${m.validos.length ? this._f(t('listas.importar_tambem'), html`<input maxlength="80" placeholder=${t('listas.nome_ph')} .value=${live(m.lista)} @input=${e => { m.lista = e.target.value; }}>`) : ''}`}
         ${m.erro ? html`<div class="erro" role="alert"><span>${m.erro}</span></div>` : ''}</div>
-      <div slot="actions" class="botoes-linha"><m3e-button variant="text" @click=${fechar}>${t('geral.cancelar')}</m3e-button>
-        ${m.validos && m.validos.length ? html`<m3e-button variant="filled" @click=${() => this._confirmarImportar()}>${t('listas.importar_confirma', { n: m.validos.length })}</m3e-button>` : ''}</div>
+      <div slot="actions" class="botoes-linha"><button type="button" class="la-btn texto" @click=${fechar}>${t('geral.cancelar')}</button>
+        ${m.validos && m.validos.length ? html`<button type="button" class="la-btn ouro" @click=${() => this._confirmarImportar()}>${t('listas.importar_confirma', { n: m.validos.length })}</button>` : ''}</div>
     </m3e-dialog>`;
   }
 
@@ -336,11 +336,11 @@ class LaParticipantesBolao extends LitElement {
         <header class="cabeca">${voltar}<div class="cabeca-txt"><h1>${puro(t('organizador.participantes_financeiro_titulo'))}</h1><p class="meta">${this.nome}</p></div></header>
 
         <div class="botoes-linha">
-          <m3e-button variant="filled" @click=${() => ir('/bolao/' + this.bolaoId + '/adicionar-participante')}><m3e-icon slot="icon" name="person_add"></m3e-icon>${t('organizador.adicionar_participante_titulo')}</m3e-button>
-          ${!this.ativado ? html`<m3e-button variant="tonal" @click=${() => { this._modal = { tipo: 'importar' }; }}><m3e-icon slot="icon" name="upload_file"></m3e-icon>${t('listas.btn_importar')}</m3e-button>` : ''}
-          <m3e-button variant="tonal" @click=${() => this._salvarLista()}><m3e-icon slot="icon" name="save"></m3e-icon>${t('listas.btn_salvar')}</m3e-button>
-          ${!this.ativado ? html`<m3e-button variant="tonal" @click=${() => this._abrirListas()}><m3e-icon slot="icon" name="folder_open"></m3e-icon>${t('listas.btn_carregar')}</m3e-button>` : ''}
-          <m3e-button variant="tonal" @click=${() => ir('/organizador/listas')}><m3e-icon slot="icon" name="folder"></m3e-icon>${t('listas.btn_gerenciar')}</m3e-button>
+          <button type="button" class="la-btn ouro" @click=${() => ir('/bolao/' + this.bolaoId + '/adicionar-participante')}><m3e-icon name="person_add"></m3e-icon>${t('organizador.adicionar_participante_titulo')}</button>
+          ${!this.ativado ? html`<button type="button" class="la-btn" @click=${() => { this._modal = { tipo: 'importar' }; }}><m3e-icon name="upload_file"></m3e-icon>${t('listas.btn_importar')}</button>` : ''}
+          <button type="button" class="la-btn" @click=${() => this._salvarLista()}><m3e-icon name="save"></m3e-icon>${t('listas.btn_salvar')}</button>
+          ${!this.ativado ? html`<button type="button" class="la-btn" @click=${() => this._abrirListas()}><m3e-icon name="folder_open"></m3e-icon>${t('listas.btn_carregar')}</button>` : ''}
+          <button type="button" class="la-btn" @click=${() => ir('/organizador/listas')}><m3e-icon name="folder"></m3e-icon>${t('listas.btn_gerenciar')}</button>
         </div>
 
         ${this.comps.length ? html`<section class="painel">
@@ -349,7 +349,7 @@ class LaParticipantesBolao extends LitElement {
             ${/\.pdf(\?|$)/i.test(c.foto_url) ? html`<button type="button" class="comp-mini pdf" @click=${() => window.open(c.foto_url, '_blank', 'noopener')}><m3e-icon name="description"></m3e-icon></button>`
               : html`<img class="comp-mini" src=${c.foto_url} alt="" @click=${() => window.open(c.foto_url, '_blank', 'noopener')}>`}
             <span><b>${nomes[c.bolao_participante_id] || '—'}</b><small class="meta">${dh(c.created_at)}${c.enviado_pelo_organizador ? ' · ' + t('organizador.enviado_pelo_organizador') : ''}</small></span>
-            <m3e-button variant="tonal" size="small" @click=${() => this._marcarPago(c.bolao_participante_id)}><m3e-icon slot="icon" name="check"></m3e-icon>${puro(t('boloes.pago_maiusc'))}</m3e-button>
+            <button type="button" class="la-btn" @click=${() => this._marcarPago(c.bolao_participante_id)}><m3e-icon name="check"></m3e-icon>${puro(t('boloes.pago_maiusc'))}</button>
             <m3e-icon-button aria-label=${t('organizador.excluir_comprovante')} @click=${() => this._excluirComprovante(c)}><m3e-icon name="delete"></m3e-icon></m3e-icon-button>
           </li>`)}</ul></section>` : ''}
 

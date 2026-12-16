@@ -424,7 +424,7 @@ class LaAdicionarJogos extends LitElement {
         </header>
 
         ${!p ? html`<section class="painel"><p class="meta">${t('organizador.foto_bilhete_atalho_desc')}</p>
-          <m3e-button variant="tonal" @click=${() => ir('/bolao/' + this.bolaoId + '/bilhete')}><m3e-icon slot="icon" name="photo_camera"></m3e-icon>${sem(t('organizador.foto_bilhete_atalho_btn'))}</m3e-button></section>` : ''}
+          <button type="button" class="la-btn" @click=${() => ir('/bolao/' + this.bolaoId + '/bilhete')}><m3e-icon name="photo_camera"></m3e-icon>${sem(t('organizador.foto_bilhete_atalho_btn'))}</button></section>` : ''}
 
         <section class="painel ij-form">
           <p class="meta">${t(p ? 'palpite.desc' : 'organizador.inserir_jogos_desc')}</p>
@@ -441,7 +441,7 @@ class LaAdicionarJogos extends LitElement {
             <m3e-icon name="flip"></m3e-icon>${sem(t('gerador.aposta_espelho'))}</label>
           ${this.espelho ? html`<div class="ij-espelho"><p class="rotulo-campo">${t('organizador.numeros_do_espelho')}</p>${this._camposLoteria(true)}</div>` : ''}
           ${this._custoPrevia()}
-          <m3e-button variant="filled" ?disabled=${this.lote} @click=${() => this._adicionar()}><m3e-icon slot="icon" name="add"></m3e-icon>${sem(t('organizador.adicionar_jogo'))}</m3e-button>
+          <button type="button" class="la-btn ouro" ?disabled=${this.lote} @click=${() => this._adicionar()}><m3e-icon name="add"></m3e-icon>${sem(t('organizador.adicionar_jogo'))}</button>
           ${this.erro ? html`<div class="erro" role="alert"><span>${sem(this.erro)}</span></div>` : ''}
         </section>
 
@@ -462,8 +462,8 @@ class LaAdicionarJogos extends LitElement {
               return html`<p class="meta ${e ? 'erro-txt' : ''}">${this._secaoRotulo(x)}: ${moeda(x.usado)} + ${moeda(x.novo)} = ${moeda(tot)} / ${moeda(u.limite)}</p>
                 ${e ? html`<div class="erro" role="alert"><span>${this._limiteMsg(x, u.limite)}</span></div>` : ''}`;
             }) : ''}` : ''}
-            <m3e-button variant="filled" ?disabled=${this.enviando || exc} @click=${() => this._enviar()}>
-              <m3e-icon slot="icon" name=${p ? 'send' : 'link'}></m3e-icon>${sem(t(p ? 'palpite.enviar_btn_n' : 'organizador.vincular_btn_n', { n: this.pendentes.length }))}</m3e-button>`}
+            <button type="button" class="la-btn ouro" ?disabled=${this.enviando || exc} @click=${() => this._enviar()}>
+              <m3e-icon name=${p ? 'send' : 'link'}></m3e-icon>${sem(t(p ? 'palpite.enviar_btn_n' : 'organizador.vincular_btn_n', { n: this.pendentes.length }))}</button>`}
           ${this.erroVinc ? html`<div class="erro" role="alert"><span>${this.erroVinc}</span></div>` : ''}
         </section>
 
@@ -475,7 +475,7 @@ class LaAdicionarJogos extends LitElement {
 
         ${p ? html`<section class="painel">
           <div class="bloco-cab"><h2>${t('palpite.meus_titulo')}</h2>
-            <m3e-button variant="outlined" aria-expanded=${this.meusMin ? 'false' : 'true'} @click=${() => this._alternarMeus()}>${t(this.meusMin ? 'palpite.expandir' : 'palpite.minimizar')}</m3e-button></div>
+            <button type="button" class="la-btn" aria-expanded=${this.meusMin ? 'false' : 'true'} @click=${() => this._alternarMeus()}>${t(this.meusMin ? 'palpite.expandir' : 'palpite.minimizar')}</button></div>
           ${this.meusMin ? '' : this.meus == null ? html`<m3e-loading-indicator></m3e-loading-indicator>` : !this.meus.length ? html`<p class="meta">${t('palpite.nenhum_meu')}</p>` : html`
             <ul class="ij-lista">${this.meus.map(x => html`<li><span>${nomeLoteria(x.loteria)} · ${rotuloConc(x.concursos)}
                 ${x.status === 'recusado' && x.motivo_recusa ? html`<small class="meta">${x.motivo_recusa}</small>` : ''}</span>
