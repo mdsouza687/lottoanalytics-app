@@ -564,3 +564,15 @@ m3e-theme { --card: var(--la-fundo-superficie); --bg2: var(--la-fundo-superficie
 .an-visao-nums div { display: flex; flex-direction: column; }
 .an-visao-nums small { font: 500 12px/16px var(--la-fonte); color: var(--la-texto-secundario); }
 .an-visao-nums b { font: 700 22px/30px var(--la-fonte); color: var(--cor-lot-num, var(--la-texto-principal)); font-variant-numeric: tabular-nums; }
+
+/* ---- Comparação com o Figma (16/12): prêmios em dourado, Visão geral do Perfil ---- */
+.pe-card b.num, .pe-card b { color: var(--la-marca-dourado); }
+.ini-premios .pp-valor { color: var(--la-marca-dourado); }
+.res .res-valor.dest b { color: var(--la-marca-dourado); }
+.pf-visao { display: flex; gap: 40px; flex-wrap: wrap; }
+.pf-visao div { display: flex; flex-direction: column; }
+.pf-visao b { font: 700 28px/36px var(--la-fonte); color: var(--la-texto-principal); font-variant-numeric: tabular-nums; }
+.pf-visao b.pf-ouro { color: var(--la-marca-dourado); }
+.pf-visao small { font: 500 12px/16px var(--la-fonte); color: var(--la-texto-secundario); }
+.pf-cfg m3e-switch { flex: none; }
+.ag-sorteio .num { color: var(--la-marca-dourado); }

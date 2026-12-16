@@ -1,5 +1,5 @@
 import { LitElement, html } from 'lit';
-import { t, IDIOMAS, idiomaAtual, definirIdioma } from '../lib/i18n.js';
+import { t, IDIOMAS, idiomaAtual, definirIdioma, moeda } from '../lib/i18n.js';
 import { sb, rpc } from '../lib/supabase.js';
 import { usuarioAtual, sair } from '../lib/sessao.js';
 import { ir } from '../lib/rotas.js';
@@ -21,7 +21,7 @@ import { pushSuportado, iosSemInstalar, pushAtivo, ativarPush, desativarPush } f
 const dataHora = iso => { const d = new Date(iso), l = idiomaAtual(); return d.toLocaleDateString(l) + ' ' + d.toLocaleTimeString(l, { hour: '2-digit', minute: '2-digit' }); };
 
 class LaPerfil extends LitElement {
-  static properties = { _push: { state: true }, _bio: { state: true }, _inst: { state: true }, _pro: { state: true }, _boloes: { state: true }, _comps: { state: true } };
+  static properties = { _push: { state: true }, _bio: { state: true }, _inst: { state: true }, _pro: { state: true }, _boloes: { state: true }, _comps: { state: true }, _ganho: { state: true } };
   createRenderRoot() { return this; }
   connectedCallback() {
     super.connectedCallback();
@@ -40,6 +40,7 @@ class LaPerfil extends LitElement {
       rpc('rpc_participante_meus_boloes').catch(() => []),
       rpc('rpc_participante_meus_comprovantes').catch(() => [])
     ]);
+    rpc('rpc_participante_meu_historico').then(h => { this._ganho = ((h && h.participacoes) || []).reduce((a, p) => a + Number(p.valor_ganho || 0), 0); }).catch(() => { this._ganho = 0; });
     const bloqueado = perfil && perfil.bloqueio_organizador;
     const jaPro = !bloqueado && (proprios > 0 || (perfil && perfil.permanente));
     const teste = !bloqueado && perfil && perfil.acesso_expira_em && new Date(perfil.acesso_expira_em) > new Date();
@@ -110,7 +111,9 @@ class LaPerfil extends LitElement {
     const p = this._pro;
     const nome = c.nome || (u && u.email) || '';
     const ini = nome.trim().split(/\s+/).filter(Boolean).map(x => x[0]).slice(0, 2).join('').toUpperCase() || '?';
-    const toggle = (ligado, ligar, desligar) => html`<button type="button" class="la-btn ${ligado ? 'texto' : ''}" @click=${ligado ? desligar : ligar}>${ligado ? html`<m3e-icon name="check_circle"></m3e-icon>${t('geral.desativar')}` : t('geral.ativar')}</button>`;
+    const toggle = (ligado, ligar, desligar) => html`<m3e-switch ?checked=${ligado} aria-label=${t(ligado ? 'geral.desativar' : 'geral.ativar')} @change=${e => (e.target.checked ? ligar() : desligar())}></m3e-switch>`;
+    const ativos = (this._boloes || []).filter(b => b.convite_status === 'aceito' && !b.encerrado);
+    const cotas = ativos.reduce((a, b) => a + (b.cota_inicio != null && b.cota_fim != null ? b.cota_fim - b.cota_inicio + 1 : 0), 0);
     return html`
       <div class="pf">
         <header class="la-cab"><div><h1>${t('geral.perfil')}</h1><p>${t('v7.pf.sub')}</p></div></header>
@@ -132,6 +135,14 @@ class LaPerfil extends LitElement {
           </div>
           <div class="pf-col pf-dir">
             <section class="la-cartao">
+              <div class="la-secao-cab"><h2>${t('v7.pf.visao')}</h2></div>
+              <div class="pf-visao">
+                <div><b>${this._boloes ? ativos.length : '…'}</b><small>${t('v7.pf.boloes_ativos')}</small></div>
+                <div><b>${this._boloes ? cotas : '…'}</b><small>${t('v7.pf.cotas')}</small></div>
+                <div><b class="pf-ouro">${this._ganho == null ? '…' : moeda(this._ganho)}</b><small>${t('v7.pf.premios')}</small></div>
+              </div>
+            </section>
+            <section class="la-cartao">
               <div class="la-secao-cab"><h2>${t('perfil.pro_titulo')}</h2></div>
               ${!p ? html`<div class="la-esqueleto" style="height:28px"></div>` : p.tipo === 'pro' ? html`<span class="la-selo ok"><m3e-icon name="verified"></m3e-icon>PRO</span>`
                 : p.tipo === 'teste' ? html`<p class="la-linha-sub" style="white-space:normal">${t('perfil.pro_teste_ativo_ate', { data: dataHora(p.ate) })}</p>`
@@ -139,12 +150,12 @@ class LaPerfil extends LitElement {
             </section>
             <section class="la-cartao pf-pref">
               <div class="la-secao-cab"><h2>${t('v7.pf.preferencias')}</h2></div>
-              ${this._cfg('contrast', t('v7.tema'), '', html`<la-seletor-tema></la-seletor-tema>`)}
-              ${this._cfg('language', t('v7.idioma'), '', html`<select class="pf-idioma" aria-label=${t('v7.idioma')} @change=${e => definirIdioma(e.target.value)}>
+              ${this._cfg('contrast', t('v7.tema'), t('v7.pf.tema_sub'), html`<la-seletor-tema></la-seletor-tema>`)}
+              ${this._cfg('language', t('v7.idioma'), t('v7.pf.idioma_sub'), html`<select class="pf-idioma" aria-label=${t('v7.idioma')} @change=${e => definirIdioma(e.target.value)}>
                 ${IDIOMAS.map(i => html`<option value=${i.codigo} ?selected=${idiomaAtual() === i.codigo}>${i.rotulo}</option>`)}</select>`)}
-              ${this._cfg('notifications', t('perfil.notificacoes'), !pushSuportado() ? (iosSemInstalar() ? t('perfil.ios_sem_instalar') : t('perfil.sem_suporte_push')) : '',
+              ${this._cfg('notifications', t('perfil.notificacoes'), !pushSuportado() ? (iosSemInstalar() ? t('perfil.ios_sem_instalar') : t('perfil.sem_suporte_push')) : t('v7.pf.notif_sub'),
                 !pushSuportado() ? '' : this._push === undefined ? html`<span class="la-linha-sub">…</span>` : toggle(this._push, () => this._ativarPush(), () => this._desativarPush()))}
-              ${this._cfg('fingerprint', t('perfil.desbloqueio_biometria'), this._bio === false ? t('perfil.sem_biometria_disponivel') : '',
+              ${this._cfg('fingerprint', t('perfil.desbloqueio_biometria'), this._bio === false ? t('perfil.sem_biometria_disponivel') : t('v7.pf.bio_sub'),
                 this._bio === undefined ? html`<span class="la-linha-sub">…</span>` : !this._bio ? '' : toggle(biometriaAtiva(), () => this._ativarBio(), () => { desativarBiometria(); aviso(t('perfil.biometria_desativada_toast')); this.requestUpdate(); }))}
               ${temVideoGeral() ? this._cfg('smart_display', t('cf.perfil_titulo'), '', toggle(comoFazerLigado(), () => { alternarComoFazer(); this.requestUpdate(); }, () => { alternarComoFazer(); this.requestUpdate(); })) : ''}
             </section>
