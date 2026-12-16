@@ -98,7 +98,9 @@
 .pe-topo { display: flex; align-items: center; justify-content: space-between; min-height: 20px; }
 .pe-card small.meta { font: 500 12px/16px var(--la-fonte); color: var(--la-texto-secundario); }
 .pe-card b, .pe-card b.num { font: 700 20px/28px var(--la-fonte); color: var(--la-texto-principal); font-variant-numeric: tabular-nums; }
-.pe-card .jogo-vigente-dot { position: static; }
+/* Sinal de jogo vigente: no canto inferior direito do cartão, como na 6.2.1 (premio-btn .jogo-vigente-dot: bottom/right), alinhado às margens do cartão. */
+.pe-card { --pe-px: 20px; --pe-py: 18px; }
+.pe-card .jogo-vigente-dot { position: absolute; right: var(--pe-px); bottom: var(--pe-py); }
 .pe-especial { background: var(--la-marca-dourado-fundo); }
 .pe-esp-nome { font: 600 12px/16px var(--la-fonte); text-transform: none; color: var(--la-marca-dourado); }
 .pe-esp-nome m3e-icon { color: var(--la-marca-dourado) !important; }
@@ -140,7 +142,7 @@
   .la-secao-cab { flex-wrap: nowrap; }
   .la-link { white-space: nowrap; }
   .premios-est .pe-grade { gap: 12px; }
-  .pe-card { padding: 14px; min-height: 0; }
+  .pe-card { padding: 14px; min-height: 0; --pe-px: 14px; --pe-py: 14px; }
   .pe-card b, .pe-card b.num { font-size: 17px; line-height: 24px; }
   .ini .la-btn { padding: 10px 14px; }
 }

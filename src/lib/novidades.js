@@ -5,6 +5,13 @@ import { t, idiomaAtual } from './i18n.js';
 import { aviso } from './avisos.js';
 
 const NOVIDADES = {
+  '6.5.3': {
+    'pt-BR': ['No quadro de prêmios estimados, o sinal de jogo vigente voltou ao canto inferior direito de cada cartão (como na versão anterior) e não fica mais ao lado da logo da loteria.'],
+    'en-US': ['In the estimated prizes panel, the active-games marker is back in the bottom right corner of each card (as in the previous version) instead of next to the lottery logo.'],
+    'en-GB': ['In the estimated prizes panel, the active-games marker is back in the bottom right corner of each card (as in the previous version) instead of next to the lottery logo.'],
+    'es-ES': ['En el panel de premios estimados, la señal de juego vigente vuelve a la esquina inferior derecha de cada tarjeta (como en la versión anterior) y ya no queda junto al logo de la lotería.'],
+    'it-IT': ['Nel riquadro dei premi stimati, il segnale di giocata attiva è tornato nell\'angolo in basso a destra di ogni scheda (come nella versione precedente) e non sta più accanto al logo della lotteria.'],
+  },
   '6.5.2': {
     'pt-BR': ['Na Página Inicial, os avisos recentes voltaram a mostrar a data e a hora (apareciam como "Invalid Date").', 'Em "Meus bolões ativos", o nome do bolão agora ocupa até 2 linhas e não fica mais cortado ("Mega ...").'],
     'en-US': ['On the Home page, recent notices show their date and time again (they appeared as "Invalid Date").', 'In "My active pools", the pool name now uses up to 2 lines and is no longer cut off.'],
