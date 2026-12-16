@@ -548,3 +548,7 @@ Object.assign(V7['pt-BR'], { 'v7.land.comece_titulo': 'Comece grátis' });
 Object.assign(V7['en-US'], { 'v7.land.comece_titulo': 'Start for free' });
 Object.assign(V7['es-ES'], { 'v7.land.comece_titulo': 'Empieza gratis' });
 Object.assign(V7['it-IT'], { 'v7.land.comece_titulo': 'Inizia gratis' });
+Object.assign(V7['pt-BR'], { 'v7.land.stat_boloes': 'Bolões ativos' });
+Object.assign(V7['en-US'], { 'v7.land.stat_boloes': 'Active pools' });
+Object.assign(V7['es-ES'], { 'v7.land.stat_boloes': 'Grupos activos' });
+Object.assign(V7['it-IT'], { 'v7.land.stat_boloes': 'Gruppi attivi' });

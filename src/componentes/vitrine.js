@@ -34,7 +34,9 @@ class LaVitrine extends LitElement {
     document.addEventListener('click', this._fecha);
     await regras(); this._pronto = true;
     base().then(b => { this._base = b; }).catch(() => { this._base = {}; });
-    rpc('rpc_estatisticas_publicas').then(d => { const l = Array.isArray(d) ? d[0] : d; this._est = { premios: Number(l && l.total_premios || 0), bilhetes: Number(l && l.bilhetes_ganhadores || 0) }; }, () => { this._est = { premios: 0, bilhetes: 0 }; });
+    rpc('rpc_estatisticas_publicas').then(d => { const l = Array.isArray(d) ? d[0] : d; this._est = { ...this._est, premios: Number(l && l.total_premios || 0), bilhetes: Number(l && l.bilhetes_ganhadores || 0) }; }, () => { this._est = { ...this._est, premios: 0, bilhetes: 0 }; });
+    // total de bolões ativos de todos os organizadores (se o servidor ainda não tiver a função, o cartão simplesmente não aparece)
+    rpc('rpc_boloes_ativos_publico').then(n => { this._est = { ...this._est, boloes: Number(n || 0) }; }, () => { /* sem o cartão */ });
   }
   disconnectedCallback() { document.removeEventListener('click', this._fecha); super.disconnectedCallback(); }
   _escolher(l) { this._lot = l; this._menu = false; try { localStorage.setItem(CHAVE_LOT, l); } catch (e) { /* ok */ } }
@@ -96,6 +98,7 @@ class LaVitrine extends LitElement {
               <span class="land-meta"><m3e-icon name="event"></m3e-icon>${concurso}${prox ? html` <i></i> ${t('v7.land.sorteio_dia', { dia: prox })}` : ''}</span>
             </article>
             <div class="land-numeros">
+              ${est && est.boloes > 0 ? html`<article><span class="ln-ico"><m3e-icon name="groups"></m3e-icon></span><div><small>${t('v7.land.stat_boloes')}</small><b>${est.boloes.toLocaleString(idiomaAtual())}</b></div></article>` : ''}
               ${est && est.bilhetes > 0 ? html`<article><span class="ln-ico"><m3e-icon name="confirmation_number"></m3e-icon></span><div><small>${t('v7.land.stat_bilhetes')}</small><b>${est.bilhetes.toLocaleString(idiomaAtual())}</b></div></article>` : ''}
               ${est && est.premios > 0 ? html`<article><span class="ln-ico"><m3e-icon name="trophy"></m3e-icon></span><div><small>${t('v7.land.stat_premios')}</small><b>${est.premios.toLocaleString(idiomaAtual(), { style: 'currency', currency: 'BRL' })}</b></div></article>` : ''}
             </div>
