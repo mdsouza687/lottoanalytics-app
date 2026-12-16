@@ -99,9 +99,15 @@ export async function concursoDoBolao(bolaoId, loteria) {
   return { num, data, especial: false };
 }
 
-/** Cor da loteria (volante e bolinhas), como no app ativo. */
+/** Cores das loterias = tokens do Figma (design/tokens-figma.json, coleção "Loterias"; 16/12/2026).
+ *  base: cor da marca da loteria (igual nos dois temas); chip-fundo/chip-texto: mudam com o tema (styles/tokens.css). */
+import TOKENS from '../../design/tokens-figma.json';
+const SLUG = { megasena: 'mega-sena', lotofacil: 'lotofacil', quina: 'quina', lotomania: 'lotomania', duplasena: 'dupla-sena',
+  timemania: 'timemania', diasorte: 'dia-de-sorte', supersete: 'super-sete', maismilionaria: 'mais-milionaria',
+  powerball: 'powerball', megamillions: 'mega-millions' };
+const tokenLot = l => SLUG[l] && TOKENS.Loterias[SLUG[l]];
 // Antes das regras carregarem (primeiro desenho de uma tela), usa a cor padrão em vez de quebrar.
-export const corLoteria = l => (L && L.LOTERIA_COR[l] && L.LOTERIA_COR[l].bg) || '#3a9b4e';
+export const corLoteria = l => (tokenLot(l) && tokenLot(l).base[0]) || (L && L.LOTERIA_COR[l] && L.LOTERIA_COR[l].bg) || '#209869';
 
 /** Cor do texto sobre a cor da loteria: escuro nas loterias de cor clara (Super Sete, Dia de Sorte…), branco nas demais. */
 export function corTextoLoteria(l) {
@@ -110,11 +116,11 @@ export function corTextoLoteria(l) {
   const lum = 0.2126 * lin((n >> 16) & 255) + 0.7152 * lin((n >> 8) & 255) + 0.0722 * lin(n & 255);
   return lum > 0.4 ? '#1d1b16' : '#ffffff';
 }
-/** Variáveis CSS da loteria para style="": --cor-lot e --cor-lot-txt. */
-/** Cor do número quando a bolinha é só contorno: a cor de texto da loteria no app ativo (fg — Timemania verde, Dia de
- *  Sorte e Super Sete mais escuras) ou a própria cor da loteria. */
-export const corNumeroLoteria = l => (L && L.LOTERIA_COR[l] && L.LOTERIA_COR[l].fg) || corLoteria(l);
-// No tema claro, o amarelo da Timemania (#FFF200) some no fundo marfim: usa um amarelo mais escuro (pedido do usuário, 09/12).
-const COR_CLARO = { timemania: '#C9B600' };
+/** Cor do número quando a bolinha é só contorno: o texto do chip da loteria (legível nos dois temas, spec 2.2). */
+export const corNumeroLoteria = l => SLUG[l] ? `var(--la-lot-${SLUG[l]}-chip-texto)` : corLoteria(l);
+/** Variáveis CSS da loteria para style="": --cor-lot (base), --cor-lot-txt (texto sobre a base), --cor-lot-num e
+ *  --cor-lot-chip/--cor-lot-chip-txt (chip do Figma, mudam com o tema). */
 export const estiloLot = l => '--cor-lot:' + corLoteria(l) + ';--cor-lot-txt:' + corTextoLoteria(l) + ';--cor-lot-num:' + corNumeroLoteria(l)
-  + (COR_CLARO[l] ? ';--cor-lot-claro:' + COR_CLARO[l] : '');
+  + (SLUG[l] ? `;--cor-lot-claro:var(--la-lot-${SLUG[l]}-chip-texto);--cor-lot-chip:var(--la-lot-${SLUG[l]}-chip-fundo);--cor-lot-chip-txt:var(--la-lot-${SLUG[l]}-chip-texto)` : '');
+/** Logo oficial da loteria (faixa 16:3 em public/loterias, spec 2.5). */
+export const logoLoteria = l => SLUG[l] ? `/loterias/${l}.webp` : '';
