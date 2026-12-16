@@ -60,15 +60,16 @@
 .barra-inferior { display: none; }
 .mais-fundo, .mais-folha { display: none; }
 
-/* ---- tablet: trilho de ícones ---- */
-@media (min-width: 768px) and (max-width: 1023px) {
+/* ---- tablet: trilho de ícones ---- (regra simples de largura máxima, para o ajuste automático dos celulares de tela densa
+   (lib/escala.js) conseguir reescrevê-la; as regras do celular vêm depois e vencem, e esta só mexe dentro do menu lateral) */
+@media (max-width: 1023px) {
   .menu-lateral { width: 72px; padding: 24px 12px; align-items: center; }
-  .ml-marca { padding: 0 0 22px; }
-  .ml-marca-txt, .ml-rot, .ml-usuario-txt { display: none; }
-  .ml-item { width: 48px; min-height: 44px; padding: 12px 14px; justify-content: center; }
-  .ml-item.ativo::before { left: -12px; }
-  .ml-item .ml-ponto { position: absolute; top: 8px; right: 8px; }
-  .ml-usuario { padding: 14px 0 0; justify-content: center; }
+  .menu-lateral .ml-marca { padding: 0 0 22px; }
+  .menu-lateral .ml-marca-txt, .menu-lateral .ml-rot, .menu-lateral .ml-usuario-txt { display: none; }
+  .menu-lateral .ml-item { width: 48px; min-height: 44px; padding: 12px 14px; justify-content: center; }
+  .menu-lateral .ml-item.ativo::before { left: -12px; }
+  .menu-lateral .ml-item .ml-ponto { position: absolute; top: 8px; right: 8px; }
+  .menu-lateral .ml-usuario { padding: 14px 0 0; justify-content: center; }
   .topo { left: 72px; padding: 12px 24px; }
   .principal { margin-left: 72px; padding: calc(67px + 24px) 24px 40px; }
 }
