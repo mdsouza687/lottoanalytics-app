@@ -24,3 +24,8 @@ publicar-site/
 hospedagem/pronto/
 hospedagem/.ultimo-envio.json
 *.local.txt
+
+# Fotos de conferência da refação de UI (geradas nos testes)
+teste/ui/
+teste/base-css/
+teste/depois-css/

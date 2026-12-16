@@ -35,7 +35,7 @@ export default defineConfig(({ mode }) => ({
         ]
       },
       workbox: {
-        globPatterns: ['**/*.{js,css,html,woff2,png,svg}'],
+        globPatterns: ['**/*.{js,css,html,woff2,png,svg,webp}'],
         globIgnores: ['regras-funcionamento.html', 'itcmd-rateio-de-premios.html', 'player.html'], // documentos legais: abrem do site, não do cache de instalação
         // Fonte de ícones reduzida aos usados (scripts/icones.mjs): tudo cabe no cache offline.
         maximumFileSizeToCacheInBytes: 3 * 1024 * 1024,
