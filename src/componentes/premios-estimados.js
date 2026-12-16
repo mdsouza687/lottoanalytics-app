@@ -4,7 +4,8 @@ import { ir } from '../lib/rotas.js';
 import { puro } from '../lib/texto.js';
 import { aviso, alertar } from '../lib/avisos.js';
 import { sb } from '../lib/supabase.js';
-import { regras, R, estiloLot } from '../lib/jogos.js';
+import { regras, R, estiloLot, logoLoteria } from '../lib/jogos.js';
+import { base } from '../telas/agenda.js';
 import { atualizarResultados, textoSemNovidade } from '../lib/resultados.js';
 import { SORTEIOS_ESPECIAIS, CONCURSOS_ESPECIAIS_DATA, CONCURSOS_ESPECIAIS_INICIO_VENDAS, CONCURSOS_ESPECIAIS_PREMIO } from '../lib/especiais.js';
 
@@ -38,11 +39,15 @@ async function especiaisDaVez(L) {
 }
 
 class LaPremiosEstimados extends LitElement {
-  static properties = { _itens: { state: true }, _atualizando: { state: true } };
+  // modo="inicio": sem título e sem o cartão Atualizar (o botão fica no cabeçalho da Página Inicial, como no Figma)
+  static properties = { modo: { type: String }, _itens: { state: true }, _atualizando: { state: true }, _base: { state: true } };
   createRenderRoot() { return this; }
   connectedCallback() { super.connectedCallback(); this._carregar(); }
+  /** Botão Atualizar resultados (também chamado pelo cabeçalho da Página Inicial). */
+  atualizar() { return this._atualizar(); }
   async _carregar() {
     const L = await regras();
+    base().then(b => { this._base = b; }).catch(() => { this._base = {}; });
     // Sinal de jogo vigente (_loteriasComJogoVigente / _concursoEspecialVigente do celular): a bolinha pulsante no cartão
     // da loteria em que a pessoa tem jogo ainda não sorteado; o concurso especial tem a sua própria e não acende o cartão normal.
     const esp = await especiaisDaVez(L); this._esp = esp;
@@ -113,21 +118,35 @@ class LaPremiosEstimados extends LitElement {
     requestAnimationFrame(() => d.show());
   }
 
+  _topo(l, nome, vigente) {
+    const src = logoLoteria(l);
+    return html`<span class="pe-topo">${src ? html`<span class="la-chip-lot"><img src=${src} alt=${nome} height="20"></span>` : html`<span class="pe-nome"><span class="p-ponto"></span>${nome}</span>`}
+      ${vigente ? html`<span class="jogo-vigente-dot" title=${sem(t('geral.jogo_vigente_titulo'))}></span>` : ''}</span>`;
+  }
+
+  // "Concurso 3085 · terça": próximo concurso e dia do sorteio (Agenda)
+  _proximo(l) {
+    const b = this._base && this._base[l];
+    if (!b || !b.ultNum) return '';
+    const dia = b.proxData ? b.proxData.toLocaleDateString(idiomaAtual(), { weekday: 'long' }) : '';
+    return html`<small class="meta pe-prox">${sem(t('resultado.concurso_n', { n: Number(b.ultNum) + 1 }))}${dia ? ' · ' + dia : ''}</small>`;
+  }
+
   _cartao({ l, p, nome, vigente }) {
     return html`<button type="button" class="pe-card" style=${estiloLot(l)} title=${sem(t('geral.ver_resultado_ultimo'))} @click=${() => ir('/resultado/' + l)}>
-      ${vigente ? html`<span class="jogo-vigente-dot" title=${sem(t('geral.jogo_vigente_titulo'))}></span>` : ''}
-      <span class="pe-nome"><span class="p-ponto"></span>${nome}</span>
+      ${this._topo(l, nome, vigente)}
       <small class="meta">${sem(t('geral.premio_estimado')).replace(/:$/, '')}</small>
       <b class="num">${traduzirValor((p && p.estimativa) || '—')}</b>
       ${p && p.cash ? html`<small class="meta">Cash ${traduzirValor(p.cash)}</small>` : ''}
+      ${this._proximo(l)}
     </button>`;
   }
 
   _especial(e) {
     const valor = e.premio ? 'R$ ' + (e.premio >= 1e9 ? (e.premio / 1e9).toLocaleString(idiomaAtual()) + ' ' + sem(t('v7.pe.bilhao')) : (e.premio / 1e6).toLocaleString(idiomaAtual()) + ' ' + sem(t('v7.pe.milhoes'))) : '—';
     return html`<button type="button" class="pe-card pe-especial" style=${estiloLot(e.l)} @click=${() => ir('/resultado/' + e.l + (e.jaSorteou ? '/' + e.concurso : ''))}>
-      ${this._vigEsp && this._vigEsp[e.l + '|' + e.concurso] ? html`<span class="jogo-vigente-dot" title=${sem(t('geral.jogo_vigente_titulo'))}></span>` : ''}
-      <span class="pe-nome"><m3e-icon name="star"></m3e-icon>${nomeEspecial(e.l) || R().loterianome(e.l)}</span>
+      ${this._topo(e.l, R().loterianome(e.l), this._vigEsp && this._vigEsp[e.l + '|' + e.concurso])}
+      <span class="pe-nome pe-esp-nome"><m3e-icon name="star"></m3e-icon>${nomeEspecial(e.l) || R().loterianome(e.l)}</span>
       ${e.jaSorteou ? html`<small class="meta">${sem(t('resultado.concurso_n', { n: e.concurso }))}</small><b>${sem(t('geral.ver_resultado_ultimo'))} →</b>`
         : html`<small class="meta">${sem(t('geral.premio_estimado')).replace(/:$/, '')} · ${e.data}</small><b class="num">${valor}</b>`}
     </button>`;
@@ -136,12 +155,13 @@ class LaPremiosEstimados extends LitElement {
   render() {
     if (!this._itens) return '';
     const [primeiro, ...resto] = this._itens;
-    return html`<section class="premios-est">
-      <h2>${sem(t('geral.premio_estimado')).replace(/:$/, '')}</h2>
+    const inicio = this.modo === 'inicio';
+    return html`<section class="premios-est ${inicio ? 'pe-inicio' : ''}">
+      ${inicio ? '' : html`<h2>${sem(t('geral.premio_estimado')).replace(/:$/, '')}</h2>`}
       <div class="pe-grade">
-        <button type="button" class="pe-card pe-atualizar" ?disabled=${this._atualizando} @click=${() => this._atualizar()}>
+        ${inicio ? '' : html`<button type="button" class="pe-card pe-atualizar" ?disabled=${this._atualizando} @click=${() => this._atualizar()}>
           <m3e-icon name="sync" class=${this._atualizando ? 'girando' : ''}></m3e-icon><b>${sem(t('v7.pe.atualizar'))}</b><small class="meta">${sem(t('v7.pe.atualizar_sub'))}</small>
-        </button>
+        </button>`}
         ${primeiro ? this._cartao(primeiro) : ''}
         ${(this._esp || []).map(e => this._especial(e))}
         ${resto.map(x => this._cartao(x))}

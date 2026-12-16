@@ -10,6 +10,7 @@ import { AMBIENTE } from './lib/supabase.js';
 import { videoComoFazer, abrirVideo, aoMudarComoFazer } from './lib/videos.js';
 import './styles/telas.css';
 import './styles/shell.css'; // menu lateral, trilho, barras (Figma, 16/12/2026)
+import './styles/componentes.css'; // componentes do Figma (spec seção 4)
 import './componentes/seletor-idioma.js';
 // As demais telas são baixadas quando aparecem (lib/telas-sob-demanda.js — auditoria de 15/12/2026).
 import { precarregar } from './lib/telas-sob-demanda.js';
