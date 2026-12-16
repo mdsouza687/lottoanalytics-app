@@ -590,3 +590,14 @@ m3e-theme { --card: var(--la-fundo-superficie); --bg2: var(--la-fundo-superficie
 .ag-l2 { font: 400 12px/16px var(--la-fonte); color: var(--la-texto-secundario); }
 .ag-l2 b { font: 700 12px/16px var(--la-fonte); color: var(--la-marca-dourado); }
 .ag-nota { color: var(--la-texto-suave); }
+
+/* ---- Organizador: lista de bolões e descrições das ferramentas (Figma) ---- */
+.org-bolao { display: flex; align-items: center; gap: 16px; padding: 14px 0; border-top: 1px solid var(--la-borda-padrao); flex-wrap: wrap; }
+.org-bolao:first-child { border-top: 0; }
+.org-bolao-txt { flex: 1; min-width: 220px; display: flex; flex-direction: column; gap: 6px; }
+.org-bolao-txt b { font: 600 16px/24px var(--la-fonte); color: var(--la-texto-principal); }
+.org-bolao-chips { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+.org-arrec { font: 400 14px/20px var(--la-fonte); color: var(--la-texto-secundario); white-space: nowrap; }
+.org-arrec b { font: 700 14px/20px var(--la-fonte); color: var(--la-marca-dourado); }
+.la-atalho-topo { display: flex; align-items: center; justify-content: space-between; width: 100%; }
+.la-atalho small { font: 400 12px/16px var(--la-fonte); }
