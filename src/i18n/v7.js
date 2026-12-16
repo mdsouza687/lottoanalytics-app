@@ -539,3 +539,8 @@ Object.assign(V7['it-IT'], {
   'v7.perfil.suporte': "Assistenza via email"
 });
 
+// Entrada (Figma, 16/12/2026): textos do cartão "Acesse sua conta" e do menu do celular
+Object.assign(V7['pt-BR'], { 'v7.land.email_ph': 'Seu e-mail', 'v7.land.senha_ph': 'Sua senha', 'v7.land.menu': 'Menu' });
+Object.assign(V7['en-US'], { 'v7.land.email_ph': 'Your e-mail', 'v7.land.senha_ph': 'Your password', 'v7.land.menu': 'Menu' });
+Object.assign(V7['es-ES'], { 'v7.land.email_ph': 'Tu correo', 'v7.land.senha_ph': 'Tu contraseña', 'v7.land.menu': 'Menú' });
+Object.assign(V7['it-IT'], { 'v7.land.email_ph': 'La tua e-mail', 'v7.land.senha_ph': 'La tua password', 'v7.land.menu': 'Menu' });

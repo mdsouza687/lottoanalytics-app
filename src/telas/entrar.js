@@ -9,8 +9,6 @@ import { concluirCadastroPendente } from '../lib/cadastro-pendente.js';
 import { SITE, EMAIL_SUPORTE } from '../lib/site.js';
 import { sair, fimRecuperacao } from '../lib/sessao.js';
 import { emailValido, whatsappValido, cpfValido, sugerirDominio, mascaraCpf, mascaraPix, mascaraTelefone } from '../lib/formularios.js';
-import '../componentes/marca.js';
-import '../componentes/premios-pagos.js';
 import '../componentes/seletor-idioma.js';
 import '../componentes/vitrine.js';
 import { MARCA, topoAcesso, rodapeAcesso, cartaoAcesso } from '../componentes/acesso.js';
@@ -35,6 +33,7 @@ class LaEntrar extends LitElement {
     super(); this._land = TOKEN_SENHA ? 'entrar' : 'inicio'; this._modo = TOKEN_SENHA ? 'trocar' : 'entrar'; this._pixTipo = 'cpf'; this._ver = {};
     // Saiu por 30 min sem uso: avisa na tela de entrada (como o app ativo)
     try { if (sessionStorage.getItem(CHAVE_AVISO)) { sessionStorage.removeItem(CHAVE_AVISO); this._msg = t('auth.sessao_inatividade'); } } catch (e) {}
+    if (this._msg || temConviteLink()) this._land = 'entrar'; // quem veio por convite ou foi desconectado já vê o cartão de entrada
   }
 
   // leva o foco ao cartão de entrada (botões "Entrar" e "Criar conta gratuita" do cabeçalho e do texto principal)
@@ -172,21 +171,27 @@ class LaEntrar extends LitElement {
       </m3e-form-field>`;
   }
 
-  // Formulário de ENTRAR (cartão da tela inicial e tela do celular). Criar conta, Esqueci a senha e Nova senha têm página própria.
+  // Formulário de ENTRAR (cartão "Acesse sua conta" do Figma, igual no computador e no celular). Criar conta, Esqueci a senha
+  // e Nova senha têm página própria.
   _formulario() {
+    const ver = !!this._ver['au-senha'];
     return html`
       ${temConviteLink() ? html`<div class="entrar-aviso ok" role="status"><m3e-icon name="mail"></m3e-icon><span>${t('auth.convite_recebido')}</span></div>` : ''}
-      <m3e-segmented-button class="largo" aria-label=${t('auth.entrar')} @click=${e => { const s = e.target.closest('m3e-button-segment'); if (s) this._mudar(s.getAttribute('value')); }}>
-        <m3e-button-segment value="entrar" checked>${t('auth.entrar')}</m3e-button-segment>
-        <m3e-button-segment value="criar">${t('auth.criar_conta')}</m3e-button-segment>
-      </m3e-segmented-button>
-      ${this._campo('au-email', t('auth.email'), { tipo: 'email', auto: 'username', modo: 'email' })}
-      ${this._senha('au-senha', t('auth.senha'), 'current-password')}
-      ${window.lottoCred && this._credOk ? html`<label class="lembrar-senha"><input type="checkbox" id="au-lembrar" ?checked=${this._lembrar}> ${t('v7.auth.lembrar_senha')}</label>` : ''}
-      <m3e-button variant="filled" class="largo" type="submit" @click=${e => this._enviar(e)} ?disabled=${this._enviando}>
-        ${this._enviando ? t('v7.carregando') : t('auth.entrar')}
-      </m3e-button>
-      <m3e-button variant="text" class="largo" @click=${() => this._mudar('esqueci')}>${t('auth.esqueci_senha')}</m3e-button>`;
+      <div class="ac-campo"><label for="au-email">${t('auth.email')}</label>
+        <span class="ac-entrada"><m3e-icon name="mail" aria-hidden="true"></m3e-icon>
+          <input id="au-email" name="email" type="email" autocomplete="username" inputmode="email" maxlength="200" placeholder=${t('v7.land.email_ph')}></span></div>
+      <div class="ac-campo"><label for="au-senha">${t('auth.senha')}</label>
+        <span class="ac-entrada"><m3e-icon name="lock" aria-hidden="true"></m3e-icon>
+          <input id="au-senha" name="password" type=${ver ? 'text' : 'password'} autocomplete="current-password" placeholder=${t('v7.land.senha_ph')}>
+          <button type="button" class="ac-olho" aria-label=${t('auth.mostrar_senha')} title=${t('auth.mostrar_senha')} @click=${() => { this._ver = { ...this._ver, 'au-senha': !ver }; }}>
+            <m3e-icon name=${ver ? 'visibility_off' : 'visibility'}></m3e-icon></button></span></div>
+      <div class="land-opcoes">
+        ${window.lottoCred && this._credOk ? html`<label class="lembrar-senha"><input type="checkbox" id="au-lembrar" ?checked=${this._lembrar}><span>${t('v7.auth.lembrar_senha')}</span></label>` : html`<span></span>`}
+        <button type="button" class="land-link" @click=${() => this._mudar('esqueci')}>${t('auth.esqueci_senha')}</button>
+      </div>
+      <button type="submit" class="land-btn escuro" @click=${e => this._enviar(e)} ?disabled=${this._enviando}>${this._enviando ? t('v7.carregando') : t('auth.entrar')}</button>
+      <div class="land-ou"><span>${t('v7.land.ou')}</span></div>
+      <button type="button" class="land-btn ouro" @click=${() => this._pedirCriar()}>${t('v7.land.cta_criar_cartao')}</button>`;
   }
 
   _avisoMsg() {
@@ -297,10 +302,7 @@ class LaEntrar extends LitElement {
     super.connectedCallback();
     // veio do link de troca de senha do e-mail (já está na conta): só pede a senha nova. Link vencido ou já usado: avisa.
     if (this.hasAttribute('recuperar')) { this._recup = true; this._land = 'entrar'; this._modo = 'trocar'; }
-    else if (ERRO_LINK) this._msg = t('v7.auth.link_vencido');
-    // celular (formulário já visível): busca a senha guardada no gerenciador do aparelho. Na tela larga (web/Windows) o formulário
-    // fica atrás do botão Entrar: o seletor de senhas do navegador só abre depois do clique (antes abria a cada visita à página).
-    if (!LARGA.matches && this._modo === 'entrar') this._buscarSenhaGuardada();
+    else if (ERRO_LINK) { this._msg = t('v7.auth.link_vencido'); this._land = 'entrar'; }
     // app do Windows (sem o gerenciador de senhas do navegador): preenche o e-mail e a senha lembrados
     if (window.lottoCred) {
       window.lottoCred.disponivel().then(ok => { this._credOk = ok; this.requestUpdate(); }).catch(() => {});
@@ -363,11 +365,11 @@ class LaEntrar extends LitElement {
   }
 
   _form() {
-    return html`<form class="abertura-form" novalidate @submit=${e => this._enviar(e)}
+    return html`<form class="land-form" novalidate @submit=${e => this._enviar(e)}
           @keydown=${e => { if (e.key === 'Enter' && e.target.tagName === 'INPUT') { e.preventDefault(); this._enviar(e); } }}>
           ${this._formulario()}
           ${this._msg ? html`<p class="entrar-aviso ${this._ok ? 'ok' : 'erro'}" role=${this._ok ? 'status' : 'alert'}>${this._msg}</p>` : ''}
-          ${this._confirmar ? html`<m3e-button variant="text" class="largo" @click=${() => this._reenviarConfirmacao()} ?disabled=${this._enviando}>${t('v7.auth.reenviar')}</m3e-button>` : ''}
+          ${this._confirmar ? html`<button type="button" class="land-link" @click=${() => this._reenviarConfirmacao()} ?disabled=${this._enviando}>${t('v7.auth.reenviar')}</button>` : ''}
           <p class="suporte-linha">${t('v7.auth.duvidas')} <a href="mailto:${EMAIL_SUPORTE}">${EMAIL_SUPORTE}</a></p>
         </form>`;
   }
@@ -376,35 +378,16 @@ class LaEntrar extends LitElement {
     if (this._modo === 'criar') { document.documentElement.classList.remove('land-sem-rolagem'); return this._paginaCriar(); }
     if (this._modo === 'esqueci' || this._modo === 'esqueci_suporte') { document.documentElement.classList.remove('land-sem-rolagem'); return this._paginaEsqueci(); }
     if (this._modo === 'trocar') { document.documentElement.classList.remove('land-sem-rolagem'); return this._paginaNovaSenha(); }
-    const versao = html`<p class="abertura-versao">${t('perfil.versao_n', { n: __VERSAO__ })} · ${t('geral.desde_ano', { ano: '2026' })}</p>`;
-    // Tela larga (web e Windows): página de apresentação (design aprovado em 15/12/2026). O cartão começa com as duas opções
-    // (Entrar / Criar conta gratuita, com o teste de 30 dias); o formulário só aparece depois de escolher.
-    if (this._larga) {
-      const vai = (l, m) => { this._land = l; this._mudar(m); if (l === 'entrar') this._buscarSenhaGuardada(); this._irAoCartao(); };
-      const cartao = this._land === 'inicio' ? html`
-          <button type="button" class="land-img-btn ouro" @click=${() => vai('criar', 'criar')}>${t('v7.land.cta_criar')}</button>`
-        : html`
-          <h2 class="land-card-tit">${t(this._land === 'criar' ? 'v7.land.card_titulo_criar' : 'v7.land.card_titulo')}</h2>
-          <p class="land-card-sub">${t(this._land === 'criar' ? 'v7.land.teste30' : 'v7.land.card_sub')}</p>
-          ${this._form()}
-          <div class="land-troca">
-            ${this._land === 'entrar' ? html`<button type="button" class="land-link" @click=${() => vai('criar', 'criar')}>${t('v7.land.cta_criar_cartao')}</button>`
-              : html`<button type="button" class="land-link" @click=${() => vai('entrar', 'entrar')}>${t('v7.land.ja_tenho')}</button>`}
-            <button type="button" class="land-link suave" @click=${() => { this._land = 'inicio'; this._msg = ''; }}>${t('geral.voltar')}</button>
-          </div>${versao}`;
-      return html`
-        <div class="entrada-larga landing"
-          @land-entrar=${() => vai('entrar', 'entrar')}
-          @land-criar=${() => vai('criar', 'criar')}>
-          <la-vitrine .cartao=${cartao} .aberto=${this._land !== 'inicio'}></la-vitrine>
-        </div>`;
-    }
+    const versao = html`<p class="land-versao">${t('perfil.versao_n', { n: __VERSAO__ })} · ${t('geral.desde_ano', { ano: '2026' })}</p>`;
+    // A mesma página (Figma "Entrada") no computador e no celular. O cartão "Acesse sua conta" só aparece depois de tocar em Entrar.
+    const vai = (l, m) => { this._land = l; this._mudar(m); if (l === 'entrar') this._buscarSenhaGuardada(); this._irAoCartao(); };
+    this._pedirCriar = () => vai('criar', 'criar');
+    const cartao = html`<h2 class="land-card-tit">${t('v7.land.card_titulo')}</h2><p class="land-card-sub">${t('v7.land.card_sub')}</p>${this._form()}`;
     return html`
-      <div class="abertura">
-        <div class="abertura-topo"><la-seletor-idioma></la-seletor-idioma></div>
-        <la-marca></la-marca>
-        <la-premios-pagos></la-premios-pagos>
-        ${this._form()}
+      <div class="${this._larga ? 'entrada-larga' : 'entrada-estreita'} landing"
+        @land-entrar=${() => vai('entrar', 'entrar')}
+        @land-criar=${() => vai('criar', 'criar')}>
+        <la-vitrine .cartao=${cartao} .aberto=${this._land !== 'inicio'} .larga=${this._larga}></la-vitrine>
         ${versao}
       </div>`;
   }
