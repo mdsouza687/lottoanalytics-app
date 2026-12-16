@@ -258,18 +258,17 @@ class LaCriarBolao extends LitElement {
   }
 
   render() {
-    if (!this._pronto) return html`<div class="centro"><m3e-loading-indicator aria-label=${t('geral.carregando_pontos')}></m3e-loading-indicator></div>`;
+    if (!this._pronto) return html`<div class="cb"><div class="la-esqueleto" style="height:300px"></div></div>`;
     if (this._erroCarga) return html`<div class="tela"><div class="erro" role="alert"><span>${this._erroCarga}</span></div></div>`;
     const f = this.f, ins = k => e => this._set(k, e.target.value);
     const pixTipos = { cpf: 'CPF', cnpj: 'CNPJ', telefone: t('geral.telefone'), email: t('geral.email'), aleatoria: t('geral.aleatoria') };
     return html`
-      <div class="tela form-bolao" style="max-width:720px">
-        <header class="cabeca">
-          <m3e-icon-button aria-label=${t('geral.voltar')} @click=${() => ir(this.editando ? '/organizador/bolao/' + this.bolaoId : '/organizador/boloes')}><m3e-icon name="arrow_back"></m3e-icon></m3e-icon-button>
-          <div class="cabeca-txt"><h1>${puro(t(this.editando ? 'organizador.editar_bolao_titulo' : 'organizador.criar_bolao_titulo'))}</h1><p class="meta">${this.editando ? f.nome : t('organizador.criar_bolao_desc')}</p></div>
-        </header>
+      <div class="cb form-bolao">
+        <header class="la-cab"><div><h1>${puro(t(this.editando ? 'organizador.editar_bolao_titulo' : 'organizador.criar_bolao_titulo'))}</h1><p>${this.editando ? f.nome : t('organizador.criar_bolao_desc')}</p></div></header>
 
-        <section class="painel">
+        <div class="cb-colunas"><div class="cb-col">
+        <section class="la-cartao">
+          <div class="la-secao-cab"><h2>${t('v7.cb.dados_bolao')}</h2></div>
           ${this._campo(t('organizador.nome_do_bolao'), html`<input .value=${live(f.nome)} @input=${ins('nome')} maxlength="80">`)}
           <div>
             <p class="rotulo-campo">${t('organizador.icone_do_bolao')}</p>
@@ -307,10 +306,21 @@ class LaCriarBolao extends LitElement {
             ${this._campo(semParenteses(t('boloes.titulo_aviso_prompt')), html`<input maxlength="80" .value=${live(f.avisoTitulo)} @input=${ins('avisoTitulo')}>`)}
             ${this._campo(semParenteses(t('boloes.mensagem_aviso_prompt')), html`<textarea rows="3" maxlength="300" .value=${live(f.avisoCorpo)} @input=${ins('avisoCorpo')}></textarea>`)}
           </details>
+          ${this._campo(t('organizador.valor_cota_base') + (this.editando && this.ativado ? ' — ' + t('organizador.travado_pos_ativacao') : ''),
+            html`<input inputmode="decimal" placeholder="0,00" ?disabled=${this.editando && this.ativado} .value=${live(f.preco)} @input=${ins('preco')}>`, this.editando && this.ativado ? 'somente-leitura' : '')}
         </section>
 
-        <section class="painel">
-          <h2>${t('organizador.dados_admin')}</h2>
+        <section class="la-cartao">
+          <div class="la-secao-cab"><h2>${t('organizador.cobranca_organizacao')}</h2></div>
+          ${this._campo(t('organizador.cobranca_organizacao'), html`<select @change=${ins('tipoOrg')}>
+            ${['nenhuma', 'cotas', 'percentual', 'fixo'].map(v => html`<option value=${v} ?selected=${f.tipoOrg === v}>${t('organizador.tipo_org_' + v)}</option>`)}</select>`)}
+          ${f.tipoOrg === 'cotas' ? this._campo(t('organizador.quantas_cotas_admin'), html`<input type="number" min="1" .value=${live(f.adminCotas)} @input=${ins('adminCotas')}>`) : ''}
+          ${f.tipoOrg === 'percentual' ? this._campo(t('organizador.percentual_do_premio'), html`<input type="number" min="0" max="100" .value=${live(f.percentual)} @input=${ins('percentual')}>`) : ''}
+          ${f.tipoOrg === 'fixo' ? this._campo(t('organizador.valor_fixo_reais'), html`<input inputmode="decimal" placeholder="0,00" .value=${live(f.valorFixo)} @input=${ins('valorFixo')}>`) : ''}
+        </section>
+        </div><div class="cb-col">
+        <section class="la-cartao">
+          <div class="la-secao-cab"><h2>${t('organizador.dados_admin')}</h2></div>
           ${this._campo(t('boloes.nome'), html`<input list="adm-nomes" .value=${live(f.admNome)} @change=${e => this._nomeAdminMudou(e.target.value)} @input=${ins('admNome')} autocomplete="name">`)}
           <datalist id="adm-nomes">${(this.admins || []).map(a => html`<option value=${a.admin_nome}></option>`)}</datalist>
           ${this._campo(t('auth.whatsapp_ddd'), html`<input type="tel" inputmode="tel" placeholder="(00) 00000-0000" .value=${live(f.admTel)}
@@ -327,20 +337,10 @@ class LaCriarBolao extends LitElement {
               @input=${e => { e.target.value = f.docTipo === 'cnpj' ? mascaraCnpj(e.target.value) : mascaraCpf(e.target.value); this._set('cpf', e.target.value); }}>`)}
           </div>
           ${botaoPorqueCpf()}
-          ${this._campo(t('organizador.valor_cota_base') + (this.editando && this.ativado ? ' — ' + t('organizador.travado_pos_ativacao') : ''),
-            html`<input inputmode="decimal" placeholder="0,00" ?disabled=${this.editando && this.ativado} .value=${live(f.preco)} @input=${ins('preco')}>`, this.editando && this.ativado ? 'somente-leitura' : '')}
         </section>
 
-        <section class="painel">
-          <h2>${t('organizador.cobranca_organizacao')}</h2>
-          ${this._campo(t('organizador.cobranca_organizacao'), html`<select @change=${ins('tipoOrg')}>
-            ${['nenhuma', 'cotas', 'percentual', 'fixo'].map(v => html`<option value=${v} ?selected=${f.tipoOrg === v}>${t('organizador.tipo_org_' + v)}</option>`)}</select>`)}
-          ${f.tipoOrg === 'cotas' ? this._campo(t('organizador.quantas_cotas_admin'), html`<input type="number" min="1" .value=${live(f.adminCotas)} @input=${ins('adminCotas')}>`) : ''}
-          ${f.tipoOrg === 'percentual' ? this._campo(t('organizador.percentual_do_premio'), html`<input type="number" min="0" max="100" .value=${live(f.percentual)} @input=${ins('percentual')}>`) : ''}
-          ${f.tipoOrg === 'fixo' ? this._campo(t('organizador.valor_fixo_reais'), html`<input inputmode="decimal" placeholder="0,00" .value=${live(f.valorFixo)} @input=${ins('valorFixo')}>`) : ''}
-        </section>
 
-        ${this.editando ? html`<section class="painel">
+        ${this.editando ? html`<section class="la-cartao">
           <label class="ij-switch eb-switch"><span>${t('organizador.palpites_ativos_label')}</span>
             <m3e-switch ?checked=${f.palpitesAtivos} @change=${e => this._set('palpitesAtivos', e.target.checked)}></m3e-switch></label>
           <p class="meta">${t('organizador.palpites_ativos_dica')}</p>
@@ -350,10 +350,11 @@ class LaCriarBolao extends LitElement {
           <p class="meta">${t('boloes.title_avisar_premio')}</p>
         </section>` : ''}
 
+        </div></div>
         <button type="button" class="la-btn ouro" ?disabled=${this._enviando} @click=${() => this._criar()}><m3e-icon name=${this.editando ? 'save' : 'add'}></m3e-icon>${puro(t(this.editando ? 'geral.salvar' : 'organizador.criar_bolao_titulo'))}</button>
         ${this._erro ? html`<div class="erro" role="alert"><span>${this._erro}</span></div>` : ''}
 
-        ${this.editando ? html`<section class="painel eb-acoes">
+        ${this.editando ? html`<section class="la-cartao eb-acoes">
           ${this.ativado ? html`<p class="meta">${t('organizador.bolao_ja_ativado')}</p>`
             : html`<button type="button" class="la-btn" @click=${() => this._ativar()}><m3e-icon name="lock"></m3e-icon>${t('organizador.ativar_bolao_titulo')}</button>`}
           ${this.encerrado ? html`<p class="meta">${t('organizador.bolao_ja_encerrado')}</p>`

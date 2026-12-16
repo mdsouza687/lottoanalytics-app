@@ -518,3 +518,29 @@ m3e-theme { --card: var(--la-fundo-superficie); --bg2: var(--la-fundo-superficie
 .pb-kpis { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 @media (max-width: 1023px) { .pb-kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (max-width: 767px) { .pb-kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; } }
+
+/* ---- Criar / editar bolão ---- */
+.cb { display: flex; flex-direction: column; gap: 20px; max-width: 1128px; }
+.cb-colunas { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); gap: 24px; align-items: start; }
+.cb-col { display: flex; flex-direction: column; gap: 24px; min-width: 0; }
+.cb .la-cartao { gap: 14px; }
+.cb .ij-linha, .cb .linha-pix, .cb .linha-periodo { display: grid; gap: 14px; }
+.cb .ij-linha { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.cb .linha-pix { grid-template-columns: minmax(110px, 160px) minmax(0, 1fr); align-items: start; }
+.cb .linha-periodo { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto; align-items: center; }
+.icones-bolao { display: flex; gap: 8px; flex-wrap: wrap; }
+.icone-op { width: 40px; height: 40px; border-radius: var(--la-raio-medio); border: 1px solid var(--la-borda-padrao); background: var(--la-fundo-superficie); color: var(--la-texto-secundario); cursor: pointer; display: grid; place-items: center; }
+.icone-op.on { background: var(--la-marca-dourado-fundo); border-color: var(--la-marca-dourado); color: var(--la-marca-dourado); }
+.aviso-prazo summary { cursor: pointer; font: 600 14px/20px var(--la-fonte); color: var(--la-texto-secundario); display: flex; align-items: center; gap: 8px; }
+@media (max-width: 1023px) { .cb-colunas { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 767px) { .cb .ij-linha, .cb .linha-periodo { grid-template-columns: minmax(0, 1fr); } }
+
+/* ---- Dados pessoais ---- */
+.dp { display: flex; flex-direction: column; gap: 20px; max-width: 1128px; }
+.dp-colunas { display: grid; grid-template-columns: minmax(0, 380px) minmax(0, 1fr); gap: 24px; align-items: start; }
+.dp-col { display: flex; flex-direction: column; gap: 24px; min-width: 0; }
+.dp-foto { align-items: center; text-align: center; gap: 12px; }
+.dp .formulario { gap: 6px; }
+.dp .formulario .la-secao-cab { margin-bottom: 8px; }
+.dp m3e-form-field { width: 100%; }
+@media (max-width: 1023px) { .dp-colunas { grid-template-columns: minmax(0, 1fr); } }
