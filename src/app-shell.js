@@ -220,8 +220,9 @@ class LaApp extends LitElement {
       const naBarra = NA_BARRA.map(id => lista.find(d => d.id === id)).filter(Boolean);
       const noMais = lista.filter(d => !NA_BARRA.includes(d.id));
       const maisAtivo = !NA_BARRA.includes(secao);
+      const raiz = RAIZ.includes(secao) && this._rota.partes.length <= 1;
       conteudo = html`
-      <div class="app">
+      <div class="app" ?data-raiz=${raiz} data-secao=${secao}>
         <nav class="menu-lateral" aria-label=${t('v7.nav.principal')}>
           ${this._marca()}
           ${lista.map(d => this._item(d, secao))}
@@ -230,13 +231,13 @@ class LaApp extends LitElement {
         </nav>
         <header class="topo">
           <div class="topo-cel">
-            ${(RAIZ.includes(secao) && this._rota.partes.length <= 1) || !anterior
+            ${raiz || !anterior
               ? html`<img class="topo-logo" src="/icons/icon-192.png" alt="" width="36" height="36">`
               : html`<button type="button" class="topo-voltar" aria-label=${t('geral.voltar')} @click=${() => irParaEtapa(anterior.hash)}><m3e-icon name="arrow_back" aria-hidden="true"></m3e-icon></button>`}
             <span class="topo-titulo">${secao === 'inicio' ? t('v7.nav.inicio') : secao === 'boloes' && this._rota.partes.length <= 1 ? t('boloes.meus_boloes') : (atual && atual.rot) || ''}</span>
           </div>
           <div class="topo-trilha">${secao === 'inicio' ? html`<span class="topo-inicio">${t('v7.nav.inicio')}</span>` : this._trilha(secao)}</div>
-          <div class="topo-acoes">${this._sino(c)}<la-seletor-idioma class="topo-idioma"></la-seletor-idioma></div>
+          <div class="topo-acoes">${raiz ? html`<span class="topo-video">${this._comoFazer(secao)}</span>` : ''}${this._sino(c)}<la-seletor-idioma class="topo-idioma"></la-seletor-idioma></div>
         </header>
         <main class="principal">${secao === 'inicio' ? '' : html`<div class="trilha-cel">${this._trilha(secao)}</div>`}${this._tela()}</main>
         <nav class="barra-inferior" aria-label=${t('v7.nav.principal')}>

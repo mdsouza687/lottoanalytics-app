@@ -106,3 +106,25 @@
   .mais-folha .ml-item.ativo::before { left: 0; }
 }
 @media (prefers-reduced-motion: reduce) { .ml-item, .bi-pilula { transition: none; } }
+
+/* Celular, telas principais (Figma): sem a trilha de etapas e sem o título grande (a barra de cima já traz o nome da tela).
+   O botão de vídeo "Visão geral" continua. O "Olá, <nome>" do Início fica, como no desenho. */
+@media (max-width: 767px) {
+  .app[data-raiz] .trilha-cel .trilha ol { display: none; }
+  .app[data-raiz] .trilha-cel { margin-top: -4px; }
+  .app[data-raiz] .trilha-cel .trilha { justify-content: flex-end; padding: 0; min-height: 0; }
+  .app[data-raiz]:not([data-secao='inicio']) .principal .la-cab h1,
+  .app[data-raiz]:not([data-secao='inicio']) .principal > div > h1,
+  .app[data-raiz]:not([data-secao='inicio']) .principal .tela > header h1 { display: none; }
+}
+/* o botão de vídeo das telas principais do celular fica na barra de cima, ao lado do sino */
+.topo-video { display: none; }
+@media (max-width: 767px) {
+  .app[data-raiz] .trilha-cel { display: none; }
+  .app[data-raiz] .topo-video { display: inline-flex; align-items: center; }
+  .topo-video .como-fazer { position: relative; overflow: visible; width: 34px; height: 34px; margin: 0 4px 0 0; border: 0; border-radius: 50%; cursor: pointer; display: grid; place-items: center; flex: none;
+    background: var(--la-marca-dourado); color: var(--la-marca-sobre-dourado); box-shadow: 0 2px 8px rgb(0 0 0 / .25); }
+  .topo-video .como-fazer m3e-icon { font-size: 20px; --m3e-icon-size: 20px; }
+  .topo-video .como-fazer-arco text { fill: var(--la-texto-secundario); }
+  .topo-acoes { gap: 10px; }
+}
