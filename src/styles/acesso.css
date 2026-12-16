@@ -232,3 +232,8 @@ html.land-sem-rolagem, html.land-sem-rolagem body { overflow: hidden !important;
 .entrada-estreita .land-recursos article { gap: 14px; }
 .entrada-estreita .land-aviso { padding: 14px 16px 6px; text-align: left; }
 .entrada-estreita .land-versao { padding-bottom: 24px; }
+.ac-nota-doc { display: flex; align-items: flex-start; gap: 8px; margin: 0; font: 400 13px/18px var(--la-fonte); color: var(--la-texto-suave); }
+.ac-nota-doc m3e-icon { font-size: 18px; --m3e-icon-size: 18px; flex: none; }
+m3e-form-field select { width: 100%; border: 0; outline: 0; background: transparent; color: inherit; font: inherit; padding: 0; }
+/* Data de nascimento: o texto "dd/mm/aaaa" do navegador só aparece quando o campo é tocado (senão encavala no rótulo) */
+m3e-form-field input[type=date]:invalid:not(:focus) { color: transparent; }

@@ -12,8 +12,11 @@ export function concluirCadastroPendente(user) {
   corrente = (async () => {
     try {
       await rpc('rpc_participante_salvar_perfil_inicial', { p_cpf: m.cpf || '', p_pix: m.pix || '', p_pix_tipo: m.pix_tipo || 'cpf' });
+      // País, documento do país (só os 4 últimos), estado e data de nascimento (16/12/2026); o servidor recusa menor de 18 anos
+      if (m.pais) await rpc('rpc_participante_salvar_perfil_pais', { p_pais: m.pais, p_doc_tipo: m.doc_tipo || '', p_doc_ultimos: m.doc_ultimos || '', p_doc_estado_emissor: '',
+        p_estado_residencia: m.estado_residencia || '', p_data_nascimento: m.data_nascimento || null, p_pag_tipo: '', p_pag_valor: '' });
       if (m.quer_teste) await rpc('rpc_solicitar_teste_organizador');
-      await sb.auth.updateUser({ data: { cadastro_pendente: null, quer_teste: null, cpf: null, pix: null, pix_tipo: null } });
+      await sb.auth.updateUser({ data: { cadastro_pendente: null, quer_teste: null, cpf: null, pix: null, pix_tipo: null, pais: null, doc_tipo: null, doc_ultimos: null, estado_residencia: null, data_nascimento: null } });
       return true;
     } catch (e) { console.warn('[cadastro pendente]', e && e.message); return false; } // tenta de novo na próxima abertura
     finally { corrente = null; }

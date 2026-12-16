@@ -13,6 +13,7 @@ import { premiosDaSemana, gastosDiarios } from '../componentes/semana-bolao.js';
 import { listarComprovantes, enviarComprovante, cotasMinimas, salvarCotas, aceitarTermos } from '../lib/pagamento.js';
 import { pedirAssinatura } from '../componentes/assinatura.js';
 import { mascaraCpf, cpfValido } from '../lib/formularios.js';
+import { PAISES, documentoValido, ultimosDoDocumento } from '../lib/paises.js';
 import '../componentes/mensagens-bolao.js';
 import { abrirDocumento } from '../lib/documentos.js';
 import { videoDoc, abrirVideo } from '../lib/videos.js';
@@ -30,7 +31,7 @@ const semHtml = s => String(s || '').replace(/<[^>]+>/g, '').trim();
 const opcional = p => p.then(d => d, () => null); // RPC que pode não existir no banco (ex.: teste atrasado)
 
 class LaBolao extends LitElement {
-  static properties = { bolaoId: { attribute: 'bolao-id' }, _ctx: { state: true }, _erro: { state: true }, _aba: { state: true } };
+  static properties = { bolaoId: { attribute: 'bolao-id' }, _ctx: { state: true }, _erro: { state: true }, _aba: { state: true }, _docTipoGate: { state: true } };
   createRenderRoot() { return this; }
   constructor() { super(); this._aba = 'info'; }
 
@@ -59,9 +60,11 @@ class LaBolao extends LitElement {
       ]);
       // CPF pendente (10/12): a lista entra sem CPF, mas a pessoa só participa depois de informar o CPF
       const precisaCpf = !souOrg && info.bolao_participante_id ? await rpc('rpc_participante_precisa_cpf', { p_bolao_participante_id: info.bolao_participante_id }).catch(() => false) : false;
+      // País do cadastro (para pedir o documento certo a quem não é brasileiro)
+      const perfilPais = precisaCpf === true ? await rpc('rpc_participante_obter_perfil_pais').then(r => (Array.isArray(r) ? r[0] : r) || {}).catch(() => ({})) : {};
       info.faixas_ativas = faixas !== false;
       this._ctx = { info, souOrg, comprovantes, confirmados: confirmados || [], emDebito: emDebito || [], aDevolver: aDevolver || [],
-        palpAtivo, nPalpitesPend: palpitesPend, precisaCpf: precisaCpf === true, ativado: !!info.ativado_em, jogos: null, carregandoJogos: true };
+        palpAtivo, nPalpitesPend: palpitesPend, precisaCpf: precisaCpf === true, paisDoc: perfilPais.pais || 'BR', ativado: !!info.ativado_em, jogos: null, carregandoJogos: true };
       // Jogos "ao vivo" (conferidos com os resultados) chegam depois, sem travar a tela
       if (!info.ativado_em) {
         // A função de jogos ao vivo recusa bolão não ativado. Quem ORGANIZA precisa ver os jogos já vinculados antes de ativar
@@ -251,6 +254,8 @@ class LaBolao extends LitElement {
 
   // CPF pendente: antes de informar o CPF, a pessoa não assina, não escolhe cotas e não paga (pedido do usuário, 10/12).
   _cpfPendente() {
+    const pais = this._ctx.paisDoc || 'BR';
+    if (pais !== 'BR') return this._documentoPendente(pais);
     const salvar = async () => {
       const v = this._cpfDigitado || '';
       if (!cpfValido(v)) { aviso(t('v7.doc.cpf_invalido_ou_vazio')); return; }
@@ -267,6 +272,36 @@ class LaBolao extends LitElement {
               @keydown=${e => { if (e.key === 'Enter') salvar(); }}></m3e-form-field>
           <button type="button" class="la-btn ouro" @click=${salvar}><m3e-icon name="check"></m3e-icon>${t('geral.salvar')}</button>
         </div>
+      </section>`;
+  }
+
+  // Mesmo bloqueio para quem não é brasileiro: documento do país (lista) ou CPF.
+  _documentoPendente(pais) {
+    const docs = [...PAISES[pais].docs.map(d => ({ id: d.id, nome: t(d.k) })), { id: 'cpf', nome: t('v7.pais.doc_cpf') }];
+    const tipo = this._docTipoGate && docs.some(d => d.id === this._docTipoGate) ? this._docTipoGate : docs[0].id, ehCpf = tipo === 'cpf';
+    const salvar = async () => {
+      const v = this._cpfDigitado || '';
+      if (!documentoValido(pais, tipo, v)) { aviso(t('v7.pais.erro_doc')); return; }
+      try {
+        if (ehCpf) await rpc('rpc_participante_informar_cpf', { p_cpf: v });
+        else await rpc('rpc_participante_salvar_perfil_pais', { p_pais: pais, p_doc_tipo: tipo, p_doc_ultimos: ultimosDoDocumento(v), p_doc_estado_emissor: '', p_estado_residencia: '', p_data_nascimento: null, p_pag_tipo: '', p_pag_valor: '' });
+        aviso(t('v7.pais.salvo')); this._cpfDigitado = ''; this._carregar();
+      } catch (e) { aviso(t('geral.erro_enviar', { msg: e.message })); }
+    };
+    return html`
+      <section class="la-cartao cpf-pendente"><h2><m3e-icon name="badge"></m3e-icon>${t('v7.pais.gate_titulo')}</h2>
+        <p class="meta">${t('v7.pais.gate_desc')}</p>
+        <div class="linha-cpf">
+          <m3e-form-field variant="outlined"><label slot="label">${t('v7.pais.doc_tipo')}</label>
+            <select @change=${e => { this._docTipoGate = e.target.value; this._cpfDigitado = ''; }}>
+              ${docs.map(d => html`<option value=${d.id} ?selected=${d.id === tipo}>${d.nome}</option>`)}</select></m3e-form-field>
+          <m3e-form-field variant="outlined"><label slot="label">${t('v7.pais.doc_num')}</label>
+            <input .value=${this._cpfDigitado || ''} maxlength=${ehCpf ? 14 : 24} inputmode=${ehCpf ? 'numeric' : 'text'}
+              @input=${e => { e.target.value = ehCpf ? mascaraCpf(e.target.value) : e.target.value.toUpperCase(); this._cpfDigitado = e.target.value; }}
+              @keydown=${e => { if (e.key === 'Enter') salvar(); }}></m3e-form-field>
+          <button type="button" class="la-btn ouro" @click=${salvar}><m3e-icon name="check"></m3e-icon>${t('geral.salvar')}</button>
+        </div>
+        <p class="meta">${t('v7.pais.aviso_ultimos')}</p>
       </section>`;
   }
 

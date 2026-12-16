@@ -9,6 +9,7 @@ import { concluirCadastroPendente } from '../lib/cadastro-pendente.js';
 import { SITE, EMAIL_SUPORTE } from '../lib/site.js';
 import { sair, fimRecuperacao } from '../lib/sessao.js';
 import { emailValido, whatsappValido, cpfValido, sugerirDominio, mascaraCpf, mascaraPix, mascaraTelefone } from '../lib/formularios.js';
+import { PAISES, ORDEM_PAISES, ESTADOS_US, paisDoIdioma, documentoValido, ultimosDoDocumento, maiorDeIdade, whatsappDoPais, whatsappDoPaisValido } from '../lib/paises.js';
 import '../componentes/seletor-idioma.js';
 import '../componentes/vitrine.js';
 import { MARCA, topoAcesso, rodapeAcesso, cartaoAcesso } from '../componentes/acesso.js';
@@ -27,10 +28,10 @@ const TOKEN_SENHA = new URLSearchParams(location.search).get('trocarSenha');
 const SENHA_OK = s => s.length >= 8 && /[A-Za-z]/.test(s) && /\d/.test(s);
 
 class LaEntrar extends LitElement {
-  static properties = { _land: { state: true }, _modo: { state: true }, _msg: { state: true }, _ok: { state: true }, _enviando: { state: true }, _ver: { state: true }, _pixTipo: { state: true }, _confirmar: { state: true }, _recup: { state: true } };
+  static properties = { _land: { state: true }, _modo: { state: true }, _msg: { state: true }, _ok: { state: true }, _enviando: { state: true }, _ver: { state: true }, _pixTipo: { state: true }, _pais: { state: true }, _docTipo: { state: true }, _confirmar: { state: true }, _recup: { state: true } };
   createRenderRoot() { return this; }
   constructor() {
-    super(); this._land = TOKEN_SENHA ? 'entrar' : 'inicio'; this._modo = TOKEN_SENHA ? 'trocar' : 'entrar'; this._pixTipo = 'cpf'; this._ver = {};
+    super(); this._land = TOKEN_SENHA ? 'entrar' : 'inicio'; this._modo = TOKEN_SENHA ? 'trocar' : 'entrar'; this._pixTipo = 'cpf'; this._ver = {}; this._pais = paisDoIdioma(); this._docTipo = (PAISES[this._pais].docs[0] || { id: 'cpf' }).id;
     // Saiu por 30 min sem uso: avisa na tela de entrada (como o app ativo)
     try { if (sessionStorage.getItem(CHAVE_AVISO)) { sessionStorage.removeItem(CHAVE_AVISO); this._msg = t('auth.sessao_inatividade'); } } catch (e) {}
     if (this._msg || temConviteLink()) this._land = 'entrar'; // quem veio por convite ou foi desconectado já vê o cartão de entrada
@@ -42,6 +43,10 @@ class LaEntrar extends LitElement {
   }
   _mudar(modo) { this._modo = modo; this._msg = ''; this._ok = false; }
   _erro(m) { this._msg = m; this._ok = false; }
+  _selecao(id, rotulo, opcoes, valor, aoMudar) {
+    return html`<m3e-form-field variant="outlined"><label slot="label" for=${id}>${rotulo}</label>
+      <select id=${id} @change=${aoMudar}>${opcoes.map(([v, n]) => html`<option value=${v} ?selected=${v === valor}>${n}</option>`)}</select></m3e-form-field>`;
+  }
   _val(id) { const el = this.querySelector('#' + id); return el ? el.value.trim() : ''; }
 
   async _entrar() {
@@ -71,11 +76,18 @@ class LaEntrar extends LitElement {
     if (sug && !(await confirmar(t('auth.email_suspeito_confirma', { atual: /@([^\s@]+)$/.exec(email)[1], sugestao: sug }), t('auth.usar_mesmo_assim')))) return;
     if (!SENHA_OK(senha)) return this._erro(t('v7.ac.senha_regra'));
     if (senha !== this.querySelector('#au-senha2').value) return this._erro(t('auth.senhas_nao_iguais'));
-    if (!whatsappValido(whatsapp)) return this._erro(t('auth.informe_whatsapp_ddd'));
-    if (!cpfValido(cpf)) return this._erro(t('auth.informe_cpf'));
+    // País e documento (16/12/2026): brasileiro = CPF; outros países = documento do próprio país (ou CPF). Só maiores de 18 anos.
+    const pais = this._pais, ehBR = pais === 'BR', tipoDoc = ehBR ? 'cpf' : this._docTipo;
+    const docNum = ehBR ? cpf : this._val('au-doc'), usaCpf = tipoDoc === 'cpf', nasc = this._val('au-nasc'), estado = this._val('au-estado');
+    if (ehBR ? !whatsappValido(whatsapp) : !whatsappDoPaisValido(pais, whatsapp)) return this._erro(ehBR ? t('auth.informe_whatsapp_ddd') : t('v7.pais.erro_whatsapp'));
+    if (ehBR ? !cpfValido(cpf) : !documentoValido(pais, tipoDoc, docNum)) return this._erro(ehBR ? t('auth.informe_cpf') : t('v7.pais.erro_doc'));
+    if (!ehBR && PAISES[pais].estado && !estado) return this._erro(t('v7.pais.erro_estado'));
+    if (!nasc) return this._erro(t('v7.pais.erro_nasc'));
+    if (!maiorDeIdade(nasc)) return this._erro(t('v7.pais.erro_idade'));
     if (!(this.querySelector('#au-aceite') || {}).checked) return this._erro(t('v7.ac.aceite_obrigatorio'));
     this._enviando = true;
-    const { data, error } = await sb.auth.signUp({ email, password: senha, options: { emailRedirectTo: SITE + '/', data: { nome_completo: nome, whatsapp: whatsapp.replace(/\D/g, ''), cpf, pix, pix_tipo: this._pixTipo, cadastro_pendente: true, quer_teste: !temConviteLink(), idioma: idiomaAtual() } } }).catch(e => ({ error: e }));
+    const { data, error } = await sb.auth.signUp({ email, password: senha, options: { emailRedirectTo: SITE + '/', data: { nome_completo: nome, whatsapp: ehBR ? whatsapp.replace(/\D/g, '') : whatsappDoPais(pais, whatsapp), cpf: usaCpf ? docNum : '', pix: ehBR ? pix : '', pix_tipo: this._pixTipo,
+      pais, doc_tipo: tipoDoc, doc_ultimos: ultimosDoDocumento(docNum), estado_residencia: estado, data_nascimento: nasc, cadastro_pendente: true, quer_teste: !temConviteLink(), idioma: idiomaAtual() } } }).catch(e => ({ error: e }));
     this._enviando = false;
     if (error) return this._erro(error.message);
     // com a confirmação de e-mail ligada, e-mail que já tem conta volta sem erro e sem identidade: avisa em vez de dizer "conta criada"
@@ -204,6 +216,28 @@ class LaEntrar extends LitElement {
   _paraEntrar() { this._land = 'entrar'; this._mudar('entrar'); this._buscarSenhaGuardada(); }
   _paraInicio() { this._land = 'inicio'; this._mudar('entrar'); }
 
+  // País, documento do país (ou CPF), estado (EUA), WhatsApp e data de nascimento. O app só é liberado para maiores de 18 anos.
+  _blocoPais() {
+    const pais = this._pais, c = PAISES[pais], ehBR = pais === 'BR';
+    const hoje = new Date(), max18 = new Date(hoje.getFullYear() - 18, hoje.getMonth(), hoje.getDate()).toISOString().slice(0, 10);
+    const docs = ehBR ? [] : [...c.docs.map(d => ({ id: d.id, nome: t(d.k) })), { id: 'cpf', nome: t('v7.pais.doc_cpf') }];
+    const tipo = this._docTipo, ehCpf = !ehBR && tipo === 'cpf';
+    const trocarPais = e => { this._pais = e.target.value; this._docTipo = (PAISES[this._pais].docs[0] || { id: 'cpf' }).id; this._msg = ''; };
+    return html`
+      ${this._selecao('au-pais', t('v7.pais.pais'), ORDEM_PAISES.map(p => [p, t('v7.pais.' + p)]), pais, trocarPais)}
+      ${ehBR ? html`<div class="ac-par">
+        ${this._campo('au-whatsapp', t('auth.whatsapp_ddd'), { auto: 'tel', modo: 'tel', ph: c.fone, mascara: mascaraTelefone })}
+        ${this._campo('au-cpf', t('geral.cpf'), { modo: 'numeric', ph: '000.000.000-00', max: 14, mascara: mascaraCpf })}
+      </div>` : html`
+        ${this._campo('au-whatsapp', t('auth.whatsapp_ddd').replace(/\s*\(.*\)\s*$/, '') + ' (+' + c.ddi + ')', { auto: 'tel', modo: 'tel', ph: c.fone, max: 20 })}
+        ${this._selecao('au-doctipo', t('v7.pais.doc_tipo'), docs.map(d => [d.id, d.nome]), tipo, e => { this._docTipo = e.target.value; })}
+        ${this._campo('au-doc', t('v7.pais.doc_num'), { modo: ehCpf ? 'numeric' : 'text', max: ehCpf ? 14 : 24, ph: ehCpf ? '000.000.000-00' : '', mascara: ehCpf ? mascaraCpf : (v => v.toUpperCase()) })}
+        ${c.estado ? this._selecao('au-estado', t('v7.pais.estado'), [['', t('v7.pais.escolha')], ...ESTADOS_US], '', null) : ''}
+        <p class="ac-nota-doc"><m3e-icon name="info" aria-hidden="true"></m3e-icon>${t('v7.pais.aviso_ultimos')}</p>`}
+      <m3e-form-field variant="outlined"><label slot="label" for="au-nasc">${t('v7.pais.nasc')}</label>
+        <input id="au-nasc" type="date" required min="1900-01-01" max=${max18} autocomplete="bday"></m3e-form-field>`;
+  }
+
   _paginaCriar() {
     const v = i => html`<li><m3e-icon name="check" aria-hidden="true"></m3e-icon>${t('v7.ac.v' + i)}</li>`;
     return html`<div class="ac ac-criar">
@@ -216,22 +250,19 @@ class LaEntrar extends LitElement {
           <h1>${t('v7.ac.criar_titulo')}</h1><p class="ac-sub">${t('v7.ac.criar_sub')}</p>
           ${this._campo('au-nome', t('auth.nome_completo'), { auto: 'name', ph: t('v7.ac.nome_ph') })}
           ${this._campo('au-email', t('auth.email'), { tipo: 'email', auto: 'email', modo: 'email', ph: 'seuemail@exemplo.com', dica: t('v7.ac.email_dica') })}
-          <div class="ac-par">
-            ${this._campo('au-whatsapp', t('auth.whatsapp_ddd'), { auto: 'tel', modo: 'tel', ph: '(00) 00000-0000', mascara: mascaraTelefone })}
-            ${this._campo('au-cpf', t('geral.cpf'), { modo: 'numeric', ph: '000.000.000-00', max: 14, mascara: mascaraCpf })}
-          </div>
+          ${this._blocoPais()}
           <div class="ac-par">
             ${this._senha('au-senha', t('auth.senha'), 'new-password', t('v7.ac.senha_ph'))}
             ${this._senha('au-senha2', t('v7.ac.senha2'), 'new-password', t('v7.ac.senha2_ph'))}
           </div>
-          <details class="ac-pix"><summary>${t('v7.ac.pix_opcional')}</summary>
+          ${this._pais === 'BR' ? html`<details class="ac-pix"><summary>${t('v7.ac.pix_opcional')}</summary>
             <div class="pix-linha">
               <select id="au-pix-tipo" aria-label="PIX" @change=${e => { this._pixTipo = e.target.value; this.querySelector('#au-pix').value = ''; }}>
                 <option value="cpf">CPF</option><option value="cnpj">CNPJ</option><option value="telefone">${t('geral.telefone')}</option>
                 <option value="email">${t('geral.email')}</option><option value="aleatoria">${t('geral.aleatoria')}</option>
               </select>
               ${this._campo('au-pix', 'PIX ' + t('boloes.opcional_parenteses'), { mascara: v => mascaraPix(v, this._pixTipo) })}
-            </div></details>
+            </div></details>` : ''}
           <label class="ac-aceite"><input type="checkbox" id="au-aceite"><span>${t('v7.ac.aceite_1')} <a href="${SITE}/regras-funcionamento.html" target="_blank" rel="noopener">${t('v7.ac.termos')}</a> ${t('v7.ac.aceite_2')} <a href="${SITE}/regras-funcionamento.html" target="_blank" rel="noopener">${t('v7.ac.regras')}</a>.</span></label>
           ${this._avisoMsg()}
           <button type="submit" class="la-btn ouro" @click=${e => this._enviar(e)} ?disabled=${this._enviando}>${this._enviando ? t('v7.carregando') : t('v7.ac.criar_btn')}</button>
