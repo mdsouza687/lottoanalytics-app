@@ -1,0 +1,200 @@
+/* GERADO por scripts/gerar-tokens.mjs a partir de design/tokens-figma.json (Figma). NÃO EDITAR À MÃO. */
+:root, :root[data-s='light'] {
+  --la-fundo-pagina: #F6F4EE;
+  --la-fundo-superficie: #FFFFFF;
+  --la-fundo-superficie-2: #F0EDE4;
+  --la-borda-padrao: #E4DFD2;
+  --la-borda-forte: #C9C2AF;
+  --la-texto-principal: #13203B;
+  --la-texto-secundario: #4F5B73;
+  --la-texto-suave: #7B859A;
+  --la-marca-dourado: #9A6A0E;
+  --la-marca-dourado-vivo: #C99A2E;
+  --la-marca-dourado-fundo: #F7ECD2;
+  --la-marca-sobre-dourado: #FFFFFF;
+  --la-nav-fundo: #0F1D38;
+  --la-nav-texto: #B8C3DB;
+  --la-nav-ativo-fundo: #22365C;
+  --la-nav-ativo-texto: #FFFFFF;
+  --la-estado-sucesso: #1F8A57;
+  --la-estado-sucesso-fundo: #DDF3E8;
+  --la-estado-alerta: #B26A00;
+  --la-estado-alerta-fundo: #FCEFD6;
+  --la-estado-erro: #C0352B;
+  --la-estado-erro-fundo: #FBE0DD;
+  --la-estado-info: #2A5BD7;
+  --la-estado-info-fundo: #E1E9FC;
+  --la-estado-vigente: #0E9AA7;
+  --la-lot-mega-sena-base: #209869;
+  --la-lot-mega-sena-chip-fundo: #DDF3E8;
+  --la-lot-mega-sena-chip-texto: #136B47;
+  --la-lot-lotofacil-base: #930089;
+  --la-lot-lotofacil-chip-fundo: #F6E0F4;
+  --la-lot-lotofacil-chip-texto: #7A0071;
+  --la-lot-quina-base: #3355C7;
+  --la-lot-quina-chip-fundo: #E1E8FB;
+  --la-lot-quina-chip-texto: #2548B3;
+  --la-lot-lotomania-base: #F78100;
+  --la-lot-lotomania-chip-fundo: #FDEBD6;
+  --la-lot-lotomania-chip-texto: #9A4F00;
+  --la-lot-dupla-sena-base: #A61324;
+  --la-lot-dupla-sena-chip-fundo: #F9DEE1;
+  --la-lot-dupla-sena-chip-texto: #8A0F1E;
+  --la-lot-timemania-base: #D9AB00;
+  --la-lot-timemania-chip-fundo: #FBF3CC;
+  --la-lot-timemania-chip-texto: #7A6200;
+  --la-lot-dia-de-sorte-base: #CB852B;
+  --la-lot-dia-de-sorte-chip-fundo: #F8EBD5;
+  --la-lot-dia-de-sorte-chip-texto: #8A5614;
+  --la-lot-super-sete-base: #8DB32B;
+  --la-lot-super-sete-chip-fundo: #EAF3CF;
+  --la-lot-super-sete-chip-texto: #4F6A0C;
+  --la-lot-mais-milionaria-base: #1F6F8B;
+  --la-lot-mais-milionaria-chip-fundo: #D8EDF3;
+  --la-lot-mais-milionaria-chip-texto: #14546B;
+  --la-lot-powerball-base: #E5352B;
+  --la-lot-powerball-chip-fundo: #FADCDC;
+  --la-lot-powerball-chip-texto: #A11D1D;
+  --la-lot-mega-millions-base: #1E5AA8;
+  --la-lot-mega-millions-chip-fundo: #DCE8F7;
+  --la-lot-mega-millions-chip-texto: #174680;
+  --la-espaco-4: 4px;
+  --la-espaco-8: 8px;
+  --la-espaco-12: 12px;
+  --la-espaco-16: 16px;
+  --la-espaco-24: 24px;
+  --la-espaco-32: 32px;
+  --la-espaco-48: 48px;
+  --la-espaco-64: 64px;
+  --la-raio-pequeno: 8px;
+  --la-raio-medio: 12px;
+  --la-raio-grande: 20px;
+  --la-raio-pilula: 999px;
+  --la-fonte: 'Plus Jakarta Sans Variable', 'Plus Jakarta Sans', 'Manrope Variable', 'Segoe UI', system-ui, sans-serif;
+  --la-t-numero-destaque: 800 32px/40px var(--la-fonte);
+  --la-t-titulo-1: 800 40px/48px var(--la-fonte);
+  --la-t-titulo-2: 700 28px/36px var(--la-fonte);
+  --la-t-titulo-3: 700 20px/28px var(--la-fonte);
+  --la-t-corpo: 400 16px/24px var(--la-fonte);
+  --la-t-corpo-forte: 600 16px/24px var(--la-fonte);
+  --la-t-corpo-pequeno: 400 14px/20px var(--la-fonte);
+  --la-t-corpo-pequeno-forte: 600 14px/20px var(--la-fonte);
+  --la-t-legenda: 500 12px/16px var(--la-fonte);
+  --la-t-rotulo: 600 12px/16px var(--la-fonte);
+  --la-t-titulo-hero: 800 56px/62px var(--la-fonte);
+  --la-t-titulo-hero-celular: 800 32px/38px var(--la-fonte);
+  --la-sombra-cartao: 0px 4px 16px #121F3B14;
+  --la-sombra-elevado: 0px 12px 32px #121F3B29;
+  /* nomes antigos que as telas ainda usam, apontando para os tokens do Figma */
+  --font: var(--la-fonte);
+  --ok: var(--la-estado-sucesso); --ok-bg: var(--la-estado-sucesso-fundo);
+  --warn: var(--la-estado-alerta); --warn-bg: var(--la-estado-alerta-fundo);
+  --erro: var(--la-estado-erro); --erro-bg: var(--la-estado-erro-fundo);
+  --raio-g: var(--la-raio-grande); --raio-m: var(--la-raio-medio); --raio-p: var(--la-raio-pequeno);
+  color-scheme: light;
+}
+:root[data-s='dark'] {
+  --la-fundo-pagina: #2A416F;
+  --la-fundo-superficie: #2E4878;
+  --la-fundo-superficie-2: #3B5890;
+  --la-borda-padrao: #4F6BA0;
+  --la-borda-forte: #6F8BC0;
+  --la-texto-principal: #EEF1F8;
+  --la-texto-secundario: #BCC7DE;
+  --la-texto-suave: #ADB9D2;
+  --la-marca-dourado: #E7B64C;
+  --la-marca-dourado-vivo: #F0C25A;
+  --la-marca-dourado-fundo: #3D3012;
+  --la-marca-sobre-dourado: #1A1305;
+  --la-nav-fundo: #21386A;
+  --la-nav-texto: #B4C0DA;
+  --la-nav-ativo-fundo: #2D4780;
+  --la-nav-ativo-texto: #FFFFFF;
+  --la-estado-sucesso: #5FD39B;
+  --la-estado-sucesso-fundo: #12382A;
+  --la-estado-alerta: #F2B24A;
+  --la-estado-alerta-fundo: #3F2E0B;
+  --la-estado-erro: #FF8A80;
+  --la-estado-erro-fundo: #431A17;
+  --la-estado-info: #8EA9FF;
+  --la-estado-info-fundo: #1A2A55;
+  --la-estado-vigente: #4FD6E0;
+  --la-lot-mega-sena-base: #209869;
+  --la-lot-mega-sena-chip-fundo: #123D2E;
+  --la-lot-mega-sena-chip-texto: #6FE0AA;
+  --la-lot-lotofacil-base: #930089;
+  --la-lot-lotofacil-chip-fundo: #3A1237;
+  --la-lot-lotofacil-chip-texto: #F08AE8;
+  --la-lot-quina-base: #3355C7;
+  --la-lot-quina-chip-fundo: #1B2A55;
+  --la-lot-quina-chip-texto: #9DB2FF;
+  --la-lot-lotomania-base: #F78100;
+  --la-lot-lotomania-chip-fundo: #4A2C0C;
+  --la-lot-lotomania-chip-texto: #FFB35C;
+  --la-lot-dupla-sena-base: #A61324;
+  --la-lot-dupla-sena-chip-fundo: #4A1620;
+  --la-lot-dupla-sena-chip-texto: #FF8A96;
+  --la-lot-timemania-base: #D9AB00;
+  --la-lot-timemania-chip-fundo: #403606;
+  --la-lot-timemania-chip-texto: #F5D84A;
+  --la-lot-dia-de-sorte-base: #CB852B;
+  --la-lot-dia-de-sorte-chip-fundo: #45300F;
+  --la-lot-dia-de-sorte-chip-texto: #F0B866;
+  --la-lot-super-sete-base: #8DB32B;
+  --la-lot-super-sete-chip-fundo: #2B3A10;
+  --la-lot-super-sete-chip-texto: #BFE060;
+  --la-lot-mais-milionaria-base: #1F6F8B;
+  --la-lot-mais-milionaria-chip-fundo: #12394A;
+  --la-lot-mais-milionaria-chip-texto: #73CFE8;
+  --la-lot-powerball-base: #E5352B;
+  --la-lot-powerball-chip-fundo: #4A1818;
+  --la-lot-powerball-chip-texto: #FF8F8F;
+  --la-lot-mega-millions-base: #1E5AA8;
+  --la-lot-mega-millions-chip-fundo: #13294A;
+  --la-lot-mega-millions-chip-texto: #8FB8F0;
+  color-scheme: dark;
+}
+/* papéis do Material 3 → tokens do Figma (nos filhos do <m3e-theme>, que define as variáveis nele mesmo) */
+m3e-theme > * {
+  --md-sys-color-primary: var(--la-marca-dourado);
+  --md-sys-color-on-primary: var(--la-marca-sobre-dourado);
+  --md-sys-color-primary-container: var(--la-marca-dourado-fundo);
+  --md-sys-color-on-primary-container: var(--la-marca-dourado);
+  --md-sys-color-secondary: var(--la-texto-secundario);
+  --md-sys-color-on-secondary: var(--la-fundo-superficie);
+  --md-sys-color-secondary-container: var(--la-fundo-superficie-2);
+  --md-sys-color-on-secondary-container: var(--la-texto-principal);
+  --md-sys-color-surface: var(--la-fundo-pagina);
+  --md-sys-color-surface-dim: var(--la-fundo-pagina);
+  --md-sys-color-surface-bright: var(--la-fundo-superficie);
+  --md-sys-color-surface-container-lowest: var(--la-fundo-superficie);
+  --md-sys-color-surface-container-low: var(--la-fundo-superficie);
+  --md-sys-color-surface-container: var(--la-fundo-superficie);
+  --md-sys-color-surface-container-high: var(--la-fundo-superficie-2);
+  --md-sys-color-surface-container-highest: var(--la-fundo-superficie-2);
+  --md-sys-color-on-surface: var(--la-texto-principal);
+  --md-sys-color-on-surface-variant: var(--la-texto-secundario);
+  --md-sys-color-outline: var(--la-borda-forte);
+  --md-sys-color-outline-variant: var(--la-borda-padrao);
+  --md-sys-color-error: var(--la-estado-erro);
+  --md-sys-color-error-container: var(--la-estado-erro-fundo);
+  --md-sys-color-on-error-container: var(--la-estado-erro);
+  --md-sys-color-inverse-surface: var(--la-texto-principal);
+  --md-sys-color-inverse-on-surface: var(--la-fundo-pagina);
+  --md-sys-color-inverse-primary: var(--la-marca-dourado-vivo);
+}
+m3e-theme { background: var(--la-fundo-pagina); color: var(--la-texto-principal); }
+
+/* estilos de texto do Figma (Texto/…) */
+.la-t-numero-destaque { font-family: var(--la-fonte); font-weight: 800; font-size: 32px; line-height: 40px; }
+.la-t-titulo-1 { font-family: var(--la-fonte); font-weight: 800; font-size: 40px; line-height: 48px; letter-spacing: -0.01em; }
+.la-t-titulo-2 { font-family: var(--la-fonte); font-weight: 700; font-size: 28px; line-height: 36px; }
+.la-t-titulo-3 { font-family: var(--la-fonte); font-weight: 700; font-size: 20px; line-height: 28px; }
+.la-t-corpo { font-family: var(--la-fonte); font-weight: 400; font-size: 16px; line-height: 24px; }
+.la-t-corpo-forte { font-family: var(--la-fonte); font-weight: 600; font-size: 16px; line-height: 24px; }
+.la-t-corpo-pequeno { font-family: var(--la-fonte); font-weight: 400; font-size: 14px; line-height: 20px; }
+.la-t-corpo-pequeno-forte { font-family: var(--la-fonte); font-weight: 600; font-size: 14px; line-height: 20px; }
+.la-t-legenda { font-family: var(--la-fonte); font-weight: 500; font-size: 12px; line-height: 16px; }
+.la-t-rotulo { font-family: var(--la-fonte); font-weight: 600; font-size: 12px; line-height: 16px; letter-spacing: 0.08em; }
+.la-t-titulo-hero { font-family: var(--la-fonte); font-weight: 800; font-size: 56px; line-height: 62px; letter-spacing: -0.015em; }
+.la-t-titulo-hero-celular { font-family: var(--la-fonte); font-weight: 800; font-size: 32px; line-height: 38px; letter-spacing: -0.01em; }

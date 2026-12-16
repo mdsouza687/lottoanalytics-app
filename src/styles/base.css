@@ -1,30 +1,4 @@
-/* Padrão visual aprovado em 08/12/2026 (protótipo Financeiro), cores do ícone oficial:
-   claro = marfim + marinho da moeda (#272e3e) + dourado (#face4b); escuro = gerado do dourado (ver lib/tema.js).
-   Fonte Manrope; verde (seta do ícone) = pago; laranja = pendente. */
-:root {
-  --font: 'Manrope Variable', Manrope, 'Segoe UI', system-ui, sans-serif;
-  --ok: #0b6b3f; --ok-bg: #d3f5e3;
-  --warn: #8a4500; --warn-bg: #ffe2c4;
-  --erro: #a3261d; --erro-bg: #fde3df;
-  --raio-g: 24px; --raio-m: 20px; --raio-p: 14px;
-  color-scheme: light;
-}
-:root[data-s='dark'] {
-  --ok: #7fd9a0; --ok-bg: #163423;
-  --warn: #f0b85a; --warn-bg: #3a2a0c;
-  --erro: #ffb4a9; --erro-bg: #4a1410;
-  color-scheme: dark;
-}
-/* Tema claro: o M3E gera a base a partir do marinho; aqui entram o dourado e o marfim do ícone.
-   Precisa ficar nos filhos do <m3e-theme>, que define as variáveis nele mesmo. */
-:root[data-s='light'] m3e-theme { background: #fbfaf7; }
-:root[data-s='light'] m3e-theme > * {
-  --md-sys-color-primary: #272e3e; --md-sys-color-on-primary: #ffffff;
-  --md-sys-color-primary-container: #face4b; --md-sys-color-on-primary-container: #2a1f00;
-  --md-sys-color-secondary-container: #fde9a8; --md-sys-color-on-secondary-container: #2a1f00;
-  --md-sys-color-surface: #fbfaf7; --md-sys-color-surface-container-low: #f4f2ec;
-  --md-sys-color-surface-container: #efede6; --md-sys-color-surface-container-high: #e9e6de;
-}
+/* Cores, fonte, raios e espaços vêm de tokens.css (gerado do Figma: scripts/gerar-tokens.mjs). */
 * { box-sizing: border-box; }
 html, body { margin: 0; }
 body {
