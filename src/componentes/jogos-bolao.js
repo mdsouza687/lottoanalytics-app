@@ -45,7 +45,7 @@ function rotuloSeGanhar(l) {
 
 const brl = v => Number(v || 0).toLocaleString(idiomaAtual(), { style: 'currency', currency: 'BRL' });
 
-function bola(n, acertou, extra) { return html`<span class="bola ${acertou ? 'acerto' : ''} ${extra || ''}">${String(n).padStart(2, '0')}</span>`; }
+function bola(n, acertou, extra) { return html`<span class="la-bola ${acertou ? 'acerto' : ''} ${extra ? 'extra' : ''}">${String(n).padStart(2, '0')}</span>`; }
 
 // Mês da Sorte / Time do Coração do jogo (_mesTimeCorRotulo do celular): o NOME (o banco guarda o número do mês e o
 // índice do time) e marcado quando bateu com o sorteado — eles também premiam.
@@ -55,7 +55,7 @@ function mesTime(l, ex, j) {
   const rotulo = ex.mes != null ? (L.MESES_PWA[Number(ex.mes) - 1] || ex.mes) : (L.LA_TIMEMANIA_TIMES[Number(ex.time)] || ('Time #' + ex.time));
   const sorteadoNome = j && (j.status === 'sorteado' || j.provisorio) ? (ex.mes != null ? j.mesSorteado : j.timeSorteado) : null;
   const bateu = sorteadoNome != null && String(sorteadoNome).trim().toLowerCase() === String(rotulo).trim().toLowerCase();
-  return html`<span class="tag ${bateu ? 'acerto-tag' : 'lot-tag'}">${rotulo}</span>`;
+  return html`<span class="la-selo ${bateu ? 'ok' : ''}">${rotulo}</span>`;
 }
 // Dupla Sena: os dois sorteios (_duplaSorteios — o 1º e o 2º podem vir juntos em 12 dezenas).
 function duplaSorteios(j) {
@@ -96,7 +96,7 @@ export function jogoHtml(j, i) {
         <div class="jogo-acertos">${t('resultado.segundo_sorteio')} — ${t('jogo.acertos_label')} ${pilulaAcertos(conta(ds.d2), 'jogo.numero_um', 'jogo.numero_varios')}</div>`
         : acertos != null ? html`<div class="jogo-acertos">${t('jogo.acertos_label')} ${pilulaAcertos(acertos, 'jogo.numero_um', 'jogo.numero_varios')}${adicionais}</div>` : ''}
       ${j.premiado ? html`<div class="jogo-premio">${j.dataSorteio ? html`<span class="meta">${j.dataSorteio}</span>` : ''}<b><m3e-icon name="trophy"></m3e-icon>${brl(j.valor)}</b></div>` : ''}
-      ${aguarda ? html`<span class="quebra"></span><span class="tag aguarda-tag" title=${t('v7.jogo.aguardando_bilhete_tt')}><m3e-icon name="hourglass_top"></m3e-icon>${t('v7.jogo.aguardando_bilhete')}</span>` : ''}
+      ${aguarda ? html`<span class="quebra"></span><span class="la-selo alerta" title=${t('v7.jogo.aguardando_bilhete_tt')}><m3e-icon name="hourglass_top"></m3e-icon>${t('v7.jogo.aguardando_bilhete')}</span>` : ''}
       ${vinculadoEm(j.vinculadoEm)}
     </div>`;
 }
@@ -215,16 +215,16 @@ class LaJogosBolao extends LitElement {
     const filtro = this._filtro[l] || 'todos';
     const mostrar = filtro === 'premiados' ? jogos.filter(j => j.premiado) : jogos;
     return html`
-      <section class="painel bloco-loteria" style=${estiloLot(l)}>
+      <section class="la-cartao bloco-loteria" style=${estiloLot(l)}>
         ${parte != null ? html`
           <div class="parte-estimada"><span class="meta"><m3e-icon name="trophy"></m3e-icon>${rotuloSeGanhar(l)}</span>
             <b class="num">${brl(parte)}</b>
             <span class="meta">${t('boloes.sua_parte_estimada', { pct: this.info.pct_cota, estimativa: est })}</span></div>` : ''}
         <div class="bloco-cab"><h2><m3e-icon name="casino"></m3e-icon>${nomeLoteria(l)} (${jogos.length})</h2>
-          <m3e-segmented-button @click=${e => { const s = e.target.closest('m3e-button-segment'); if (s) this._filtro = { ...this._filtro, [l]: s.getAttribute('value') }; }}>
-            <m3e-button-segment value="todos" ?checked=${filtro === 'todos'}>${t('geral.todos')}</m3e-button-segment>
-            <m3e-button-segment value="premiados" ?checked=${filtro === 'premiados'}><m3e-icon slot="icon" name="trophy"></m3e-icon>${t('geral.premiados')}</m3e-button-segment>
-          </m3e-segmented-button></div>
+          <div class="la-abas" role="tablist">
+            <button type="button" role="tab" aria-selected=${filtro === 'todos'} class=${filtro === 'todos' ? 'on' : ''} @click=${() => { this._filtro = { ...this._filtro, [l]: 'todos' }; }}>${t('geral.todos')}</button>
+            <button type="button" role="tab" aria-selected=${filtro === 'premiados'} class=${filtro === 'premiados' ? 'on' : ''} @click=${() => { this._filtro = { ...this._filtro, [l]: 'premiados' }; }}>${t('geral.premiados')}</button>
+          </div></div>
         ${this._lista(mostrar)}
       </section>`;
   }
@@ -283,7 +283,7 @@ class LaJogosBolao extends LitElement {
         ${f.trevos && f.trevos.length ? html`<span class="meta">${t('jogo.trevo_abrev')}</span>${f.trevos.map(x => bola(x, false, 'trevo'))}` : ''}
         ${e.extra != null ? html`<span class="meta">+</span>${bola(e.extra, false, 'extra')}` : ''}
         ${mesTime(f.loteria, e, null)}</div>
-      <span class="tag teim-tag"><m3e-icon name="sync"></m3e-icon>${t(americana ? 'jogo.multidraw' : 'jogo.teimosinha')} (${f.concursos.length})</span>
+      <span class="la-selo ouro"><m3e-icon name="sync"></m3e-icon>${t(americana ? 'jogo.multidraw' : 'jogo.teimosinha')} (${f.concursos.length})</span>
       <div class="teim-grade">${conc.map(c => html`<span><b>${c}</b>${sit(f.porConcurso[c])}</span>`)}</div>
       ${conc.filter(c => f.porConcurso[c].premiado).map(c => { const j = f.porConcurso[c]; return html`<div class="teim-premio"><span class="meta">${c}${j.dataSorteio ? ' · ' + j.dataSorteio : ''}</span><b><m3e-icon name="trophy"></m3e-icon>${brl(j.valor)}</b></div>`; })}
       ${vinculadoEm(conc.map(c => f.porConcurso[c].vinculadoEm).filter(Boolean).sort()[0])}
@@ -302,12 +302,12 @@ class LaJogosBolao extends LitElement {
     if (!lista.length) return '';
     const dois = n => String(n).padStart(2, '0');
     const quando = d => new Date(d).toLocaleString(idiomaAtual(), { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' });
-    return html`<details class="painel excluidos">
+    return html`<details class="la-cartao excluidos">
       <summary class="resumo-det"><m3e-icon name="history"></m3e-icon>${t('v7.exc.secao', { n: lista.length })}</summary>
       <p class="meta">${t('v7.exc.secao_desc')}</p>
       <ul class="exc-lista">${lista.map(e => html`<li>
         <div class="exc-cab"><b>${e.tipo === 'bilhete' ? t('v7.exc.tipo_bilhete') : nomeLoteria(e.loteria) + ' — ' + t('v7.aviso.concurso', { n: e.concurso_ref })}</b>
-          <span class="tag ${e.tipo === 'rodada' ? 'warn' : 'erro'}">${t('v7.exc.tipo_' + e.tipo)}</span></div>
+          <span class="la-selo ${e.tipo === 'rodada' ? 'alerta' : 'erro'}">${t('v7.exc.tipo_' + e.tipo)}</span></div>
         ${e.numeros && e.numeros.length ? html`<div class="exc-nums num">${e.numeros.slice().sort((a, b) => a - b).map(dois).join(' ')}${e.trevos && e.trevos.length ? ' + ' + t('jogo.trevo_abrev') + ' ' + e.trevos.map(dois).join(' ') : ''}</div>` : ''}
         <div class="exc-motivo"><m3e-icon name="chat"></m3e-icon><span>${e.motivo || t('v7.exc.sem_motivo')}</span></div>
         <small class="meta">${quando(e.excluido_em)} · ${e.excluido_por_nome || ''}${Number(e.custo_devolvido) > 0 ? ' · ' + t('v7.exc.devolvido', { valor: brl(e.custo_devolvido) }) : ''}${e.participantes_avisados ? ' · ' + t('v7.exc.avisados', { n: e.participantes_avisados }) : ''}</small>
@@ -323,7 +323,7 @@ class LaJogosBolao extends LitElement {
     const semJogo = ordem.filter(l => !ativos.includes(l));
     return html`
       ${bilhetes.length ? html`
-        <details class="painel"><summary class="resumo-det"><m3e-icon name="attach_file"></m3e-icon>${t('boloes.bilhetes_n', { n: bilhetes.length })}</summary>
+        <details class="la-cartao"><summary class="resumo-det"><m3e-icon name="attach_file"></m3e-icon>${t('boloes.bilhetes_n', { n: bilhetes.length })}</summary>
           <div class="grade-comprovantes">${bilhetes.map(b => html`<div class="bil-item">${/\.pdf(\?|$)/i.test(b.fotoUrl)
             ? html`<button type="button" class="comp-pdf" @click=${() => window.open(b.fotoUrl, '_blank', 'noopener')}><m3e-icon name="description"></m3e-icon><span>PDF</span></button>`
             : html`<img src=${b.fotoUrl} alt="" @click=${() => window.open(b.fotoUrl, '_blank', 'noopener')}>`}
@@ -334,8 +334,8 @@ class LaJogosBolao extends LitElement {
           <span><m3e-icon name="trophy"></m3e-icon>${t('jogo.legenda_premiado')}</span>
           ${jogos.some(j => j.status === 'vigente' && j.extras && j.extras.aguarda_bilhete) ? html`<span><m3e-icon name="hourglass_top"></m3e-icon>${t('v7.jogo.aguardando_bilhete')}</span>` : ''}</div>
         ${ativos.map(l => this._bloco(l, por[l]))}
-        ${semJogo.length ? html`<details class="painel"><summary class="resumo-det">${t('boloes.loterias_sem_jogo_n', { n: semJogo.length })}</summary>${semJogo.map(l => this._bloco(l, por[l]))}</details>` : ''}`
-        : !bilhetes.length ? html`<div class="vazio"><m3e-icon name="casino"></m3e-icon><span>${t('v7.exc.nenhum_jogo')}</span></div>` : ''}
+        ${semJogo.length ? html`<details class="la-cartao"><summary class="resumo-det">${t('boloes.loterias_sem_jogo_n', { n: semJogo.length })}</summary>${semJogo.map(l => this._bloco(l, por[l]))}</details>` : ''}`
+        : !bilhetes.length ? html`<div class="la-cartao la-vazio"><m3e-icon name="casino"></m3e-icon><span>${t('v7.exc.nenhum_jogo')}</span></div>` : ''}
       ${this._secaoExcluidos()}`;
   }
 }
