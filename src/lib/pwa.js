@@ -27,10 +27,10 @@ export async function instalar() {
 function bannerAtualizacaoPronta(versao, instalar) {
   if (document.getElementById('banner-update-pronta')) return;
   const b = document.createElement('div'); b.id = 'banner-update-pronta'; b.setAttribute('role', 'alert');
-  b.style.cssText = 'position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:2147483000;display:flex;align-items:center;gap:16px;padding:14px 20px;border-radius:16px;background:#272e3e;color:#fff;border:2px solid #face4b;box-shadow:0 10px 40px rgba(0,0,0,.45);font:600 14px/1.35 Manrope Variable,Manrope,system-ui,sans-serif;max-width:min(92vw,560px)';
+  b.style.cssText = 'position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:2147483000;display:flex;align-items:center;gap:16px;padding:14px 20px;border-radius:16px;background:#272e3e;color:#fff;border:2px solid #face4b;box-shadow:0 10px 40px rgba(0,0,0,.45);font:600 14px/1.35 Plus Jakarta Sans Variable,Segoe UI,system-ui,sans-serif;max-width:min(92vw,560px)';
   const tx = document.createElement('span'); tx.textContent = t('v7.update.pronta', { v: versao });
   const bt = document.createElement('button'); bt.textContent = t('v7.update.instalar');
-  bt.style.cssText = 'border:none;border-radius:12px;padding:10px 18px;background:#face4b;color:#2a1f00;font:800 13px Manrope Variable,Manrope,system-ui,sans-serif;cursor:pointer;white-space:nowrap';
+  bt.style.cssText = 'border:none;border-radius:12px;padding:10px 18px;background:#face4b;color:#2a1f00;font:800 13px Plus Jakarta Sans Variable,Segoe UI,system-ui,sans-serif;cursor:pointer;white-space:nowrap';
   bt.onclick = () => { bt.disabled = true; bt.textContent = t('v7.update.instalando'); instalar(); };
   b.append(tx, bt); document.body.appendChild(b);
 }

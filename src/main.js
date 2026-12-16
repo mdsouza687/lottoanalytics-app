@@ -1,6 +1,5 @@
 // Fontes embutidas (funcionam offline no PWA e no Electron)
 import '@fontsource-variable/plus-jakarta-sans';
-import '@fontsource-variable/manrope'; // reserva enquanto as telas são refeitas
 import './styles/icones.css'; // fonte de ícones reduzida (scripts/icones.mjs)
 import './styles/base.css';
 import './styles/tokens.css'; // tokens do Figma (gerado)

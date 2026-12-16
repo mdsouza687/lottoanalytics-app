@@ -11,7 +11,6 @@
     "instalador": "vite build && electron-builder --win"
   },
   "dependencies": {
-    "@fontsource-variable/manrope": "5.3.2",
     "@fontsource-variable/plus-jakarta-sans": "^5.3.1",
     "@m3e/web": "2.14.1",
     "@supabase/supabase-js": "2.120.0",

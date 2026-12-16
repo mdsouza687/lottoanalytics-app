@@ -52,7 +52,7 @@ const css = `/* GERADO por scripts/gerar-tokens.mjs a partir de design/tokens-fi
 ${coresDoTema(0)}
 ${esp}
 ${rai}
-  --la-fonte: 'Plus Jakarta Sans Variable', 'Plus Jakarta Sans', 'Manrope Variable', 'Segoe UI', system-ui, sans-serif;
+  --la-fonte: 'Plus Jakarta Sans Variable', 'Plus Jakarta Sans', 'Segoe UI', system-ui, sans-serif;
 ${varsTexto}
   --la-sombra-cartao: ${sombra(T.sombras.cartao)};
   --la-sombra-elevado: ${sombra(T.sombras.elevado)};

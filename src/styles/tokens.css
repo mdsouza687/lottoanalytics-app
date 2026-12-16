@@ -70,7 +70,7 @@
   --la-raio-medio: 12px;
   --la-raio-grande: 20px;
   --la-raio-pilula: 999px;
-  --la-fonte: 'Plus Jakarta Sans Variable', 'Plus Jakarta Sans', 'Manrope Variable', 'Segoe UI', system-ui, sans-serif;
+  --la-fonte: 'Plus Jakarta Sans Variable', 'Plus Jakarta Sans', 'Segoe UI', system-ui, sans-serif;
   --la-t-numero-destaque: 800 32px/40px var(--la-fonte);
   --la-t-titulo-1: 800 40px/48px var(--la-fonte);
   --la-t-titulo-2: 700 28px/36px var(--la-fonte);

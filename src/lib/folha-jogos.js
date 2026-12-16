@@ -14,7 +14,7 @@ const tx = (k, p) => esc(String(t(k, p) || '').replace(/<[^>]+>/g, '').replace(/
 const ESP_COR = '#7c3aed', FIXO_COR = '#1d4ed8', TREVO_COR = '#0fae8a', EXTRA_COR = '#00BCD4';
 
 const CSS = `*{box-sizing:border-box;-webkit-print-color-adjust:exact;print-color-adjust:exact;margin:0;padding:0}
-body{font-family:Manrope,'Segoe UI',Arial,sans-serif;background:#fff;color:#111;padding:14px 16px;font-size:11px}
+body{font-family:'Plus Jakarta Sans','Segoe UI',Arial,sans-serif;background:#fff;color:#111;padding:14px 16px;font-size:11px}
 @media print{@page{margin:7mm 8mm;size:A4}body{padding:0}#print-bar,#print-spacer{display:none!important}}
 .pg-hdr{display:flex;justify-content:space-between;align-items:center;padding-bottom:10px;margin-bottom:12px;border-bottom:3px solid var(--cor,#333)}
 .pg-hdr-title{font-size:17px;font-weight:800;color:#111;letter-spacing:-.3px}.pg-hdr-sub{font-size:9px;color:#666;margin-top:2px;font-weight:500}
@@ -39,7 +39,7 @@ body{font-family:Manrope,'Segoe UI',Arial,sans-serif;background:#fff;color:#111;
 .disclaimer{font-size:7px;color:#aaa;text-align:center;margin-top:12px;border-top:1px solid #eee;padding-top:6px}`;
 
 function abrir(titulo, corpo, cor) {
-  const barra = `<div id="print-bar" style="position:fixed;top:0;left:0;right:0;background:#1a1f2e;color:#fff;padding:10px 16px;display:flex;align-items:center;gap:12px;z-index:9999;font-family:Manrope,Arial,sans-serif">
+  const barra = `<div id="print-bar" style="position:fixed;top:0;left:0;right:0;background:#1a1f2e;color:#fff;padding:10px 16px;display:flex;align-items:center;gap:12px;z-index:9999;font-family:Segoe UI,Arial,sans-serif">
     <button onclick="window.print()" style="border:none;border-radius:11px;padding:9px 20px;background:#16a34a;color:#fff;font-size:14px;font-weight:700;cursor:pointer">${tx('geral.imprimir')}</button>
     <button onclick="window.close()" style="margin-left:auto;border:1px solid #444;border-radius:11px;padding:9px 16px;background:transparent;color:#fff;font-size:13px;font-weight:600;cursor:pointer">${tx('geral.fechar')}</button></div><div id="print-spacer" style="height:52px"></div>`;
   const html = `<!DOCTYPE html><html><head><meta charset="utf-8"><title>${esc(titulo)}</title><style>:root{--cor:${cor}}${CSS}</style></head><body>${barra}${corpo}</body></html>`;
