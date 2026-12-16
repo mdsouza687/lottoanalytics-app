@@ -5,6 +5,7 @@ import { ir } from '../lib/rotas.js';
 import { nomeLoteria } from '../lib/loterias.js';
 import { parseDataBR } from '../lib/semanas.js';
 import { rico } from '../lib/texto.js';
+import { estiloLot, logoLoteria } from '../lib/jogos.js';
 
 // Agenda de sorteios, com as regras do app ativo (renderAgenda / _agSorteios / _agFeriado / _agPremio):
 // a partir do último e do próximo concurso de cada loteria, projeta os sorteios da semana (as da Caixa pulam
@@ -91,34 +92,30 @@ class LaAgenda extends LitElement {
   render() {
     const loc = idiomaAtual();
     if (this._erro) return html`<div class="tela"><div class="erro" role="alert"><span>${t('agenda.sem_dados')}</span><m3e-button variant="outlined" @click=${() => this._montar()}>${t('geral.tentar_de_novo')}</m3e-button></div></div>`;
-    if (!this._dados) return html`<div class="centro"><m3e-loading-indicator></m3e-loading-indicator></div>`;
+    if (!this._dados) return html`<div class="ag"><div class="la-esqueleto" style="height:260px"></div></div>`;
     const S = this._dados, hT = S.hoje.getTime();
-    const sel = S.dias.find(d => d.chave === this._sel) || S.dias.find(d => d.data.getTime() === hT) || S.dias[0];
+    const sem = this._semana;
     return html`
-      <div class="tela" style="max-width:760px">
-        <header><h1>${t('agenda.titulo')}</h1><p class="meta">${S.seg.toLocaleDateString(loc, { day: 'numeric', month: 'short' })} — ${S.dom.toLocaleDateString(loc, { day: 'numeric', month: 'short', year: 'numeric' })}</p></header>
-        ${!sel ? html`<div class="vazio"><span>${t('agenda.sem_sorteios')}</span></div>` : html`
-          <div class="dias-agenda" role="tablist">
-            ${S.dias.map(d => html`<button type="button" role="tab" class="dia-agenda ${d.chave === sel.chave ? 'sel' : ''} ${d.data.getTime() === hT ? 'hoje' : ''}"
-              aria-label=${d.data.toLocaleDateString(loc, { weekday: 'long', day: 'numeric', month: 'long' })} @click=${() => { this._sel = d.chave; }}>
-              <small>${d.data.toLocaleDateString(loc, { weekday: 'short' }).replace(/\./g, '').toUpperCase()}</small><b>${d.data.getDate()}</b></button>`)}
-          </div>
-          ${sel.feriado ? html`<div class="faixa warn"><m3e-icon name="warning"></m3e-icon><span>${t('agenda.feriado')}</span></div>` : ''}
-          <div class="grade-agenda">
-            ${sel.itens.map(it => { const p = premioCurto(it.est, it.k); return html`
-              <button type="button" class="cartao-sorteio" title=${t('geral.ver_resultado_ultimo')} @click=${() => ir('/resultados/' + it.k)}>
-                <span class="sorteio-loteria">${nomeLoteria(it.k)}</span>
-                <b>${t('resultado.concurso_n', { n: it.num })}</b>
-                ${AMERICANA[it.k] ? html`<span class="meta">${t('agenda.hora_ny')}</span>` : ''}
-                ${p ? html`<span class="meta">${t('geral.premio_estimado')}</span><b class="num">${p}</b>` : ''}
-                ${AMERICANA[it.k] && it.cash ? html`<span class="ok num">Cash ${traduzirValor(it.cash)}</span>` : ''}
-              </button>`; })}
-          </div>`}
-        <div class="aviso-garantia" style="text-align:left;display:flex;gap:6px"><m3e-icon name="warning"></m3e-icon><span>${rico(t('agenda.aviso'))}</span></div>
-        <div class="nav-semanas">
-          ${this._semana > 0 ? html`<m3e-button variant="text" @click=${() => { this._semana--; this._montar(); }}><m3e-icon slot="icon" name="chevron_left"></m3e-icon>${t('agenda.semana_anterior')}</m3e-button>` : html`<span></span>`}
-          ${this._semana < 3 ? html`<m3e-button variant="text" @click=${() => { this._semana++; this._montar(); }}>${t('agenda.proxima_semana')}<m3e-icon slot="trailing-icon" name="chevron_right"></m3e-icon></m3e-button>` : ''}
-        </div>
+      <div class="ag">
+        <header class="la-cab"><div><h1>${t('agenda.titulo')}</h1><p>${S.seg.toLocaleDateString(loc, { day: 'numeric', month: 'short' })} — ${S.dom.toLocaleDateString(loc, { day: 'numeric', month: 'short', year: 'numeric' })}</p></div>
+          <div class="la-cab-acoes">
+            <button type="button" class="la-btn" ?disabled=${sem <= 0} @click=${() => { this._semana--; this._montar(); }}><m3e-icon name="chevron_left"></m3e-icon>${t('agenda.semana_anterior')}</button>
+            <button type="button" class="la-btn" ?disabled=${sem >= 3} @click=${() => { this._semana++; this._montar(); }}>${t('agenda.proxima_semana')}<m3e-icon name="chevron_right"></m3e-icon></button>
+          </div></header>
+        ${!S.dias.length ? html`<div class="la-cartao la-vazio"><span>${t('agenda.sem_sorteios')}</span></div>` : html`
+          <div class="ag-grade">${S.dias.map(d => html`
+            <section class="la-cartao ag-dia ${d.data.getTime() === hT ? 'hoje' : ''}">
+              <div class="la-secao-cab"><h2>${d.data.toLocaleDateString(loc, { weekday: 'long' })}</h2><span class="la-linha-sub">${d.data.toLocaleDateString(loc, { day: '2-digit', month: '2-digit' })}</span></div>
+              ${d.feriado ? html`<div class="ac-nota"><m3e-icon name="warning" aria-hidden="true"></m3e-icon><span>${t('agenda.feriado')}</span></div>` : ''}
+              ${d.itens.map(it => { const p = premioCurto(it.est, it.k); const logo = logoLoteria(it.k); return html`
+                <button type="button" class="la-linha ag-sorteio" style=${estiloLot(it.k)} title=${t('geral.ver_resultado_ultimo')} @click=${() => ir('/resultado/' + it.k)}>
+                  ${logo ? html`<span class="la-chip-lot"><img src=${logo} alt=${nomeLoteria(it.k)} height="20"></span>` : html`<span class="la-selo">${nomeLoteria(it.k)}</span>`}
+                  <span class="la-linha-txt"><span class="la-linha-tit">${t('resultado.concurso_n', { n: it.num })}</span>
+                    <span class="la-linha-sub">${AMERICANA[it.k] ? t('agenda.hora_ny') : ''}${AMERICANA[it.k] && it.cash ? ' · Cash ' + traduzirValor(it.cash) : ''}</span></span>
+                  ${p ? html`<b class="num">${p}</b>` : ''}
+                </button>`; })}
+            </section>`)}</div>`}
+        <p class="la-linha-sub" style="white-space:normal">${rico(t('agenda.aviso'))}</p>
       </div>`;
   }
 }

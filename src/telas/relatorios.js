@@ -58,7 +58,7 @@ class LaRelatorios extends LitElement {
             <dl class="linhas num">${c.historicoRodadas.map(h => html`<dt>${t('historico.loteria_conc', { nome: nomeLoteria(h.loteria), n: h.concurso })}</dt><dd>${moeda(h.custo)}${h.dataSorteio ? ' · ' + h.dataSorteio : ''}</dd>`)}</dl></details>` : ''}
           ${r.recebimento_confirmado_em
             ? html`<p class="ok"><m3e-icon name="verified"></m3e-icon> ${t('relatorios.recebimento_confirmado_em', { data: dataHora(r.recebimento_confirmado_em) })}</p>`
-            : html`<m3e-button variant="filled" @click=${() => this._confirmarRecebimento(r)}>${t('relatorios.confirmar_recebimento_titulo')}</m3e-button>`}
+            : html`<button type="button" class="la-btn ouro" @click=${() => this._confirmarRecebimento(r)}><m3e-icon name="check_circle"></m3e-icon>${t('relatorios.confirmar_recebimento_titulo')}</button>`}
         </div>
       </details>`;
   }
@@ -68,7 +68,7 @@ class LaRelatorios extends LitElement {
     const prem = rels.filter(r => r.tipo === 'resultado_com_premio'), pagos = rels.filter(r => r.tipo === 'confirmacao_pagamento'), sem = rels.filter(r => r.tipo === 'resultado_sem_premio');
     const ganho = prem.reduce((a, r) => a + Number((r.conteudo || {}).valor_liquido_participante || 0), 0);
     return html`
-      <section class="painel"><div class="bloco-cab"><h2>${g.nome}</h2>${ganho > 0 ? html`<b class="num ok"><m3e-icon name="trophy"></m3e-icon> ${moeda(ganho)}</b>` : ''}</div>
+      <section class="la-cartao"><div class="la-secao-cab"><h2>${g.nome}</h2>${ganho > 0 ? html`<span class="la-selo ok"><m3e-icon name="trophy"></m3e-icon>${moeda(ganho)}</span>` : ''}</div>
         ${prem.map(r => this._premiado(r))}
         ${pagos.map(r => html`<div class="rel-item"><m3e-icon name="verified" class="ok"></m3e-icon><span>${t('relatorios.pagamento_confirmado')}</span>
           <span class="num">${moeda((r.conteudo || {}).valor_pago)}</span><span class="meta">${dataCurta(r.gerado_em)}</span></div>`)}
@@ -80,19 +80,19 @@ class LaRelatorios extends LitElement {
   render() {
     const g = this._grupos;
     let corpo;
-    if (!g) corpo = html`<div class="centro" style="min-height:30dvh"><m3e-loading-indicator></m3e-loading-indicator></div>`;
-    else if (this._erro) corpo = html`<div class="erro" role="alert"><span>${t('relatorios.erro_carregar')}</span><m3e-button variant="outlined" @click=${() => this._carregar()}>${t('geral.tentar_de_novo')}</m3e-button></div>`;
-    else if (!g.length) corpo = html`<div class="vazio"><m3e-icon name="description"></m3e-icon><span>${tr('relatorios.nenhum_ainda')}</span></div>`;
+    if (!g) corpo = html`<div class="la-esqueleto" style="height:220px"></div>`;
+    else if (this._erro) corpo = html`<div class="la-cartao la-vazio" role="alert"><m3e-icon name="cloud_off"></m3e-icon><span>${t('relatorios.erro_carregar')}</span><button type="button" class="la-btn" @click=${() => this._carregar()}>${t('geral.tentar_de_novo')}</button></div>`;
+    else if (!g.length) corpo = html`<div class="la-cartao la-vazio"><m3e-icon name="description"></m3e-icon><span>${tr('relatorios.nenhum_ainda')}</span></div>`;
     else {
       const ativos = g.filter(x => !x.encerrado), inativos = g.filter(x => x.encerrado), mostrar = filtro === 'inativos' ? inativos : ativos;
       corpo = html`
-        <m3e-segmented-button class="largo" @click=${e => { const s = e.target.closest('m3e-button-segment'); if (s) { filtro = s.getAttribute('value'); this.requestUpdate(); } }}>
-          <m3e-button-segment value="ativos" ?checked=${filtro === 'ativos'}>${t('boloes.ativos_n', { n: ativos.length })}</m3e-button-segment>
-          <m3e-button-segment value="inativos" ?checked=${filtro === 'inativos'}>${t('boloes.inativos_n', { n: inativos.length })}</m3e-button-segment>
-        </m3e-segmented-button>
-        ${mostrar.length ? mostrar.map(x => this._grupo(x)) : html`<div class="vazio"><span>${filtro === 'inativos' ? t('relatorios.nenhum_bolao_inativo') : t('relatorios.nenhum_bolao_ativo')}</span></div>`}`;
+        <div class="la-abas" role="tablist">
+          <button type="button" role="tab" aria-selected=${filtro === 'ativos'} class=${filtro === 'ativos' ? 'on' : ''} @click=${() => { filtro = 'ativos'; this.requestUpdate(); }}>${t('boloes.ativos_n', { n: ativos.length })}</button>
+          <button type="button" role="tab" aria-selected=${filtro === 'inativos'} class=${filtro === 'inativos' ? 'on' : ''} @click=${() => { filtro = 'inativos'; this.requestUpdate(); }}>${t('boloes.inativos_n', { n: inativos.length })}</button>
+        </div>
+        ${mostrar.length ? mostrar.map(x => this._grupo(x)) : html`<div class="la-cartao la-vazio"><span>${filtro === 'inativos' ? t('relatorios.nenhum_bolao_inativo') : t('relatorios.nenhum_bolao_ativo')}</span></div>`}`;
     }
-    return html`<div class="tela" style="max-width:760px"><header><h1>${t('nav.relatorios')}</h1></header>${corpo}</div>`;
+    return html`<div class="rl"><header class="la-cab"><div><h1>${t('nav.relatorios')}</h1><p>${t('v7.rl.sub')}</p></div></header>${corpo}</div>`;
   }
 }
 customElements.define('la-relatorios', LaRelatorios);

@@ -45,24 +45,24 @@ class LaLotericas extends LitElement {
     this._lat = null; this._lng = null; this._txt = v; this._estado = 'mapa';
   }
   _busca() {
-    return html`<div class="msg-envio"><input class="msg-entrada mp-texto" .value=${this._txt || ''} placeholder=${t('mapa.campo_ph')} @keydown=${e => { if (e.key === 'Enter') this._buscar(); }}>
-      <m3e-button variant="filled" @click=${() => this._buscar()}>${t('mapa.buscar')}</m3e-button></div>`;
+    return html`<div class="lo-busca"><input class="mp-texto lo-campo" .value=${this._txt || ''} placeholder=${t('mapa.campo_ph')} aria-label=${t('mapa.campo_ph')} @keydown=${e => { if (e.key === 'Enter') this._buscar(); }}>
+      <button type="button" class="la-btn ouro" @click=${() => this._buscar()}><m3e-icon name="search"></m3e-icon>${t('mapa.buscar')}</button></div>`;
   }
 
   render() {
     const dia = ehDia(this._lat != null ? +this._lat : null, this._lng != null ? +this._lng : null);
     let corpo;
-    if (this._estado === 'localizando') corpo = html`<div class="centro" style="min-height:30dvh"><m3e-loading-indicator aria-label=${t('mapa.localizando')}></m3e-loading-indicator></div>`;
-    else if (this._estado === 'sem-local') corpo = html`<section class="painel"><p class="meta">${rico(t('mapa.sem_local'))}</p>${this._busca()}</section>`;
+    if (this._estado === 'localizando') corpo = html`<div class="la-esqueleto" style="height:260px" aria-label=${t('mapa.localizando')}></div>`;
+    else if (this._estado === 'sem-local') corpo = html`<section class="la-cartao"><p class="la-linha-sub" style="white-space:normal">${rico(t('mapa.sem_local'))}</p>${this._busca()}</section>`;
     else corpo = html`
-      <div class="mp-mapa ${dia ? 'dia' : 'noite'}"><iframe src=${urlMapa(this._lat, this._lng, this._txt)} title=${t('mapa.titulo')} loading="lazy" referrerpolicy="no-referrer-when-downgrade" allowfullscreen></iframe></div>
-      ${this._busca()}
-      <div class="botoes-acao">
-        <m3e-button variant="tonal" @click=${() => this._localizar()}><m3e-icon slot="icon" name="my_location"></m3e-icon>${t('mapa.minha_posicao')}</m3e-button>
-        <m3e-button variant="outlined" @click=${() => window.open(urlExterna(this._lat, this._lng, this._txt), '_blank', 'noopener')}><m3e-icon slot="icon" name="map"></m3e-icon>${t('mapa.abrir_google')}</m3e-button>
-      </div>
-      <p class="meta">${rico(t('mapa.fonte'))}</p>`;
-    return html`<div class="tela" style="max-width:960px"><header><h1>${t('mapa.titulo')}</h1><p class="meta">${rico(t('mapa.privacidade'))}</p></header>${corpo}</div>`;
+      <section class="la-cartao">${this._busca()}
+        <div class="lo-acoes">
+          <button type="button" class="la-btn" @click=${() => this._localizar()}><m3e-icon name="my_location"></m3e-icon>${t('mapa.minha_posicao')}</button>
+          <button type="button" class="la-btn" @click=${() => window.open(urlExterna(this._lat, this._lng, this._txt), '_blank', 'noopener')}><m3e-icon name="map"></m3e-icon>${t('mapa.abrir_google')}</button>
+        </div></section>
+      <section class="la-cartao lo-mapa-cartao"><div class="mp-mapa ${dia ? 'dia' : 'noite'}"><iframe src=${urlMapa(this._lat, this._lng, this._txt)} title=${t('mapa.titulo')} loading="lazy" referrerpolicy="no-referrer-when-downgrade" allowfullscreen></iframe></div></section>
+      <p class="la-linha-sub" style="white-space:normal">${rico(t('mapa.fonte'))}</p>`;
+    return html`<div class="lo"><header class="la-cab"><div><h1>${t('mapa.titulo')}</h1><p>${rico(t('mapa.privacidade'))}</p></div></header>${corpo}</div>`;
   }
 }
 customElements.define('la-lotericas', LaLotericas);

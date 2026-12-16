@@ -3,7 +3,7 @@ import { t, idiomaAtual } from '../lib/i18n.js';
 import { sb } from '../lib/supabase.js';
 import { ir } from '../lib/rotas.js';
 import { puro } from '../lib/texto.js';
-import { regras, R, estiloLot } from '../lib/jogos.js';
+import { regras, R, estiloLot, logoLoteria } from '../lib/jogos.js';
 import { ultimosGerados } from '../lib/jogos-gerados.js';
 import { imprimirConferencia } from '../lib/folha-jogos.js';
 import { calcPremioJogo } from '../lib/premio-jogo.js';
@@ -62,63 +62,62 @@ class LaConferir extends LitElement {
   }
 
   _bolas(nums, sorteadas, ehEspelho) {
-    return nums.map(n => html`<span class="bola ${sorteadas.has(n) ? 'acerto' : 'errou'} ${ehEspelho ? 'espelho' : ''}">${this.loteria === 'supersete' ? n : pad2(n)}</span>`);
+    return nums.map(n => html`<span class="la-bola ${sorteadas.has(n) ? 'acerto' : ''} ${ehEspelho ? 'espelho' : ''}">${this.loteria === 'supersete' ? n : pad2(n)}</span>`);
   }
 
   // bola extra, trevos, mês e time do jogo, marcados quando bateram
   _extras(j, res) {
     const L = R(), ex = j.extras || {}, out = [];
-    if (ex.extra != null) out.push(html`<span class="meta">+</span><span class="bola extra ${Number(res.bolaExtra) === Number(ex.extra) ? 'acerto' : 'errou'}">${pad2(ex.extra)}</span>`);
-    if (j.trevos && j.trevos.length) { const st = new Set((res.trevos || []).map(Number)); out.push(html`<span class="meta">${t('jogo.trevo_abrev')}</span>${j.trevos.map(tv => html`<span class="bola trevo ${st.has(Number(tv)) ? 'acerto' : 'errou'}">${tv}</span>`)}`); }
-    if (ex.mes != null && ex.mes !== '') { const nome = L.MESES_PWA[Number(ex.mes) - 1] || ''; const hit = !!res.mes && String(res.mes).trim().toLowerCase() === nome.toLowerCase(); out.push(html`<span class="tag ${hit ? 'acerto-tag' : 'lot-tag'}">${nome}</span>`); }
-    if (ex.time != null && ex.time !== '') { const nome = L.LA_TIMEMANIA_TIMES[Number(ex.time)] || ''; const nrm = x => String(x || '').replace(/\s*\/\s*/g, '/').replace(/\s+/g, ' ').trim().toLowerCase(); const hit = !!res.time && nrm(res.time) === nrm(nome); out.push(html`<span class="tag ${hit ? 'acerto-tag' : 'lot-tag'}">${nome}</span>`); }
+    if (ex.extra != null) out.push(html`<span class="la-bola extra ${Number(res.bolaExtra) === Number(ex.extra) ? 'acerto' : ''}">${pad2(ex.extra)}</span>`);
+    if (j.trevos && j.trevos.length) { const st = new Set((res.trevos || []).map(Number)); out.push(html`${j.trevos.map(tv => html`<span class="la-bola extra ${st.has(Number(tv)) ? 'acerto' : ''}" title=${t('jogo.trevo_abrev')}>${tv}</span>`)}`); }
+    if (ex.mes != null && ex.mes !== '') { const nome = L.MESES_PWA[Number(ex.mes) - 1] || ''; const hit = !!res.mes && String(res.mes).trim().toLowerCase() === nome.toLowerCase(); out.push(html`<span class="la-selo ${hit ? 'ok' : ''}">${nome}</span>`); }
+    if (ex.time != null && ex.time !== '') { const nome = L.LA_TIMEMANIA_TIMES[Number(ex.time)] || ''; const nrm = x => String(x || '').replace(/\s*\/\s*/g, '/').replace(/\s+/g, ' ').trim().toLowerCase(); const hit = !!res.time && nrm(res.time) === nrm(nome); out.push(html`<span class="la-selo ${hit ? 'ok' : ''}">${nome}</span>`); }
     return out;
   }
 
   render() {
     const L = R(), l = this.loteria;
-    const cab = html`<header class="cabeca">
-      <m3e-icon-button aria-label=${t('geral.voltar')} @click=${() => history.length > 1 ? history.back() : ir('/gerar')}><m3e-icon name="arrow_back"></m3e-icon></m3e-icon-button>
-      <div class="cabeca-txt"><h1>${sem(t('v7.conf.titulo'))}</h1><p class="meta">${L ? L.loterianome(l) : ''}</p></div></header>`;
-    const seletor = L ? html`<m3e-form-field variant="outlined"><label slot="label">${sem(t('organizador.selecione_loteria'))}</label>
-      <select .value=${l} @change=${e => ir('/conferir/' + e.target.value)}>${L.LOTERIAS_HOME.map(x => html`<option value=${x} ?selected=${x === l}>${L.loterianome(x)}</option>`)}</select></m3e-form-field>` : '';
-    if (this.erro) return html`<div class="tela" style="max-width:720px">${cab}${seletor}<div class="erro" role="alert"><span>${this.erro}</span></div></div>`;
-    if (!this.d) return html`<div class="centro"><m3e-loading-indicator aria-label=${t('geral.carregando_pontos')}></m3e-loading-indicator></div>`;
+    const cab = html`<header class="la-cab"><div><h1>${sem(t('v7.conf.titulo'))}</h1><p>${sem(t('v7.conf.sub'))}</p></div>
+      ${L ? html`<label class="conf-lot"><small>${sem(t('v7.conf.loteria')).toUpperCase()}</small>
+        <select .value=${l} aria-label=${sem(t('organizador.selecione_loteria'))} @change=${e => ir('/conferir/' + e.target.value)}>${L.LOTERIAS_HOME.map(x => html`<option value=${x} ?selected=${x === l}>${L.loterianome(x)}</option>`)}</select></label>` : ''}</header>`;
+    if (this.erro) return html`<div class="conf" style=${estiloLot(l)}>${cab}<div class="la-cartao la-vazio" role="alert"><m3e-icon name="cloud_off"></m3e-icon><span>${this.erro}</span></div></div>`;
+    if (!this.d) return html`<div class="conf">${cab}<div class="la-esqueleto" style="height:130px"></div><div class="la-esqueleto" style="height:90px"></div></div>`;
     const { res, lista, total } = this.d, sorteadas = new Set(res.dezenas.map(n => parseInt(n, 10)));
     const moedaLot = v => this.d.isUs ? 'US$ ' + Number(v || 0).toLocaleString(idiomaAtual()) : L._fmtBRL(v);
     const premiados = lista.filter(x => x.valor > 0), outros = lista.filter(x => !x.valor);
+    const logo = logoLoteria(l);
     const linha = x => html`<article class="conf-jogo ${x.valor ? 'premiado' : ''}">
-      <div class="conf-cab"><m3e-icon name=${x.icone}></m3e-icon><span class="meta">${x.fonte}</span>
-        <span class="tag ${x.valor ? 'ok' : 'neutra'}">${sem(t('v7.conf.n_acertos', { n: x.acertos, s: plural(x.acertos) }))}</span>
+      <div class="conf-cab"><m3e-icon name=${x.icone}></m3e-icon><span class="la-linha-sub">${x.fonte}</span>
+        <span class="la-selo ${x.valor ? 'ok' : ''}">${sem(t('v7.conf.n_acertos', { n: x.acertos, s: plural(x.acertos) }))}</span>
         <b class="conf-valor">${x.valor ? moedaLot(x.valor) : '—'}</b></div>
-      <div class="bolas">${this._bolas(x.nums, (x.pr && x.pr.dezenasAcertadas) || sorteadas, x.j.ehEspelho)}${this._extras(x.j, res)}</div></article>`;
-    return html`<div class="tela conferir" style=${'max-width:720px;' + estiloLot(l)}>
-      ${cab}${seletor}
-      ${!lista.length ? html`<section class="painel"><div class="vazio"><m3e-icon name="info"></m3e-icon><span>${sem(t('v7.conf.nenhum_jogo'))}</span></div>
-        <m3e-button variant="filled" @click=${() => ir('/gerar')}><m3e-icon slot="icon" name="casino"></m3e-icon>${sem(t('organizador.gerar_jogos_titulo'))}</m3e-button></section>` : html`
-      <section class="painel conf-resumo">
-        <div><b class="ok">${moedaLot(total)}</b><small>${sem(t('v7.conf.total_ganho'))}</small></div>
-        <div><b>${premiados.length}</b><small>${sem(t('v7.conf.premiados', { s: plural(premiados.length) }))}</small></div>
-        <div><b>${lista.length}</b><small>${sem(t('v7.conf.conferidos'))}</small></div>
+      <div class="la-bolas">${this._bolas(x.nums, (x.pr && x.pr.dezenasAcertadas) || sorteadas, x.j.ehEspelho)}${this._extras(x.j, res)}</div></article>`;
+    return html`<div class="conf" style=${estiloLot(l)}>
+      ${cab}
+      ${!lista.length ? html`<section class="la-cartao la-vazio"><m3e-icon name="info"></m3e-icon><span>${sem(t('v7.conf.nenhum_jogo'))}</span>
+        <button type="button" class="la-btn ouro" @click=${() => ir('/gerar')}><m3e-icon name="casino"></m3e-icon>${sem(t('organizador.gerar_jogos_titulo'))}</button></section>` : html`
+      <section class="la-cartao">
+        <div class="la-secao-cab"><span class="conf-oficial">${logo ? html`<span class="la-chip-lot"><img src=${logo} alt=${L.loterianome(l)} height="20"></span>` : ''}<h2>${sem(t('v7.conf.resultado_oficial'))}</h2></span>
+          <span class="la-linha-sub">${sem(t('v7.conf.concurso_data', { n: res.concurso, data: res.data || '' }))}</span></div>
+        <div class="la-bolas">${res.dezenas.map(n => html`<span class="la-bola">${l === 'supersete' ? n : pad2(parseInt(n, 10))}</span>`)}
+          ${res.bolaExtra != null ? html`<span class="la-bola extra">${pad2(res.bolaExtra)}</span>` : ''}
+          ${res.trevos && res.trevos.length ? res.trevos.map(tv => html`<span class="la-bola extra" title=${t('jogo.trevo_abrev')}>${tv}</span>`) : ''}
+          ${res.mes ? html`<span class="la-selo ouro">${res.mes}</span>` : ''}${res.time ? html`<span class="la-selo ouro">${res.time}</span>` : ''}</div>
+        ${res.dezenas2 && res.dezenas2.length ? html`<p class="rotulo-campo">${sem(t('resultado.segundo_sorteio'))}</p><div class="la-bolas">${res.dezenas2.map(n => html`<span class="la-bola">${pad2(parseInt(n, 10))}</span>`)}</div>` : ''}
       </section>
-      <section class="painel">
-        <h2 class="res-tit"><m3e-icon name="target"></m3e-icon>${sem(t('v7.conf.resultado_oficial'))}<small class="meta">${sem(t('v7.conf.concurso_data', { n: res.concurso, data: res.data || '' }))}</small></h2>
-        <div class="bolas">${res.dezenas.map(n => html`<span class="bola lot-cheia">${l === 'supersete' ? n : pad2(parseInt(n, 10))}</span>`)}
-          ${res.bolaExtra != null ? html`<span class="meta">+</span><span class="bola extra">${pad2(res.bolaExtra)}</span>` : ''}
-          ${res.trevos && res.trevos.length ? html`<span class="meta">${t('jogo.trevo_abrev')}</span>${res.trevos.map(tv => html`<span class="bola trevo">${tv}</span>`)}` : ''}
-          ${res.mes ? html`<span class="tag lot-tag">${res.mes}</span>` : ''}${res.time ? html`<span class="tag lot-tag">${res.time}</span>` : ''}</div>
-        ${res.dezenas2 && res.dezenas2.length ? html`<p class="rotulo-campo">${sem(t('resultado.segundo_sorteio'))}</p><div class="bolas">${res.dezenas2.map(n => html`<span class="bola lot-cheia">${pad2(parseInt(n, 10))}</span>`)}</div>` : ''}
+      <div class="conf-indic">
+        <div class="la-cartao"><small>${sem(t('v7.conf.total_ganho'))}</small><b class="ok">${moedaLot(total)}</b></div>
+        <div class="la-cartao"><small>${sem(t('v7.conf.premiados', { s: plural(premiados.length) }))}</small><b>${premiados.length}</b></div>
+        <div class="la-cartao"><small>${sem(t('v7.conf.conferidos'))}</small><b>${lista.length}</b></div>
+      </div>
+      <section class="la-cartao">
+        <div class="la-secao-cab"><h2>${sem(t('v7.conf.premiados_n', { n: premiados.length }))}</h2></div>
+        ${premiados.length ? premiados.map(linha) : html`<div class="la-vazio"><m3e-icon name="info"></m3e-icon><span>${sem(t('v7.conf.nenhum_premiado'))}</span></div>`}
       </section>
-      <section class="painel">
-        <h2 class="res-tit"><m3e-icon name="emoji_events"></m3e-icon>${sem(t('v7.conf.premiados_n', { n: premiados.length }))}</h2>
-        ${premiados.length ? premiados.map(linha) : html`<div class="vazio"><m3e-icon name="info"></m3e-icon><span>${sem(t('v7.conf.nenhum_premiado'))}</span></div>`}
-      </section>
-      ${outros.length ? html`<details class="painel"><summary class="resumo-det">${sem(t('v7.conf.demais_jogos', { n: outros.length }))}</summary>${outros.map(linha)}</details>` : ''}
-      <section class="painel conf-imprimir"><h2 class="res-tit"><m3e-icon name="print"></m3e-icon>${sem(t('v7.fx.imprimir'))}</h2>
-        <div class="gj-ferr">
-          <m3e-button variant="outlined" @click=${() => this._imprimir(false)}><m3e-icon slot="icon" name="list_alt"></m3e-icon>${sem(t('v7.fx.todos_os_jogos'))}</m3e-button>
-          <m3e-button variant="outlined" @click=${() => this._imprimir(true)}><m3e-icon slot="icon" name="emoji_events"></m3e-icon>${sem(t('v7.fx.so_premiados'))}</m3e-button>
-        </div></section>`}
+      ${outros.length ? html`<details class="la-cartao conf-demais"><summary>${sem(t('v7.conf.demais_jogos', { n: outros.length }))}</summary>${outros.map(linha)}</details>` : ''}
+      <div class="res-acoes conf-imprimir">
+        <button type="button" class="la-btn" @click=${() => this._imprimir(false)}><m3e-icon name="print"></m3e-icon>${sem(t('v7.fx.todos_os_jogos'))}</button>
+        <button type="button" class="la-btn" @click=${() => this._imprimir(true)}><m3e-icon name="emoji_events"></m3e-icon>${sem(t('v7.fx.so_premiados'))}</button>
+      </div>`}
     </div>`;
   }
 }

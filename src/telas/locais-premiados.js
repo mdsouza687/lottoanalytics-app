@@ -63,7 +63,7 @@ class LaLocaisPremiados extends LitElement {
     return html`<article class="loc-card">
       <b>${x.u || x.r || '—'}</b>
       <span class="meta">${x._mun}${x._uf ? '/' + x._uf : ''}</span>
-      <span class="meta">${sem(canal)}${x.b ? ' · ' + x.b : ''}${x.t ? html` <span class="tag destaque">${sem(t('resultado.teimosinha_tag'))}</span>` : ''}</span>
+      <span class="meta">${sem(canal)}${x.b ? ' · ' + x.b : ''}${x.t ? html` <span class="la-selo ouro">${sem(t('resultado.teimosinha_tag'))}</span>` : ''}</span>
       <span class="loc-premio">${fx}${sorteio} · ${L._fmtBRL(x.v)}</span>
       <small class="meta">${sem(t('resultado.locais_qtd'))}: ${x.n || '—'} · ${sem(t('resultado.locais_cotas'))}: ${x.o || 1}${x.q > 1 ? ' · ' + sem(t('resultado.locais_premios')) + ': ' + x.q : ''}</small>
     </article>`;
@@ -71,7 +71,7 @@ class LaLocaisPremiados extends LitElement {
 
   _avancado() {
     const W = this.av, d = this.d;
-    return html`<section class="painel loc-avancado">
+    return html`<section class="la-cartao loc-avancado">
       <h2>${sem(t('locais.filtros_avancados'))}</h2>
       <m3e-form-field variant="outlined"><label slot="label">${sem(t('locais.cidade_uf'))}</label><input .value=${W.cidade} @input=${e => { W.cidade = e.target.value; }}></m3e-form-field>
       <m3e-form-field variant="outlined"><label slot="label">${sem(t('locais.faixa'))}</label>
@@ -90,19 +90,18 @@ class LaLocaisPremiados extends LitElement {
 
   render() {
     const L = R(), F = this.F;
-    const cab = html`<header class="cabeca">
-      <m3e-icon-button aria-label=${t('geral.voltar')} @click=${() => ir('/resultado/' + this.loteria + '/' + this.concurso)}><m3e-icon name="arrow_back"></m3e-icon></m3e-icon-button>
-      <div class="cabeca-txt"><h1>${sem(t('resultado.locais_titulo'))}</h1><p class="meta">${L ? L.loterianome(this.loteria) : ''} ${this.concurso}</p></div></header>`;
+    const cab = html`<header class="la-cab"><div><h1>${sem(t('resultado.locais_titulo'))}</h1><p>${L ? L.loterianome(this.loteria) : ''} ${this.concurso}</p></div>
+      <div class="la-cab-acoes"><button type="button" class="la-btn" @click=${() => ir('/resultado/' + this.loteria + '/' + this.concurso)}><m3e-icon name="arrow_back"></m3e-icon>${sem(t('resultado.concurso_n', { n: this.concurso }))}</button></div></header>`;
     const corpo = () => {
-      if (this.falha) return html`<div class="erro" role="alert"><span>${this.falha}</span></div>`;
-      if (!this.d) return html`<div class="centro"><m3e-loading-indicator aria-label=${t('resultado.locais_carregando')}></m3e-loading-indicator></div>`;
-      if (!this.d.rows || !this.d.rows.length) return html`<section class="painel"><div class="vazio"><m3e-icon name="info"></m3e-icon><span>${sem(t('resultado.locais_vazio'))}</span></div></section>`;
+      if (this.falha) return html`<div class="la-cartao la-vazio" role="alert"><m3e-icon name="cloud_off"></m3e-icon><span>${this.falha}</span></div>`;
+      if (!this.d) return html`<div class="la-esqueleto" style="height:240px" aria-label=${t('resultado.locais_carregando')}></div>`;
+      if (!this.d.rows || !this.d.rows.length) return html`<section class="la-cartao"><div class="la-vazio"><m3e-icon name="info"></m3e-icon><span>${sem(t('resultado.locais_vazio'))}</span></div></section>`;
       // Bolão e Teimosinha (pedido de 12/12/2026) são atalhos ao lado de Todos | Físico | Digital
       const norm = v => String(v || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
       const vis = L._locaisFiltrar(this.d.rows, { ...F, canal: ['bolao', 'teimosinha'].includes(F.canal) ? 'todos' : F.canal })
         .filter(x => F.canal === 'bolao' ? norm(x.b) === 'bolao' : F.canal === 'teimosinha' ? !!x.t : true), nf = this._nFiltros();
       return html`
-        <section class="painel loc-barra">
+        <section class="la-cartao loc-barra">
           <m3e-form-field variant="outlined"><m3e-icon slot="prefix" name="search"></m3e-icon><label slot="label">${sem(t('locais.buscar'))}</label>
             <input type="search" .value=${F.q} @input=${e => { F.q = e.target.value; this._att(); }}></m3e-form-field>
           <div class="loc-chips">
@@ -111,11 +110,11 @@ class LaLocaisPremiados extends LitElement {
             <m3e-filter-chip ?selected=${nf > 0} @click=${() => { this.av = { cidade: F.cidade, faixa: F.faixa, nome: F.nome, aposta: F.aposta }; this._att(); }}>
               <m3e-icon slot="icon" name="tune"></m3e-icon>${sem(t('locais.filtros'))}${nf ? ' (' + nf + ')' : ''}</m3e-filter-chip>
           </div>
-          <p class="meta">${sem(t('locais.qtd_locais', { n: vis.length }))}</p>
+          <p class="la-linha-sub">${sem(t('locais.qtd_locais', { n: vis.length }))}</p>
         </section>
         ${this.av ? this._avancado() : ''}
-        ${!vis.length ? html`<section class="painel"><div class="vazio"><m3e-icon name="search_off"></m3e-icon><span>${sem(t('locais.nenhum'))}</span></div></section>`
-          : this._secoes(vis).map(sec => html`<section class="painel loc-secao">
+        ${!vis.length ? html`<section class="la-cartao"><div class="la-vazio"><m3e-icon name="search_off"></m3e-icon><span>${sem(t('locais.nenhum'))}</span></div></section>`
+          : this._secoes(vis).map(sec => html`<section class="la-cartao loc-secao">
             <h2>${(this.d.faixas && this.d.faixas[sec.f]) || ''}${sec.s ? ' · ' + sem(t(sec.s === 2 ? 'resultado.segundo_sorteio' : 'resultado.primeiro_sorteio')) : ''} <span class="meta">(${sec.n})</span></h2>
             ${sec.ufs.map(g => { const k = sec.chave + '|' + g.uf, aberto = !this.fechados[k]; return html`
               <details ?open=${aberto} @toggle=${e => { if (this.fechados[k] !== !e.target.open) { this.fechados[k] = !e.target.open; this._att(); } }}>
@@ -125,7 +124,7 @@ class LaLocaisPremiados extends LitElement {
           </section>`)}
         <p class="meta loc-nota">${sem(t('resultado.locais_nota'))}</p>`;
     };
-    return html`<div class="tela locais" style=${'max-width:880px;' + estiloLot(this.loteria)}>${cab}${corpo()}</div>`;
+    return html`<div class="lo loc" style=${estiloLot(this.loteria)}>${cab}${corpo()}</div>`;
   }
 }
 customElements.define('la-locais-premiados', LaLocaisPremiados);

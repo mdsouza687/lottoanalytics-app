@@ -31,11 +31,11 @@ class LaPremiados extends LitElement {
   render() {
     const titulo = puro(t('boloes.trofeu_jogos_premiados'));
     let corpo;
-    if (!this._por) corpo = html`<div class="centro" style="min-height:30dvh"><m3e-loading-indicator aria-label=${t('boloes.carregando_jogos_premiados')}></m3e-loading-indicator></div>`;
+    if (!this._por) corpo = html`<div class="la-esqueleto" style="height:200px"></div>`;
     else if (this._erro) corpo = html`<div class="erro" role="alert"><span>${t('boloes.erro_carregar_boloes', { msg: this._erro })}</span><m3e-button variant="outlined" @click=${() => this._carregar()}>${t('geral.tentar_de_novo')}</m3e-button></div>`;
     else {
       const com = this._por.filter(x => x.premiados.length);
-      if (!com.length) corpo = html`<div class="vazio"><m3e-icon name="trophy"></m3e-icon><span>${tr('boloes.nenhum_jogo_premiado_em_nenhum_bolao')}</span></div>`;
+      if (!com.length) corpo = html`<div class="la-cartao la-vazio"><m3e-icon name="trophy"></m3e-icon><span>${tr('boloes.nenhum_jogo_premiado_em_nenhum_bolao')}</span></div>`;
       else {
         const ativos = com.filter(x => !x.bolao.encerrado), inativos = com.filter(x => x.bolao.encerrado);
         const atual = filtro === 'inativos' ? inativos : ativos;
@@ -43,18 +43,18 @@ class LaPremiados extends LitElement {
         atual.forEach(x => x.premiados.forEach(j => todos.push({ bolao: x.bolao, jogo: j })));
         todos.sort((a, b) => ordenavel(b.jogo.dataSorteio) - ordenavel(a.jogo.dataSorteio));
         corpo = html`
-          <m3e-segmented-button class="largo" @click=${e => { const s = e.target.closest('m3e-button-segment'); if (s) { filtro = s.getAttribute('value'); this.requestUpdate(); } }}>
-            <m3e-button-segment value="ativos" ?checked=${filtro === 'ativos'}>${t('boloes.ativos_n', { n: ativos.length })}</m3e-button-segment>
-            <m3e-button-segment value="inativos" ?checked=${filtro === 'inativos'}>${t('boloes.inativos_n', { n: inativos.length })}</m3e-button-segment>
-          </m3e-segmented-button>
+          <div class="la-abas" role="tablist">
+            <button type="button" role="tab" aria-selected=${filtro === 'ativos'} class=${filtro === 'ativos' ? 'on' : ''} @click=${() => { filtro = 'ativos'; this.requestUpdate(); }}>${t('boloes.ativos_n', { n: ativos.length })}</button>
+            <button type="button" role="tab" aria-selected=${filtro === 'inativos'} class=${filtro === 'inativos' ? 'on' : ''} @click=${() => { filtro = 'inativos'; this.requestUpdate(); }}>${t('boloes.inativos_n', { n: inativos.length })}</button>
+          </div>
           ${atual.length ? atual.map(x => {
             const total = x.premiados.reduce((a, j) => a + Number(j.valor || 0), 0);
-            return html`<section class="painel"><h2>${x.bolao.nome}</h2><p class="meta">${rico(t('boloes.somatorio_premios_total_x', { valor: moeda(total), n: x.premiados.length, s: x.premiados.length !== 1 ? 's' : '' }))}</p></section>`;
-          }) : html`<div class="vazio"><span>${tr('boloes.nenhum_jogo_premiado_em_nenhum_bolao')}</span></div>`}
-          ${todos.length ? html`<h3>${titulo}</h3>${todos.map((x, i) => html`<div class="premiado-item" style=${estiloLot(x.jogo.loteria)}><span class="meta">${x.bolao.nome}</span>${jogoHtml(x.jogo, i)}</div>`)}` : ''}`;
+            return html`<section class="la-cartao"><div class="la-secao-cab"><h2>${x.bolao.nome}</h2></div><p class="la-linha-sub" style="white-space:normal">${rico(t('boloes.somatorio_premios_total_x', { valor: moeda(total), n: x.premiados.length, s: x.premiados.length !== 1 ? 's' : '' }))}</p></section>`;
+          }) : html`<div class="la-cartao la-vazio"><span>${tr('boloes.nenhum_jogo_premiado_em_nenhum_bolao')}</span></div>`}
+          ${todos.length ? html`<div class="la-secao-cab"><h2>${titulo}</h2></div>${todos.map((x, i) => html`<div class="la-cartao premiado-item" style=${estiloLot(x.jogo.loteria)}><span class="meta">${x.bolao.nome}</span>${jogoHtml(x.jogo, i)}</div>`)}` : ''}`;
       }
     }
-    return html`<div class="tela" style="max-width:760px"><header><h1>${titulo}</h1></header>${corpo}</div>`;
+    return html`<div class="pr"><header class="la-cab"><div><h1>${titulo}</h1><p>${t('v7.pr.sub')}</p></div></header>${corpo}</div>`;
   }
 }
 customElements.define('la-premiados', LaPremiados);

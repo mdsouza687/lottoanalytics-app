@@ -3,7 +3,7 @@ import { t, idiomaAtual, traduzirFaixa, traduzirValor } from '../lib/i18n.js';
 import { sb } from '../lib/supabase.js';
 import { ir } from '../lib/rotas.js';
 import { puro } from '../lib/texto.js';
-import { regras, R, estiloLot } from '../lib/jogos.js';
+import { regras, R, estiloLot, logoLoteria } from '../lib/jogos.js';
 import { calcPremioJogo, resultadoParaPremio } from '../lib/premio-jogo.js';
 
 // Resultado de uma loteria (_abrirResultadoLoteria / _resultadoLoteriaHtml / _resNavegar do app ativo): último concurso
@@ -89,17 +89,16 @@ class LaResultado extends LitElement {
     } catch (e) { /* aviso opcional */ }
   }
 
-  _bolas(arr) { const l = this.loteria; return html`<div class="bolas res-bolas">${arr.map(n => html`<span class="bola lot">${l === 'supersete' ? n : pad2(n)}</span>`)}</div>`; }
+  _bolas(arr) { const l = this.loteria; return html`<div class="la-bolas">${arr.map(n => html`<span class="la-bola">${l === 'supersete' ? n : pad2(n)}</span>`)}</div>`; }
 
   _linha(k, v) { return html`<dt>${k}</dt><dd>${String(v).replace(/(R\$|US\$)\s/g, '$1 ')}</dd>`; }
 
   render() {
     const L = R(), l = this.loteria;
-    const cab = html`<header class="cabeca">
-      <m3e-icon-button aria-label=${t('geral.voltar')} @click=${() => history.length > 1 ? history.back() : ir('/inicio')}><m3e-icon name="arrow_back"></m3e-icon></m3e-icon-button>
-      <div class="cabeca-txt"><h1>${L ? L.loterianome(l) : ''}</h1><p class="meta">${sem(t('geral.ver_resultado_ultimo'))}</p></div></header>`;
-    if (this.erro) return html`<div class="tela" style="max-width:720px">${cab}<div class="erro" role="alert"><span>${this.erro}</span></div></div>`;
-    if (!this.d || !L) return html`<div class="centro"><m3e-loading-indicator aria-label=${t('resultado.carregando')}></m3e-loading-indicator></div>`;
+    const cab = html`<header class="la-cab"><div><h1>${L ? L.loterianome(l) : ''}</h1><p>${sem(t('geral.ver_resultado_ultimo'))}</p></div></header>`;
+    if (this.erro) return html`<div class="res">${cab}<div class="la-cartao la-vazio" role="alert"><m3e-icon name="cloud_off"></m3e-icon><span>${this.erro}</span>
+      <button type="button" class="la-btn" @click=${() => this._carregar()}>${t('geral.tentar_de_novo')}</button></div></div>`;
+    if (!this.d || !L) return html`<div class="res"><div class="la-esqueleto" style="height:48px;width:60%"></div><div class="la-esqueleto" style="height:200px"></div></div>`;
     const { dados: dd, premio, nav } = this.d, isUs = !!L.LOTERIA_AMERICANA[l], r = isUs ? null : L._normalizarResultadoBr(dd);
     const atual = !nav || nav.atual, nada = '—';
     const concurso = isUs ? dd.concurso : r.concurso, data = isUs ? dd.data : r.data, dez = (isUs ? dd.dezenas : r.dezenas) || [];
@@ -118,62 +117,79 @@ class LaResultado extends LitElement {
       isUs ? ['Cash value', atual && premio && premio.cash ? traduzirValor(premio.cash) : nada] : [sem(t('resultado.valor_acumulado')), r.valorAcumuladoProximoConcurso != null ? L._fmtBRL(r.valorAcumuladoProximoConcurso) : nada],
       [sem(t('v7.res.arrecadacao')), !isUs && r.valorArrecadado != null ? L._fmtBRL(r.valorArrecadado) : nada]
     ];
-    const seta = (lado, destino) => html`<m3e-icon-button class="res-seta" ?disabled=${destino == null} aria-label=${sem(t(lado === 'E' ? 'resultado.nav_anterior' : 'resultado.nav_proximo'))}
-      @click=${() => ir('/resultado/' + l + '/' + destino)}><m3e-icon name=${lado === 'E' ? 'chevron_left' : 'chevron_right'}></m3e-icon></m3e-icon-button>`;
-    const titulo = (ic, txt, sub) => html`<h2 class="res-tit"><m3e-icon name=${ic}></m3e-icon>${txt}${sub ? html`<small class="meta">${sub}</small>` : ''}</h2>`;
+    const seta = (lado, destino) => html`<button type="button" class="la-btn" ?disabled=${destino == null} @click=${() => ir('/resultado/' + l + '/' + destino)}>
+      ${lado === 'E' ? html`<m3e-icon name="chevron_left"></m3e-icon>` : ''}${sem(t(lado === 'E' ? 'resultado.nav_anterior' : 'resultado.nav_proximo'))}${lado === 'D' ? html`<m3e-icon name="chevron_right"></m3e-icon>` : ''}</button>`;
+    const logo = logoLoteria(l);
+    const titulo = (txt, sub) => html`<div class="la-secao-cab"><h2>${txt}</h2>${sub ? html`<span class="la-linha-sub">${sub}</span>` : ''}</div>`;
     const gan = (locais, faixa) => { const g = ganhadores(locais); if (!g) return ''; return html`<div class="res-ganh"><h3>${sem(t('resultado.ganhadores_titulo', { faixa: faixa || '' }))}</h3>
-      <div class="res-chips">${g.online ? html`<span class="tag destaque">${sem(t('resultado.aposta_online'))} · ${g.online}</span>` : ''}${g.ufs.map(([uf, n]) => html`<span class="tag neutra">${uf} · ${n}</span>`)}</div>
+      <div class="res-chips">${g.online ? html`<span class="la-selo ouro">${sem(t('resultado.aposta_online'))} · ${g.online}</span>` : ''}${g.ufs.map(([uf, n]) => html`<span class="la-selo">${uf} · ${n}</span>`)}</div>
       ${g.linhas.length <= 8 ? html`<dl class="linhas">${g.linhas.map(x => this._linha(x.online ? sem(t('resultado.aposta_online_det')) : x.mun + '/' + x.uf, sem(t('resultado.n_ganhador', { n: x.n }))))}</dl>`
         : html`<p class="meta">${sem(t('resultado.ganhadores_total', { n: g.total, m: g.lugares }))}</p>`}</div>`; };
     const proxTxt = !isUs && r.proximoConcurso != null ? sem(t('resultado.proximo_concurso')) + ' ' + r.proximoConcurso + (r.dataProximoConcurso ? ' · ' + r.dataProximoConcurso : '') : '';
+    const acumulou = isUs ? (blocos[0] && blocos[0].linhas[0] && blocos[0].linhas[0].g === 0) : r.acumulado;
     return html`
-      <div class="tela resultado ${this.carregando ? 'carregando' : ''}" aria-busy=${this.carregando ? 'true' : 'false'} style=${'max-width:720px;' + estiloLot(l)}>
-        ${cab}
-        <section class="painel res-topo">
-          <div class="res-nav">${nav ? seta('E', nav.prev) : ''}
-            <div class="res-centro"><p class="meta">${sem(t('resultado.concurso_n', { n: concurso }))}${data ? ' · ' + data : ''}</p>
-              ${dez2 ? html`<p class="rotulo-campo">${sem(t('resultado.primeiro_sorteio'))}</p>` : ''}${this._bolas(dez)}</div>
-            ${nav ? seta('D', nav.next) : ''}</div>
-          ${nav && !nav.atual ? html`<m3e-button variant="text" class="res-voltar-ultimo" @click=${() => ir('/resultado/' + l + '/' + nav.ult)}><m3e-icon slot="icon" name="last_page"></m3e-icon>${sem(t('v7.fx.voltar_ultimo'))}</m3e-button>` : ''}
-          ${this.salvos ? html`<div class="res-salvos-premio" role="status"><m3e-icon name="trophy"></m3e-icon><div><b>${sem(t('v7.fx.voce_fez_label_na_nome', { label: this.salvos.melhor + ' ' + sem(t('termos.tp_col_acertos')).toLowerCase(), nome: L.loterianome(l) }))}</b><small>${sem(t('v7.fx.premio_valor_n_jogos', { v: moedaLot(this.salvos.valor), n: this.salvos.qtd, s: this.salvos.qtd === 1 ? '' : 's' }))}</small></div></div>` : ''}
-          ${!isUs && r.trevos && r.trevos.length ? html`<p class="rotulo-campo">${sem(t('resultado.trevo'))}</p><div class="bolas res-bolas">${r.trevos.map(n => html`<span class="bola trevo">${n}</span>`)}</div>` : ''}
-          ${isUs && dd.bolaExtra != null ? html`<p class="rotulo-campo">${l === 'megamillions' ? 'MEGA BALL' : 'POWERBALL'}</p><div class="bolas res-bolas"><span class="bola extra">${pad2(dd.bolaExtra)}</span></div>` : ''}
-          ${isUs && dd.multiplier ? html`<p class="meta res-extra">${sem(t('resultado.mult_label', { x: dd.multiplier }))}</p>` : ''}
-          ${dez2 ? html`<p class="rotulo-campo">${sem(t('resultado.segundo_sorteio'))}</p>${this._bolas(dez2)}` : ''}
-          ${!isUs && l === 'diasorte' && r.mes ? html`<p class="res-extra">${sem(t('resultado.mes_sorte'))} <span class="tag lot-tag">${r.mes}</span></p>` : ''}
-          ${!isUs && l === 'timemania' && r.time ? html`<p class="res-extra">${sem(t('resultado.time_coracao'))} <span class="tag lot-tag">${r.time}</span></p>` : ''}
-          ${isUs ? (blocos[0] && blocos[0].linhas[0] && blocos[0].linhas[0].g === 0 ? html`<p class="res-acumulou">${sem(t('resultado.acumulou_maiusc'))}</p>` : '')
-            : (r.acumulado ? html`<p class="res-acumulou"><m3e-icon name="local_fire_department"></m3e-icon>${sem(t('resultado.acumulou_proximo'))}</p>` : '')}
-        </section>
+      <div class="res ${this.carregando ? 'carregando' : ''}" aria-busy=${this.carregando ? 'true' : 'false'} style=${estiloLot(l)}>
+        <header class="la-cab res-cab">
+          <div class="res-titulo">
+            ${logo ? html`<span class="la-chip-lot g"><img src=${logo} alt=${L.loterianome(l)} height="30"></span>` : html`<span class="la-selo">${L.loterianome(l)}</span>`}
+            <h1>${sem(t('resultado.concurso_n', { n: concurso }))}</h1>
+            ${data ? html`<span class="la-selo ${acumulou ? 'alerta' : 'ok'}">${acumulou ? sem(t('resultado.acumulou')) : data}</span>` : ''}
+          </div>
+          <div class="la-cab-acoes">${nav ? seta('E', nav.prev) : ''}${nav ? seta('D', nav.next) : ''}</div>
+        </header>
+        ${nav && !nav.atual ? html`<button type="button" class="la-link res-ultimo" @click=${() => ir('/resultado/' + l + '/' + nav.ult)}>${sem(t('v7.fx.voltar_ultimo'))}</button>` : ''}
+        ${this.salvos ? html`<div class="res-salvos-premio" role="status"><m3e-icon name="trophy"></m3e-icon><div><b>${sem(t('v7.fx.voce_fez_label_na_nome', { label: this.salvos.melhor + ' ' + sem(t('termos.tp_col_acertos')).toLowerCase(), nome: L.loterianome(l) }))}</b><small>${sem(t('v7.fx.premio_valor_n_jogos', { v: moedaLot(this.salvos.valor), n: this.salvos.qtd, s: this.salvos.qtd === 1 ? '' : 's' }))}</small></div></div>` : ''}
 
-        <section class="painel">
-          ${titulo('payments', sem(t('v7.res.valores')), proxTxt)}
-          <div class="res-valores">${valores.map(([k, v, dest]) => html`<div class="res-valor ${dest ? 'dest' : ''}"><small>${k}</small><b class=${v === nada ? 'vazio' : ''}>${String(v).replace(/(R\$|US\$)\s/g, '$1 ')}</b></div>`)}</div>
-          ${!isUs && r.concursoFinal05 && r.valorAcumuladoFinal05 > 0 ? html`<p class="meta">${sem(t('resultado.valor_acumulado_final_cinco', { n: r.concursoFinal05 }))}: <b>${L._fmtBRL(r.valorAcumuladoFinal05)}</b></p>` : ''}
-          ${!isUs && r.valorAcumuladoEspecial > 0 ? html`<p class="meta">${sem(t('resultado.valor_acumulado_especial'))}: <b>${L._fmtBRL(r.valorAcumuladoEspecial)}</b></p>` : ''}
-          ${isUs ? html`<p class="meta">${sem(t('resultado.dias_sorteio'))}: <b>${L._DIAS_SORTEIO_US[l] || nada}</b></p>` : ''}
-        </section>
+        <div class="la-duas res-colunas">
+          <div class="res-col">
+            <section class="la-cartao">
+              ${titulo(sem(t('v7.res.dezenas')), (isUs ? L._LOCAL_US[l] : r.local) ? sem(t('resultado.realizado_em')) + ': ' + (isUs ? L._LOCAL_US[l] : r.local) : '')}
+              ${dez2 ? html`<p class="rotulo-campo">${sem(t('resultado.primeiro_sorteio'))}</p>` : ''}${this._bolas(dez)}
+              ${dez2 ? html`<p class="rotulo-campo">${sem(t('resultado.segundo_sorteio'))}</p>${this._bolas(dez2)}` : ''}
+              ${!isUs && r.trevos && r.trevos.length ? html`<p class="rotulo-campo">${sem(t('resultado.trevo'))}</p><div class="la-bolas">${r.trevos.map(n => html`<span class="la-bola extra">${n}</span>`)}</div>` : ''}
+              ${isUs && dd.bolaExtra != null ? html`<p class="rotulo-campo">${l === 'megamillions' ? 'MEGA BALL' : 'POWERBALL'}</p><div class="la-bolas"><span class="la-bola extra">${pad2(dd.bolaExtra)}</span></div>` : ''}
+              ${isUs && dd.multiplier ? html`<p class="la-linha-sub">${sem(t('resultado.mult_label', { x: dd.multiplier }))}</p>` : ''}
+              ${!isUs && l === 'diasorte' && r.mes ? html`<p class="res-extra">${sem(t('resultado.mes_sorte'))} <span class="la-selo ouro">${r.mes}</span></p>` : ''}
+              ${!isUs && l === 'timemania' && r.time ? html`<p class="res-extra">${sem(t('resultado.time_coracao'))} <span class="la-selo ouro">${r.time}</span></p>` : ''}
+              ${acumulou ? html`<p class="res-acumulou"><m3e-icon name="local_fire_department"></m3e-icon>${sem(t(isUs ? 'resultado.acumulou_maiusc' : 'resultado.acumulou_proximo'))}</p>` : ''}
+            </section>
 
-        <section class="painel">
-          ${titulo('emoji_events', sem(t('v7.res.ganhadores')))}
-          ${!isUs && dd.provisorio ? html`<p class="aviso-txt">${sem(t('resultado.provisorio'))}</p>` : ''}
-          ${blocos.length ? html`
-            <div class="res-resumo"><span>${sem(t('v7.res.total'))} <b>${totalG.toLocaleString('pt-BR')}</b> ${sem(t('v7.res.ganhadores_min'))}</span><span>${sem(t('v7.res.pago'))} <b>${moedaLot(totalP)}</b></span></div>
-            <table class="res-tabela"><colgroup><col class="c1"><col class="c2"><col class="c3"></colgroup>
-              <thead><tr><th>${sem(t('v7.res.col_faixa'))}</th><th>${sem(t('v7.res.col_ganhadores'))}</th><th>${sem(t('v7.res.col_premio'))}</th></tr></thead>
-              <tbody>${blocos.map(b => html`${b.titulo ? html`<tr class="grupo"><td colspan="3">${b.titulo}</td></tr>` : ''}${b.linhas.map(x => html`<tr>
-                <td>${x.d}</td><td class=${x.g ? '' : 'zero'}>${x.g.toLocaleString('pt-BR')}</td>
-                <td>${x.jackpot && x.g ? sem(t('resultado.jackpot_maiusc')) : x.jackpot || (!x.g && !x.v) || (!isUs && !x.g) ? html`<span class="res-acum">${sem(t('resultado.acumulou'))}</span>` : moedaLot(x.v)}</td></tr>`)}`)}</tbody>
-            </table>` : html`<p class="meta">${sem(t('resultado.faixas_indisponiveis'))}</p>`}
-          ${isUs ? '' : (r.faixas2 && r.faixas2.length && Array.isArray(r.locais)
-            ? html`${gan(r.locais.filter(x => Number(x.posicao) !== 2), traduzirFaixa((r.faixas && r.faixas[0]) ? r.faixas[0].descricao : '') + ' · ' + sem(t('resultado.primeiro_sorteio')))}
-              ${gan(r.locais.filter(x => Number(x.posicao) === 2), traduzirFaixa(r.faixas2[0] ? r.faixas2[0].descricao : '') + ' · ' + sem(t('resultado.segundo_sorteio')))}`
-            : gan(r.locais, traduzirFaixa((r.faixas && r.faixas[0]) ? r.faixas[0].descricao : '')))}
-          <p class="meta">${sem(t('resultado.realizado_em'))}: ${isUs ? (L._LOCAL_US[l] || nada) : (r.local || nada)}</p>
-          ${!isUs && /^\d+$/.test(String(concurso || '')) ? html`<m3e-button variant="tonal" @click=${() => ir('/resultado/' + l + '/' + concurso + '/locais')}>
-            <m3e-icon slot="icon" name="location_on"></m3e-icon>${sem(t('resultado.ver_locais'))}</m3e-button>` : ''}
-          <m3e-button variant="outlined" @click=${() => ir('/conferir/' + l)}><m3e-icon slot="icon" name="fact_check"></m3e-icon>${sem(t('v7.conf.titulo'))}</m3e-button>
-        </section>
+            <section class="la-cartao">
+              ${titulo(sem(t('v7.res.ganh_faixa')))}
+              ${!isUs && dd.provisorio ? html`<p class="aviso-txt">${sem(t('resultado.provisorio'))}</p>` : ''}
+              ${blocos.length ? html`
+                <div class="res-resumo"><span>${sem(t('v7.res.total'))} <b>${totalG.toLocaleString('pt-BR')}</b> ${sem(t('v7.res.ganhadores_min'))}</span><span>${sem(t('v7.res.pago'))} <b>${moedaLot(totalP)}</b></span></div>
+                <table class="res-tabela"><colgroup><col class="c1"><col class="c2"><col class="c3"></colgroup>
+                  <thead><tr><th>${sem(t('v7.res.col_faixa'))}</th><th>${sem(t('v7.res.col_ganhadores'))}</th><th>${sem(t('v7.res.col_premio'))}</th></tr></thead>
+                  <tbody>${blocos.map(b => html`${b.titulo ? html`<tr class="grupo"><td colspan="3">${b.titulo}</td></tr>` : ''}${b.linhas.map(x => html`<tr>
+                    <td>${x.d}</td><td class=${x.g ? '' : 'zero'}>${x.g.toLocaleString('pt-BR')}</td>
+                    <td>${x.jackpot && x.g ? sem(t('resultado.jackpot_maiusc')) : x.jackpot || (!x.g && !x.v) || (!isUs && !x.g) ? html`<span class="res-acum">${sem(t('resultado.acumulou'))}</span>` : moedaLot(x.v)}</td></tr>`)}`)}</tbody>
+                </table>` : html`<p class="la-linha-sub">${sem(t('resultado.faixas_indisponiveis'))}</p>`}
+              ${isUs ? '' : (r.faixas2 && r.faixas2.length && Array.isArray(r.locais)
+                ? html`${gan(r.locais.filter(x => Number(x.posicao) !== 2), traduzirFaixa((r.faixas && r.faixas[0]) ? r.faixas[0].descricao : '') + ' · ' + sem(t('resultado.primeiro_sorteio')))}
+                  ${gan(r.locais.filter(x => Number(x.posicao) === 2), traduzirFaixa(r.faixas2[0] ? r.faixas2[0].descricao : '') + ' · ' + sem(t('resultado.segundo_sorteio')))}`
+                : gan(r.locais, traduzirFaixa((r.faixas && r.faixas[0]) ? r.faixas[0].descricao : '')))}
+            </section>
+          </div>
+
+          <div class="res-col">
+            <section class="la-cartao">
+              ${titulo(proxTxt || sem(t('resultado.proximo_concurso')))}
+              <div class="res-valor dest"><small>${valores[0][0]}</small><b class=${valores[0][1] === nada ? 'vazio' : ''}>${String(valores[0][1]).replace(/(R\$|US\$)\s/g, '$1 ')}</b></div>
+            </section>
+            <section class="la-cartao">
+              ${titulo(sem(t('v7.res.valores')))}
+              <div class="res-valores">${valores.slice(1).map(([k, v]) => html`<div class="res-valor"><small>${k}</small><b class=${v === nada ? 'vazio' : ''}>${String(v).replace(/(R\$|US\$)\s/g, '$1 ')}</b></div>`)}</div>
+              ${!isUs && r.concursoFinal05 && r.valorAcumuladoFinal05 > 0 ? html`<p class="la-linha-sub" style="white-space:normal">${sem(t('resultado.valor_acumulado_final_cinco', { n: r.concursoFinal05 }))}: <b>${L._fmtBRL(r.valorAcumuladoFinal05)}</b></p>` : ''}
+              ${!isUs && r.valorAcumuladoEspecial > 0 ? html`<p class="la-linha-sub" style="white-space:normal">${sem(t('resultado.valor_acumulado_especial'))}: <b>${L._fmtBRL(r.valorAcumuladoEspecial)}</b></p>` : ''}
+              ${isUs ? html`<p class="la-linha-sub" style="white-space:normal">${sem(t('resultado.dias_sorteio'))}: <b>${L._DIAS_SORTEIO_US[l] || nada}</b></p>` : ''}
+            </section>
+            <div class="res-acoes">
+              ${!isUs && /^\d+$/.test(String(concurso || '')) ? html`<button type="button" class="la-btn" @click=${() => ir('/resultado/' + l + '/' + concurso + '/locais')}><m3e-icon name="location_on"></m3e-icon>${sem(t('resultado.ver_locais'))}</button>` : ''}
+              <button type="button" class="la-btn ouro" @click=${() => ir('/conferir/' + l)}><m3e-icon name="fact_check"></m3e-icon>${sem(t('v7.conf.titulo'))}</button>
+            </div>
+          </div>
+        </div>
       </div>`;
   }
 }
