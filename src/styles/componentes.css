@@ -544,3 +544,13 @@ m3e-theme { --card: var(--la-fundo-superficie); --bg2: var(--la-fundo-superficie
 .dp .formulario .la-secao-cab { margin-bottom: 8px; }
 .dp m3e-form-field { width: 100%; }
 @media (max-width: 1023px) { .dp-colunas { grid-template-columns: minmax(0, 1fr); } }
+.tela.bilhete { max-width: 1128px !important; }
+
+/* ---- Gerar jogos ---- */
+.gj { display: flex; flex-direction: column; gap: 20px; max-width: 1128px; }
+.gj-colunas { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: 24px; align-items: start; }
+.gj-col { display: flex; flex-direction: column; gap: 24px; min-width: 0; }
+.gj .la-cartao { gap: 14px; }
+.gj .ij-linha { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+@media (max-width: 1023px) { .gj-colunas { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 767px) { .gj .ij-linha { grid-template-columns: minmax(0, 1fr); } }

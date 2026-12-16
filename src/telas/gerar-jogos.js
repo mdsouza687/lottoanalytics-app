@@ -338,7 +338,7 @@ class LaGerarJogos extends LitElement {
         ${it.espelho ? html`<span class="bolas gj-esp ${this._marcado(P, ke) ? '' : 'gj-off'}"><input type="checkbox" class="gj-chk" .checked=${this._marcado(P, ke)} @change=${e => this._alternar(P, ke, e.target.checked)}><m3e-icon name="flip"></m3e-icon>${it.espelho.numeros.map(n => html`<span class="bola lot">${pad2(n)}</span>`)}</span>` : ''}
         ${P.filtros ? html`<span class="gj-score"><m3e-icon name="star"></m3e-icon>${L._calcScoreJogoPWA(j, P.filtros, P.loteria)}</span>` : ''}</li>`);
     }
-    return html`<section class="painel gj-previa" style=${estiloLot(P.loteria)}>
+    return html`<section class="la-cartao gj-previa" style=${estiloLot(P.loteria)}>
       <h2>${sem(t('organizador.jogos_gerados_n', { n: tot }))}</h2>
       <label class="gj-todos"><input type="checkbox" class="gj-chk" .checked=${this._contagem(P).s === this._contagem(P).tt} .indeterminate=${this._contagem(P).s > 0 && this._contagem(P).s < this._contagem(P).tt} @change=${e => this._todos(P, e.target.checked)}>${sem(t('v7.fx.selecionar_todos'))}
         <span class="meta">${sem(t('v7.gj.sel_contagem', { sel: this._contagem(P).s, total: this._contagem(P).tt }))}</span></label>
@@ -369,18 +369,17 @@ class LaGerarJogos extends LitElement {
   }
 
   render() {
-    if (!this.pronto) return html`<div class="centro"><m3e-loading-indicator aria-label=${t('geral.carregando_pontos')}></m3e-loading-indicator></div>`;
+    if (!this.pronto) return html`<div class="gj"><div class="la-esqueleto" style="height:300px"></div></div>`;
     const L = R(), cfg = this._cfg();
     const campo = (rot, conteudo, cls = '') => html`<m3e-form-field variant="outlined" class=${cls}><label slot="label">${rot}</label>${conteudo}</m3e-form-field>`;
     const dez = []; for (let n = cfg.min; n <= cfg.max; n++) dez.push(n);
     const teimOps = cfg.teimosinha && cfg.teimosinha.length ? L._teimosinhaOpcoes(this.loteria, this.teimTipo) : [];
     return html`
-      <div class="tela gerar-jogos" style=${'max-width:880px;' + estiloLot(this.loteria)}>
-        <header class="cabeca">
-          <m3e-icon-button aria-label=${t('geral.voltar')} @click=${() => ir(this.bolaoId ? '/organizador/bolao/' + this.bolaoId : '/inicio')}><m3e-icon name="arrow_back"></m3e-icon></m3e-icon-button>
-          <div class="cabeca-txt"><h1>${sem(t('organizador.gerar_jogos_titulo'))}</h1><p class="meta">${sem(t('v7.gj.desc', { n: this.limite }))}</p></div>
-        </header>
-        <section class="painel">
+      <div class="gj gerar-jogos" style=${estiloLot(this.loteria)}>
+        <header class="la-cab"><div><h1>${sem(t('organizador.gerar_jogos_titulo'))}</h1><p>${sem(t('v7.gj.desc', { n: this.limite }))}</p></div></header>
+        <div class="gj-colunas"><div class="gj-col">
+        <section class="la-cartao">
+          <div class="la-secao-cab"><h2>${t('v7.gj.configuracao')}</h2></div>
           <div class="ij-linha">
             ${campo(sem(t('organizador.selecione_loteria')), html`<select .value=${this.loteria} @change=${e => this._trocarLoteria(e.target.value)}>
               ${Object.keys(L.LOTERIA_CFG_PWA).map(l => html`<option value=${l} ?selected=${l === this.loteria}>${L.loterianome(l)}</option>`)}</select>`)}
@@ -413,7 +412,9 @@ class LaGerarJogos extends LitElement {
           ${this.erro ? html`<div class="erro" role="alert"><span>${this.erro}</span></div>` : ''}
           <button type="button" class="la-btn ouro" ?disabled=${this.ocupado} @click=${() => this._gerar()}><m3e-icon name="casino"></m3e-icon>${sem(t('organizador.gerar'))}</button>
         </section>
-        ${this.previa ? this._previaHtml() : ''}
+        </div><div class="gj-col">
+        ${this.previa ? this._previaHtml() : html`<section class="la-cartao la-vazio"><m3e-icon name="casino"></m3e-icon><span>${t('v7.gj.vazio')}</span></section>`}
+        </div></div>
       </div>`;
   }
 }
