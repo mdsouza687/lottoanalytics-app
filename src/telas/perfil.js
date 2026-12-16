@@ -8,6 +8,7 @@ import { EMAIL_SUPORTE } from '../lib/site.js';
 import { podeInstalar, instalar, aoMudarInstalacao, rodandoInstalado } from '../lib/pwa.js';
 import { enviarComprovante } from '../lib/pagamento.js';
 import { rico } from '../lib/texto.js';
+import { conta } from '../lib/conta.js';
 import '../componentes/seletor-tema.js';
 import { temVideoGeral, comoFazerLigado, alternarComoFazer } from '../lib/videos.js';
 import { exportarBackup, importarBackup } from '../lib/backup.js';
@@ -76,85 +77,85 @@ class LaPerfil extends LitElement {
     if (!boloes.length) return '';
     const abertos = boloes.filter(b => !b.ativado_em && b.convite_status !== 'pendente'), lista = this._comps || [];
     return html`
-      <details class="painel"><summary class="resumo-det"><m3e-icon name="receipt_long"></m3e-icon>${t('boloes.comprovantes_pix')}${lista.length ? ` (${lista.length})` : ''}</summary>
-        <p class="meta">${t('boloes.envie_comprovante_qualquer_bolao')}</p>
+      <section class="la-cartao">
+        <div class="la-secao-cab"><h2>${t('boloes.comprovantes_pix')}${lista.length ? ` (${lista.length})` : ''}</h2></div>
+        <p class="la-linha-sub" style="white-space:normal">${t('boloes.envie_comprovante_qualquer_bolao')}</p>
         ${abertos.length ? html`
           <m3e-form-field variant="outlined"><label slot="label" for="perfil-comp-bolao">${t('boloes.bolao_label')}</label>
             <select id="perfil-comp-bolao">${abertos.map(b => html`<option value="${b.participante_id}|${b.bolao_id}">${b.nome}</option>`)}</select></m3e-form-field>
-          <label class="botao-arquivo"><m3e-icon name="attach_file"></m3e-icon>${t('boloes.enviar_comprovante')}<input type="file" accept="image/*,application/pdf" hidden @change=${e => this._enviarComp(e)}></label>`
-          : html`<p class="meta">${t('boloes.nenhum_bolao_aceita_comprovante')}</p>`}
-        ${lista.length ? html`<m3e-action-list>${lista.map(c => html`
-            <m3e-list-action @click=${() => window.open(c.foto_url, '_blank', 'noopener')}>
-              ${/\.pdf(\?|$)/i.test(c.foto_url) ? html`<span slot="leading" class="selo-icone"><m3e-icon name="description"></m3e-icon></span>` : html`<img slot="leading" class="mini-comp" src=${c.foto_url} alt="">`}
-              <span class="nm">${c.bolao_nome}</span><span slot="supporting-text" class="sub">${dataHora(c.created_at)}</span>
-            </m3e-list-action>`)}</m3e-action-list>`
-          : html`<p class="meta">${t('boloes.nenhum_comprovante_ainda')}</p>`}
-      </details>`;
+          <label class="la-btn pf-arquivo"><m3e-icon name="attach_file"></m3e-icon>${t('boloes.enviar_comprovante')}<input type="file" accept="image/*,application/pdf" hidden @change=${e => this._enviarComp(e)}></label>`
+          : html`<p class="la-linha-sub" style="white-space:normal">${t('boloes.nenhum_bolao_aceita_comprovante')}</p>`}
+        ${lista.length ? html`<div>${lista.map(c => html`
+            <button type="button" class="la-linha" @click=${() => window.open(c.foto_url, '_blank', 'noopener')}>
+              ${/\.pdf(\?|$)/i.test(c.foto_url) ? html`<span class="la-icone-q"><m3e-icon name="description"></m3e-icon></span>` : html`<img class="mini-comp" src=${c.foto_url} alt="">`}
+              <span class="la-linha-txt"><span class="la-linha-tit">${c.bolao_nome}</span><span class="la-linha-sub">${dataHora(c.created_at)}</span></span>
+            </button>`)}</div>`
+          : html`<p class="la-linha-sub" style="white-space:normal">${t('boloes.nenhum_comprovante_ainda')}</p>`}
+      </section>`;
+  }
+
+  // Linha de configuração: ícone, título, subtítulo e, à direita, o controle
+  _cfg(icone, titulo, sub, controle) {
+    return html`<div class="la-linha pf-cfg"><span class="la-icone-q"><m3e-icon name=${icone}></m3e-icon></span>
+      <span class="la-linha-txt"><span class="la-linha-tit">${titulo}</span>${sub ? html`<span class="la-linha-sub">${sub}</span>` : ''}</span>${controle}</div>`;
+  }
+  _atalho(icone, titulo, sub, acao, extra = '') {
+    return html`<button type="button" class="la-linha ${extra}" @click=${acao}><span class="la-icone-q"><m3e-icon name=${icone}></m3e-icon></span>
+      <span class="la-linha-txt"><span class="la-linha-tit">${titulo}</span>${sub ? html`<span class="la-linha-sub">${sub}</span>` : ''}</span>
+      <m3e-icon name="chevron_right" aria-hidden="true"></m3e-icon></button>`;
   }
 
   render() {
-    const u = usuarioAtual();
+    const u = usuarioAtual(), c = conta();
     const p = this._pro;
+    const nome = c.nome || (u && u.email) || '';
+    const ini = nome.trim().split(/\s+/).filter(Boolean).map(x => x[0]).slice(0, 2).join('').toUpperCase() || '?';
+    const toggle = (ligado, ligar, desligar) => html`<button type="button" class="la-btn ${ligado ? 'texto' : ''}" @click=${ligado ? desligar : ligar}>${ligado ? html`<m3e-icon name="check_circle"></m3e-icon>${t('geral.desativar')}` : t('geral.ativar')}</button>`;
     return html`
-      <div class="tela" style="max-width:640px">
-        <header><h1>${t('geral.perfil')}</h1><p class="meta">${u && u.email}</p></header>
-
-        <m3e-action-list class="painel">
-          <m3e-list-action @click=${() => ir('/perfil/dados')}><m3e-icon slot="leading" name="badge"></m3e-icon>
-            <span class="nm">${t('perfil.dados_pessoais')}</span><span slot="supporting-text" class="sub">${t('perfil.sub_dados_pessoais')}</span>
-            <m3e-icon slot="trailing" name="chevron_right"></m3e-icon></m3e-list-action>
-        </m3e-action-list>
-
-        <section class="painel">
-          <dl class="linhas">
-            <dt><m3e-icon name="star" class="ico-linha"></m3e-icon> ${t('perfil.pro_titulo')}</dt>
-            <dd>${!p ? '…' : p.tipo === 'pro' ? html`<span class="ok"><m3e-icon name="verified" class="ico-linha"></m3e-icon> PRO</span>`
-              : p.tipo === 'teste' ? html`<span class="meta">${t('perfil.pro_teste_ativo_ate', { data: dataHora(p.ate) })}</span>`
-              : html`<m3e-button variant="text" @click=${() => this._pedirPro()}>${t('perfil.pro_quero_ser')}</m3e-button>`}</dd>
-            <dt><m3e-icon name="fingerprint" class="ico-linha"></m3e-icon> ${t('perfil.desbloqueio_biometria')}</dt><dd>${this._bio === undefined ? '…' : !this._bio ? html`<span class="meta">${t('perfil.sem_biometria_disponivel')}</span>`
-              : biometriaAtiva() ? html`<m3e-button variant="text" @click=${() => { desativarBiometria(); aviso(t('perfil.biometria_desativada_toast')); this.requestUpdate(); }}><m3e-icon slot="icon" name="check_circle"></m3e-icon>${t('geral.desativar')}</m3e-button>`
-              : html`<m3e-button variant="text" @click=${() => this._ativarBio()}>${t('geral.ativar')}</m3e-button>`}</dd>
-            <dt><m3e-icon name="notifications" class="ico-linha"></m3e-icon> ${t('perfil.notificacoes')}</dt><dd>${!pushSuportado() ? html`<span class="meta">${iosSemInstalar() ? t('perfil.ios_sem_instalar') : t('perfil.sem_suporte_push')}</span>`
-              : this._push === undefined ? '…' : this._push ? html`<m3e-button variant="text" @click=${() => this._desativarPush()}><m3e-icon slot="icon" name="check_circle"></m3e-icon>${t('geral.desativar')}</m3e-button>`
-              : html`<m3e-button variant="text" @click=${() => this._ativarPush()}>${t('geral.ativar')}</m3e-button>`}</dd>
-            ${temVideoGeral() ? html`<dt><m3e-icon name="smart_display" class="ico-linha"></m3e-icon> ${t('cf.perfil_titulo')}</dt>
-              <dd><m3e-button variant="text" @click=${() => { alternarComoFazer(); this.requestUpdate(); }}>${comoFazerLigado()
-                ? html`<m3e-icon slot="icon" name="check_circle"></m3e-icon>${t('geral.desativar')}` : t('geral.ativar')}</m3e-button></dd>` : ''}
-          </dl>
-        </section>
-
-        ${this._comprovantes()}
-
-        <section class="painel">
-          <div class="bloco-cab"><h2>${t('v7.tema')}</h2><la-seletor-tema></la-seletor-tema></div>
-        </section>
-
-        <m3e-action-list class="painel">
-          <m3e-list-action @click=${() => exportarBackup()}><m3e-icon slot="leading" name="download"></m3e-icon>
-            <span class="nm">${t('v7.fx.exportar_backup')}</span><span slot="supporting-text" class="sub">${t('v7.fx.exportar_backup_sub')}</span></m3e-list-action>
-          <m3e-list-action @click=${() => this.querySelector('#backup-arquivo').click()}><m3e-icon slot="leading" name="upload"></m3e-icon>
-            <span class="nm">${t('v7.fx.importar_backup')}</span><span slot="supporting-text" class="sub">${t('v7.fx.importar_backup_sub')}</span></m3e-list-action>
-        </m3e-action-list>
-        <input type="file" id="backup-arquivo" accept=".json,application/json" hidden @change=${e => { importarBackup(e.target.files[0]); e.target.value = ''; }}>
-
-        <section class="painel">
-          <h2>${t('v7.idioma')}</h2>
-          <m3e-action-list>
-            ${IDIOMAS.map(i => html`
-              <m3e-list-action @click=${() => definirIdioma(i.codigo)} aria-current=${idiomaAtual() === i.codigo ? 'true' : 'false'}>
-                <span class="nm" style="font-weight:${idiomaAtual() === i.codigo ? 800 : 500}">${i.rotulo}</span>
-                ${idiomaAtual() === i.codigo ? html`<m3e-icon slot="trailing" name="check"></m3e-icon>` : ''}
-              </m3e-list-action>`)}
-          </m3e-action-list>
-        </section>
-
-        <m3e-action-list class="painel">
-          <m3e-list-action @click=${() => { location.href = 'mailto:' + EMAIL_SUPORTE; }}><m3e-icon slot="leading" name="mail"></m3e-icon>
-            <span class="nm">${t('v7.perfil.suporte')}</span><span slot="supporting-text" class="sub">${EMAIL_SUPORTE}</span></m3e-list-action>
-        </m3e-action-list>
-
-        ${this._inst && !rodandoInstalado() ? html`<m3e-button variant="tonal" @click=${instalar}><m3e-icon slot="icon" name="install_mobile"></m3e-icon>${t('v7.pwa.instalar')}</m3e-button>` : ''}
-        <m3e-button variant="outlined" @click=${sair}><m3e-icon slot="icon" name="logout"></m3e-icon>${t('geral.sair')}</m3e-button>
+      <div class="pf">
+        <header class="la-cab"><div><h1>${t('geral.perfil')}</h1><p>${t('v7.pf.sub')}</p></div></header>
+        <div class="pf-colunas">
+          <div class="pf-col pf-esq">
+            <section class="la-cartao pf-quem">
+              <span class="pf-avatar">${c.foto ? html`<img src=${c.foto} alt="">` : ini}</span>
+              <b class="pf-nome">${nome}</b>
+              <span class="la-linha-sub">${u && u.email}</span>
+              ${p && p.tipo === 'pro' ? html`<span class="la-selo ouro"><m3e-icon name="verified"></m3e-icon>PRO</span>`
+                : p && p.tipo === 'teste' ? html`<span class="la-selo ouro">${t('perfil.pro_badge_titulo_teste')}</span>` : ''}
+            </section>
+            <section class="la-cartao pf-atalhos">
+              ${this._atalho('badge', t('perfil.dados_pessoais'), t('perfil.sub_dados_pessoais'), () => ir('/perfil/dados'))}
+              ${this._inst && !rodandoInstalado() ? this._atalho('install_mobile', t('v7.pwa.instalar'), '', instalar) : ''}
+              ${this._atalho('mail', t('v7.perfil.suporte'), EMAIL_SUPORTE, () => { location.href = 'mailto:' + EMAIL_SUPORTE; })}
+              ${this._atalho('logout', t('geral.sair'), t('perfil.sub_sair'), sair)}
+            </section>
+          </div>
+          <div class="pf-col pf-dir">
+            <section class="la-cartao">
+              <div class="la-secao-cab"><h2>${t('perfil.pro_titulo')}</h2></div>
+              ${!p ? html`<div class="la-esqueleto" style="height:28px"></div>` : p.tipo === 'pro' ? html`<span class="la-selo ok"><m3e-icon name="verified"></m3e-icon>PRO</span>`
+                : p.tipo === 'teste' ? html`<p class="la-linha-sub" style="white-space:normal">${t('perfil.pro_teste_ativo_ate', { data: dataHora(p.ate) })}</p>`
+                : html`<div><button type="button" class="la-btn ouro" @click=${() => this._pedirPro()}><m3e-icon name="star"></m3e-icon>${t('perfil.pro_quero_ser')}</button></div>`}
+            </section>
+            <section class="la-cartao pf-pref">
+              <div class="la-secao-cab"><h2>${t('v7.pf.preferencias')}</h2></div>
+              ${this._cfg('contrast', t('v7.tema'), '', html`<la-seletor-tema></la-seletor-tema>`)}
+              ${this._cfg('language', t('v7.idioma'), '', html`<select class="pf-idioma" aria-label=${t('v7.idioma')} @change=${e => definirIdioma(e.target.value)}>
+                ${IDIOMAS.map(i => html`<option value=${i.codigo} ?selected=${idiomaAtual() === i.codigo}>${i.rotulo}</option>`)}</select>`)}
+              ${this._cfg('notifications', t('perfil.notificacoes'), !pushSuportado() ? (iosSemInstalar() ? t('perfil.ios_sem_instalar') : t('perfil.sem_suporte_push')) : '',
+                !pushSuportado() ? '' : this._push === undefined ? html`<span class="la-linha-sub">…</span>` : toggle(this._push, () => this._ativarPush(), () => this._desativarPush()))}
+              ${this._cfg('fingerprint', t('perfil.desbloqueio_biometria'), this._bio === false ? t('perfil.sem_biometria_disponivel') : '',
+                this._bio === undefined ? html`<span class="la-linha-sub">…</span>` : !this._bio ? '' : toggle(biometriaAtiva(), () => this._ativarBio(), () => { desativarBiometria(); aviso(t('perfil.biometria_desativada_toast')); this.requestUpdate(); }))}
+              ${temVideoGeral() ? this._cfg('smart_display', t('cf.perfil_titulo'), '', toggle(comoFazerLigado(), () => { alternarComoFazer(); this.requestUpdate(); }, () => { alternarComoFazer(); this.requestUpdate(); })) : ''}
+            </section>
+            ${this._comprovantes()}
+            <section class="la-cartao pf-atalhos">
+              ${this._atalho('download', t('v7.fx.exportar_backup'), t('v7.fx.exportar_backup_sub'), () => exportarBackup())}
+              ${this._atalho('upload', t('v7.fx.importar_backup'), t('v7.fx.importar_backup_sub'), () => this.querySelector('#backup-arquivo').click())}
+              <input type="file" id="backup-arquivo" accept=".json,application/json" hidden @change=${e => { importarBackup(e.target.files[0]); e.target.value = ''; }}>
+            </section>
+          </div>
+        </div>
       </div>`;
   }
 }

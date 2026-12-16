@@ -139,3 +139,68 @@
   .pe-card b, .pe-card b.num { font-size: 17px; line-height: 24px; }
   .ini .la-btn { padding: 10px 14px; }
 }
+
+/* ---- Abas (segmentado do Figma) ---- */
+.la-abas { display: inline-flex; gap: 4px; padding: 4px; border-radius: 16px; background: var(--la-fundo-superficie); align-self: flex-start; max-width: 100%; overflow-x: auto; scrollbar-width: none; }
+:root[data-s='dark'] .la-abas { border: 1px solid var(--la-borda-padrao); }
+.la-abas button { border: 0; background: none; cursor: pointer; padding: 11px 22px; border-radius: var(--la-raio-medio); white-space: nowrap;
+  font: 600 14px/20px var(--la-fonte); color: var(--la-texto-secundario); }
+.la-abas button.on { background: var(--la-nav-fundo); color: #fff; }
+.la-abas button:focus-visible { outline: 2px solid var(--la-marca-dourado); outline-offset: 2px; }
+
+/* ---- Bolões ---- */
+.bol, .av, .pf { display: flex; flex-direction: column; gap: 20px; max-width: 1128px; }
+.bol-convite { display: flex; align-items: center; gap: 14px; padding: 14px 20px; border-radius: 16px; background: var(--la-marca-dourado-fundo); color: var(--la-texto-principal); font: 500 16px/24px var(--la-fonte); }
+.bol-convite m3e-icon { color: var(--la-marca-dourado); flex: none; }
+.bol-convite span { flex: 1; min-width: 0; }
+.bol-lista { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; }
+.bol-card { text-align: left; cursor: pointer; border: 0; font-family: var(--la-fonte); color: inherit; gap: 12px; }
+:root[data-s='dark'] .bol-card { border: 1px solid var(--la-borda-padrao); }
+.bol-card:hover { box-shadow: var(--la-sombra-elevado); }
+.bol-card.encerrado { opacity: .8; }
+.bol-titulo { display: flex; align-items: center; gap: 12px; min-width: 0; }
+.bol-titulo b { flex: 1; min-width: 0; font: 700 20px/28px var(--la-fonte); color: var(--la-texto-principal); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.bol-chips { display: flex; gap: 8px; flex-wrap: wrap; }
+.bol-dados { display: flex; gap: 24px; flex-wrap: wrap; }
+.bol-dados span { display: flex; flex-direction: column; gap: 2px; }
+.bol-dados small { font: 500 12px/16px var(--la-fonte); color: var(--la-texto-secundario); }
+.bol-dados b { font: 600 14px/20px var(--la-fonte); color: var(--la-texto-principal); }
+.premios-est:has(.pe-grade) h2 { font: 700 20px/28px var(--la-fonte); text-transform: none; letter-spacing: 0; color: var(--la-texto-principal); margin: 8px 0 14px; }
+
+/* ---- Avisos ---- */
+.av-lista { padding: 10px 24px; gap: 0; }
+.av-dia { padding: 14px 0 6px; font: 600 12px/16px var(--la-fonte); letter-spacing: .08em; text-transform: uppercase; color: var(--la-texto-suave); }
+.av-linha { display: flex; align-items: center; gap: 8px; border-top: 1px solid var(--la-borda-padrao); }
+.av-dia + .av-linha { border-top: 0; }
+.av-abrir { flex: 1; min-width: 0; display: flex; align-items: center; gap: 14px; padding: 12px 0; text-align: left; border: 0; background: none; cursor: pointer; color: inherit; font-family: var(--la-fonte); }
+.av-txt { font: 500 14px/20px var(--la-fonte); color: var(--la-texto-principal); }
+.av-linha.nao-lida .av-txt { font-weight: 700; }
+.la-icone-q.lida { background: var(--la-fundo-superficie-2); color: var(--la-texto-secundario); }
+.av-apagar { width: 36px; height: 36px; display: grid; place-items: center; border: 0; background: none; border-radius: var(--la-raio-pequeno); cursor: pointer; color: var(--la-texto-suave); flex: none; }
+.av-apagar:hover { background: var(--la-fundo-superficie-2); color: var(--la-estado-erro); }
+.av-apagar m3e-icon { font-size: 18px; --m3e-icon-size: 18px; }
+
+/* ---- Perfil ---- */
+.pf-colunas { display: grid; grid-template-columns: minmax(0, 380px) minmax(0, 1fr); gap: 24px; align-items: start; }
+.pf-col { display: flex; flex-direction: column; gap: 24px; min-width: 0; }
+.pf-quem { align-items: center; text-align: center; gap: 8px; }
+.pf-avatar { width: 84px; height: 84px; border-radius: 50%; display: grid; place-items: center; overflow: hidden; background: var(--la-marca-dourado-vivo); color: #1A1305; font: 700 28px var(--la-fonte); }
+.pf-avatar img { width: 100%; height: 100%; object-fit: cover; }
+.pf-nome { font: 700 20px/28px var(--la-fonte); color: var(--la-texto-principal); overflow-wrap: anywhere; }
+.pf-atalhos { padding-top: 8px; padding-bottom: 8px; gap: 0; }
+.pf-atalhos .la-linha > m3e-icon { color: var(--la-texto-suave); flex: none; }
+.pf-cfg { cursor: default; }
+.pf-cfg .la-linha-sub { white-space: normal; }
+.pf-idioma { font: 500 14px/20px var(--la-fonte); color: var(--la-texto-principal); background: var(--la-fundo-superficie-2); border: 1px solid var(--la-borda-padrao); border-radius: var(--la-raio-pequeno); padding: 8px 12px; cursor: pointer; }
+.pf-arquivo { align-self: flex-start; }
+.mini-comp { width: 38px; height: 38px; border-radius: var(--la-raio-medio); object-fit: cover; flex: none; }
+
+@media (max-width: 1023px) { .pf-colunas { grid-template-columns: minmax(0, 1fr); } .bol-lista { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 767px) { .bol-lista { gap: 14px; } .av-lista { padding: 6px 16px; } .bol-titulo b { font-size: 18px; } }
+
+/* prêmios estimados: no máximo 4 colunas (valores grandes não quebram) e botão Atualizar baixo */
+@container (min-width: 1040px) { .premios-est .pe-grade { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+.pe-card.pe-atualizar { min-height: 52px; padding: 10px 20px; flex-direction: row; justify-content: center; gap: 12px; box-shadow: none; border: 1px solid var(--la-borda-padrao); }
+.pe-card.pe-atualizar b { font: 600 14px/20px var(--la-fonte); }
+.pe-card b.num { font-size: 18px; }
+@container (max-width: 700px) { .pe-card b.num { font-size: 17px; } }

@@ -112,3 +112,8 @@ verified
 warning
 work
 menu
+layers
+add
+contrast
+language
+cloud_off

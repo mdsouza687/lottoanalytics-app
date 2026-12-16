@@ -71,23 +71,41 @@ class LaAvisos extends LitElement {
   _icone(n) { return n.tipo === 'ocr_comprovante' ? (n.payload && n.payload.ok ? 'verified' : 'notifications') : ICONE[n.tipo] || 'notifications'; }
   _data(iso) { if (!iso) return ''; const d = new Date(iso), l = idiomaAtual(); return d.toLocaleDateString(l) + ' ' + d.toLocaleTimeString(l, { hour: '2-digit', minute: '2-digit' }); }
 
+  // "HOJE", "ONTEM" ou a data, para agrupar a lista como no Figma
+  _dia(iso) {
+    const d = new Date(iso), h = new Date(), ont = new Date(); ont.setDate(h.getDate() - 1);
+    const mesmo = (a, b) => a.toDateString() === b.toDateString();
+    return mesmo(d, h) ? t('v7.av.hoje') : mesmo(d, ont) ? t('v7.av.ontem') : d.toLocaleDateString(idiomaAtual(), { day: '2-digit', month: 'long' });
+  }
+  _hora(iso) { return new Date(iso).toLocaleTimeString(idiomaAtual(), { hour: '2-digit', minute: '2-digit' }); }
+
+  _linha(n) {
+    return html`<div class="av-linha ${n.lido_em ? '' : 'nao-lida'}">
+      <button type="button" class="av-abrir" @click=${() => this._abrir(n)}>
+        <span class="la-icone-q ${n.lido_em ? 'lida' : ''}"><m3e-icon name=${this._icone(n)}></m3e-icon></span>
+        <span class="la-linha-txt"><span class="av-txt">${rico(tituloAviso(n.tipo, n.payload))}</span><span class="la-linha-sub">${this._hora(n.enviado_em)}</span></span>
+        ${n.lido_em ? '' : html`<span class="la-selo ouro">${t('v7.av.novo')}</span>`}
+      </button>
+      <button type="button" class="av-apagar" aria-label=${t('notif.apagar_este_aviso')} title=${t('notif.apagar_este_aviso')} @click=${() => this._apagar(n)}><m3e-icon name="delete"></m3e-icon></button>
+    </div>`;
+  }
+
   render() {
     const l = this._lista;
-    return html`
-      <div class="tela" style="max-width:760px">
-        <header class="cabeca-lista"><h1>${t('nav.avisos')}</h1>
-          ${l && l.length ? html`<m3e-button variant="text" @click=${() => this._limpar()}><m3e-icon slot="icon" name="delete"></m3e-icon>${t('notif.limpar_tudo')}</m3e-button>` : ''}</header>
-        ${!l ? html`<div class="centro" style="min-height:30dvh"><m3e-loading-indicator></m3e-loading-indicator></div>`
-          : this._erro ? html`<div class="erro" role="alert">${t('notif.erro_carregar')}</div>`
-          : !l.length ? html`<div class="vazio"><m3e-icon name="notifications"></m3e-icon><span>${rico(t('notif.nenhum_aviso'))}</span></div>`
-          : html`<m3e-action-list>${l.map(n => html`
-              <m3e-list-action class=${n.lido_em ? '' : 'nao-lida'} @click=${() => this._abrir(n)}>
-                <span slot="leading" class="selo-icone"><m3e-icon name=${this._icone(n)}></m3e-icon></span>
-                <span class="aviso-txt">${rico(tituloAviso(n.tipo, n.payload))}</span>
-                <span slot="supporting-text" class="sub">${this._data(n.enviado_em)}</span>
-                <m3e-icon-button slot="trailing" aria-label=${t('notif.apagar_este_aviso')} @click=${e => { e.stopPropagation(); this._apagar(n); }}><m3e-icon name="close"></m3e-icon></m3e-icon-button>
-              </m3e-list-action>`)}</m3e-action-list>`}
-      </div>`;
+    let corpo;
+    if (!l) corpo = html`<div class="la-esqueleto" style="height:240px"></div>`;
+    else if (this._erro) corpo = html`<div class="la-cartao la-vazio" role="alert"><m3e-icon name="cloud_off"></m3e-icon><span>${t('notif.erro_carregar')}</span>
+        <button type="button" class="la-btn" @click=${() => this._carregar()}>${t('geral.tentar_de_novo')}</button></div>`;
+    else if (!l.length) corpo = html`<div class="la-cartao la-vazio"><m3e-icon name="notifications"></m3e-icon><span>${rico(t('notif.nenhum_aviso'))}</span></div>`;
+    else {
+      let dia = '';
+      corpo = html`<div class="la-cartao av-lista">${l.map(n => { const d = this._dia(n.enviado_em); const cab = d !== dia ? (dia = d, html`<div class="av-dia">${d}</div>`) : ''; return html`${cab}${this._linha(n)}`; })}</div>`;
+    }
+    return html`<div class="av">
+      <header class="la-cab"><div><h1>${t('nav.avisos')}</h1><p>${t('v7.av.sub')}</p></div>
+        ${l && l.length ? html`<div class="la-cab-acoes"><button type="button" class="la-btn" @click=${() => this._limpar()}><m3e-icon name="delete"></m3e-icon>${t('notif.limpar_tudo')}</button></div>` : ''}</header>
+      ${corpo}
+    </div>`;
   }
 }
 customElements.define('la-avisos', LaAvisos);
