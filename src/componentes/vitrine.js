@@ -106,7 +106,6 @@ class LaVitrine extends LitElement {
               <h2 class="land-card-tit">${t('v7.land.comece_titulo')}</h2>
               <p class="land-card-sub">${t('v7.land.teste30')}</p>
               <button type="button" class="land-btn ouro" @click=${() => this._evento('land-criar')}>${t('v7.land.cta_criar_cartao')}</button>
-              <button type="button" class="land-link" @click=${() => this._evento('land-entrar')}>${t('v7.land.ja_tenho')}</button>
             </div>` : ''}
       </section>
 
