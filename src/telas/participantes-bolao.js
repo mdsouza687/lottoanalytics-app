@@ -62,6 +62,10 @@ async function lerArquivo(file) {
 }
 const zapOk = w => { const d = String(w || '').replace(/\D/g, ''); return d.length >= 10; };
 
+// Sem documento = sem CPF válido e (para quem não é brasileiro) sem documento do país no cadastro
+const semDoc = p => !(cpfValido(p.cpf) || p.tem_doc);
+const rotuloSemDoc = p => t(p.pais_doc && p.pais_doc !== 'BR' ? 'v7.org.sem_doc' : 'v7.org.sem_cpf');
+
 class LaParticipantesBolao extends LitElement {
   static properties = { bolaoId: { type: String, attribute: 'bolao-id' }, _v: { state: true }, _pronto: { state: true }, _erro: { state: true }, _modal: { state: true } };
   createRenderRoot() { return this; }
@@ -81,6 +85,10 @@ class LaParticipantesBolao extends LitElement {
       this.nome = (b.data && b.data.nome) || '';
       this.ativado = !!(b.data && b.data.ativado_em);
       this.parts = p.data || [];
+      // Documento do país de quem não é brasileiro (16/12/2026): o selo "Sem CPF" vira "Sem documento" e some quando a pessoa já informou o documento dela
+      let docs = []; try { docs = (await sb.rpc('rpc_bolao_participantes_documento', { p_bolao_id: this.bolaoId })).data || []; } catch (e) { /* segue sem o dado */ }
+      const porId = new Map((docs || []).map(d => [d.bolao_participante_id, d]));
+      this.parts.forEach(x => { const d = porId.get(x.id); x.pais_doc = d ? d.pais : 'BR'; x.tem_doc = d ? d.tem_documento === true : cpfValido(x.cpf); });
       this.comps = c.data || [];
       this.bolao = b.data || {};
       await this._financeiro();
@@ -271,7 +279,7 @@ class LaParticipantesBolao extends LitElement {
       </div>
       ${this._finLinha(p)}
       <details class="part-dados">
-        <summary>${t('v7.org.dados_participante')}${!cpfValido(p.cpf) ? html` <span class="la-selo alerta">${t('v7.org.sem_cpf')}</span>` : ''}</summary>
+        <summary>${t('v7.org.dados_participante')}${semDoc(p) ? html` <span class="la-selo alerta">${rotuloSemDoc(p)}</span>` : ''}</summary>
         ${this._f('CPF', html`<input inputmode="numeric" required placeholder="000.000.000-00" .value=${live(p.cpf || '')} @input=${e => { e.target.value = mascaraCpf(e.target.value); }} @change=${e => this._campo(p, 'cpf', e.target.value)}>`)}
         ${botaoPorqueCpf()}
         ${this._f(t('geral.email'), html`<input type="email" .value=${live(p.email || '')} @change=${e => this._campo(p, 'email', e.target.value)}>`)}
@@ -335,7 +343,7 @@ class LaParticipantesBolao extends LitElement {
     return html`<details class="pt-linha">
       <summary class="pt-sum">
         <span class="pt-nome"><span class="pt-av">${iniciais}</span><b>${p.nome}${p.is_admin ? html` <m3e-icon name="star" title=${t('boloes.administrador')}></m3e-icon>` : ''}</b>
-          ${!cpfValido(p.cpf) ? html`<span class="la-selo alerta">${t('v7.org.sem_cpf')}</span>` : ''}${(p.status || 'ativo') === 'inativo' ? html`<span class="la-selo">${t('organizador.status_inativo')}</span>` : ''}</span>
+          ${semDoc(p) ? html`<span class="la-selo alerta">${rotuloSemDoc(p)}</span>` : ''}${(p.status || 'ativo') === 'inativo' ? html`<span class="la-selo">${t('organizador.status_inativo')}</span>` : ''}</span>
         <span class="pt-col pt-num">${Number(p.cotas || 1)}</span>
         <span class="pt-col pt-num">${m(Number(p.valor_cota || 0))}</span>
         <span class="pt-col"><span class="la-selo ${pago ? 'ok' : 'alerta'}">${pago ? puro(t('boloes.check_pago')).replace(/^✓\s*/, '') : t('geral.pendente')}</span></span>
@@ -355,7 +363,7 @@ class LaParticipantesBolao extends LitElement {
     const ativos = this.parts.filter(p => (p.status || 'ativo') !== 'inativo');
     const arrec = ativos.filter(p => p.status_pag === 'pago').reduce((a, p) => a + Number(p.valor_cota || 0), 0);
     const custo = F ? F.custo : 0, saldoGeral = Math.round((arrec - custo) * 100) / 100;
-    const semCpf = this.parts.filter(p => !cpfValido(p.cpf));
+    const semCpf = this.parts.filter(semDoc);
     const filtro = this.aba || 'todos';
     const pagos = this.parts.filter(p => p.status_pag === 'pago'), pend = this.parts.filter(p => p.status_pag !== 'pago');
     const lista = filtro === 'pagos' ? pagos : filtro === 'pendentes' ? pend : this.parts;

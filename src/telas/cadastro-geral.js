@@ -77,7 +77,8 @@ class LaCadastroGeral extends LitElement {
     const f = this.f, nome = f.nome.trim();
     this.erro = '';
     if (!nome) { this.erro = sem(t('boloes.nome_obrigatorio')); this._att(); return; }
-    if (!cpfValido(f.cpf)) { this.erro = sem(t('v7.doc.cpf_participante_obrigatorio')); this._att(); if (!f.cpf.replace(/D/g, '')) explicarCpf(); return; }
+    const estrangeiro = f.pais && f.pais !== 'BR'; // fora do Brasil o CPF é opcional: a pessoa informa o documento do país no próprio app
+    if (estrangeiro ? (f.cpf.replace(/\D/g, '') && !cpfValido(f.cpf)) : !cpfValido(f.cpf)) { this.erro = sem(t('v7.doc.cpf_participante_obrigatorio')); this._att(); if (!f.cpf.replace(/D/g, '')) explicarCpf(); return; }
     const end = this._endereco(), pix = f.pix.trim();
     const dados = { nome, whatsapp: whatsappPais(f.whatsapp, f.pais) || null, email: f.email.trim() || null, cpf: f.cpf, pix: pix || null, pix_tipo: pix ? f.pixTipo : null };
     if (end != null || !this.editando) dados.endereco = end; // ao editar sem mexer no endereço, mantém o que estava gravado
@@ -131,12 +132,12 @@ class LaCadastroGeral extends LitElement {
           ${ed ? html`<h2><m3e-icon name="edit"></m3e-icon>${sem(t('organizador.editando_participante', { nome: ed.nome }))}</h2>` : ''}
           ${campo(sem(t('boloes.nome')), f.nome, v => { f.nome = v; })}
           <div class="cg-linha">
-            <m3e-form-field variant="outlined" class="cg-pais">              <select .value=${f.pais} @change=${e => { f.pais = e.target.value; }}>
+            <m3e-form-field variant="outlined" class="cg-pais">              <select .value=${f.pais} @change=${e => { f.pais = e.target.value; this._att(); }}>
                 <option value="BR" ?selected=${f.pais === 'BR'}>🇧🇷 +55</option><option value="US" ?selected=${f.pais === 'US'}>🇺🇸 +1</option><option value="outro" ?selected=${f.pais === 'outro'}>🌐 ${sem(t('boloes.pais_outro'))}</option></select></m3e-form-field>
             ${campo('WhatsApp', f.whatsapp, v => { f.whatsapp = v; }, { modo: 'tel', cls: 'cg-cresce' })}
           </div>
           ${campo('E-mail', f.email, v => { f.email = v; }, { modo: 'email' })}
-          <m3e-form-field variant="outlined"><label slot="label">CPF</label>
+          <m3e-form-field variant="outlined"><label slot="label">${f.pais && f.pais !== 'BR' ? t('v7.doc.cpf_opcional') : 'CPF'}</label>
             <input type="text" inputmode="numeric" maxlength="14" .value=${f.cpf} @input=${e => { f.cpf = mascaraCpf(e.target.value); e.target.value = f.cpf; if (this.erro && cpfValido(f.cpf)) { this.erro = ''; this._att(); } }}></m3e-form-field>
           ${botaoPorqueCpf()}
           ${f.enderecoAtual ? html`<p class="meta">${sem(t('organizador.endereco_atual'))}: ${f.enderecoAtual}</p>` : ''}
@@ -169,7 +170,7 @@ class LaCadastroGeral extends LitElement {
         ${!this.lista.length ? html`<section class="painel"><div class="vazio"><m3e-icon name="info"></m3e-icon><span>${sem(t('boloes.nenhum_avulso'))}</span></div></section>` : html`
           <m3e-action-list class="painel">${this.lista.map(p => { const aceito = p.convite_status === 'aceito'; return html`
             <m3e-list-item>
-              <span class="nm">${p.nome}${p.cpf ? '' : html` <span class="tag aviso">${sem(t('v7.cg.sem_cpf'))}</span>`}</span>
+              <span class="nm">${p.nome}${p.cpf ? '' : html` <span class="tag aviso">${sem(t(/^\+/.test(p.whatsapp || '') && !/^\+55/.test(p.whatsapp) ? 'v7.cg.sem_doc' : 'v7.cg.sem_cpf'))}</span>`}</span>
               <span slot="supporting-text">${p.whatsapp || p.email || '—'} · ${sem(t(aceito ? 'boloes.status_aceito' : 'boloes.status_pendente'))}</span>
               <span slot="trailing" class="cg-acoes">
                 <m3e-icon-button aria-label=${sem(t('v7.cg.editar'))} @click=${() => this._editar(p)}><m3e-icon name="edit"></m3e-icon></m3e-icon-button>
