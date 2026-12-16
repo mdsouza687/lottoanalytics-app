@@ -104,8 +104,14 @@ class LaParticipantesBolao extends LitElement {
       const porCota = cotasPagas > 0 ? custo / cotasPagas : 0;
       const rateio = tipo === 'fixo' ? (Number(b.valor_fixo_organizacao || 0) > 0 && ativos.length ? Number(b.valor_fixo_organizacao) / ativos.length : 0)
         : (cotasAdmin > 0 && ativos.length ? cotasAdmin * porCota / ativos.length : 0);
-      this.fin = { porCota, cotasPagas, rateio };
+      this.fin = { porCota, cotasPagas, rateio, custo: Math.round(porCota * cotasPagas * 100) / 100 };
     } catch (e) { this.fin = null; }
+  }
+
+  _saldoDe(p) {
+    const F = this.fin; if (!F) return 0;
+    const contrib = p.status_pag === 'pago' ? Number(p.valor_cota || 0) : 0;
+    return Math.round((contrib - F.porCota * Number(p.cotas || 0)) * 100) / 100;
   }
 
   _finLinha(p) {
@@ -253,9 +259,7 @@ class LaParticipantesBolao extends LitElement {
   _cartao(p) {
     const pixTipos = { cpf: 'CPF', cnpj: 'CNPJ', telefone: t('geral.telefone'), email: t('geral.email'), aleatoria: t('geral.aleatoria') };
     const nCots = Number(p.cotas || 1);
-    return html`<section class="painel part-cartao">
-      <div class="part-cab"><h2>${p.nome}${p.is_admin ? html` <m3e-icon name="star" title=${t('boloes.administrador')}></m3e-icon>` : ''}</h2>
-        <span class="tag ${p.status_pag === 'pago' ? 'ok' : 'warn'}">${p.status_pag === 'pago' ? puro(t('boloes.check_pago')) : t('geral.pendente')}</span></div>
+    return html`<div class="part-cartao pt-corpo">
       <div class="part-grade">
         ${this._f(t('boloes.th_cotas'), html`<input type="number" min="1" .value=${live(String(nCots))} ?disabled=${this.ativado} @change=${e => this._cotas(p, e.target.value)}>`, this.ativado ? 'somente-leitura' : '')}
         ${this._f(t('boloes.th_valor_barra_cota'), html`<input inputmode="decimal" .value=${live(reais(p.valor_cota))} @change=${e => this._valorCota(p, e.target.value)}>`)}
@@ -267,7 +271,7 @@ class LaParticipantesBolao extends LitElement {
       </div>
       ${this._finLinha(p)}
       <details class="part-dados">
-        <summary>${t('v7.org.dados_participante')}${!cpfValido(p.cpf) ? html` <span class="tag warn">${t('v7.org.sem_cpf')}</span>` : ''}</summary>
+        <summary>${t('v7.org.dados_participante')}${!cpfValido(p.cpf) ? html` <span class="la-selo alerta">${t('v7.org.sem_cpf')}</span>` : ''}</summary>
         ${this._f('CPF', html`<input inputmode="numeric" required placeholder="000.000.000-00" .value=${live(p.cpf || '')} @input=${e => { e.target.value = mascaraCpf(e.target.value); }} @change=${e => this._campo(p, 'cpf', e.target.value)}>`)}
         ${botaoPorqueCpf()}
         ${this._f(t('geral.email'), html`<input type="email" .value=${live(p.email || '')} @change=${e => this._campo(p, 'email', e.target.value)}>`)}
@@ -284,7 +288,7 @@ class LaParticipantesBolao extends LitElement {
           <input type="file" accept="image/*,application/pdf" hidden @change=${e => this._enviarComprovante(p, e.target.files[0])}></label>` : ''}
         <button type="button" class="la-btn texto perigo" @click=${() => this._remover(p)}><m3e-icon name="delete"></m3e-icon>${t('organizador.remover_participante')}</button>
       </div>
-    </section>`;
+    </div>`;
   }
 
   _modalHtml() {
@@ -324,18 +328,49 @@ class LaParticipantesBolao extends LitElement {
     </m3e-dialog>`;
   }
 
+  _linhaPart(p) {
+    const iniciais = (p.nome || '?').trim().split(/\s+/).map(x => x[0]).slice(0, 2).join('').toUpperCase();
+    const pago = p.status_pag === 'pago', saldo = this._saldoDe(p);
+    const m = v => 'R$ ' + Math.abs(v).toLocaleString(idiomaAtual(), { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    return html`<details class="pt-linha">
+      <summary class="pt-sum">
+        <span class="pt-nome"><span class="pt-av">${iniciais}</span><b>${p.nome}${p.is_admin ? html` <m3e-icon name="star" title=${t('boloes.administrador')}></m3e-icon>` : ''}</b>
+          ${!cpfValido(p.cpf) ? html`<span class="la-selo alerta">${t('v7.org.sem_cpf')}</span>` : ''}${(p.status || 'ativo') === 'inativo' ? html`<span class="la-selo">${t('organizador.status_inativo')}</span>` : ''}</span>
+        <span class="pt-col pt-num">${Number(p.cotas || 1)}</span>
+        <span class="pt-col pt-num">${m(Number(p.valor_cota || 0))}</span>
+        <span class="pt-col"><span class="la-selo ${pago ? 'ok' : 'alerta'}">${pago ? puro(t('boloes.check_pago')).replace(/^✓\s*/, '') : t('geral.pendente')}</span></span>
+        <span class="pt-col pt-num ${saldo < 0 ? 'neg' : ''}">${saldo < 0 ? '−' : ''}${m(saldo)}</span>
+        <m3e-icon name="expand_more" class="adm-seta"></m3e-icon></summary>
+      ${this._cartao(p)}
+    </details>`;
+  }
+
   render() {
-    if (!this._pronto) return html`<div class="centro"><m3e-loading-indicator aria-label=${t('geral.carregando_pontos')}></m3e-loading-indicator></div>`;
-    const voltar = html`<m3e-icon-button aria-label=${t('geral.voltar')} @click=${() => ir('/organizador/bolao/' + this.bolaoId)}><m3e-icon name="arrow_back"></m3e-icon></m3e-icon-button>`;
-    if (this._erro) return html`<div class="tela"><header class="cabeca">${voltar}<div class="cabeca-txt"><h1>${t('boloes.participantes')}</h1></div></header>
-      <div class="erro" role="alert"><span>${this._erro}</span></div></div>`;
+    if (!this._pronto) return html`<div class="pb"><div class="la-esqueleto" style="height:90px"></div><div class="la-esqueleto" style="height:300px"></div></div>`;
+    const cab = html`<header class="la-cab"><div><h1>${puro(t('organizador.participantes_financeiro_titulo'))}</h1><p>${this.nome || ''}</p></div></header>`;
+    if (this._erro) return html`<div class="pb">${cab}<div class="la-cartao la-vazio" role="alert"><m3e-icon name="cloud_off"></m3e-icon><span>${this._erro}</span></div></div>`;
     const nomes = {}; this.parts.forEach(p => { nomes[p.id] = p.nome; });
     const dh = iso => new Date(iso).toLocaleString(idiomaAtual(), { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' });
+    const F = this.fin, m = v => 'R$ ' + Number(v || 0).toLocaleString(idiomaAtual(), { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    const ativos = this.parts.filter(p => (p.status || 'ativo') !== 'inativo');
+    const arrec = ativos.filter(p => p.status_pag === 'pago').reduce((a, p) => a + Number(p.valor_cota || 0), 0);
+    const custo = F ? F.custo : 0, saldoGeral = Math.round((arrec - custo) * 100) / 100;
+    const semCpf = this.parts.filter(p => !cpfValido(p.cpf));
+    const filtro = this.aba || 'todos';
+    const pagos = this.parts.filter(p => p.status_pag === 'pago'), pend = this.parts.filter(p => p.status_pag !== 'pago');
+    const lista = filtro === 'pagos' ? pagos : filtro === 'pendentes' ? pend : this.parts;
+    const aba = (id, txt, n) => html`<button type="button" role="tab" aria-selected=${filtro === id} class=${filtro === id ? 'on' : ''} @click=${() => { this.aba = id; this._att(); }}>${txt} (${n})</button>`;
     return html`
-      <div class="tela form-bolao" style="max-width:880px">
-        <header class="cabeca">${voltar}<div class="cabeca-txt"><h1>${puro(t('organizador.participantes_financeiro_titulo'))}</h1><p class="meta">${this.nome}</p></div></header>
+      <div class="pb form-bolao">
+        ${cab}
+        ${F ? html`<div class="conf-indic pb-kpis">
+          <div class="la-cartao"><small>${t('boloes.arrecadacao_total_maiusc')}</small><b>${m(arrec)}</b></div>
+          <div class="la-cartao"><small>${t('boloes.custo_apostas_maiusc')}</small><b>${m(custo)}</b></div>
+          <div class="la-cartao"><small>${t('boloes.saldo_disponivel_maiusc')}</small><b class=${saldoGeral >= 0 ? 'ok' : ''}>${m(Math.max(0, saldoGeral))}</b></div>
+          <div class="la-cartao"><small>${t('geral.deficit')}</small><b class=${saldoGeral < 0 ? 'neg' : ''}>${m(Math.max(0, -saldoGeral))}</b></div></div>` : ''}
+        ${semCpf.length ? html`<div class="faixa warn"><m3e-icon name="info"></m3e-icon><span>${t('v7.org.sem_cpf_aviso', { n: semCpf.length, nomes: semCpf.slice(0, 3).map(p => p.nome).join(', ') })}</span></div>` : ''}
 
-        <div class="botoes-linha">
+        <div class="botoes-linha pb-acoes">
           <button type="button" class="la-btn ouro" @click=${() => ir('/bolao/' + this.bolaoId + '/adicionar-participante')}><m3e-icon name="person_add"></m3e-icon>${t('organizador.adicionar_participante_titulo')}</button>
           ${!this.ativado ? html`<button type="button" class="la-btn" @click=${() => { this._modal = { tipo: 'importar' }; }}><m3e-icon name="upload_file"></m3e-icon>${t('listas.btn_importar')}</button>` : ''}
           <button type="button" class="la-btn" @click=${() => this._salvarLista()}><m3e-icon name="save"></m3e-icon>${t('listas.btn_salvar')}</button>
@@ -343,18 +378,23 @@ class LaParticipantesBolao extends LitElement {
           <button type="button" class="la-btn" @click=${() => ir('/organizador/listas')}><m3e-icon name="folder"></m3e-icon>${t('listas.btn_gerenciar')}</button>
         </div>
 
-        ${this.comps.length ? html`<section class="painel">
-          <h2><m3e-icon name="attach_file"></m3e-icon> ${t('boloes.comprovantes_pix')}</h2>
+        ${this.comps.length ? html`<section class="la-cartao">
+          <div class="la-secao-cab"><h2>${t('boloes.comprovantes_pix')}</h2></div>
           <ul class="ij-lista comp-lista">${this.comps.map(c => html`<li>
             ${/\.pdf(\?|$)/i.test(c.foto_url) ? html`<button type="button" class="comp-mini pdf" @click=${() => window.open(c.foto_url, '_blank', 'noopener')}><m3e-icon name="description"></m3e-icon></button>`
               : html`<img class="comp-mini" src=${c.foto_url} alt="" @click=${() => window.open(c.foto_url, '_blank', 'noopener')}>`}
-            <span><b>${nomes[c.bolao_participante_id] || '—'}</b><small class="meta">${dh(c.created_at)}${c.enviado_pelo_organizador ? ' · ' + t('organizador.enviado_pelo_organizador') : ''}</small></span>
+            <span><b>${nomes[c.bolao_participante_id] || '—'}</b><small class="la-linha-sub">${dh(c.created_at)}${c.enviado_pelo_organizador ? ' · ' + t('organizador.enviado_pelo_organizador') : ''}</small></span>
             <button type="button" class="la-btn" @click=${() => this._marcarPago(c.bolao_participante_id)}><m3e-icon name="check"></m3e-icon>${puro(t('boloes.pago_maiusc'))}</button>
             <m3e-icon-button aria-label=${t('organizador.excluir_comprovante')} @click=${() => this._excluirComprovante(c)}><m3e-icon name="delete"></m3e-icon></m3e-icon-button>
           </li>`)}</ul></section>` : ''}
 
-        ${!this.parts.length ? html`<section class="painel"><p class="meta">${t('organizador.nenhum_participante_vinculado')}</p></section>`
-          : html`<div class="part-lista">${this.parts.map(p => this._cartao(p))}</div>`}
+        ${!this.parts.length ? html`<section class="la-cartao la-vazio"><span>${t('organizador.nenhum_participante_vinculado')}</span></section>` : html`
+        <section class="la-cartao">
+          <div class="la-secao-cab"><h2>${t('boloes.participantes')} (${this.parts.length})</h2></div>
+          <div class="la-abas" role="tablist">${aba('todos', t('v7.ad.tab_todos'), this.parts.length)}${aba('pagos', t('v7.pb.tab_pagos'), pagos.length)}${aba('pendentes', t('v7.pb.tab_pendentes'), pend.length)}</div>
+          <div class="pt-cabtab" aria-hidden="true"><span>${t('v7.pb.col_participante')}</span><span>${t('boloes.th_cotas')}</span><span>${t('v7.pb.col_valor')}</span><span>${t('boloes.th_pagamento')}</span><span>${t('boloes.th_meu_saldo')}</span><span></span></div>
+          ${lista.map(p => this._linhaPart(p))}
+        </section>`}
         ${this._modalHtml()}
       </div>`;
   }
