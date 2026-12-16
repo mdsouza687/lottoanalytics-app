@@ -13,6 +13,7 @@ import '../componentes/marca.js';
 import '../componentes/premios-pagos.js';
 import '../componentes/seletor-idioma.js';
 import '../componentes/vitrine.js';
+import { MARCA, topoAcesso, rodapeAcesso, cartaoAcesso } from '../componentes/acesso.js';
 
 const LARGA = mqLargura(1000); // largura efetiva (desconta o zoom automático do celular)
 function irDestinoPendente() {
@@ -24,6 +25,8 @@ function irDestinoPendente() {
 // Entrar | Criar Conta · e-mail · senha (mostrar) · [criar: nome, WhatsApp, CPF obrigatório, PIX opcional] ·
 // Esqueci minha senha (pedido ao admin por WhatsApp) · troca de senha pelo link do admin (?trocarSenha=) · versão.
 const TOKEN_SENHA = new URLSearchParams(location.search).get('trocarSenha');
+// Regra de senha do Figma (16/12/2026): pelo menos 8 caracteres, com letras e números
+const SENHA_OK = s => s.length >= 8 && /[A-Za-z]/.test(s) && /\d/.test(s);
 
 class LaEntrar extends LitElement {
   static properties = { _land: { state: true }, _modo: { state: true }, _msg: { state: true }, _ok: { state: true }, _enviando: { state: true }, _ver: { state: true }, _pixTipo: { state: true }, _confirmar: { state: true }, _recup: { state: true } };
@@ -67,9 +70,11 @@ class LaEntrar extends LitElement {
     if (!emailValido(email)) return this._erro(t('auth.email_formato_invalido'));
     const sug = sugerirDominio(email);
     if (sug && !(await confirmar(t('auth.email_suspeito_confirma', { atual: /@([^\s@]+)$/.exec(email)[1], sugestao: sug }), t('auth.usar_mesmo_assim')))) return;
-    if (senha.length < 6) return this._erro(t('auth.senha_minimo_caracteres'));
+    if (!SENHA_OK(senha)) return this._erro(t('v7.ac.senha_regra'));
+    if (senha !== this.querySelector('#au-senha2').value) return this._erro(t('auth.senhas_nao_iguais'));
     if (!whatsappValido(whatsapp)) return this._erro(t('auth.informe_whatsapp_ddd'));
     if (!cpfValido(cpf)) return this._erro(t('auth.informe_cpf'));
+    if (!(this.querySelector('#au-aceite') || {}).checked) return this._erro(t('v7.ac.aceite_obrigatorio'));
     this._enviando = true;
     const { data, error } = await sb.auth.signUp({ email, password: senha, options: { emailRedirectTo: SITE + '/', data: { nome_completo: nome, whatsapp: whatsapp.replace(/\D/g, ''), cpf, pix, pix_tipo: this._pixTipo, cadastro_pendente: true, quer_teste: !temConviteLink(), idioma: idiomaAtual() } } }).catch(e => ({ error: e }));
     this._enviando = false;
@@ -116,7 +121,7 @@ class LaEntrar extends LitElement {
 
   async _trocarSenha() {
     const s1 = this.querySelector('#tk-senha').value, s2 = this.querySelector('#tk-senha2').value;
-    if (s1.length < 6) return this._erro(t('auth.senha_minimo_6'));
+    if (!SENHA_OK(s1)) return this._erro(t('v7.ac.senha_regra'));
     if (s1 !== s2) return this._erro(t('auth.senhas_nao_iguais'));
     // veio do link do e-mail: a conta já está aberta, só falta gravar a senha nova
     if (this._recup) {
@@ -147,11 +152,11 @@ class LaEntrar extends LitElement {
     ({ entrar: () => this._entrar(), criar: () => this._criar(), esqueci: () => this._pedirSenha(), esqueci_suporte: () => this._pedirSenhaSuporte(), trocar: () => this._trocarSenha() })[this._modo]();
   }
 
-  _senha(id, rotulo, auto) {
+  _senha(id, rotulo, auto, ph = '', aoDigitar = null) {
     return html`
       <m3e-form-field variant="outlined">
         <label slot="label" for=${id}>${rotulo}</label>
-        <input id=${id} name=${id === 'au-senha' ? 'password' : id} type=${this._ver[id] ? 'text' : 'password'} autocomplete=${auto}>
+        <input id=${id} name=${id === 'au-senha' ? 'password' : id} type=${this._ver[id] ? 'text' : 'password'} autocomplete=${auto} placeholder=${ph} @input=${aoDigitar ? (e => aoDigitar(e.target.value)) : null}>
         <m3e-icon-button slot="suffix" aria-label=${t('auth.mostrar_senha')} title=${t('auth.mostrar_senha')} @click=${() => { this._ver = { ...this._ver, [id]: !this._ver[id] }; }}>
           <m3e-icon name=${this._ver[id] ? 'visibility_off' : 'visibility'}></m3e-icon>
         </m3e-icon-button>
@@ -167,53 +172,112 @@ class LaEntrar extends LitElement {
       </m3e-form-field>`;
   }
 
+  // Formulário de ENTRAR (cartão da tela inicial e tela do celular). Criar conta, Esqueci a senha e Nova senha têm página própria.
   _formulario() {
-    const m = this._modo;
-    if (m === 'esqueci') return html`
-      <h2>${t('auth.esqueci_senha')}</h2>
-      <p class="meta">${t('v7.auth.esqueci_explica')}</p>
-      ${this._campo('rs-email', t('auth.email'), { tipo: 'email', auto: 'email', modo: 'email' })}
-      <m3e-button variant="filled" class="largo" @click=${() => this._pedirSenha()} ?disabled=${this._enviando}>${t('v7.auth.enviar_link')}</m3e-button>
-      <m3e-button variant="text" class="largo" @click=${() => this._mudar('esqueci_suporte')}>${t('v7.auth.nao_recebi')}</m3e-button>
-      <m3e-button variant="text" class="largo" @click=${() => this._mudar('entrar')}>${t('geral.voltar')}</m3e-button>`;
-    if (m === 'esqueci_suporte') return html`
-      <h2>${t('auth.esqueci_senha')}</h2>
-      <p class="meta">${t('auth.confirme_email_whatsapp')}</p>
-      ${this._campo('rs-email', t('auth.email'), { tipo: 'email', auto: 'email', modo: 'email' })}
-      ${this._campo('rs-whatsapp', t('auth.whatsapp_ddd'), { auto: 'tel', modo: 'tel', ph: '(00) 00000-0000', mascara: mascaraTelefone })}
-      <m3e-button variant="filled" class="largo" @click=${() => this._pedirSenhaSuporte()} ?disabled=${this._enviando}>${t('auth.solicitar_nova_senha')}</m3e-button>
-      <m3e-button variant="text" class="largo" @click=${() => this._mudar('esqueci')}>${t('geral.voltar')}</m3e-button>`;
-    if (m === 'trocar') return html`
-      <h2>${t('auth.defina_nova_senha')}</h2>
-      ${this._senha('tk-senha', t('auth.nova_senha'), 'new-password')}
-      ${this._senha('tk-senha2', t('auth.confirmar_nova_senha'), 'new-password')}
-      <m3e-button variant="filled" class="largo" @click=${() => this._trocarSenha()} ?disabled=${this._enviando}>${t('auth.salvar_nova_senha')}</m3e-button>
-      ${this._recup ? html`<m3e-button variant="text" class="largo" @click=${() => sair()}>${t('v7.auth.cancelar_troca')}</m3e-button>` : ''}`;
-    const criar = m === 'criar';
     return html`
       ${temConviteLink() ? html`<div class="entrar-aviso ok" role="status"><m3e-icon name="mail"></m3e-icon><span>${t('auth.convite_recebido')}</span></div>` : ''}
       <m3e-segmented-button class="largo" aria-label=${t('auth.entrar')} @click=${e => { const s = e.target.closest('m3e-button-segment'); if (s) this._mudar(s.getAttribute('value')); }}>
-        <m3e-button-segment value="entrar" ?checked=${!criar}>${t('auth.entrar')}</m3e-button-segment>
-        <m3e-button-segment value="criar" ?checked=${criar}>${t('auth.criar_conta')}</m3e-button-segment>
+        <m3e-button-segment value="entrar" checked>${t('auth.entrar')}</m3e-button-segment>
+        <m3e-button-segment value="criar">${t('auth.criar_conta')}</m3e-button-segment>
       </m3e-segmented-button>
-      ${this._campo('au-email', t('auth.email'), { tipo: 'email', auto: criar ? 'email' : 'username', modo: 'email' })}
-      ${this._senha('au-senha', t('auth.senha'), criar ? 'new-password' : 'current-password')}
-      ${!criar && window.lottoCred && this._credOk ? html`<label class="lembrar-senha"><input type="checkbox" id="au-lembrar" ?checked=${this._lembrar}> ${t('v7.auth.lembrar_senha')}</label>` : ''}
-      ${criar ? html`
-        ${this._campo('au-nome', t('auth.nome_completo'), { auto: 'name' })}
-        ${this._campo('au-whatsapp', t('auth.whatsapp_ddd'), { auto: 'tel', modo: 'tel', ph: '(00) 00000-0000', mascara: mascaraTelefone })}
-        ${this._campo('au-cpf', t('geral.cpf'), { modo: 'numeric', ph: '000.000.000-00', max: 14, mascara: mascaraCpf })}
-        <div class="pix-linha">
-          <select id="au-pix-tipo" aria-label="PIX" @change=${e => { this._pixTipo = e.target.value; this.querySelector('#au-pix').value = ''; }}>
-            <option value="cpf">CPF</option><option value="cnpj">CNPJ</option><option value="telefone">${t('geral.telefone')}</option>
-            <option value="email">${t('geral.email')}</option><option value="aleatoria">${t('geral.aleatoria')}</option>
-          </select>
-          ${this._campo('au-pix', 'PIX ' + t('boloes.opcional_parenteses'), { mascara: v => mascaraPix(v, this._pixTipo) })}
-        </div>` : ''}
+      ${this._campo('au-email', t('auth.email'), { tipo: 'email', auto: 'username', modo: 'email' })}
+      ${this._senha('au-senha', t('auth.senha'), 'current-password')}
+      ${window.lottoCred && this._credOk ? html`<label class="lembrar-senha"><input type="checkbox" id="au-lembrar" ?checked=${this._lembrar}> ${t('v7.auth.lembrar_senha')}</label>` : ''}
       <m3e-button variant="filled" class="largo" type="submit" @click=${e => this._enviar(e)} ?disabled=${this._enviando}>
-        ${this._enviando ? t('v7.carregando') : criar ? t('auth.criar_conta') : t('auth.entrar')}
+        ${this._enviando ? t('v7.carregando') : t('auth.entrar')}
       </m3e-button>
-      ${!criar ? html`<m3e-button variant="text" class="largo" @click=${() => this._mudar('esqueci')}>${t('auth.esqueci_senha')}</m3e-button>` : ''}`;
+      <m3e-button variant="text" class="largo" @click=${() => this._mudar('esqueci')}>${t('auth.esqueci_senha')}</m3e-button>`;
+  }
+
+  _avisoMsg() {
+    return html`${this._msg ? html`<p class="entrar-aviso ${this._ok ? 'ok' : 'erro'}" role=${this._ok ? 'status' : 'alert'}>${this._msg}</p>` : ''}
+      ${this._confirmar ? html`<button type="button" class="la-btn texto" @click=${() => this._reenviarConfirmacao()} ?disabled=${this._enviando}>${t('v7.auth.reenviar')}</button>` : ''}`;
+  }
+  _naoEnviar(e) { if (e.key === 'Enter' && e.target.tagName === 'INPUT') { e.preventDefault(); this._enviar(e); } }
+
+  // ---- páginas do Figma ----
+  _paraEntrar() { this._land = 'entrar'; this._mudar('entrar'); this._buscarSenhaGuardada(); }
+  _paraInicio() { this._land = 'inicio'; this._mudar('entrar'); }
+
+  _paginaCriar() {
+    const v = i => html`<li><m3e-icon name="check" aria-hidden="true"></m3e-icon>${t('v7.ac.v' + i)}</li>`;
+    return html`<div class="ac ac-criar">
+      ${topoAcesso({ aoMarca: () => this._paraInicio(), aoEntrar: () => this._paraEntrar() })}
+      <section class="ac-form-col">
+        <div class="ac-ja"><span>${t('v7.ac.ja_tem')}</span><button type="button" class="la-link" @click=${() => this._paraEntrar()}>${t('auth.entrar')}</button><la-seletor-idioma></la-seletor-idioma></div>
+        <span class="ac-badge">${t('v7.ac.badge')}</span>
+        <form class="la-cartao ac-cartao" novalidate @submit=${e => this._enviar(e)} @keydown=${e => this._naoEnviar(e)}>
+          ${temConviteLink() ? html`<div class="entrar-aviso ok" role="status">${t('auth.convite_recebido')}</div>` : ''}
+          <h1>${t('v7.ac.criar_titulo')}</h1><p class="ac-sub">${t('v7.ac.criar_sub')}</p>
+          ${this._campo('au-nome', t('auth.nome_completo'), { auto: 'name', ph: t('v7.ac.nome_ph') })}
+          ${this._campo('au-email', t('auth.email'), { tipo: 'email', auto: 'email', modo: 'email', ph: 'seuemail@exemplo.com', dica: t('v7.ac.email_dica') })}
+          <div class="ac-par">
+            ${this._campo('au-whatsapp', t('auth.whatsapp_ddd'), { auto: 'tel', modo: 'tel', ph: '(00) 00000-0000', mascara: mascaraTelefone })}
+            ${this._campo('au-cpf', t('geral.cpf'), { modo: 'numeric', ph: '000.000.000-00', max: 14, mascara: mascaraCpf })}
+          </div>
+          <div class="ac-par">
+            ${this._senha('au-senha', t('auth.senha'), 'new-password', t('v7.ac.senha_ph'))}
+            ${this._senha('au-senha2', t('v7.ac.senha2'), 'new-password', t('v7.ac.senha2_ph'))}
+          </div>
+          <details class="ac-pix"><summary>${t('v7.ac.pix_opcional')}</summary>
+            <div class="pix-linha">
+              <select id="au-pix-tipo" aria-label="PIX" @change=${e => { this._pixTipo = e.target.value; this.querySelector('#au-pix').value = ''; }}>
+                <option value="cpf">CPF</option><option value="cnpj">CNPJ</option><option value="telefone">${t('geral.telefone')}</option>
+                <option value="email">${t('geral.email')}</option><option value="aleatoria">${t('geral.aleatoria')}</option>
+              </select>
+              ${this._campo('au-pix', 'PIX ' + t('boloes.opcional_parenteses'), { mascara: v => mascaraPix(v, this._pixTipo) })}
+            </div></details>
+          <label class="ac-aceite"><input type="checkbox" id="au-aceite"><span>${t('v7.ac.aceite_1')} <a href="${SITE}/regras-funcionamento.html" target="_blank" rel="noopener">${t('v7.ac.termos')}</a> ${t('v7.ac.aceite_2')} <a href="${SITE}/regras-funcionamento.html" target="_blank" rel="noopener">${t('v7.ac.regras')}</a>.</span></label>
+          ${this._avisoMsg()}
+          <button type="submit" class="la-btn ouro" @click=${e => this._enviar(e)} ?disabled=${this._enviando}>${this._enviando ? t('v7.carregando') : t('v7.ac.criar_btn')}</button>
+        </form>
+      </section>
+      <aside class="ac-painel">
+        ${MARCA(() => this._paraInicio())}
+        <h2>${t('v7.ac.painel_titulo')}</h2><p>${t('v7.ac.painel_sub')}</p>
+        <ul class="ac-vantagens">${[1, 2, 3, 4].map(v)}</ul>
+        <p class="ac-duvidas">${t('v7.ac.duvidas')} <a href="mailto:${EMAIL_SUPORTE}">${EMAIL_SUPORTE}</a></p>
+      </aside>
+    </div>`;
+  }
+
+  _paginaEsqueci() {
+    const suporte = this._modo === 'esqueci_suporte';
+    const corpo = suporte ? html`
+      ${this._campo('rs-email', t('auth.email'), { tipo: 'email', auto: 'email', modo: 'email', ph: 'seuemail@exemplo.com' })}
+      ${this._campo('rs-whatsapp', t('auth.whatsapp_ddd'), { auto: 'tel', modo: 'tel', ph: '(00) 00000-0000', mascara: mascaraTelefone })}
+      ${this._avisoMsg()}
+      <button type="button" class="la-btn ouro" @click=${() => this._pedirSenhaSuporte()} ?disabled=${this._enviando}>${t('auth.solicitar_nova_senha')}</button>
+      <button type="button" class="la-btn" @click=${() => this._mudar('esqueci')}>${t('geral.voltar')}</button>` : html`
+      ${this._campo('rs-email', t('auth.email'), { tipo: 'email', auto: 'email', modo: 'email', ph: 'seuemail@exemplo.com' })}
+      ${this._avisoMsg()}
+      <button type="button" class="la-btn ouro" @click=${() => this._pedirSenha()} ?disabled=${this._enviando}>${t('v7.auth.enviar_link')}</button>
+      <button type="button" class="la-btn" @click=${() => this._paraEntrar()}>${t('v7.ac.voltar_entrar')}</button>
+      <button type="button" class="la-link" style="align-self:center" @click=${() => this._mudar('esqueci_suporte')}>${t('v7.auth.nao_recebi')}</button>
+      <div class="ac-nota"><m3e-icon name="info" aria-hidden="true"></m3e-icon><span>${t('v7.ac.esqueci_nota')}</span></div>`;
+    return html`<div class="ac">
+      ${topoAcesso({ aoMarca: () => this._paraInicio(), aoEntrar: () => this._paraEntrar() })}
+      <form novalidate style="display:contents" @submit=${e => this._enviar(e)} @keydown=${e => this._naoEnviar(e)}>
+        ${cartaoAcesso('lock_reset', t('v7.ac.esqueci_titulo'), suporte ? t('auth.confirme_email_whatsapp') : t('v7.auth.esqueci_explica'), corpo)}
+      </form>${rodapeAcesso()}</div>`;
+  }
+
+  _paginaNovaSenha() {
+    const regra = (ok, txt) => html`<li class=${ok ? 'ok' : ''}><m3e-icon name=${ok ? 'check_circle' : 'circle'} aria-hidden="true"></m3e-icon>${txt}</li>`;
+    const s1 = this._nova1 || '', s2 = this._nova2 || '';
+    const corpo = html`
+      ${this._senha('tk-senha', t('auth.nova_senha'), 'new-password', '••••••••••', v => { this._nova1 = v; this.requestUpdate(); })}
+      ${this._senha('tk-senha2', t('auth.confirmar_nova_senha'), 'new-password', '', v => { this._nova2 = v; this.requestUpdate(); })}
+      <ul class="ac-regras">
+        ${regra(s1.length >= 8, t('v7.ac.regra_8'))}${regra(/[A-Za-z]/.test(s1) && /\d/.test(s1), t('v7.ac.regra_letras'))}${regra(!!s1 && s1 === s2, t('v7.ac.regra_iguais'))}
+      </ul>
+      ${this._avisoMsg()}
+      <button type="button" class="la-btn ouro" @click=${() => this._trocarSenha()} ?disabled=${this._enviando}>${t('auth.salvar_nova_senha')}</button>
+      ${this._recup ? html`<button type="button" class="la-btn" @click=${() => sair()}>${t('v7.auth.cancelar_troca')}</button>` : ''}`;
+    return html`<div class="ac">${topoAcesso({ aoMarca: () => this._paraInicio() })}
+      <form novalidate style="display:contents" @submit=${e => this._enviar(e)} @keydown=${e => this._naoEnviar(e)}>
+        ${cartaoAcesso('lock', t('v7.ac.nova_titulo'), t('v7.ac.nova_sub'), corpo)}
+      </form>${rodapeAcesso()}</div>`;
   }
 
   // busca a senha guardada no gerenciador do navegador e preenche os campos (não entra sozinho); uma vez por abertura da tela
@@ -309,6 +373,9 @@ class LaEntrar extends LitElement {
   }
 
   render() {
+    if (this._modo === 'criar') { document.documentElement.classList.remove('land-sem-rolagem'); return this._paginaCriar(); }
+    if (this._modo === 'esqueci' || this._modo === 'esqueci_suporte') { document.documentElement.classList.remove('land-sem-rolagem'); return this._paginaEsqueci(); }
+    if (this._modo === 'trocar') { document.documentElement.classList.remove('land-sem-rolagem'); return this._paginaNovaSenha(); }
     const versao = html`<p class="abertura-versao">${t('perfil.versao_n', { n: __VERSAO__ })} · ${t('geral.desde_ano', { ano: '2026' })}</p>`;
     // Tela larga (web e Windows): página de apresentação (design aprovado em 15/12/2026). O cartão começa com as duas opções
     // (Entrar / Criar conta gratuita, com o teste de 30 dias); o formulário só aparece depois de escolher.

@@ -1,0 +1,87 @@
+/* Telas de acesso do Figma (Criar conta, Esqueci a senha, Nova senha, Desbloqueio). Cores só pelos tokens. */
+.ac { min-height: 100dvh; display: flex; flex-direction: column; background: var(--la-fundo-pagina); color: var(--la-texto-principal); font-family: var(--la-fonte); }
+.ac-topo { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 24px 40px; }
+.ac-marca { display: inline-flex; align-items: center; gap: 10px; text-decoration: none; }
+.ac-marca img { width: 40px; height: 40px; border-radius: 10px; }
+.ac-marca-txt { display: flex; flex-direction: column; font: 600 14px/20px var(--la-fonte); letter-spacing: .04em; }
+.ac-marca-txt b:first-child { color: var(--la-texto-principal); font-weight: 600; }
+.ac-marca-txt b:last-child { color: var(--la-marca-dourado); font-weight: 600; }
+.ac-topo-dir { display: flex; align-items: center; gap: 16px; }
+.ac-corpo { flex: 1; display: flex; justify-content: center; align-items: flex-start; padding: 40px 24px 24px; box-sizing: border-box; }
+.ac-rodape { padding: 12px 24px 24px; text-align: center; font: 400 14px/20px var(--la-fonte); color: var(--la-texto-secundario); }
+.ac-rodape a, .ac-ja a, .ac-painel a { color: var(--la-marca-dourado); text-decoration: none; font-weight: 600; }
+.ac-rodape a:hover { text-decoration: underline; }
+
+.ac-cartao { width: 100%; box-sizing: border-box; padding: 36px 40px; gap: 18px; border: 1px solid var(--la-borda-padrao); }
+.ac-cartao.pequeno { max-width: 460px; padding: 28px 40px; gap: 14px; }
+.ac-cartao h1 { margin: 0; font: 700 28px/36px var(--la-fonte); color: var(--la-texto-principal); letter-spacing: 0; }
+.ac-cartao.pequeno h1 { text-align: center; }
+.ac-sub { margin: 0; font: 400 14px/20px var(--la-fonte); color: var(--la-texto-secundario); }
+.ac-cartao.pequeno .ac-sub { text-align: center; }
+.ac-selo { align-self: center; width: 64px; height: 64px; border-radius: 50%; display: grid; place-items: center; background: var(--la-marca-dourado-fundo); color: var(--la-marca-dourado); }
+.ac-selo m3e-icon { font-size: 30px; --m3e-icon-size: 30px; }
+.ac-cartao m3e-form-field { width: 100%; }
+.ac-par { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+.ac-cartao .la-btn { width: 100%; min-height: 46px; }
+.ac-aceite { display: flex; align-items: flex-start; gap: 10px; font: 400 14px/20px var(--la-fonte); color: var(--la-texto-principal); cursor: pointer; }
+.ac-aceite input { width: 22px; height: 22px; margin: 0; flex: none; accent-color: var(--la-marca-dourado); }
+.ac-aceite a { color: var(--la-marca-dourado); font-weight: 600; }
+.ac-nota { display: flex; gap: 9px; align-items: flex-start; padding: 12px 16px; border-radius: 14px; background: var(--la-estado-info-fundo); color: var(--la-estado-info);
+  font: 400 14px/20px var(--la-fonte); }
+.ac-nota m3e-icon { flex: none; font-size: 20px; --m3e-icon-size: 20px; }
+.ac-regras { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; font: 400 14px/20px var(--la-fonte); color: var(--la-texto-secundario); }
+.ac-regras li { display: flex; align-items: center; gap: 8px; }
+.ac-regras li m3e-icon { font-size: 18px; --m3e-icon-size: 18px; color: var(--la-texto-suave); }
+.ac-regras li.ok { color: var(--la-estado-sucesso); }
+.ac-regras li.ok m3e-icon { color: var(--la-estado-sucesso); }
+.ac-pix { border: 1px solid var(--la-borda-padrao); border-radius: 12px; padding: 4px 14px; }
+.ac-pix summary { cursor: pointer; padding: 10px 0; font: 600 14px/20px var(--la-fonte); color: var(--la-texto-secundario); }
+.ac-pix .pix-linha { padding-bottom: 12px; }
+.ac .entrar-aviso { margin: 0; padding: 10px 14px; border-radius: 12px; font: 500 14px/20px var(--la-fonte); }
+.ac .entrar-aviso.erro { background: var(--la-estado-erro-fundo); color: var(--la-estado-erro); }
+.ac .entrar-aviso.ok { background: var(--la-estado-sucesso-fundo); color: var(--la-estado-sucesso); }
+
+/* Criar conta: formulário à esquerda e painel azul à direita (computador) */
+.ac-criar { flex-direction: row; }
+.ac-form-col { flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: center; padding: 56px 40px; box-sizing: border-box; }
+.ac-ja { align-self: stretch; display: flex; align-items: center; justify-content: flex-end; gap: 8px; margin-bottom: 14px; font: 400 14px/20px var(--la-fonte); color: var(--la-texto-secundario); }
+.ac-form-col .ac-cartao { max-width: 560px; }
+.ac-badge { display: none; align-self: flex-start; padding: 4px 10px; border-radius: var(--la-raio-pilula); background: var(--la-marca-dourado-fundo); color: var(--la-marca-dourado); font: 600 12px/16px var(--la-fonte); }
+.ac-painel { flex: none; width: 560px; box-sizing: border-box; padding: 48px 56px; display: flex; flex-direction: column; gap: 22px; background: var(--la-nav-fundo); color: #fff; }
+.ac-painel .ac-marca-txt b:first-child { color: #fff; }
+.ac-painel .ac-marca-txt b:last-child { color: var(--la-marca-dourado-vivo); }
+.ac-painel h2 { margin: 16px 0 0; font: 800 40px/48px var(--la-fonte); letter-spacing: -.01em; color: #fff; }
+.ac-painel p { margin: 0; font: 400 16px/24px var(--la-fonte); color: var(--la-nav-texto); }
+.ac-vantagens { list-style: none; margin: 0; padding: 12px 0 0; display: flex; flex-direction: column; gap: 14px; }
+.ac-vantagens li { display: flex; align-items: center; gap: 12px; font: 400 16px/24px var(--la-fonte); color: #fff; }
+.ac-vantagens li m3e-icon { flex: none; width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; background: var(--la-nav-ativo-fundo); color: var(--la-marca-dourado-vivo); font-size: 16px; --m3e-icon-size: 16px; }
+.ac-painel .ac-duvidas { margin-top: auto; font-size: 14px; }
+.ac-painel a { color: var(--la-marca-dourado-vivo); }
+.ac-criar > .ac-topo { display: none; }
+
+@media (max-width: 1023px) {
+  .ac-criar { flex-direction: column; }
+  .ac-painel, .ac-ja { display: none; }
+  .ac-criar > .ac-topo { display: flex; }
+  .ac-form-col { padding: 8px 20px 24px; }
+  .ac-badge { display: inline-block; }
+}
+@media (max-width: 767px) {
+  .ac-topo { padding: 16px 20px; }
+  .ac-corpo { padding: 16px 20px; }
+  .ac-cartao, .ac-cartao.pequeno { padding: 24px 20px; }
+  .ac-cartao h1 { font-size: 24px; line-height: 32px; }
+  .ac-par { grid-template-columns: minmax(0, 1fr); gap: 18px; }
+}
+
+/* ajustes de espaçamento dos campos e do "ver senha" do Edge */
+.ac-cartao { gap: 6px; }
+.ac-cartao > h1 { margin-bottom: 2px; }
+.ac-cartao .ac-sub { margin-bottom: 10px; }
+.ac-cartao .la-btn { margin-top: 8px; }
+.ac-cartao m3e-form-field { margin-bottom: 4px; }
+.ac-cartao input::-ms-reveal, .ac-cartao input::-ms-clear { display: none; }
+.ac-par { gap: 14px; }
+.ac-aceite { margin: 6px 0 2px; }
+.ac-regras { margin: 6px 0 8px; }
+.ac-selo { margin-bottom: 8px; }

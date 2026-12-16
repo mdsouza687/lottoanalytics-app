@@ -117,3 +117,7 @@ add
 contrast
 language
 cloud_off
+lock_reset
+circle
+info
+check
