@@ -576,3 +576,9 @@ m3e-theme { --card: var(--la-fundo-superficie); --bg2: var(--la-fundo-superficie
 .pf-visao small { font: 500 12px/16px var(--la-fonte); color: var(--la-texto-secundario); }
 .pf-cfg m3e-switch { flex: none; }
 .ag-sorteio .num { color: var(--la-marca-dourado); }
+
+/* ---- Bolão: abas em duas colunas (Figma) ---- */
+.bl-col { display: flex; flex-direction: column; gap: 18px; min-width: 0; }
+.bl-duas { align-items: start; }
+.bl-saldo { font: 800 32px/40px var(--la-fonte); color: var(--la-texto-principal); }
+.bl-saldo.ok { color: var(--la-estado-sucesso); } .bl-saldo.perigo { color: var(--la-estado-erro); }
