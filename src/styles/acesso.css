@@ -121,7 +121,8 @@ html.land-sem-rolagem, html.land-sem-rolagem body { overflow: hidden !important;
 
 /* destaque */
 .land-hero { display: grid; grid-template-columns: minmax(0, 1fr); gap: 48px; align-items: start; padding: 56px var(--lp) 36px; }
-.land-hero.aberto { grid-template-columns: minmax(0, 1fr) minmax(360px, 440px); }
+.entrada-larga .land-hero { grid-template-columns: minmax(0, 1fr) minmax(360px, 440px); }
+.land-card.convite { margin-top: 40px; }
 .land-esq { min-width: 0; display: flex; flex-direction: column; gap: 21px; }
 .land-eyebrow { display: inline-flex; align-items: center; gap: 9px; font: 600 12px/16px var(--la-fonte); letter-spacing: .12em; text-transform: uppercase; color: var(--la-texto-secundario); }
 .land-eyebrow i { width: 40px; height: 3px; border-radius: 2px; background: var(--la-marca-dourado-vivo); }
@@ -197,7 +198,7 @@ html.land-sem-rolagem, html.land-sem-rolagem body { overflow: hidden !important;
 .land-aviso { margin: 0; padding: 15px var(--lp) 18px; text-align: center; font: 500 12px/16px var(--la-fonte); color: var(--la-texto-suave); }
 
 /* computador mais estreito */
-@media (max-width: 1100px) { .entrada-larga .land-hero.aberto { grid-template-columns: minmax(0, 1fr); } .entrada-larga .land-recursos { grid-template-columns: repeat(2, minmax(0, 1fr)); } .land-frase { display: none; } }
+@media (max-width: 1100px) { .entrada-larga .land-hero { grid-template-columns: minmax(0, 1fr); } .entrada-larga .land-recursos { grid-template-columns: repeat(2, minmax(0, 1fr)); } .land-frase { display: none; } }
 
 /* celular (e janelas estreitas): barra com Entrar e menu, abas que rolam, cartões empilhados */
 .entrada-estreita .land-topo { padding: 12px 16px; gap: 10px; }
@@ -230,4 +231,3 @@ html.land-sem-rolagem, html.land-sem-rolagem body { overflow: hidden !important;
 .entrada-estreita .land-recursos article { gap: 14px; }
 .entrada-estreita .land-aviso { padding: 14px 16px 6px; text-align: left; }
 .entrada-estreita .land-versao { padding-bottom: 24px; }
-.entrada-larga .land-esq .land-cta { align-self: flex-start; width: auto; min-width: 340px; }

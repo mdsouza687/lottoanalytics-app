@@ -544,3 +544,7 @@ Object.assign(V7['pt-BR'], { 'v7.land.email_ph': 'Seu e-mail', 'v7.land.senha_ph
 Object.assign(V7['en-US'], { 'v7.land.email_ph': 'Your e-mail', 'v7.land.senha_ph': 'Your password', 'v7.land.menu': 'Menu' });
 Object.assign(V7['es-ES'], { 'v7.land.email_ph': 'Tu correo', 'v7.land.senha_ph': 'Tu contraseña', 'v7.land.menu': 'Menú' });
 Object.assign(V7['it-IT'], { 'v7.land.email_ph': 'La tua e-mail', 'v7.land.senha_ph': 'La tua password', 'v7.land.menu': 'Menu' });
+Object.assign(V7['pt-BR'], { 'v7.land.comece_titulo': 'Comece grátis' });
+Object.assign(V7['en-US'], { 'v7.land.comece_titulo': 'Start for free' });
+Object.assign(V7['es-ES'], { 'v7.land.comece_titulo': 'Empieza gratis' });
+Object.assign(V7['it-IT'], { 'v7.land.comece_titulo': 'Inizia gratis' });

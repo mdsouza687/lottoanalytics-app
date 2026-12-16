@@ -79,7 +79,7 @@ class LaVitrine extends LitElement {
           <span class="land-eyebrow"><i></i>${t('v7.land.plataforma')}</span>
           <h1>${t('v7.land.h1_a')} <em>${t('v7.land.h1_b')}</em></h1>
           <p class="land-sub">${t('v7.land.sub')}</p>
-          ${this.aberto ? '' : html`<button type="button" class="land-btn ouro land-cta" @click=${() => this._evento('land-criar')}>${t('v7.land.cta_criar_cartao')}</button>`}
+          ${this.aberto || this.larga ? '' : html`<button type="button" class="land-btn ouro land-cta" @click=${() => this._evento('land-criar')}>${t('v7.land.cta_criar_cartao')}</button>`}
           ${!this._pronto ? '' : html`
           <div class="land-abas" role="radiogroup" aria-label=${t('organizador.selecione_loteria')}>
             ${PRINCIPAIS.map(x => this._aba(x, l))}
@@ -101,7 +101,13 @@ class LaVitrine extends LitElement {
             </div>
           </div>`}
         </div>
-        ${this.aberto ? html`<div class="land-card" id="land-login">${this.cartao || ''}</div>` : ''}
+        ${this.aberto ? html`<div class="land-card" id="land-login">${this.cartao || ''}</div>`
+          : this.larga ? html`<div class="land-card convite">
+              <h2 class="land-card-tit">${t('v7.land.comece_titulo')}</h2>
+              <p class="land-card-sub">${t('v7.land.teste30')}</p>
+              <button type="button" class="land-btn ouro" @click=${() => this._evento('land-criar')}>${t('v7.land.cta_criar_cartao')}</button>
+              <button type="button" class="land-link" @click=${() => this._evento('land-entrar')}>${t('v7.land.ja_tenho')}</button>
+            </div>` : ''}
       </section>
 
       <section class="land-recursos" id="land-recursos">${recursos.map(([ic, k]) => html`<article><span class="lr-ico"><m3e-icon name=${ic}></m3e-icon></span>
