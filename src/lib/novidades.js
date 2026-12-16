@@ -5,6 +5,13 @@ import { t, idiomaAtual } from './i18n.js';
 import { aviso } from './avisos.js';
 
 const NOVIDADES = {
+  '6.5.2': {
+    'pt-BR': ['Na Página Inicial, os avisos recentes voltaram a mostrar a data e a hora (apareciam como "Invalid Date").', 'Em "Meus bolões ativos", o nome do bolão agora ocupa até 2 linhas e não fica mais cortado ("Mega ...").'],
+    'en-US': ['On the Home page, recent notices show their date and time again (they appeared as "Invalid Date").', 'In "My active pools", the pool name now uses up to 2 lines and is no longer cut off.'],
+    'en-GB': ['On the Home page, recent notices show their date and time again (they appeared as "Invalid Date").', 'In "My active syndicates", the syndicate name now uses up to 2 lines and is no longer cut off.'],
+    'es-ES': ['En la página de inicio, los avisos recientes vuelven a mostrar la fecha y la hora (aparecían como "Invalid Date").', 'En "Mis grupos activos", el nombre del grupo ahora usa hasta 2 líneas y ya no se corta.'],
+    'it-IT': ['Nella pagina iniziale, gli avvisi recenti mostrano di nuovo data e ora (comparivano come "Invalid Date").', 'In "I miei gruppi attivi", il nome del gruppo ora usa fino a 2 righe e non viene più tagliato.'],
+  },
   '6.5.1': {
     'pt-BR': ['Aba Jogos como antes: o concurso que já saiu vai para "Concursos finalizados", com as dezenas acertadas em dourado e o número de acertos escrito; a teimosinha mostra só os concursos ainda ativos.', 'Voltou a base "só sorteios especiais" no Gerar Jogos (Mega da Virada, Quina de São João, Lotofácil da Independência e Dupla Sena de Páscoa).', 'No app do Windows, os logos do app e das loterias voltaram a aparecer.', 'O nome do bolão usa a largura toda do cartão e a quantidade de jogos fica no canto superior direito de cada loteria.'],
     'en-US': ['Games tab as before: a draw that has already happened moves to "Finished draws", with the matched numbers in gold and the number of matches written out; the multi-draw shows only the draws still open.', 'The "special draws only" base is back in Generate Games (Mega da Virada, Quina de São João, Lotofácil da Independência and Dupla Sena de Páscoa).', 'In the Windows app, the app logo and the lottery logos show up again.', 'The pool name uses the full width of the card and the number of games sits in the top right corner of each lottery.'],

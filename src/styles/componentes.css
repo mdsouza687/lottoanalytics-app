@@ -58,6 +58,11 @@
 .la-linha:first-of-type { border-top: 0; }
 .la-linha:hover .la-linha-tit { color: var(--la-marca-dourado); }
 .la-linha-txt { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+/* Página Inicial, "Meus bolões ativos": o nome ganha a linha toda quando o logo da loteria e a etiqueta de status não cabem ao lado (no celular o nome aparecia cortado: "Mega ..."). */
+.ini-boloes .la-linha { flex-wrap: wrap; row-gap: 6px; }
+.ini-boloes .la-linha-txt { flex: 1 1 190px; min-width: 190px; }
+.ini-boloes .la-linha-tit { white-space: normal; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; } /* nome comprido ocupa até 2 linhas em vez de ficar "Mega ..." */
+.ini-boloes .la-linha .la-selo { margin-left: auto; }
 .la-linha-tit { font: 600 16px/24px var(--la-fonte); color: var(--la-texto-principal); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .la-linha-sub { font: 400 14px/20px var(--la-fonte); color: var(--la-texto-secundario); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .la-icone-q { width: 38px; height: 38px; border-radius: var(--la-raio-medio); display: grid; place-items: center; flex: none;

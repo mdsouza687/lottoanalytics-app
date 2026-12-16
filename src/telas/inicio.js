@@ -175,7 +175,7 @@ class LaInicio extends LitElement {
         : l === 'erro' || !l.length ? html`<div class="la-vazio"><m3e-icon name="notifications"></m3e-icon>${t('v7.ini.sem_avisos')}</div>`
         : html`<div>${l.slice(0, 3).map(n => html`<button type="button" class="la-linha ini-aviso" @click=${() => ir('/avisos')}>
             <span class="la-icone-q"><m3e-icon name="notifications" ?filled=${!n.lido_em}></m3e-icon></span>
-            <span class="la-linha-txt"><span class="la-linha-tit ini-aviso-tit">${tit(n)}</span><span class="la-linha-sub">${quando(n.created_at)}</span></span>
+            <span class="la-linha-txt"><span class="la-linha-tit ini-aviso-tit">${tit(n)}</span><span class="la-linha-sub">${quando(n.enviado_em)}</span></span>
           </button>`)}</div>`}
     </section>`;
   }
