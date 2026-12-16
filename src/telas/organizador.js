@@ -62,11 +62,10 @@ class LaOrganizador extends LitElement {
   render() {
     const c = conta();
     if (c.carregado && !c.organizador && !c.admin) { ir('/boloes'); return ''; }
-    if (this._erro) return html`<div class="tela"><div class="erro" role="alert"><span>${this._erro}</span></div></div>`;
-    if (!this._lista) return html`<div class="centro"><m3e-loading-indicator aria-label=${t('geral.carregando_pontos')}></m3e-loading-indicator></div>`;
-    const n = this._lista.length, pend = (this._palp && this._palp.total) || 0;
+    if (this._erro) return html`<div class="org"><div class="la-cartao la-vazio" role="alert"><m3e-icon name="cloud_off"></m3e-icon><span>${this._erro}</span></div></div>`;
+    if (!this._lista) return html`<div class="org"><div class="la-esqueleto" style="height:60px"></div><div class="la-esqueleto" style="height:260px"></div></div>`;
+    const n = this._lista.length, pend = (this._palp && this._palp.total) || 0, porBolao = (this._palp && this._palp.porBolao) || {};
     const atalhos = [
-      ['dashboard', t('organizador.meus_boloes_titulo'), '/organizador/boloes'],
       ['casino', t('organizador.gerar_jogos_titulo'), '/gerar'],
       ['mail', t('palpite.recebidos_btn') + (pend > 0 ? ' (' + pend + ')' : ''), '/organizador/palpites'],
       ['groups', t('organizador.cadastro_geral_titulo'), '/organizador/participantes'],
@@ -77,17 +76,25 @@ class LaOrganizador extends LitElement {
       ['document_scanner', t('organizador.testar_bilhete_titulo'), '/organizador/testar-bilhete']
     ];
     return html`
-      <div class="tela" style="max-width:720px">
-        <header><h1>${t('perfil.organizador')}</h1>
-          <p class="meta">${puro(t('perfil.voce_organiza_n', { n, palavra: palavraBoloes(n) }))}</p></header>
-        <m3e-action-list class="painel">
-          ${atalhos.map(([ic, txt, rota]) => html`
-            <m3e-list-action @click=${() => ir(rota)}>
-              <m3e-icon slot="leading" name=${ic}></m3e-icon><span class="nm">${puro(txt)}</span>
-              <m3e-icon slot="trailing" name="chevron_right"></m3e-icon>
-            </m3e-list-action>`)}
-        </m3e-action-list>
-        ${c.admin ? html`<m3e-button variant="tonal" @click=${() => ir('/admin')}><m3e-icon slot="icon" name="settings"></m3e-icon>${c.superAdmin ? 'Painel de Administração' : 'Painel do Gestor'}</m3e-button>` : ''}
+      <div class="org">
+        <header class="la-cab"><div><h1>${t('perfil.organizador')}</h1><p>${puro(t('perfil.voce_organiza_n', { n, palavra: palavraBoloes(n) }))}</p></div>
+          <div class="la-cab-acoes">
+            ${c.admin ? html`<button type="button" class="la-btn" @click=${() => ir('/admin')}><m3e-icon name="settings"></m3e-icon>${c.superAdmin ? t('v7.fx.painel_admin').replace(/<[^>]+>/g, '') : t('v7.fx.painel_gestor').replace(/<[^>]+>/g, '')}</button>` : ''}
+            <button type="button" class="la-btn ouro" @click=${() => ir('/organizador/criar-bolao')}><m3e-icon name="add"></m3e-icon>${puro(t('organizador.criar_bolao_titulo'))}</button></div></header>
+        <section class="la-cartao">
+          <div class="la-secao-cab"><h2>${puro(t('organizador.meus_boloes_titulo'))}</h2></div>
+          ${!n ? html`<div class="la-vazio"><m3e-icon name="info"></m3e-icon><span>${t('organizador.nenhum_bolao_proprio')}</span></div>`
+            : html`<div>${this._lista.map(b => html`<button type="button" class="la-linha" @click=${() => ir('/organizador/bolao/' + b.id)}>
+                <span class="la-icone-q"><m3e-icon name=${iconeBolao(b.icone)}></m3e-icon></span>
+                <span class="la-linha-txt"><span class="la-linha-tit">${b.nome}</span></span>
+                ${porBolao[b.id] ? html`<span class="la-selo alerta"><m3e-icon name="mail"></m3e-icon>${porBolao[b.id]}</span>` : ''}
+                <m3e-icon name="chevron_right" aria-hidden="true"></m3e-icon></button>`)}</div>`}
+        </section>
+        <section class="org-ferr">
+          <div class="la-secao-cab"><h2>${t('v7.org.ferramentas')}</h2></div>
+          <div class="la-atalhos">${atalhos.map(([ic, txt, rota]) => html`<button type="button" class="la-atalho" @click=${() => ir(rota)}>
+            <span class="la-icone-q"><m3e-icon name=${ic}></m3e-icon></span><b>${puro(txt)}</b></button>`)}</div>
+        </section>
       </div>`;
   }
 }
@@ -103,24 +110,17 @@ class LaOrganizadorBoloes extends LitElement {
     } catch (e) { this._erro = e.message; }
   }
   render() {
-    if (this._erro) return html`<div class="tela"><div class="erro" role="alert"><span>${this._erro}</span></div></div>`;
-    if (!this._lista) return html`<div class="centro"><m3e-loading-indicator aria-label=${t('geral.carregando_pontos')}></m3e-loading-indicator></div>`;
+    if (this._erro) return html`<div class="org"><div class="la-cartao la-vazio" role="alert"><m3e-icon name="cloud_off"></m3e-icon><span>${this._erro}</span></div></div>`;
+    if (!this._lista) return html`<div class="org"><div class="la-esqueleto" style="height:200px"></div></div>`;
     return html`
-      <div class="tela" style="max-width:720px">
-        <header class="cabeca">
-          <m3e-icon-button aria-label=${t('geral.voltar')} @click=${() => ir('/organizador')}><m3e-icon name="arrow_back"></m3e-icon></m3e-icon-button>
-          <div class="cabeca-txt"><h1>${puro(t('organizador.meus_boloes_titulo'))}</h1></div>
-        </header>
-        <m3e-button variant="filled" @click=${() => ir('/organizador/criar-bolao')}><m3e-icon slot="icon" name="add"></m3e-icon>${puro(t('organizador.criar_bolao_titulo'))}</m3e-button>
-        ${!this._lista.length ? html`<section class="painel"><div class="vazio"><m3e-icon name="info"></m3e-icon><span>${t('organizador.nenhum_bolao_proprio')}</span></div></section>` : html`
-          <m3e-action-list class="painel">
-            ${this._lista.map(b => html`
-              <m3e-list-action @click=${() => ir('/organizador/bolao/' + b.id)}>
-                <span slot="leading" class="selo-icone"><m3e-icon name=${iconeBolao(b.icone)}></m3e-icon></span>
-                <span class="nm">${b.nome}</span>
-                <m3e-icon slot="trailing" name="chevron_right"></m3e-icon>
-              </m3e-list-action>`)}
-          </m3e-action-list>`}
+      <div class="org">
+        <header class="la-cab"><div><h1>${puro(t('organizador.meus_boloes_titulo'))}</h1></div>
+          <div class="la-cab-acoes"><button type="button" class="la-btn ouro" @click=${() => ir('/organizador/criar-bolao')}><m3e-icon name="add"></m3e-icon>${puro(t('organizador.criar_bolao_titulo'))}</button></div></header>
+        ${!this._lista.length ? html`<section class="la-cartao la-vazio"><m3e-icon name="info"></m3e-icon><span>${t('organizador.nenhum_bolao_proprio')}</span></section>` : html`
+          <section class="la-cartao">${this._lista.map(b => html`<button type="button" class="la-linha" @click=${() => ir('/organizador/bolao/' + b.id)}>
+            <span class="la-icone-q"><m3e-icon name=${iconeBolao(b.icone)}></m3e-icon></span>
+            <span class="la-linha-txt"><span class="la-linha-tit">${b.nome}</span></span>
+            <m3e-icon name="chevron_right" aria-hidden="true"></m3e-icon></button>`)}</section>`}
       </div>`;
   }
 }

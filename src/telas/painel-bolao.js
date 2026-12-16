@@ -85,18 +85,15 @@ class LaPainelBolao extends LitElement {
   }
 
   render() {
-    if (this._erro) return html`<div class="tela"><header class="cabeca">
-        <m3e-icon-button aria-label=${t('geral.voltar')} @click=${() => ir('/organizador/boloes')}><m3e-icon name="arrow_back"></m3e-icon></m3e-icon-button>
-        <div class="cabeca-txt"><h1>${t('perfil.organizador')}</h1></div></header>
-      <div class="erro" role="alert"><span>${this._erro}</span></div></div>`;
-    if (!this._d) return html`<div class="centro"><m3e-loading-indicator aria-label=${t('geral.carregando_pontos')}></m3e-loading-indicator></div>`;
+    if (this._erro) return html`<div class="org"><header class="la-cab"><div><h1>${t('perfil.organizador')}</h1></div></header>
+      <div class="la-cartao la-vazio" role="alert"><m3e-icon name="cloud_off"></m3e-icon><span>${this._erro}</span></div></div>`;
+    if (!this._d) return html`<div class="org"><div class="la-esqueleto" style="height:116px"></div><div class="la-esqueleto" style="height:90px"></div></div>`;
     const d = this._d, b = d.bolao, id = this.bolaoId;
     const doc = tipo => () => abrirDocumentoOrganizador(tipo, id);
-    // Mesmos atalhos e ordem do app ativo.
-    const atalhos = [
-      ['edit', t('organizador.editar_bolao_titulo'), () => ir('/organizador/bolao/' + id + '/editar')],
+    const naoPagos = d.ativos - d.pagos;
+    // Mesmos atalhos e ordem do app ativo, divididos como no Figma: ações do bolão e documentos.
+    const acoes = [
       ['groups', t('organizador.participantes_financeiro_titulo'), () => ir('/organizador/bolao/' + id + '/participantes')],
-      // Gerar Jogos já ligado a este bolão (no app antigo do celular ficava junto de Adicionar jogos)
       ['auto_awesome', t('organizador.gerar_jogos_titulo'), () => ir('/bolao/' + id + '/gerar')],
       ['edit_note', t('organizador.adicionar_jogos'), () => ir('/bolao/' + id + '/adicionar-jogos')],
       ['mail', t('palpite.recebidos_btn') + (d.palpites > 0 ? ' (' + d.palpites + ')' : ''), () => ir('/organizador/bolao/' + id + '/palpites')],
@@ -105,7 +102,9 @@ class LaPainelBolao extends LitElement {
       ['trophy', t('boloes.premio_saldo_titulo'), () => ir('/organizador/bolao/' + id + '/premio-saldo')],
       ['sync_alt', t('boloes.ts_botao'), () => ir('/organizador/bolao/' + id + '/transferir')],
       ['published_with_changes', t('organizador.aplicar_reservas_titulo'), () => this._aplicarReservas()],
-      ['campaign', t('boloes.enviar_msg_participantes'), () => ir('/bolao/' + id + '/mensagem')],
+      ['campaign', t('boloes.enviar_msg_participantes'), () => ir('/bolao/' + id + '/mensagem')]
+    ];
+    const docs = [
       ['summarize', t('boloes.relatorio_do_bolao_h1'), doc('relatorio')],
       ['description', t('boloes.termo_constituicao'), doc('constituicao')],
       ['menu_book', t('boloes.termos_condicoes'), doc('termos')],
@@ -113,21 +112,24 @@ class LaPainelBolao extends LitElement {
       ['folder_shared', t('boloes.dossie_premio_mascarado'), doc('dossie-mascarado')]
     ];
     return html`
-      <div class="tela" style="max-width:880px">
-        <header class="cabeca">
-          <m3e-icon-button aria-label=${t('geral.voltar')} @click=${() => ir('/organizador/boloes')}><m3e-icon name="arrow_back"></m3e-icon></m3e-icon-button>
-          ${(nomeNaTrilha(this.bolaoId, b.nome), '')}<div class="cabeca-txt"><h1>${b.nome}</h1><p class="meta">${t(b.ativado_em ? 'organizador.status_ativado' : 'organizador.status_nao_ativado')}</p></div>
-          <span class="selo-icone"><m3e-icon name=${iconeBolao(b.icone)}></m3e-icon></span>
+      <div class="org">
+        ${(nomeNaTrilha(this.bolaoId, b.nome), '')}
+        <header class="la-cartao bl-cab">
+          <div class="bl-titulo"><span class="la-icone-q"><m3e-icon name=${iconeBolao(b.icone)}></m3e-icon></span><h1>${b.nome}</h1>
+            <span class="la-selo ${b.ativado_em ? 'ok' : 'alerta'}">${t(b.ativado_em ? 'organizador.status_ativado' : 'organizador.status_nao_ativado')}</span></div>
+          <div class="adm-botoes"><button type="button" class="la-btn" @click=${() => ir('/organizador/bolao/' + id + '/editar')}><m3e-icon name="edit"></m3e-icon>${t('organizador.editar_bolao_titulo')}</button></div>
         </header>
-        <section class="painel resumo-bolao">
-          <div class="rb-item"><span class="p-lbl">${t('boloes.arrecadacao_total_maiusc')}</span><b>${moeda(d.arrec)}</b></div>
-          <div class="rb-item"><span class="p-lbl">${t('boloes.custo_apostas_maiusc')}</span><b>${moeda(d.custo)}</b></div>
-          <div class="rb-item"><span class="p-lbl">${t(d.saldo >= 0 ? 'boloes.saldo_disponivel_maiusc' : 'geral.deficit')}</span><b class=${d.saldo >= 0 ? 'ok' : 'erro-txt'}>${moeda(d.saldo)}</b></div>
-          <div class="rb-item"><span class="p-lbl">${t('boloes.participantes')}</span><b>${d.ativos}</b><small class="meta">${t('organizador.n_pagos', { n: d.pagos })}</small></div>
-        </section>
-        <div class="grade-atalhos">
-          ${atalhos.map(([ic, txt, acao]) => html`<button type="button" class="atalho" @click=${acao}><m3e-icon name=${ic}></m3e-icon><span>${puro(txt)}</span></button>`)}
+        <div class="conf-indic org-kpis">
+          <div class="la-cartao"><small>${t('boloes.arrecadacao_total_maiusc')}</small><b>${moeda(d.arrec)}</b></div>
+          <div class="la-cartao"><small>${t('boloes.custo_apostas_maiusc')}</small><b>${moeda(d.custo)}</b></div>
+          <div class="la-cartao"><small>${t(d.saldo >= 0 ? 'boloes.saldo_disponivel_maiusc' : 'geral.deficit')}</small><b class=${d.saldo >= 0 ? 'ok' : 'erro-txt'}>${moeda(d.saldo)}</b></div>
+          <div class="la-cartao"><small>${t('boloes.participantes')}</small><b>${d.ativos} · ${t('organizador.n_pagos', { n: d.pagos })}</b></div>
         </div>
+        ${naoPagos > 0 ? html`<div class="faixa warn"><m3e-icon name="info"></m3e-icon><span>${t('v7.org.nao_pagaram', { n: naoPagos })}</span></div>` : ''}
+        <div class="la-atalhos">${acoes.map(([ic, txt, acao]) => html`<button type="button" class="la-atalho" @click=${acao}><span class="la-icone-q"><m3e-icon name=${ic}></m3e-icon></span><b>${puro(txt)}</b></button>`)}</div>
+        <section class="la-cartao"><div class="la-secao-cab"><h2>${t('v7.org.documentos')}</h2></div>
+          <div>${docs.map(([ic, txt, acao]) => html`<button type="button" class="la-linha" @click=${acao}><span class="la-icone-q"><m3e-icon name=${ic}></m3e-icon></span>
+            <span class="la-linha-txt"><span class="la-linha-tit">${puro(txt)}</span></span><m3e-icon name="chevron_right" aria-hidden="true"></m3e-icon></button>`)}</div></section>
       </div>`;
   }
 }

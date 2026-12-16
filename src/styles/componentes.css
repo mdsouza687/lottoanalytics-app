@@ -465,3 +465,18 @@ m3e-theme { --card: var(--la-fundo-superficie); --bg2: var(--la-fundo-superficie
   .adm-grade { grid-template-columns: minmax(0, 1fr); }
 }
 .adm .adm-solic { flex-direction: row; align-items: center; text-align: left; justify-content: space-between; }
+
+/* ---- Organizador ---- */
+.org { display: flex; flex-direction: column; gap: 20px; max-width: 1128px; }
+.org-kpis { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.org-kpis b.erro-txt { color: var(--la-estado-erro); }
+.la-atalhos { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; }
+.la-atalho { display: flex; flex-direction: column; align-items: flex-start; gap: 12px; padding: 18px 20px; text-align: left; cursor: pointer; border: 0; border-radius: var(--la-raio-grande);
+  background: var(--la-fundo-superficie); box-shadow: var(--la-sombra-cartao); color: var(--la-texto-principal); font-family: var(--la-fonte); min-height: 106px; }
+:root[data-s='dark'] .la-atalho { box-shadow: none; border: 1px solid var(--la-borda-padrao); }
+.la-atalho:hover { box-shadow: var(--la-sombra-elevado); }
+.la-atalho b { font: 600 14px/20px var(--la-fonte); }
+.la-atalho:focus-visible { outline: 2px solid var(--la-marca-dourado); outline-offset: 2px; }
+.org-ferr .la-secao-cab { margin-bottom: 12px; }
+@media (max-width: 1100px) { .la-atalhos { grid-template-columns: repeat(3, minmax(0, 1fr)); } .org-kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 767px) { .la-atalhos { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; } .la-atalho { padding: 14px; min-height: 0; } }
