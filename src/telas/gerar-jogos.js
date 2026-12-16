@@ -4,7 +4,7 @@ import { sb } from '../lib/supabase.js';
 import { ir } from '../lib/rotas.js';
 import { aviso } from '../lib/avisos.js';
 import { puro } from '../lib/texto.js';
-import { regras, R, estiloLot, garantirAguardaBilhete, concursoDoBolao } from '../lib/jogos.js';
+import { regras, R, estiloLot, garantirAguardaBilhete, concursoDoBolao, rotuloBaseEspecial, historicoDaBase } from '../lib/jogos.js';
 import { imprimirVolantes } from '../lib/impressao.js';
 import { imprimirListaJogos } from '../lib/folha-jogos.js';
 import { meusBoloesOrganizador } from './organizador.js';
@@ -71,9 +71,12 @@ class LaGerarJogos extends LitElement {
     return ops;
   }
 
+  _histDaBase(L) { return this.base === 'especial' ? (this._histEsp || []) : L._gjHistoricoDoCachePWA(); }
+
   async _trocarLoteria(l) {
     const L = R();
     this.loteria = l; const c = this._cfg();
+    if (this.base === 'especial' && !rotuloBaseEspecial(l)) this.base = '24'; // a base ⭐ só existe nas loterias com sorteio especial
     this.numDez = String(c.min); this.teim = '1'; this.marcas = {}; this.espelho = false;
     this.iaQtd = { fixos: String(opcoesIa(l, 'fixos').padrao), excluir: String(opcoesIa(l, 'excluir').padrao) }; this.previa = null; this.erro = ''; this.vinculado = false;
     const ops = this._opcoesTopN(); this.topN = String(ops[Math.min(2, ops.length - 1)]);
@@ -139,8 +142,14 @@ class LaGerarJogos extends LitElement {
     this.ocupado = true; this._att();
     aviso(sem(t('organizador.verificando_historico')));
     let sorteados, filtros;
-    try { [sorteados, filtros] = await Promise.all([L._gjObterSorteadosCacheadoPWA(l), L._gjCalcFiltrosEstatCacheadoPWA(l, this.base, numDez)]); }
-    catch (e) { sorteados = new Set(); filtros = null; }
+    this._histEsp = null;
+    try {
+      if (this.base === 'especial') { // base ⭐: só os resultados dos sorteios especiais desta loteria
+        this._histEsp = await historicoDaBase(l, 'especial');
+        sorteados = await L._gjObterSorteadosCacheadoPWA(l);
+        filtros = this._histEsp.length ? L._calcFiltrosEstatCorePWA(this._histEsp, l, numDez) : null;
+      } else [sorteados, filtros] = await Promise.all([L._gjObterSorteadosCacheadoPWA(l), L._gjCalcFiltrosEstatCacheadoPWA(l, this.base, numDez)]);
+    } catch (e) { sorteados = new Set(); filtros = null; }
     let jogos = null;
     try {
       if (this.modo === 'normal') jogos = L._gjGerarEstatPWA(l, numDez, fixos, excluidos, qty, filtros, sorteados);
@@ -155,14 +164,14 @@ class LaGerarJogos extends LitElement {
           if (jogos) jogos = jogos.filter(j => !sorteados.has(j.slice(0, numDez).join(',')));
         }
         if (jogos && !jogos.length) jogos = null;
-      } else if (this.modo === 'ia') { const h = L._gjHistoricoDoCachePWA(); jogos = h.length ? L._gerarComIAPWA(l, numDez, fixos, excluidos, qty, h, sorteados) : null; }
+      } else if (this.modo === 'ia') { const h = this._histDaBase(L); jogos = h.length ? L._gerarComIAPWA(l, numDez, fixos, excluidos, qty, h, sorteados) : null; }
       else jogos = L._gjGerarUrna(l, numDez, fixos, excluidos, qty, shuf, sorteados);
       if (!jogos) { this.erro = sem(t('organizador.universo_insuficiente')); return; }
       const esp = this.espelho && ESPELHO_CFG[l];
       if (esp) {
         // Mesma divisão do Desktop: ponderada pela frequência quando há estatística, senão aleatória.
         const uni = []; if (cfg.universe === 100) for (let i = 0; i < 100; i++) uni.push(i); else for (let i = cfg.start; i <= cfg.start + cfg.universe - 1; i++) uni.push(i);
-        const N = L._gjHistoricoDoCachePWA().length || 1, mf = N / uni.length, peso = {};
+        const N = this._histDaBase(L).length || 1, mf = N / uni.length, peso = {};
         uni.forEach(n => { peso[n] = filtros && filtros.freq ? Math.max((filtros.freq[n] || 0) / mf, 0.05) : 1; });
         const sortPond = (pool, q) => { const p = [...pool], out = []; while (out.length < q && p.length) { const tot = p.reduce((a, n) => a + (peso[n] || 0.05), 0); let r = Math.random() * tot, ix = 0; for (; ix < p.length - 1; ix++) { r -= (peso[p[ix]] || 0.05); if (r <= 0) break; } out.push(p[ix]); p.splice(ix, 1); } return out; };
         let gA, gB;
@@ -388,7 +397,7 @@ class LaGerarJogos extends LitElement {
           <p class="meta">${this.concurso ? sem(t('organizador.concurso_vigente_info', { n: this.concurso, data: this.concursoData || '—' })) : sem(t('organizador.calculando_concurso'))}</p>
           <div class="ij-linha">
             ${campo(sem(t('organizador.base_historica')), html`<select .value=${this.base} @change=${e => { this.base = e.target.value; }}>
-              ${BASES.map(v => html`<option value=${v} ?selected=${v === this.base}>${sem(v === 'historica' ? t('organizador.base_historica_opcao') : t('organizador.base_ultimos_n', { n: v }))}</option>`)}</select>`)}
+              ${[...BASES, ...(rotuloBaseEspecial(this.loteria) ? ['especial'] : [])].map(v => html`<option value=${v} ?selected=${v === this.base}>${sem(v === 'especial' ? rotuloBaseEspecial(this.loteria) : v === 'historica' ? t('organizador.base_historica_opcao') : t('organizador.base_ultimos_n', { n: v }))}</option>`)}</select>`)}
             ${cfg.min !== cfg.max ? campo(sem(t('organizador.qtd_dezenas')), html`<select .value=${this.numDez} @change=${e => { this.numDez = e.target.value; this._att(); }}>
               ${dez.map(n => html`<option value=${String(n)} ?selected=${String(n) === this.numDez}>${sem(t('ij.n_numeros', { n }))}${cfg.superSete || cfg.fixo ? '' : ' · ' + L._bMoneyLot(this.loteria, L._custoApostaPWA(this.loteria, n, cfg.hasTrevo ? cfg.trevosMin : 0, null))}</option>`)}</select>`) : ''}
           </div>

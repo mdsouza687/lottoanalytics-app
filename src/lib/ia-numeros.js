@@ -2,7 +2,7 @@
 // frequência + atraso do histórico; fixos = números quentes/equilibrados, excluir = frios/atrasados; seleção ponderada
 // por sorteio (muda a cada clique, tenta não repetir a combinação anterior); fixos não pegam excluídos e vice-versa.
 // Super Sete fica de fora (no Desktop é por coluna; o volante da v7 não tem Super Sete).
-import { R } from './jogos.js';
+import { R, historicoDaBase } from './jogos.js';
 
 // Faixas por loteria: [fixos de, fixos até, excluir de, excluir até] (CFG[x].iaRange do Desktop).
 const IA_RANGE = { megasena: [1, 4, 5, 25], lotofacil: [5, 12, 1, 7], quina: [1, 4, 10, 30], lotomania: [1, 7, 10, 40], timemania: [1, 6, 10, 30],
@@ -18,11 +18,10 @@ export function opcoesIa(loteria, alvo) {
 
 const ultimaSel = {};
 
-/** Escolhe `qtd` números. base = '6'…'96' ou 'historica'. Devolve a lista (já sem os do outro grupo). */
+/** Escolhe `qtd` números. base = '6'…'96', 'historica' ou 'especial' (só sorteios especiais). Devolve a lista (já sem os do outro grupo). */
 export async function selecionarNumerosIA(loteria, alvo, qtd, base, fixosAtuais, excluidosAtuais) {
   const L = R(), d = L.LOTERIA_CFG_PWA[loteria];
-  const qtdHist = base === 'historica' || base === '0' ? 3000 : parseInt(base, 10) || 12;
-  const historico = await L._historicoBuscarLotePWA(loteria, qtdHist);
+  const historico = await historicoDaBase(loteria, base); // inclui a base ⭐ só sorteios especiais
   if (!historico.length) return null;
   const universe = [];
   if (d.universe === 100) for (let i = 0; i < 100; i++) universe.push(i);

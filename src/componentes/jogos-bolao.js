@@ -220,7 +220,7 @@ class LaJogosBolao extends LitElement {
           <div class="parte-estimada"><span class="meta"><m3e-icon name="trophy"></m3e-icon>${rotuloSeGanhar(l)}</span>
             <b class="num">${brl(parte)}</b>
             <span class="meta">${t('boloes.sua_parte_estimada', { pct: this.info.pct_cota, estimativa: est })}</span></div>` : ''}
-        <div class="bloco-cab"><h2><m3e-icon name="casino"></m3e-icon>${nomeLoteria(l)} (${jogos.length})</h2>
+        <div class="bloco-cab"><h2><m3e-icon name="casino"></m3e-icon>${nomeLoteria(l)}</h2><span class="bloco-qtd" title=${t('organizador.jogos_vinculados_agora_titulo')} aria-label=${jogos.length + ' · ' + t('organizador.jogos_vinculados_agora_titulo')}>${jogos.length}</span>
           <div class="la-abas" role="tablist">
             <button type="button" role="tab" aria-selected=${filtro === 'todos'} class=${filtro === 'todos' ? 'on' : ''} @click=${() => { this._filtro = { ...this._filtro, [l]: 'todos' }; }}>${t('geral.todos')}</button>
             <button type="button" role="tab" aria-selected=${filtro === 'premiados'} class=${filtro === 'premiados' ? 'on' : ''} @click=${() => { this._filtro = { ...this._filtro, [l]: 'premiados' }; }}>${t('geral.premiados')}</button>
@@ -235,7 +235,7 @@ class LaJogosBolao extends LitElement {
   // Cópia de renderJogosAgrupados do celular 6.2.1 (o mesmo vale para o filtro Premiados, como _filtrarSecaoJogos):
   //  • a mesma aposta (assinatura = números, trevos e extras, sem o concurso) em 2+ concursos vigentes vira UMA família
   //    teimosinha: o jogo aparece uma vez, com a grade dos concursos e a situação de cada um (_renderFamiliaTeimosinha);
-  //  • teimosinha com algum concurso ainda vigente mostra TODOS os concursos dela (15/12/2026); se todos já saíram, viram avulsos; avulsos agrupados por concurso, com título
+  //  • cada concurso da teimosinha vai para o lugar do seu status (o que já saiu vira finalizado); avulsos agrupados por concurso, com título
   //    "Loteria — Concurso N" (_renderGrupoJogos);
   //  • vigentes à mostra; finalizados num grupo recolhido "Concursos finalizados (N)".
   _lista(jogos) {
@@ -246,14 +246,15 @@ class LaJogosBolao extends LitElement {
     const teim = [], avulsos = [];
     ordemAss.forEach(k => { const f = porAss[k];
       if (f.concursos.length > 1) {
-        // Teimosinha com ao menos 1 concurso ainda vigente: UMA família com TODOS os concursos (o que já saiu aparece marcado como
-        // finalizado/premiado) e o total certo (ex.: 2 ou 3). Antes o concurso já sorteado virava jogo avulso e a contagem só
-        // mostrava os vigentes (achado em 15/12/2026: teimosinha de 2 concursos aparecia como jogo comum). Se todos já saíram,
-        // continua como concursos avulsos no grupo "finalizados".
-        const vigC = f.concursos.filter(c => f.porConcurso[c].status === 'vigente');
-        if (vigC.length) { const todosC = f.concursos.slice().sort((x, y) => parseInt(x, 10) - parseInt(y, 10));
-          teim.push({ ...f, tipo: 'teimosinha', status: 'vigente', concursos: todosC, porConcurso: f.porConcurso, ordem: Math.max(...vigC.map(c => parseInt(c, 10) || 0)) }); }
-        else f.concursos.forEach(c => avulsos.push(f.porConcurso[c]));
+        // Igual ao celular 6.2.1 (renderJogosAgrupados): cada concurso da teimosinha vai para o lugar do SEU status. O concurso que
+        // já saiu (com ou sem prêmio) sai do cartão da teimosinha e vira um concurso finalizado normal, com os acertos dele em
+        // dourado e o número de acertos escrito. Na área principal ficam só os concursos ainda ativos; o cartão da teimosinha
+        // continua enquanto restarem 2 ou mais; com 1 só, vira jogo avulso.
+        const vigC = [];
+        f.concursos.forEach(c => { const jr = f.porConcurso[c]; if (jr.status === 'vigente') vigC.push(c); else avulsos.push(jr); });
+        if (vigC.length > 1) { const porC = {}; vigC.forEach(c => { porC[c] = f.porConcurso[c]; });
+          teim.push({ ...f, tipo: 'teimosinha', status: 'vigente', concursos: vigC, porConcurso: porC, ordem: Math.max(...vigC.map(c => parseInt(c, 10) || 0)) }); }
+        else if (vigC.length === 1) avulsos.push(f.porConcurso[vigC[0]]);
       } else avulsos.push(f.porConcurso[f.concursos[0]]);
     });
     const grupos = {}, ordemG = [];

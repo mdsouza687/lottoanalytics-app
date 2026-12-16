@@ -4,7 +4,7 @@
 import { t, idiomaAtual } from './i18n.js';
 import { sb } from './supabase.js';
 import { aviso, confirmar, alertar } from './avisos.js';
-import { LOTERIA_DO_SORTEIO, CONCURSOS_ESPECIAIS_DATA, proximoEspecialConhecido } from './especiais.js';
+import { LOTERIA_DO_SORTEIO, SORTEIOS_ESPECIAIS, CONCURSOS_ESPECIAIS, CONCURSOS_ESPECIAIS_DATA, proximoEspecialConhecido } from './especiais.js';
 
 let L = null;
 /** Carrega (uma vez) e devolve as regras do app ativo. */
@@ -19,6 +19,20 @@ export async function regras() {
 }
 /** Regras já carregadas (use depois de `await regras()`). */
 export const R = () => L;
+
+/** Base "só sorteios especiais" (Desktop 6.2.1: opção ⭐ da base estatística): só existe nas loterias que têm sorteio especial
+ *  (Mega da Virada, Quina de São João, Lotofácil da Independência, Dupla Sena de Páscoa). Devolve o texto da opção ou null. */
+export function rotuloBaseEspecial(loteria) {
+  const s = SORTEIOS_ESPECIAIS.find(x => x.loteria === loteria);
+  return s && CONCURSOS_ESPECIAIS[loteria] ? '⭐ ' + t('boloes.sorteio_' + s.valor) : null;
+}
+/** Histórico da base escolhida. 'especial' = só os resultados dos sorteios especiais da loteria (todo o histórico, filtrado
+ *  pelos números das edições especiais); as demais bases seguem como antes (últimos N / histórica). */
+export async function historicoDaBase(loteria, base) {
+  const LL = L || await regras();
+  if (base === 'especial') { const esp = CONCURSOS_ESPECIAIS[loteria]; const todos = await LL._historicoBuscarLotePWA(loteria, 3000); return esp ? todos.filter(h => esp.has(parseInt(h.concurso, 10))) : []; }
+  return LL._historicoBuscarLotePWA(loteria, base === 'historica' || base === '0' ? 3000 : parseInt(base, 10) || 12);
+}
 
 export const MOTORES = ['normal', 'urna', 'crypto', 'seed', 'score', 'ia'];
 export const QTDS_SURPRESINHA = [1, 2, 3, 4, 5, 6, 8, 10, 15, 20, 30, 50, 100];
@@ -123,4 +137,4 @@ export const corNumeroLoteria = l => SLUG[l] ? `var(--la-lot-${SLUG[l]}-chip-tex
 export const estiloLot = l => '--cor-lot:' + corLoteria(l) + ';--cor-lot-txt:' + corTextoLoteria(l) + ';--cor-lot-num:' + corNumeroLoteria(l)
   + (SLUG[l] ? `;--cor-lot-claro:var(--la-lot-${SLUG[l]}-chip-texto);--cor-lot-chip:var(--la-lot-${SLUG[l]}-chip-fundo);--cor-lot-chip-txt:var(--la-lot-${SLUG[l]}-chip-texto)` : '');
 /** Logo oficial da loteria (faixa 16:3 em public/loterias, spec 2.5). */
-export const logoLoteria = l => SLUG[l] ? `/loterias/${l}.webp` : '';
+export const logoLoteria = l => SLUG[l] ? `./loterias/${l}.webp` : '';

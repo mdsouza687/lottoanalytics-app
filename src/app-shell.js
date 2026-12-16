@@ -173,7 +173,7 @@ class LaApp extends LitElement {
 
   _marca() {
     return html`<a class="ml-marca" href="#/inicio" @click=${e => { e.preventDefault(); ir('/inicio'); }} aria-label="LottoAnalytics">
-      <img src="/icons/icon-192.png" alt="" width="42" height="42"><span class="ml-marca-txt"><b>LOTTO</b><b>ANALYTICS</b></span></a>`;
+      <img src="./icons/icon-192.png" alt="" width="42" height="42"><span class="ml-marca-txt"><b>LOTTO</b><b>ANALYTICS</b></span></a>`;
   }
 
   // a etapa atual da trilha sempre à vista (no celular a trilha rola de lado)
@@ -232,7 +232,7 @@ class LaApp extends LitElement {
         <header class="topo">
           <div class="topo-cel">
             ${raiz || !anterior
-              ? html`<img class="topo-logo" src="/icons/icon-192.png" alt="" width="36" height="36">`
+              ? html`<img class="topo-logo" src="./icons/icon-192.png" alt="" width="36" height="36">`
               : html`<button type="button" class="topo-voltar" aria-label=${t('geral.voltar')} @click=${() => irParaEtapa(anterior.hash)}><m3e-icon name="arrow_back" aria-hidden="true"></m3e-icon></button>`}
             <span class="topo-titulo">${secao === 'inicio' ? t('v7.nav.inicio') : secao === 'boloes' && this._rota.partes.length <= 1 ? t('boloes.meus_boloes') : (atual && atual.rot) || ''}</span>
           </div>

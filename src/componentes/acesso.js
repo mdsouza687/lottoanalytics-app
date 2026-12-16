@@ -7,7 +7,7 @@ import '../styles/acesso.css';
 // Peças comuns das telas de acesso do Figma (Criar conta, Esqueci a senha, Nova senha, Desbloqueio):
 // topo com a marca, o idioma e (opcional) o link Entrar; rodapé "Precisa de ajuda?" com o e-mail do suporte.
 export const MARCA = (aoClicar) => html`<a class="ac-marca" href="#" aria-label="LottoAnalytics" @click=${e => { e.preventDefault(); aoClicar && aoClicar(); }}>
-  <img src="/icons/icon-192.png" alt="" width="40" height="40"><span class="ac-marca-txt"><b>LOTTO</b><b>ANALYTICS</b></span></a>`;
+  <img src="./icons/icon-192.png" alt="" width="40" height="40"><span class="ac-marca-txt"><b>LOTTO</b><b>ANALYTICS</b></span></a>`;
 
 export const topoAcesso = ({ aoMarca, aoEntrar } = {}) => html`<header class="ac-topo">
   ${MARCA(aoMarca)}

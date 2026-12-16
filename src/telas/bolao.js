@@ -397,9 +397,8 @@ class LaBolao extends LitElement {
         ${(nomeNaTrilha(this.bolaoId, info.bolao_nome), '')}
         <header class="la-cartao bl-cab">
           <div class="bl-titulo"><span class="la-icone-q"><m3e-icon name=${iconeBolao(info.icone)}></m3e-icon></span>
-            <h1>${info.bolao_nome}</h1>
-            <span class="la-selo ${ativado ? 'ok' : 'alerta'}">${ativado ? t('v7.boloes.ativado') : t('boloes.aguardando_ativacao')}</span></div>
-          <div class="bl-chips">${info.modalidade === 'multi' ? html`<span class="la-selo ouro"><m3e-icon name="layers"></m3e-icon>${t('boloes.multi_loteria')}</span>`
+            <h1>${info.bolao_nome}</h1></div>
+          <div class="bl-chips"><span class="la-selo ${ativado ? 'ok' : 'alerta'}">${ativado ? t('v7.boloes.ativado') : t('boloes.aguardando_ativacao')}</span>${info.modalidade === 'multi' ? html`<span class="la-selo ouro"><m3e-icon name="layers"></m3e-icon>${t('boloes.multi_loteria')}</span>`
             : logo ? html`<span class="la-chip-lot" style=${estiloLot(info.loteria)}><img src=${logo} alt=${nomeLoteria(info.loteria)} height="20"></span>` : html`<span class="la-selo">${nomeLoteria(info.loteria)}</span>`}
             ${periodo ? html`<span class="la-linha-sub">${periodo}</span>` : ''}</div>
         </header>
