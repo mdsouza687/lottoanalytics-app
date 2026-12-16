@@ -3,7 +3,9 @@ import { t, idiomaAtual } from '../lib/i18n.js';
 import { sb } from '../lib/supabase.js';
 import { ir } from '../lib/rotas.js';
 import { aviso, confirmar, alertar } from '../lib/avisos.js';
-import { regras } from '../lib/jogos.js';
+import { regras, estiloLot, logoLoteria } from '../lib/jogos.js';
+import { historico } from '../lib/painel.js';
+import { nomeLoteria } from '../lib/loterias.js';
 import { ultimosGerados } from '../lib/jogos-gerados.js';
 
 // Análises gráficas — o módulo inteiro do app ativo (motor de cálculo + as 8 telas em SVG: Frequências, Freq. por bola,
@@ -54,7 +56,7 @@ async function carregar() {
 }
 
 class LaAnalises extends LitElement {
-  static properties = { ferr: { type: String }, _pronto: { state: true }, _erro: { state: true }, _escolher: { state: true }, _sel: { state: true } };
+  static properties = { ferr: { type: String }, _pronto: { state: true }, _erro: { state: true }, _escolher: { state: true }, _sel: { state: true }, _visao: { state: true } };
   createRenderRoot() { return this; }
   async connectedCallback() {
     super.connectedCallback();
@@ -62,8 +64,21 @@ class LaAnalises extends LitElement {
     // troca de idioma: o módulo das análises (HTML próprio) é redesenhado na hora, na análise que estiver aberta
     this._idioma = () => { if (this._pronto) M.renderAnalises(this._ferrAtual()); };
     window.addEventListener('la-idioma', this._idioma);
+    // Cartão "Visão da loteria" (Figma): acompanha a loteria e o período escolhidos nos filtros do módulo das análises
+    this._carregarVisao();
+    this._mudou = () => { clearTimeout(this._tv); this._tv = setTimeout(() => this._carregarVisao(), 350); };
+    this.addEventListener('change', this._mudou);
   }
-  disconnectedCallback() { super.disconnectedCallback(); window.removeEventListener('la-idioma', this._idioma); }
+  async _carregarVisao() {
+    let st = {}; try { st = JSON.parse(localStorage.getItem('la_an') || 'null') || {}; } catch (e) { /* padrão */ }
+    const l = st.l || 'megasena', p = st.p == null ? 24 : Number(st.p);
+    try {
+      const h = await historico(l, 300), n = p > 0 ? h.slice(0, p) : h;
+      const nums = n.reduce((a, x) => a + x.n.length, 0);
+      this._visao = { l, sorteios: n.length, numeros: nums, media: n.length ? nums / n.length : 0 };
+    } catch (e) { this._visao = { l, sorteios: 0, numeros: 0, media: 0 }; }
+  }
+  disconnectedCallback() { super.disconnectedCallback(); window.removeEventListener('la-idioma', this._idioma); if (this._mudou) this.removeEventListener('change', this._mudou); clearTimeout(this._tv); }
   // "Enviar ao gerador" do Desktop (Desvios e Resultados): modo de escolha — tocar num número marca/desmarca (no lugar
   // de abrir o detalhe) e o botão leva ao Gerar Jogos com esses números já fixos.
   _ferrAtual() { const s = [...this.querySelectorAll('.an-host select')].find(x => /anSelFerr/.test(x.getAttribute('onchange') || '')); return s ? s.value : (this.ferr || ''); }
@@ -107,7 +122,16 @@ class LaAnalises extends LitElement {
       ['verified', 'v7.fx.painel_qualidade', 'v7.fx.qualidade_sub', '/qualidade/' + l],
       ['fact_check', 'v7.conf.titulo', 'v7.fx.conferir_sub', '/conferir/' + l]];
     const podeEscolher = ['desvios', 'resultados'].includes(this._ferrAtual());
-    return html`<div class="tela analises" style="max-width:880px"><div class="an-host"></div>
+    const v = this._visao, logo = v && logoLoteria(v.l);
+    const visao = !this.ferr && v ? html`<section class="la-cartao an-visao" style=${estiloLot(v.l)}>
+      <div class="an-visao-cab">${logo ? html`<span class="la-chip-lot g"><img src=${logo} alt=${nomeLoteria(v.l)} height="30"></span>` : html`<span class="la-icone-q"><m3e-icon name="insights"></m3e-icon></span>`}
+        <div><b>${t('v7.an.visao')}</b><small class="la-linha-sub">${nomeLoteria(v.l)}</small></div></div>
+      <div class="an-visao-nums">
+        <div><small>${t('v7.an.numeros')}</small><b>${v.numeros.toLocaleString(idiomaAtual())}</b></div>
+        <div><small>${t('v7.an.sorteios')}</small><b>${v.sorteios.toLocaleString(idiomaAtual())}</b></div>
+        <div><small>${t('v7.an.media')}</small><b>${v.media.toLocaleString(idiomaAtual(), { maximumFractionDigits: 1 })}</b></div>
+      </div></section>` : '';
+    return html`<div class="tela analises" style="max-width:1128px">${visao}<div class="an-host"></div>
       ${podeEscolher ? html`<div class="an-escolher ${this._escolher ? 'on' : ''}">${this._escolher
         ? html`<span class="meta">${t('v7.fx.escolher_gerador_dica')}</span><div class="acoes"><m3e-button variant="text" @click=${() => { this._escolher = false; this._sel = new Set(); this._pintar(); }}>${t('geral.cancelar')}</m3e-button>
           <m3e-button variant="filled" @click=${() => this._enviar()}><m3e-icon slot="icon" name="send"></m3e-icon>${t('v7.fx.enviar_gerador')} (${(this._sel || new Set()).size})</m3e-button></div>`

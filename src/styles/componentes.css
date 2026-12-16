@@ -554,3 +554,13 @@ m3e-theme { --card: var(--la-fundo-superficie); --bg2: var(--la-fundo-superficie
 .gj .ij-linha { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
 @media (max-width: 1023px) { .gj-colunas { grid-template-columns: minmax(0, 1fr); } }
 @media (max-width: 767px) { .gj .ij-linha { grid-template-columns: minmax(0, 1fr); } }
+
+/* ---- Análises: cartão Visão da loteria ---- */
+.an-visao { gap: 14px; }
+.an-visao-cab { display: flex; align-items: center; gap: 12px; }
+.an-visao-cab div { display: flex; flex-direction: column; }
+.an-visao-cab b { font: 700 16px/24px var(--la-fonte); color: var(--la-texto-principal); }
+.an-visao-nums { display: flex; gap: 32px; flex-wrap: wrap; }
+.an-visao-nums div { display: flex; flex-direction: column; }
+.an-visao-nums small { font: 500 12px/16px var(--la-fonte); color: var(--la-texto-secundario); }
+.an-visao-nums b { font: 700 22px/30px var(--la-fonte); color: var(--cor-lot-num, var(--la-texto-principal)); font-variant-numeric: tabular-nums; }
