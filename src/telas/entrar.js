@@ -12,7 +12,7 @@ import { emailValido, whatsappValido, cpfValido, sugerirDominio, mascaraCpf, mas
 import { PAISES, ORDEM_PAISES, ESTADOS_US, paisDoIdioma, documentoValido, ultimosDoDocumento, maiorDeIdade, whatsappDoPais, whatsappDoPaisValido } from '../lib/paises.js';
 import '../componentes/seletor-idioma.js';
 import '../componentes/vitrine.js';
-import { MARCA, topoAcesso, rodapeAcesso, cartaoAcesso } from '../componentes/acesso.js';
+import { topoAcesso, rodapeAcesso, cartaoAcesso } from '../componentes/acesso.js';
 
 const LARGA = mqLargura(1000); // largura efetiva (desconta o zoom automático do celular)
 function irDestinoPendente() {
@@ -160,7 +160,8 @@ class LaEntrar extends LitElement {
 
   _enviar(e) {
     e.preventDefault();
-    ({ entrar: () => this._entrar(), criar: () => this._criar(), esqueci: () => this._pedirSenha(), esqueci_suporte: () => this._pedirSenhaSuporte(), trocar: () => this._trocarSenha() })[this._modo]();
+    const modo = this._land === 'criar' && this._modo === 'entrar' ? 'criar' : this._modo; // cartão "Criar conta" da página inicial
+    ({ entrar: () => this._entrar(), criar: () => this._criar(), esqueci: () => this._pedirSenha(), esqueci_suporte: () => this._pedirSenhaSuporte(), trocar: () => this._trocarSenha() })[modo]();
   }
 
   _senha(id, rotulo, auto, ph = '', aoDigitar = null) {
@@ -238,43 +239,31 @@ class LaEntrar extends LitElement {
         <input id="au-nasc" type="date" required min="1900-01-01" max=${max18} autocomplete="bday"></m3e-form-field>`;
   }
 
-  _paginaCriar() {
-    const v = i => html`<li><m3e-icon name="check" aria-hidden="true"></m3e-icon>${t('v7.ac.v' + i)}</li>`;
-    return html`<div class="ac ac-criar">
-      ${topoAcesso({ aoMarca: () => this._paraInicio(), aoEntrar: () => this._paraEntrar() })}
-      <section class="ac-form-col">
-        <div class="ac-ja"><span>${t('v7.ac.ja_tem')}</span><button type="button" class="la-link" @click=${() => this._paraEntrar()}>${t('auth.entrar')}</button><la-seletor-idioma></la-seletor-idioma></div>
-        <span class="ac-badge">${t('v7.ac.badge')}</span>
-        <form class="la-cartao ac-cartao" novalidate @submit=${e => this._enviar(e)} @keydown=${e => this._naoEnviar(e)}>
-          ${temConviteLink() ? html`<div class="entrar-aviso ok" role="status">${t('auth.convite_recebido')}</div>` : ''}
-          <h1>${t('v7.ac.criar_titulo')}</h1><p class="ac-sub">${t('v7.ac.criar_sub')}</p>
-          ${this._campo('au-nome', t('auth.nome_completo'), { auto: 'name', ph: t('v7.ac.nome_ph') })}
-          ${this._campo('au-email', t('auth.email'), { tipo: 'email', auto: 'email', modo: 'email', ph: 'seuemail@exemplo.com', dica: t('v7.ac.email_dica') })}
-          ${this._blocoPais()}
-          <div class="ac-par">
-            ${this._senha('au-senha', t('auth.senha'), 'new-password', t('v7.ac.senha_ph'))}
-            ${this._senha('au-senha2', t('v7.ac.senha2'), 'new-password', t('v7.ac.senha2_ph'))}
-          </div>
-          ${this._pais === 'BR' ? html`<details class="ac-pix"><summary>${t('v7.ac.pix_opcional')}</summary>
-            <div class="pix-linha">
-              <select id="au-pix-tipo" aria-label="PIX" @change=${e => { this._pixTipo = e.target.value; this.querySelector('#au-pix').value = ''; }}>
-                <option value="cpf">CPF</option><option value="cnpj">CNPJ</option><option value="telefone">${t('geral.telefone')}</option>
-                <option value="email">${t('geral.email')}</option><option value="aleatoria">${t('geral.aleatoria')}</option>
-              </select>
-              ${this._campo('au-pix', 'PIX ' + t('boloes.opcional_parenteses'), { mascara: v => mascaraPix(v, this._pixTipo) })}
-            </div></details>` : ''}
-          <label class="ac-aceite"><input type="checkbox" id="au-aceite"><span>${t('v7.ac.aceite_1')} <a href="${SITE}/regras-funcionamento.html" target="_blank" rel="noopener">${t('v7.ac.termos')}</a> ${t('v7.ac.aceite_2')} <a href="${SITE}/regras-funcionamento.html" target="_blank" rel="noopener">${t('v7.ac.regras')}</a>.</span></label>
-          ${this._avisoMsg()}
-          <button type="submit" class="la-btn ouro" @click=${e => this._enviar(e)} ?disabled=${this._enviando}>${this._enviando ? t('v7.carregando') : t('v7.ac.criar_btn')}</button>
-        </form>
-      </section>
-      <aside class="ac-painel">
-        ${MARCA(() => this._paraInicio())}
-        <h2>${t('v7.ac.painel_titulo')}</h2><p>${t('v7.ac.painel_sub')}</p>
-        <ul class="ac-vantagens">${[1, 2, 3, 4].map(v)}</ul>
-        <p class="ac-duvidas">${t('v7.ac.duvidas')} <a href="mailto:${EMAIL_SUPORTE}">${EMAIL_SUPORTE}</a></p>
-      </aside>
-    </div>`;
+  // Cartão "Criar conta" da página inicial (abre e fecha como o "Entrar" e o "+ Loterias"; preenche e cria ali mesmo)
+  _cartaoCriar() {
+    return html`<h2 class="land-card-tit">${t('v7.ac.criar_titulo')}</h2><p class="land-card-sub">${t('v7.ac.criar_sub')}</p>
+      <form class="ac-cartao ac-inline" novalidate @submit=${e => this._enviar(e)} @keydown=${e => this._naoEnviar(e)}>
+        ${temConviteLink() ? html`<div class="entrar-aviso ok" role="status">${t('auth.convite_recebido')}</div>` : ''}
+        ${this._campo('au-nome', t('auth.nome_completo'), { auto: 'name', ph: t('v7.ac.nome_ph') })}
+        ${this._campo('au-email', t('auth.email'), { tipo: 'email', auto: 'email', modo: 'email', ph: 'seuemail@exemplo.com', dica: t('v7.ac.email_dica') })}
+        ${this._blocoPais()}
+        <div class="ac-par">
+          ${this._senha('au-senha', t('auth.senha'), 'new-password', t('v7.ac.senha_ph'))}
+          ${this._senha('au-senha2', t('v7.ac.senha2'), 'new-password', t('v7.ac.senha2_ph'))}
+        </div>
+        ${this._pais === 'BR' ? html`<details class="ac-pix"><summary>${t('v7.ac.pix_opcional')}</summary>
+          <div class="pix-linha">
+            <select id="au-pix-tipo" aria-label="PIX" @change=${e => { this._pixTipo = e.target.value; this.querySelector('#au-pix').value = ''; }}>
+              <option value="cpf">CPF</option><option value="cnpj">CNPJ</option><option value="telefone">${t('geral.telefone')}</option>
+              <option value="email">${t('geral.email')}</option><option value="aleatoria">${t('geral.aleatoria')}</option>
+            </select>
+            ${this._campo('au-pix', 'PIX ' + t('boloes.opcional_parenteses'), { mascara: v => mascaraPix(v, this._pixTipo) })}
+          </div></details>` : ''}
+        <label class="ac-aceite"><input type="checkbox" id="au-aceite"><span>${t('v7.ac.aceite_1')} <a href="${SITE}/regras-funcionamento.html" target="_blank" rel="noopener">${t('v7.ac.termos')}</a> ${t('v7.ac.aceite_2')} <a href="${SITE}/regras-funcionamento.html" target="_blank" rel="noopener">${t('v7.ac.regras')}</a>.</span></label>
+        ${this._avisoMsg()}
+        <button type="submit" class="la-btn ouro" @click=${e => this._enviar(e)} ?disabled=${this._enviando}>${this._enviando ? t('v7.carregando') : t('v7.ac.criar_btn')}</button>
+        <p class="suporte-linha ac-ja-tem">${t('v7.ac.ja_tem')} <button type="button" class="land-link" @click=${() => this._pedirEntrar()}>${t('auth.entrar')}</button></p>
+      </form>`;
   }
 
   _paginaEsqueci() {
@@ -385,9 +374,9 @@ class LaEntrar extends LitElement {
       zz = Math.floor(zz * 97) / 100; el.style.setProperty('--z', String(zz)); el.dataset.z = String(zz);
     }
   }
-  _agendarAjuste() { if (this._ajq) return; this._ajq = requestAnimationFrame(() => { this._ajq = 0; if (this._larga) this._ajustar(); }); }
+  _agendarAjuste() { if (this._ajq) return; this._ajq = requestAnimationFrame(() => { this._ajq = 0; if (this._larga && this._land !== 'criar') this._ajustar(); }); }
   updated() {
-    if (!this._larga) { document.documentElement.classList.remove('land-sem-rolagem'); return; }
+    if (!this._larga || this._land === 'criar') { document.documentElement.classList.remove('land-sem-rolagem'); const e0 = this.querySelector('.entrada-larga.landing'); if (e0) e0.style.setProperty('--z', '1'); return; }
     if (!this._ajusta) { this._ajusta = () => this._agendarAjuste(); window.addEventListener('resize', this._ajusta); }
     const el = this.querySelector('.entrada-larga.landing');
     if (el && !this._ro && window.ResizeObserver) { this._ro = new ResizeObserver(this._ajusta); this._ro.observe(el); }
@@ -406,19 +395,22 @@ class LaEntrar extends LitElement {
   }
 
   render() {
-    if (this._modo === 'criar') { document.documentElement.classList.remove('land-sem-rolagem'); return this._paginaCriar(); }
     if (this._modo === 'esqueci' || this._modo === 'esqueci_suporte') { document.documentElement.classList.remove('land-sem-rolagem'); return this._paginaEsqueci(); }
     if (this._modo === 'trocar') { document.documentElement.classList.remove('land-sem-rolagem'); return this._paginaNovaSenha(); }
     const versao = html`<p class="land-versao">${t('perfil.versao_n', { n: __VERSAO__ })} · ${t('geral.desde_ano', { ano: '2026' })}</p>`;
     // A mesma página (Figma "Entrada") no computador e no celular. O cartão "Acesse sua conta" só aparece depois de tocar em Entrar.
-    const vai = (l, m) => { this._land = l; this._mudar(m); if (l === 'entrar') this._buscarSenhaGuardada(); this._irAoCartao(); };
-    this._pedirCriar = () => vai('criar', 'criar');
-    const cartao = html`<h2 class="land-card-tit">${t('v7.land.card_titulo')}</h2><p class="land-card-sub">${t('v7.land.card_sub')}</p>${this._form()}`;
+    // Entrar e Criar conta funcionam como o "+ Loterias": um toque abre o cartão, outro toque fecha; preenche ali mesmo
+    const abrir = l => { this._land = l; this._mudar('entrar'); if (l === 'entrar') this._buscarSenhaGuardada(); this._irAoCartao(); };
+    const alternar = l => { if (this._land === l) { this._land = 'inicio'; this._mudar('entrar'); } else abrir(l); };
+    this._pedirCriar = () => abrir('criar'); this._pedirEntrar = () => abrir('entrar');
+    const cartao = this._land === 'criar' ? this._cartaoCriar()
+      : html`<h2 class="land-card-tit">${t('v7.land.card_titulo')}</h2><p class="land-card-sub">${t('v7.land.card_sub')}</p>${this._form()}`;
     return html`
       <div class="${this._larga ? 'entrada-larga' : 'entrada-estreita'} landing"
-        @land-entrar=${() => vai('entrar', 'entrar')}
-        @land-criar=${() => vai('criar', 'criar')}>
-        <la-vitrine .cartao=${cartao} .aberto=${this._land !== 'inicio'} .larga=${this._larga}></la-vitrine>
+        @land-entrar=${() => alternar('entrar')}
+        @land-criar=${e => (e.detail && e.detail.fixo ? abrir('criar') : alternar('criar'))}
+        @land-fechar=${() => { this._land = 'inicio'; this._mudar('entrar'); }}>
+        <la-vitrine .cartao=${cartao} .aberto=${this._land !== 'inicio'} .modo=${this._land} .larga=${this._larga}></la-vitrine>
         ${versao}
       </div>`;
   }

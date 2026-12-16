@@ -237,3 +237,17 @@ html.land-sem-rolagem, html.land-sem-rolagem body { overflow: hidden !important;
 m3e-form-field select { width: 100%; border: 0; outline: 0; background: transparent; color: inherit; font: inherit; padding: 0; }
 /* Data de nascimento: o texto "dd/mm/aaaa" do navegador só aparece quando o campo é tocado (senão encavala no rótulo) */
 m3e-form-field input[type=date]:invalid:not(:focus) { color: transparent; }
+/* Cartão da página inicial (Entrar / Criar conta): abre e fecha; botão de fechar e formulário de criar conta dentro dele */
+.land-card { position: relative; }
+.land-fechar { position: absolute; top: 12px; right: 12px; width: 36px; height: 36px; display: grid; place-items: center; border: 0; border-radius: 50%; background: transparent; color: var(--la-texto-secundario); cursor: pointer; }
+.land-fechar:hover { background: var(--la-fundo-sutil, color-mix(in srgb, var(--la-texto-principal) 8%, transparent)); color: var(--la-texto-principal); }
+.land-fechar m3e-icon { font-size: 22px; --m3e-icon-size: 22px; }
+.land-card-tit { padding-right: 40px; }
+.land-card .ac-cartao.ac-inline { padding: 0; border: 0; box-shadow: none; background: transparent; gap: 14px; display: flex; flex-direction: column; }
+.land-card .ac-cartao.ac-inline .ac-par { grid-template-columns: minmax(0, 1fr); } /* uma coluna: os rótulos (WhatsApp com DDD, Confirmar senha) aparecem inteiros */
+.land-card .ac-cartao.ac-inline .ac-par > *, .land-card .ac-cartao.ac-inline m3e-form-field { min-width: 0; max-width: 100%; }
+.land-card .ac-cartao.ac-inline input:not([type=checkbox]), .land-card .ac-cartao.ac-inline select { min-width: 0; width: 100%; box-sizing: border-box; }
+.entrada-estreita .land-card .ac-cartao.ac-inline .ac-par { grid-template-columns: minmax(0, 1fr); }
+.land-card .ac-cartao.ac-inline .la-btn { width: 100%; min-height: 46px; }
+.ac-ja-tem { margin: 0; text-align: center; }
+.land-entrar.on, .land-cta.on { box-shadow: 0 0 0 3px color-mix(in srgb, var(--la-marca-dourado-vivo) 35%, transparent); }

@@ -17,7 +17,7 @@ const CHAVE_LOT = 'la7_painel_loteria';
 const rolarPara = id => { const e = document.getElementById(id); if (e) e.scrollIntoView({ behavior: 'smooth', block: 'start' }); };
 
 class LaVitrine extends LitElement {
-  static properties = { cartao: { attribute: false }, aberto: { type: Boolean }, larga: { type: Boolean }, _lot: { state: true }, _base: { state: true }, _pronto: { state: true }, _est: { state: true }, _menu: { state: true }, _menuNav: { state: true } };
+  static properties = { cartao: { attribute: false }, aberto: { type: Boolean }, modo: { type: String }, larga: { type: Boolean }, _lot: { state: true }, _base: { state: true }, _pronto: { state: true }, _est: { state: true }, _menu: { state: true }, _menuNav: { state: true } };
   createRenderRoot() { return this; }
   constructor() {
     super();
@@ -40,7 +40,7 @@ class LaVitrine extends LitElement {
   }
   disconnectedCallback() { document.removeEventListener('click', this._fecha); super.disconnectedCallback(); }
   _escolher(l) { this._lot = l; this._menu = false; try { localStorage.setItem(CHAVE_LOT, l); } catch (e) { /* ok */ } }
-  _evento(nome) { this._menuNav = false; this.dispatchEvent(new CustomEvent(nome, { bubbles: true })); }
+  _evento(nome, detail) { this._menuNav = false; this.dispatchEvent(new CustomEvent(nome, { bubbles: true, detail })); }
   _ir(id) { this._menuNav = false; rolarPara(id); }
   _aba(x, l) {
     return html`<button type="button" role="radio" aria-checked=${x === l ? 'true' : 'false'} aria-label=${nomeLoteria(x)} class="${x === l ? 'on' : ''}" @click=${() => this._escolher(x)}>
@@ -62,15 +62,15 @@ class LaVitrine extends LitElement {
         <span class="land-frase">${t('v7.land.titulo')}</span>
         <nav class="land-nav" aria-label=${t('v7.nav.principal')}>
           ${navegacao.map(([k, id]) => html`<a href="#${id}" @click=${e => { e.preventDefault(); rolarPara(id); }}>${t(k)}</a>`)}
-          <a href="#planos" @click=${e => { e.preventDefault(); this._evento('land-criar'); }}>${t('v7.land.nav_planos')}</a>
+          <a href="#planos" @click=${e => { e.preventDefault(); this._evento('land-criar', { fixo: true }); }}>${t('v7.land.nav_planos')}</a>
         </nav>
         <la-seletor-idioma class="land-idioma"></la-seletor-idioma>
-        <button type="button" class="land-entrar" @click=${() => this._evento('land-entrar')}>${t('auth.entrar')}</button>
+        <button type="button" class="land-entrar ${this.modo === 'entrar' ? 'on' : ''}" aria-expanded=${this.modo === 'entrar' ? 'true' : 'false'} aria-controls="land-login" @click=${() => this._evento('land-entrar')}>${t('auth.entrar')}</button>
         <span class="land-menu">
           <button type="button" class="land-hamb" aria-label=${t('v7.land.menu')} aria-haspopup="menu" aria-expanded=${this._menuNav ? 'true' : 'false'} @click=${() => { this._menuNav = !this._menuNav; }}><m3e-icon name="menu"></m3e-icon></button>
           ${this._menuNav ? html`<div class="land-menu-lista" role="menu">
             ${navegacao.map(([k, id]) => html`<a role="menuitem" href="#${id}" @click=${e => { e.preventDefault(); this._ir(id); }}>${t(k)}</a>`)}
-            <a role="menuitem" href="#planos" @click=${e => { e.preventDefault(); this._evento('land-criar'); }}>${t('v7.land.nav_planos')}</a>
+            <a role="menuitem" href="#planos" @click=${e => { e.preventDefault(); this._evento('land-criar', { fixo: true }); }}>${t('v7.land.nav_planos')}</a>
             <la-seletor-idioma></la-seletor-idioma>
           </div>` : ''}
         </span>
@@ -81,7 +81,7 @@ class LaVitrine extends LitElement {
           <span class="land-eyebrow"><i></i>${t('v7.land.plataforma')}</span>
           <h1>${t('v7.land.h1_a')} <em>${t('v7.land.h1_b')}</em></h1>
           <p class="land-sub">${t('v7.land.sub')}</p>
-          ${this.aberto || this.larga ? '' : html`<button type="button" class="land-btn ouro land-cta" @click=${() => this._evento('land-criar')}>${t('v7.land.cta_criar_cartao')}</button>`}
+          ${this.larga ? '' : html`<button type="button" class="land-btn ouro land-cta ${this.modo === 'criar' ? 'on' : ''}" aria-expanded=${this.modo === 'criar' ? 'true' : 'false'} aria-controls="land-login" @click=${() => this._evento('land-criar')}>${t('v7.land.cta_criar_cartao')}</button>`}
           ${!this._pronto ? '' : html`
           <div class="land-abas" role="radiogroup" aria-label=${t('organizador.selecione_loteria')}>
             ${PRINCIPAIS.map(x => this._aba(x, l))}
@@ -104,7 +104,7 @@ class LaVitrine extends LitElement {
             </div>
           </div>`}
         </div>
-        ${this.aberto ? html`<div class="land-card" id="land-login">${this.cartao || ''}</div>`
+        ${this.aberto ? html`<div class="land-card" id="land-login"><button type="button" class="land-fechar" aria-label=${t('geral.fechar')} title=${t('geral.fechar')} @click=${() => this._evento('land-fechar')}><m3e-icon name="close"></m3e-icon></button>${this.cartao || ''}</div>`
           : this.larga ? html`<div class="land-card convite">
               <h2 class="land-card-tit">${t('v7.land.comece_titulo')}</h2>
               <p class="land-card-sub">${t('v7.land.teste30')}</p>
