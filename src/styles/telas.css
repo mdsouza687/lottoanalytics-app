@@ -3,14 +3,7 @@
 .faixa-dev { display: block; width: fit-content; margin: 0 auto; padding: 2px 12px; border-radius: 0 0 10px 10px;
   background: var(--warn-bg); color: var(--warn); font-size: 11px; font-weight: 700; letter-spacing: .02em; }
 
-.app { display: grid; grid-template-columns: minmax(0, 1fr); min-height: 100dvh; }
-.rail { display: none; }
-.bar { position: fixed; left: 0; right: 0; bottom: 0; z-index: 6; --m3e-nav-bar-vertical-item-width: calc(calc(100 * var(--la-vw, 1vw)) / 6 - 2px); }
-.bar.n7 { --m3e-nav-bar-vertical-item-width: calc(calc(100 * var(--la-vw, 1vw)) / 7 - 2px); }
-.bar m3e-nav-item { font-size: 11px; }
-.nav-ico { position: relative; display: inline-flex; }
-.nav-ico.com-ponto::after { content: ''; position: absolute; top: -1px; right: -3px; width: 8px; height: 8px; border-radius: 50%;
-  background: var(--md-sys-color-error); box-shadow: 0 0 0 2px var(--md-sys-color-surface-container); }
+/* menu, trilho e barras: styles/shell.css */
 
 /* Trilha (breadcrumb) */
 .trilha { display: flex; align-items: center; gap: 2px; font-size: 13px; color: var(--md-sys-color-on-surface-variant); padding: 4px 0 8px; }
@@ -145,10 +138,6 @@ m3e-list-action { --m3e-list-item-container-shape: 16px; }
 m3e-form-field { width: 100%; }
 
 @media (min-width: 840px) {
-  .app { grid-template-columns: auto minmax(0, 1fr); }
-  .rail { display: block; position: sticky; top: 0; height: 100dvh; }
-  .bar { display: none; }
-  .principal { padding: 24px 32px 48px; }
   h1 { font-size: 30px; line-height: 36px; }
 }
 /* "Aceitar" sobre o dourado: botão escuro (tinta do cartão) nos dois temas */
@@ -485,12 +474,6 @@ details.painel > *:not(summary) { margin-top: 10px; }
 .atalho:hover { background: var(--md-sys-color-surface-container-high); }
 .atalho:focus-visible { outline: 2px solid var(--md-sys-color-primary); outline-offset: 2px; }
 .atalho m3e-icon { color: var(--md-sys-color-primary); flex: none; }
-/* Menu lateral (tela larga): rótulos legíveis nos dois temas (no claro ficavam quase invisíveis) */
-.rail m3e-nav-item {
-  --m3e-nav-item-inactive-label-text-color: var(--md-sys-color-on-surface-variant);
-  --m3e-nav-item-active-label-text-color: var(--md-sys-color-on-surface);
-  --m3e-nav-item-inactive-icon-color: var(--md-sys-color-on-surface-variant);
-}
 
 /* Página Inicial larga: bolinhas só com contorno e número na cor da loteria (pedido do usuário, 09/12). Timemania:
    contorno amarelo e número verde (cores do app ativo); no tema escuro o número clareia um pouco para ser lido. */
@@ -533,8 +516,6 @@ la-painel-inicio .p-desvio-item .bola { box-shadow: 0 0 14px color-mix(in srgb, 
 .eb-switch { display: flex; justify-content: space-between; width: 100%; }
 .eb-acoes { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; }
 .perigo { --m3e-text-button-label-text-color: var(--md-sys-color-error); --m3e-text-button-icon-color: var(--md-sys-color-error); color: var(--md-sys-color-error); }
-/* Barra de baixo com 7 itens (organizador): rótulos encolhem com a largura da tela para não se encostarem */
-.bar.n7 m3e-nav-item { font-size: clamp(8.5px, calc(2.3 * var(--la-vw, 1vw)), 11px); --m3e-nav-item-label-text-font-size: clamp(8.5px, calc(2.3 * var(--la-vw, 1vw)), 11px); --m3e-nav-item-label-text-tracking: 0; }
 
 /* Participantes e Financeiro */
 .part-lista { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 380px), 1fr)); gap: 14px; }
@@ -722,9 +703,6 @@ m3e-button.perigo { --m3e-text-button-label-color: var(--erro); color: var(--err
 /* Áreas do aparelho (relógio/notch em cima, barrinha de gestos embaixo, notch de lado com o celular deitado):
    o app ocupa a tela toda (viewport-fit=cover), então cada borda reserva o espaço que o aparelho informa. */
 body { padding-top: env(safe-area-inset-top, 0px); }
-.bar { padding-bottom: env(safe-area-inset-bottom, 0px); padding-left: env(safe-area-inset-left, 0px); padding-right: env(safe-area-inset-right, 0px);
-  background: var(--md-sys-color-surface-container); box-sizing: border-box; }
-@media (max-width: 839px) { .principal { padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); } }
 .pe-card small.meta { font-size: 11px; } .pe-card:disabled { opacity: .6; cursor: progress; }
 .pe-atualizar { align-items: center; justify-content: center; text-align: center; border-left-color: var(--md-sys-color-primary); }
 .pe-atualizar m3e-icon { color: var(--md-sys-color-primary); } .girando { animation: girar 1s linear infinite; } @keyframes girar { to { transform: rotate(360deg); } }

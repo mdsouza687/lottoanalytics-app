@@ -9,6 +9,8 @@ import { conta, aoMudarConta, carregarConta, limparConta } from './lib/conta.js'
 import { AMBIENTE } from './lib/supabase.js';
 import { videoComoFazer, abrirVideo, aoMudarComoFazer } from './lib/videos.js';
 import './styles/telas.css';
+import './styles/shell.css'; // menu lateral, trilho, barras (Figma, 16/12/2026)
+import './componentes/seletor-idioma.js';
 // As demais telas são baixadas quando aparecem (lib/telas-sob-demanda.js — auditoria de 15/12/2026).
 import { precarregar } from './lib/telas-sob-demanda.js';
 import './telas/entrar.js';
@@ -20,11 +22,14 @@ import './telas/em-breve.js';
 // Manual atual (no site do celular) até os manuais novos ficarem prontos.
 const MANUAL = SITE + '/manual/';
 
-// Mesmos itens e mesma ordem da barra do app ativo (6.2.1):
-// Bolões · Avisos (ponto quando há não lidos) · Relatórios · Histórico · Análises · Organizador (só para quem é) · Manual.
-// A Página Inicial é alcançada pela trilha "Início ›" no topo das telas internas (breadcrumb do app ativo).
+// Itens do menu lateral (Figma, 16/12/2026): Início · Bolões · Avisos (ponto quando há não lidos) · Relatórios · Histórico ·
+// Análises · Organizador (só para quem é) · Manual. No celular a barra de baixo tem Início, Bolões, Análises, Avisos e Mais;
+// o resto fica no "Mais".
+const NA_BARRA = ['inicio', 'boloes', 'analises', 'avisos'];
+const iniciais = n => (n || '').trim().split(/\s+/).filter(Boolean).map(p => p[0]).slice(0, 2).join('').toUpperCase() || '?';
 function destinos(c) {
   return [
+    { id: 'inicio', icone: 'home', rotulo: t('v7.nav.inicio') },
     { id: 'boloes', icone: 'groups', rotulo: t('nav.boloes') },
     { id: 'avisos', icone: 'notifications', rotulo: t('nav.avisos'), ponto: c.naoLidas > 0 },
     { id: 'relatorios', icone: 'description', rotulo: t('nav.relatorios') },
@@ -36,13 +41,14 @@ function destinos(c) {
 }
 
 class LaApp extends LitElement {
-  static properties = { _rota: { state: true }, _v: { state: true } };
+  static properties = { _rota: { state: true }, _v: { state: true }, _mais: { state: true } };
   createRenderRoot() { return this; } // estilos globais (base.css/telas.css) valem aqui dentro
 
   constructor() {
     super();
     this._rota = rotaAtual();
     this._v = 0;
+    this._mais = false;
     const redesenhar = () => { this._v++; };
     // Troca de idioma instantânea (como nos apps 6.2.1): redesenha também a tela aberta e tudo dentro dela,
     // não só a moldura — os componentes Lit só se redesenham sozinhos quando os dados deles mudam.
@@ -60,7 +66,7 @@ class LaApp extends LitElement {
       redesenhar();
     });
     registrarRota(location.hash); // a trilha começa com a tela aberta
-    aoMudarRota(r => { registrarRota(location.hash); this._rota = r; window.scrollTo(0, 0); });
+    aoMudarRota(r => { registrarRota(location.hash); this._rota = r; this._mais = false; window.scrollTo(0, 0); });
     window.addEventListener('la-trilha', () => this.requestUpdate()); // nome do bolão chegou
     aoMudarComoFazer(() => this.requestUpdate());
     aoMudarBiometria(redesenhar);
@@ -130,14 +136,41 @@ class LaApp extends LitElement {
     }
   }
 
-  _abrir(d) { if (d.externo) d.externo(); else ir('/' + d.id); }
+  _abrir(d) { this._mais = false; if (d.externo) d.externo(); else ir('/' + d.id); }
 
+  // Item do menu lateral (no tablet vira só o ícone, com o nome na dica)
   _item(d, secao) {
-    return html`
-      <m3e-nav-item ?selected=${secao === d.id} @click=${() => this._abrir(d)}>
-        <span slot="icon" class="nav-ico ${d.ponto ? 'com-ponto' : ''}"><m3e-icon name=${d.icone}></m3e-icon></span>
-        ${d.rotulo}
-      </m3e-nav-item>`;
+    const ativo = secao === d.id;
+    return html`<a class="ml-item ${ativo ? 'ativo' : ''}" href=${d.externo ? '#' : '#/' + d.id} title=${d.rotulo} aria-current=${ativo ? 'page' : 'false'}
+      @click=${e => { e.preventDefault(); this._abrir(d); }}>
+      <m3e-icon name=${d.icone} ?filled=${ativo} aria-hidden="true"></m3e-icon><span class="ml-rot">${d.rotulo}</span>${d.ponto ? html`<span class="ml-ponto" aria-label=${t('v7.nav.nao_lidas')}></span>` : ''}
+    </a>`;
+  }
+
+  // Aba da barra de baixo do celular
+  _aba(d, ativo, aoClicar) {
+    return html`<button type="button" class="bi-aba ${ativo ? 'ativa' : ''}" aria-current=${ativo ? 'page' : 'false'} @click=${aoClicar}>
+      <span class="bi-pilula"><m3e-icon name=${d.icone} ?filled=${ativo} aria-hidden="true"></m3e-icon>${d.ponto ? html`<span class="ml-ponto"></span>` : ''}</span>
+      <span class="bi-rot">${d.rotulo}</span>
+    </button>`;
+  }
+
+  _usuario(c, secao) {
+    const ativo = secao === 'perfil';
+    return html`<a class="ml-usuario ${ativo ? 'ativo' : ''}" href="#/perfil" title=${t('v7.nav.perfil_ajustes')} @click=${e => { e.preventDefault(); this._mais = false; ir('/perfil'); }}>
+      <span class="ml-avatar">${c.foto ? html`<img src=${c.foto} alt="">` : iniciais(c.nome)}</span>
+      <span class="ml-usuario-txt"><b>${(c.nome || '').split(' ').slice(0, 2).join(' ')}</b><small>${t('v7.nav.perfil_ajustes')}</small></span>
+    </a>`;
+  }
+
+  _sino(c) {
+    return html`<button type="button" class="topo-sino" aria-label=${t('nav.avisos')} title=${t('nav.avisos')} @click=${() => ir('/avisos')}>
+      <m3e-icon name="notifications" aria-hidden="true"></m3e-icon>${c.naoLidas > 0 ? html`<span class="ml-ponto"></span>` : ''}</button>`;
+  }
+
+  _marca() {
+    return html`<a class="ml-marca" href="#/inicio" @click=${e => { e.preventDefault(); ir('/inicio'); }} aria-label="LottoAnalytics">
+      <img src="/icons/icon-192.png" alt="" width="42" height="42"><span class="ml-marca-txt"><b>LOTTO</b><b>ANALYTICS</b></span></a>`;
   }
 
   // a etapa atual da trilha sempre à vista (no celular a trilha rola de lado)
@@ -176,12 +209,44 @@ class LaApp extends LitElement {
     else if (!usuarioAtual()) conteudo = html`<la-entrar></la-entrar>`;
     else if (emRecuperacao()) conteudo = html`<la-entrar recuperar></la-entrar>`; // veio do link do e-mail: escolher a senha nova
     else if (precisaDesbloquear()) conteudo = html`<la-desbloqueio></la-desbloqueio>`;
-    else conteudo = html`
+    else {
+      const c = conta();
+      const et = etapas();
+      const atual = et[et.length - 1];
+      const anterior = et.length > 1 ? et[et.length - 2] : null;
+      const naBarra = NA_BARRA.map(id => lista.find(d => d.id === id)).filter(Boolean);
+      const noMais = lista.filter(d => !NA_BARRA.includes(d.id));
+      const maisAtivo = !NA_BARRA.includes(secao);
+      conteudo = html`
       <div class="app">
-        <m3e-nav-rail class="rail" aria-label=${t('v7.nav.principal')}>${lista.map(d => this._item(d, secao))}</m3e-nav-rail>
-        <main class="principal">${this._trilha(secao)}${this._tela()}</main>
-        <m3e-nav-bar class="bar n${lista.length}" aria-label=${t('v7.nav.principal')}>${lista.map(d => this._item(d, secao))}</m3e-nav-bar>
+        <nav class="menu-lateral" aria-label=${t('v7.nav.principal')}>
+          ${this._marca()}
+          ${lista.map(d => this._item(d, secao))}
+          <span class="ml-espaco"></span>
+          ${this._usuario(c, secao)}
+        </nav>
+        <header class="topo">
+          <div class="topo-cel">
+            ${secao === 'inicio' || !anterior
+              ? html`<img class="topo-logo" src="/icons/icon-192.png" alt="" width="36" height="36">`
+              : html`<button type="button" class="topo-voltar" aria-label=${t('geral.voltar')} @click=${() => irParaEtapa(anterior.hash)}><m3e-icon name="arrow_back" aria-hidden="true"></m3e-icon></button>`}
+            <span class="topo-titulo">${secao === 'inicio' ? t('v7.nav.inicio') : (atual && atual.rot) || ''}</span>
+          </div>
+          <div class="topo-trilha">${secao === 'inicio' ? html`<span class="topo-inicio">${t('v7.nav.inicio')}</span>` : this._trilha(secao)}</div>
+          <div class="topo-acoes">${this._sino(c)}<la-seletor-idioma class="topo-idioma"></la-seletor-idioma></div>
+        </header>
+        <main class="principal">${secao === 'inicio' ? '' : html`<div class="trilha-cel">${this._trilha(secao)}</div>`}${this._tela()}</main>
+        <nav class="barra-inferior" aria-label=${t('v7.nav.principal')}>
+          ${naBarra.map(d => this._aba(d, secao === d.id, () => this._abrir(d)))}
+          ${this._aba({ icone: 'menu', rotulo: t('v7.nav.mais') }, maisAtivo || this._mais, () => { this._mais = !this._mais; })}
+        </nav>
+        ${this._mais ? html`<div class="mais-fundo" @click=${() => { this._mais = false; }}></div>
+          <div class="mais-folha" role="dialog" aria-label=${t('v7.nav.mais')}>
+            ${this._usuario(c, secao)}
+            ${noMais.map(d => this._item(d, secao))}
+          </div>` : ''}
       </div>`;
+    }
     return html`
       <m3e-theme color=${PALETA[tema].cor} variant=${PALETA[tema].variante} scheme=${tema} motion="standard">
         ${AMBIENTE !== 'producao' ? html`<div class="faixa-dev" role="note">${t('v7.ambiente_dev')}</div>` : ''}

@@ -1,0 +1,108 @@
+/* Moldura do app (Figma "Protótipo UI", 16/12/2026; spec seção 3).
+   Computador ≥ 1024 px: menu lateral de 248 px + barra superior (trilha, sino, idioma).
+   Tablet 768–1023 px: o menu vira trilho de ícones de 72 px (nome na dica).
+   Celular < 768 px: barra superior (voltar + título + sino) e barra inferior (Início, Bolões, Análises, Avisos, Mais).
+   Menu e barras ficam fixos; só o conteúdo rola. */
+.app { min-height: 100dvh; }
+
+/* ---- menu lateral ---- */
+.menu-lateral { position: fixed; z-index: 7; top: 0; bottom: 0; left: 0; width: 248px; box-sizing: border-box;
+  display: flex; flex-direction: column; gap: 6px; padding: 24px 16px; overflow-y: auto; scrollbar-width: none;
+  background: var(--la-nav-fundo); color: var(--la-nav-texto); }
+.ml-marca { display: flex; align-items: center; gap: 10px; padding: 0 0 22px 6px; text-decoration: none; }
+.ml-marca img { width: 42px; height: 42px; border-radius: 10px; flex: none; }
+.ml-marca-txt { display: flex; flex-direction: column; font: 600 14px/20px var(--la-fonte); letter-spacing: .04em; }
+.ml-marca-txt b:first-child { color: #fff; font-weight: 600; }
+.ml-marca-txt b:last-child { color: var(--la-marca-dourado-vivo); font-weight: 600; }
+:root[data-s='light'] .ml-marca-txt b:last-child { color: #C99A2E; } /* o menu é escuro também no tema claro */
+
+.ml-item { position: relative; display: flex; align-items: center; gap: 12px; min-height: 48px; padding: 12px 14px; box-sizing: border-box;
+  border-radius: var(--la-raio-medio); color: var(--la-nav-texto); text-decoration: none; font: 600 16px/24px var(--la-fonte);
+  transition: background .15s, color .15s; }
+.ml-item m3e-icon { font-size: 20px; --m3e-icon-size: 20px; flex: none; }
+.ml-item:hover { background: color-mix(in srgb, var(--la-nav-ativo-fundo) 60%, transparent); color: #fff; }
+.ml-item.ativo { background: var(--la-nav-ativo-fundo); color: var(--la-nav-ativo-texto); }
+.ml-item.ativo::before { content: ''; position: absolute; left: -16px; top: 10px; bottom: 10px; width: 3px; border-radius: 0 3px 3px 0; background: var(--la-marca-dourado-vivo); }
+.ml-rot { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ml-ponto { width: 8px; height: 8px; border-radius: 50%; background: var(--la-marca-dourado-vivo); flex: none; margin-left: auto; }
+.ml-espaco { flex: 1; }
+.ml-usuario { display: flex; align-items: center; gap: 12px; padding: 14px 0 0 8px; border-top: 1px solid color-mix(in srgb, var(--la-nav-texto) 18%, transparent);
+  text-decoration: none; color: #fff; }
+.ml-avatar { width: 38px; height: 38px; border-radius: 50%; flex: none; display: grid; place-items: center; overflow: hidden;
+  background: #C99A2E; color: #fff; font: 600 14px var(--la-fonte); }
+.ml-avatar img { width: 100%; height: 100%; object-fit: cover; }
+.ml-usuario-txt { display: flex; flex-direction: column; min-width: 0; }
+.ml-usuario-txt b { font: 600 14px/20px var(--la-fonte); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ml-usuario-txt small { font: 500 12px/16px var(--la-fonte); color: var(--la-nav-texto); }
+.ml-usuario.ativo .ml-usuario-txt small, .ml-usuario:hover .ml-usuario-txt small { color: var(--la-marca-dourado-vivo); }
+.menu-lateral :focus-visible { outline: 2px solid var(--la-marca-dourado-vivo); outline-offset: 2px; }
+
+/* ---- barra superior ---- */
+.topo { position: fixed; z-index: 6; top: 0; left: 248px; right: 0; min-height: 67px; box-sizing: border-box;
+  display: flex; align-items: center; gap: 16px; padding: 12px 32px;
+  background: var(--la-fundo-superficie); border-bottom: 1px solid var(--la-borda-padrao); }
+.topo-cel { display: none; }
+.topo-trilha { flex: 1; min-width: 0; }
+.topo-trilha .trilha { padding: 0; }
+.topo-inicio { font: 600 14px/20px var(--la-fonte); color: var(--la-texto-principal); }
+.topo-acoes { display: flex; align-items: center; gap: 14px; flex: none; }
+.topo-sino, .topo-voltar { position: relative; width: 42px; height: 42px; display: grid; place-items: center; cursor: pointer; flex: none;
+  border: 1px solid var(--la-borda-padrao); border-radius: var(--la-raio-medio); background: transparent; color: var(--la-texto-principal); }
+.topo-sino:hover, .topo-voltar:hover { background: var(--la-fundo-superficie-2); }
+.topo-sino m3e-icon, .topo-voltar m3e-icon { font-size: 20px; --m3e-icon-size: 20px; }
+.topo-sino .ml-ponto { position: absolute; top: 8px; right: 9px; margin: 0; box-shadow: 0 0 0 2px var(--la-fundo-superficie); }
+
+/* ---- conteúdo ---- */
+.principal { width: auto; max-width: none; margin: 0 0 0 248px; padding: calc(67px + 24px) 32px 48px; box-sizing: border-box; min-width: 0; }
+.trilha-cel { display: none; }
+
+/* ---- barra inferior e "Mais" (só celular) ---- */
+.barra-inferior { display: none; }
+.mais-fundo, .mais-folha { display: none; }
+
+/* ---- tablet: trilho de ícones ---- */
+@media (min-width: 768px) and (max-width: 1023px) {
+  .menu-lateral { width: 72px; padding: 24px 12px; align-items: center; }
+  .ml-marca { padding: 0 0 22px; }
+  .ml-marca-txt, .ml-rot, .ml-usuario-txt { display: none; }
+  .ml-item { width: 48px; min-height: 44px; padding: 12px 14px; justify-content: center; }
+  .ml-item.ativo::before { left: -12px; }
+  .ml-item .ml-ponto { position: absolute; top: 8px; right: 8px; }
+  .ml-usuario { padding: 14px 0 0; justify-content: center; }
+  .topo { left: 72px; padding: 12px 24px; }
+  .principal { margin-left: 72px; padding: calc(67px + 24px) 24px 40px; }
+}
+
+/* ---- celular ---- */
+@media (max-width: 767px) {
+  .menu-lateral { display: none; }
+  .topo { left: 0; top: 0; min-height: 65px; padding: 12px 16px; padding-top: calc(12px + env(safe-area-inset-top, 0px)); gap: 10px; }
+  .topo-cel { display: flex; align-items: center; gap: 10px; flex: 1; min-width: 0; }
+  .topo-logo { width: 36px; height: 36px; border-radius: 9px; flex: none; }
+  .topo-voltar { width: 40px; height: 40px; }
+  .topo-titulo { margin: 0; font: 600 16px/24px var(--la-fonte); color: var(--la-texto-principal); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .topo-trilha, .topo-idioma { display: none; }
+  .topo-sino { width: 40px; height: 40px; }
+  .principal { margin-left: 0; padding: calc(65px + 16px) max(16px, env(safe-area-inset-right, 0px)) calc(75px + 24px + env(safe-area-inset-bottom, 0px)) max(16px, env(safe-area-inset-left, 0px)); }
+  .trilha-cel { display: block; margin-top: -8px; }
+  .trilha-cel .trilha { padding: 0 0 4px; }
+  .trilha-cel .como-fazer { margin-bottom: 0; }
+  .barra-inferior { position: fixed; z-index: 6; left: 0; right: 0; bottom: 0; display: flex; justify-content: space-around;
+    padding: 8px 10px calc(16px + env(safe-area-inset-bottom, 0px)); box-sizing: border-box;
+    background: var(--la-fundo-superficie); border-top: 1px solid var(--la-borda-padrao); }
+  .bi-aba { flex: 1; max-width: 90px; min-height: 50px; display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 0 4px;
+    border: 0; background: none; cursor: pointer; color: var(--la-texto-secundario); font: 500 12px/16px var(--la-fonte); }
+  .bi-pilula { position: relative; width: 56px; height: 30px; border-radius: 15px; display: grid; place-items: center; transition: background .15s; }
+  .bi-pilula m3e-icon { font-size: 22px; --m3e-icon-size: 22px; }
+  .bi-pilula .ml-ponto { position: absolute; top: 3px; right: 14px; margin: 0; }
+  .bi-aba.ativa { color: var(--la-marca-dourado); }
+  .bi-aba.ativa .bi-pilula { background: var(--la-marca-dourado-fundo); }
+  .bi-rot { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+  .mais-fundo { display: block; position: fixed; inset: 0; z-index: 8; background: rgb(15 29 56 / .45); }
+  .mais-folha { display: flex; flex-direction: column; gap: 4px; position: fixed; z-index: 9; left: 0; right: 0; bottom: 0;
+    padding: 16px 16px calc(24px + env(safe-area-inset-bottom, 0px)); border-radius: var(--la-raio-grande) var(--la-raio-grande) 0 0;
+    background: var(--la-nav-fundo); box-shadow: var(--la-sombra-elevado); }
+  .mais-folha .ml-usuario { order: 99; border-top: 1px solid color-mix(in srgb, var(--la-nav-texto) 18%, transparent); margin-top: 8px; }
+  .mais-folha .ml-item.ativo::before { left: 0; }
+}
+@media (prefers-reduced-motion: reduce) { .ml-item, .bi-pilula { transition: none; } }
