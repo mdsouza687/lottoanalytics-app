@@ -93,38 +93,46 @@ class LaDadosPessoais extends LitElement {
 
   render() {
     const d = this._d;
-    if (!d) return html`<div class="centro"><m3e-loading-indicator></m3e-loading-indicator></div>`;
+    if (!d) return html`<div class="dp"><div class="la-esqueleto" style="height:80px"></div><div class="la-esqueleto" style="height:360px"></div></div>`;
     const ini = (d.nome_completo || '?').trim().split(/\s+/).slice(0, 2).map(p => p[0]).join('').toUpperCase();
     return html`
-      <div class="tela" style="max-width:640px">
-        <header><h1>${t('perfil.dados_pessoais')}</h1><p class="meta">${t('perfil.sub_dados_pessoais')}</p></header>
-        <section class="painel formulario">
-          <div class="linha-foto">
-            <label class="foto-perfil" title=${t('perfil.trocar_foto') !== 'perfil.trocar_foto' ? t('perfil.trocar_foto') : ''}>
-              ${this._foto ? html`<img src=${this._foto} alt="">` : html`<m3e-avatar>${ini}</m3e-avatar>`}
-              <span class="foto-camera"><m3e-icon name="photo_camera"></m3e-icon></span>
-              <input type="file" accept="image/*" hidden @change=${e => this._foto_(e)}>
-            </label>
-            ${this._campo('nome', t('auth.nome_completo'), d.nome_completo, { auto: 'name' })}
+      <div class="dp">
+        <header class="la-cab"><div><h1>${t('perfil.dados_pessoais')}</h1><p>${t('perfil.sub_dados_pessoais')}</p></div></header>
+        <div class="dp-colunas">
+          <div class="dp-col dp-esq">
+            <section class="la-cartao dp-foto">
+              <span class="pf-avatar">${this._foto ? html`<img src=${this._foto} alt="">` : ini}</span>
+              <label class="la-btn"><m3e-icon name="photo_camera"></m3e-icon>${t('v7.dp.trocar_foto')}<input type="file" accept="image/*" hidden @change=${e => this._foto_(e)}></label>
+              <small class="la-linha-sub" style="white-space:normal;text-align:center">${t('v7.dp.foto_nota')}</small>
+            </section>
           </div>
-          ${this._campo('email', t('auth.email'), d.email, { sl: true })}
-          <div class="grade-2">${this._campo('whatsapp', 'WhatsApp', d.whatsapp, { modo: 'tel', auto: 'tel', max: 20, ph: '(00) 00000-0000', mascara: mascaraTelefone })}
-            ${this._campo('telefone', t('geral.telefone'), d.telefone, { modo: 'tel', max: 20, mascara: mascaraTelefone })}</div>
-          <div class="grade-2">${this._campo('cpf', 'CPF', d.cpf, { modo: 'numeric', max: 14, ph: '000.000.000-00', mascara: mascaraCpf })}
-            <m3e-form-field variant="outlined"><label slot="label" for="dp-pix-tipo">PIX</label>
-              <select id="dp-pix-tipo" @change=${e => { this._pixTipo = e.target.value; this.querySelector('#dp-pix').value = ''; }}>
-                ${['cpf', 'cnpj', 'telefone', 'email', 'aleatoria'].map(v => html`<option value=${v} ?selected=${this._pixTipo === v}>${{ cpf: 'CPF', cnpj: 'CNPJ', telefone: t('geral.telefone'), email: t('geral.email'), aleatoria: t('geral.aleatoria') }[v]}</option>`)}
-              </select></m3e-form-field></div>
-          ${this._campo('pix', t('perfil.chave_pix'), d.pix, { mascara: v => mascaraPix(v, this._pixTipo) })}
-          <div class="grade-3">${this._campo('cep', 'CEP', d.cep, { modo: 'numeric', max: 9, ph: '00000-000', onInput: e => this._cep(e), sufixo: this._cepSt === 'ok' ? html`<m3e-icon name="check_circle" class="ok"></m3e-icon>` : this._cepSt })}
-            ${this._campo('numero', t('organizador.numero'), d.numero, { max: 12 })}
-            ${this._campo('complemento', t('organizador.complemento'), d.complemento, { max: 60 })}</div>
-          ${this._campo('rua', t('organizador.rua'), d.rua, { auto: 'street-address' })}
-          <div class="grade-3">${this._campo('bairro', t('organizador.bairro'), d.bairro, { max: 80 })}
-            ${this._campo('cidade', t('organizador.cidade'), d.cidade, { max: 80 })}
-            ${this._campo('uf', 'UF', d.uf, { max: 2, mascara: v => v.toUpperCase() })}</div>
-          <button type="button" class="la-btn ouro" @click=${() => this._salvar()}>${t('geral.salvar')}</button>
-        </section>
+          <div class="dp-col">
+            <section class="la-cartao formulario">
+              <div class="la-secao-cab"><h2>${t('v7.dp.dados')}</h2></div>
+              ${this._campo('nome', t('auth.nome_completo'), d.nome_completo, { auto: 'name' })}
+              ${this._campo('email', t('auth.email'), d.email, { sl: true })}
+              <div class="ac-par">${this._campo('whatsapp', 'WhatsApp', d.whatsapp, { modo: 'tel', auto: 'tel', max: 20, ph: '(00) 00000-0000', mascara: mascaraTelefone })}
+                ${this._campo('telefone', t('geral.telefone'), d.telefone, { modo: 'tel', max: 20, mascara: mascaraTelefone })}</div>
+              <div class="ac-par">${this._campo('cpf', 'CPF', d.cpf, { modo: 'numeric', max: 14, ph: '000.000.000-00', mascara: mascaraCpf })}
+                <m3e-form-field variant="outlined"><label slot="label" for="dp-pix-tipo">PIX</label>
+                  <select id="dp-pix-tipo" @change=${e => { this._pixTipo = e.target.value; this.querySelector('#dp-pix').value = ''; }}>
+                    ${['cpf', 'cnpj', 'telefone', 'email', 'aleatoria'].map(v => html`<option value=${v} ?selected=${this._pixTipo === v}>${{ cpf: 'CPF', cnpj: 'CNPJ', telefone: t('geral.telefone'), email: t('geral.email'), aleatoria: t('geral.aleatoria') }[v]}</option>`)}
+                  </select></m3e-form-field></div>
+              ${this._campo('pix', t('perfil.chave_pix'), d.pix, { mascara: v => mascaraPix(v, this._pixTipo) })}
+            </section>
+            <section class="la-cartao formulario">
+              <div class="la-secao-cab"><h2>${t('v7.dp.endereco')}</h2></div>
+              <div class="ac-par">${this._campo('cep', 'CEP', d.cep, { modo: 'numeric', max: 9, ph: '00000-000', onInput: e => this._cep(e), sufixo: this._cepSt === 'ok' ? html`<m3e-icon name="check_circle" class="ok"></m3e-icon>` : this._cepSt })}
+                ${this._campo('numero', t('organizador.numero'), d.numero, { max: 12 })}</div>
+              ${this._campo('complemento', t('organizador.complemento'), d.complemento, { max: 60 })}
+              ${this._campo('rua', t('organizador.rua'), d.rua, { auto: 'street-address' })}
+              <div class="ac-par">${this._campo('bairro', t('organizador.bairro'), d.bairro, { max: 80 })}
+                ${this._campo('cidade', t('organizador.cidade'), d.cidade, { max: 80 })}</div>
+              ${this._campo('uf', 'UF', d.uf, { max: 2, mascara: v => v.toUpperCase() })}
+            </section>
+            <div><button type="button" class="la-btn ouro" @click=${() => this._salvar()}><m3e-icon name="check"></m3e-icon>${t('geral.salvar')}</button></div>
+          </div>
+        </div>
       </div>`;
   }
 }
