@@ -20,10 +20,10 @@
 }
 
 /* cartões: biscoito no canto de cima à direita e flor embaixo à esquerda (o tamanho acompanha a largura do cartão) */
-.la-cartao, .p-card { position: relative; isolation: isolate; }
-.la-cartao::before, .la-cartao::after, .p-card::before, .p-card::after { content: ''; position: absolute; inset: 0; z-index: -1; pointer-events: none; border-radius: inherit; }
-.la-cartao::before, .p-card::before { background: var(--forma-cor-1); -webkit-mask: var(--forma-biscoito) right -58px top -78px / min(230px, 58%) auto no-repeat; mask: var(--forma-biscoito) right -58px top -78px / min(230px, 58%) auto no-repeat; }
-.la-cartao::after, .p-card::after { background: var(--forma-cor-2); -webkit-mask: var(--forma-flor) left -26px bottom -40px / min(100px, 28%) auto no-repeat; mask: var(--forma-flor) left -26px bottom -40px / min(100px, 28%) auto no-repeat; }
+.la-cartao, .p-card, .pl-opcao, .pl-dialogo { position: relative; isolation: isolate; }
+.la-cartao::before, .la-cartao::after, .p-card::before, .pl-opcao::before, .pl-dialogo::before, .p-card::after, .pl-opcao::after, .pl-dialogo::after { content: ''; position: absolute; inset: 0; z-index: -1; pointer-events: none; border-radius: inherit; }
+.la-cartao::before, .p-card::before, .pl-opcao::before, .pl-dialogo::before { background: var(--forma-cor-1); -webkit-mask: var(--forma-biscoito) right -58px top -78px / min(230px, 58%) auto no-repeat; mask: var(--forma-biscoito) right -58px top -78px / min(230px, 58%) auto no-repeat; }
+.la-cartao::after, .p-card::after, .pl-opcao::after, .pl-dialogo::after { background: var(--forma-cor-2); -webkit-mask: var(--forma-flor) left -26px bottom -40px / min(100px, 28%) auto no-repeat; mask: var(--forma-flor) left -26px bottom -40px / min(100px, 28%) auto no-repeat; }
 
 /* página: trevo grande saindo do canto superior direito (cortado pela borda), biscoito no canto de baixo e uma flor, bem afastados entre si.
    Ficam FIXOS na janela (como papel de parede), então acompanham o tamanho da janela e não da página, e aparecem onde há espaço livre. */
