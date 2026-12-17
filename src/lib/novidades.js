@@ -5,6 +5,43 @@ import { t, idiomaAtual } from './i18n.js';
 import { aviso } from './avisos.js';
 
 const NOVIDADES = {
+  '6.5.4': {
+    'pt-BR': [
+      'Página Inicial: o "Último resultado" agora mostra todos os resultados do dia, um de cada vez, trocando sozinho a cada 7 segundos. Ele para quando você passa o mouse ou toca, e há botão de pausar e bolinhas para ir direto a um resultado.',
+      'Página Inicial: os botões (Gerar Jogos, Atualizar resultados, Jogos Premiados, Agenda de sorteios e Lotéricas próximas) ficaram todos no alto, e o novo quadro junta os prêmios de loterias recebidos com os bolões ativos no aplicativo (de todos os organizadores).',
+      'O prêmio estimado das próximas loterias deixou a Página Inicial e continua em Bolões; a lista dos seus bolões ativos também fica só em Bolões.',
+      'No celular, o botão Sair agora aparece direto no menu Mais.',
+      'Comparar Motores (Qualidade) passa a respeitar a base "só sorteios especiais" (como na versão anterior).'
+    ],
+    'en-US': [
+      'Home: "Latest result" now shows all of today\'s results, one at a time, changing by itself every 7 seconds. It stops while you hover or touch it, and there are a pause button and dots to jump straight to a result.',
+      'Home: the buttons (Generate Games, Update results, Winning Games, Draw schedule and Nearby lottery shops) are now all at the top, and the new panel combines lottery prizes received with the active pools in the app (from all organizers).',
+      'The estimated prize of the upcoming lotteries left the Home screen and remains in Pools; the list of your active pools is also only in Pools.',
+      'On the phone, the Sign out button now appears directly in the More menu.',
+      'Compare Engines (Quality) now respects the "special draws only" base (as in the previous version).'
+    ],
+    'en-GB': [
+      'Home: "Latest result" now shows all of today\'s results, one at a time, changing by itself every 7 seconds. It stops while you hover or touch it, and there are a pause button and dots to jump straight to a result.',
+      'Home: the buttons (Generate Games, Update results, Winning Games, Draw schedule and Nearby lottery shops) are now all at the top, and the new panel combines lottery prizes received with the active syndicates in the app (from all organisers).',
+      'The estimated prize of the upcoming lotteries left the Home screen and remains in Syndicates; the list of your active syndicates is also only in Syndicates.',
+      'On the phone, the Sign out button now appears directly in the More menu.',
+      'Compare Engines (Quality) now respects the "special draws only" base (as in the previous version).'
+    ],
+    'es-ES': [
+      'Inicio: el "Último resultado" ahora muestra todos los resultados del día, uno por vez, cambiando solo cada 7 segundos. Se detiene al pasar el ratón o tocarlo, y hay un botón de pausa y puntos para ir directo a un resultado.',
+      'Inicio: los botones (Generar Juegos, Actualizar resultados, Juegos Premiados, Agenda de sorteos y Loterías cercanas) quedaron todos arriba, y el nuevo cuadro reúne los premios de loterías recibidos con los grupos activos en la aplicación (de todos los organizadores).',
+      'El premio estimado de las próximas loterías salió de Inicio y sigue en Grupos; la lista de tus grupos activos también queda solo en Grupos.',
+      'En el móvil, el botón Salir ahora aparece directo en el menú Más.',
+      'Comparar Motores (Calidad) ahora respeta la base "solo sorteos especiales" (como en la versión anterior).'
+    ],
+    'it-IT': [
+      'Home: l\'"Ultimo risultato" ora mostra tutti i risultati del giorno, uno alla volta, cambiando da solo ogni 7 secondi. Si ferma quando passi il mouse o tocchi, e ci sono un pulsante di pausa e dei puntini per andare subito a un risultato.',
+      'Home: i pulsanti (Genera Giochi, Aggiorna risultati, Giochi Vincenti, Calendario delle estrazioni e Ricevitorie vicine) sono ora tutti in alto, e il nuovo riquadro unisce i premi delle lotterie ricevuti con i gruppi attivi nell\'app (di tutti gli organizzatori).',
+      'Il premio stimato delle prossime lotterie ha lasciato la Home e resta in Gruppi; anche l\'elenco dei tuoi gruppi attivi è solo in Gruppi.',
+      'Sul telefono, il pulsante Esci ora compare direttamente nel menu Altro.',
+      'Confronta Motori (Qualità) ora rispetta la base "solo estrazioni speciali" (come nella versione precedente).'
+    ],
+  },
   '6.5.3': {
     'pt-BR': ['No quadro de prêmios estimados, o sinal de jogo vigente voltou ao canto inferior direito de cada cartão (como na versão anterior) e não fica mais ao lado da logo da loteria.'],
     'en-US': ['In the estimated prizes panel, the active-games marker is back in the bottom right corner of each card (as in the previous version) instead of next to the lottery logo.'],

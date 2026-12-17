@@ -115,13 +115,11 @@
 .ini-convite .la-linha-tit { flex: 1; min-width: 160px; }
 .ini-convite-botoes { display: flex; gap: 10px; }
 .ini-info { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
-.ini-trocar { margin-left: auto; }
-.ini-trocar select { font: 500 13px/18px var(--la-fonte); color: var(--la-texto-principal); background: var(--la-fundo-superficie-2);
-  border: 1px solid var(--la-borda-padrao); border-radius: var(--la-raio-pequeno); padding: 6px 10px; cursor: pointer; }
 .ini-selos { display: flex; gap: 10px; flex-wrap: wrap; }
 .ini-selos:empty { display: none; }
 .ini-premios { align-items: stretch; justify-content: space-between; }
 .ini-premios .premios-pagos { align-items: flex-start; text-align: left; }
+.ini-premios .pp-chips { justify-content: flex-start; }
 .ini-premios .pp-icone { display: none; }
 .ini-premios .pp-titulo { font: 600 16px/24px var(--la-fonte); text-transform: none; letter-spacing: 0; color: var(--la-texto-principal); }
 .ini-premios .pp-valor { font: 800 32px/40px var(--la-fonte); color: var(--la-texto-principal); }
@@ -131,7 +129,14 @@
 .ini-rodape { display: flex; gap: 12px; flex-wrap: wrap; }
 .ini .aviso-garantia { max-width: none; text-align: left; color: var(--la-texto-suave); }
 .vh { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
-@media (max-width: 767px) { .ini-trocar { margin-left: 0; } .ini-rodape .la-btn { flex: 1; } }
+/* Atalhos da Página Inicial todos no alto (Gerar jogos, Atualizar, Jogos premiados, Agenda, Lotéricas).
+   Computador: numa fileira à direita do título. Celular: grade de 2 colunas, com "Jogos premiados" na linha inteira. */
+.ini .la-cab-acoes { justify-content: flex-end; }
+@media (max-width: 767px) {
+  .ini .la-cab-acoes { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .ini .la-cab-acoes .la-btn { padding-left: 12px; padding-right: 12px; }
+  .ini .la-cab-acoes .ini-premiados { grid-column: 1 / -1; }
+}
 
 /* ajustes de celular da Página Inicial (16/12/2026) */
 .pe-card b, .pe-card b.num { overflow-wrap: anywhere; }
@@ -617,3 +622,39 @@ m3e-theme { --card: var(--la-fundo-superficie); --bg2: var(--la-fundo-superficie
 .org-kpis b.org-ouro { color: var(--la-marca-dourado); }
 .la-atalho { min-width: 0; }
 .la-atalho small, .la-atalho small.la-linha-sub { white-space: normal; overflow-wrap: anywhere; text-align: left; }
+
+/* "Prêmios de Loterias Recebidos" da Página Inicial: total em destaque + dois números do app (bilhetes ganhadores e bolões ativos) */
+.ini-premios la-premios-pagos { display: flex; flex: 1; }
+.ini-premios .premios-pagos.pp-rico { flex: 1; align-items: stretch; text-align: left; gap: 0; width: 100%; }
+.pp-r-cab { display: flex; align-items: center; gap: 12px; }
+.pp-r-ico { width: 40px; height: 40px; flex: none; display: grid; place-items: center; border-radius: 12px; background: var(--la-marca-dourado-fundo); color: var(--la-marca-dourado); }
+.pp-r-ico m3e-icon { font-size: 22px; --m3e-icon-size: 22px; }
+.pp-r-tit { font: 600 16px/24px var(--la-fonte); color: var(--la-texto-principal); }
+.pp-r-valor { margin: 14px 0 18px; font: 800 clamp(30px, 3.2vw, 40px)/1.1 var(--la-fonte); letter-spacing: -.5px; color: var(--la-marca-dourado); overflow-wrap: anywhere; }
+.pp-r-stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; margin-top: auto; padding-top: 16px; border-top: 1px solid var(--la-borda-padrao); }
+.pp-r-stat { display: flex; align-items: flex-start; gap: 12px; padding: 12px 14px; border-radius: 14px; background: var(--la-fundo-superficie-2); min-width: 0; }
+.pp-r-sico { width: 36px; height: 36px; flex: none; display: grid; place-items: center; border-radius: 50%; background: var(--la-marca-dourado-fundo); color: var(--la-marca-dourado); }
+.pp-r-sico m3e-icon { font-size: 20px; --m3e-icon-size: 20px; }
+.pp-r-stat b { display: block; font: 800 22px/28px var(--la-fonte); color: var(--la-texto-principal); }
+.pp-r-stat small { display: block; font: 500 12px/16px var(--la-fonte); color: var(--la-texto-secundario); }
+
+/* "Último resultado" rotativo (<la-resultado-dia>): troca com fade curto, bolinhas (alvo de toque de 24 px) e botão de pausa */
+/* o carrossel repete o espaçamento do cartão (gap de 14 px) dentro de cada resultado, e as bolinhas ficam no pé do cartão */
+.ru { display: flex; flex-direction: column; flex: 1; gap: 14px; min-width: 0; }
+.ru-slides { display: grid; }
+.ru-slide { grid-area: 1 / 1; min-width: 0; visibility: hidden; opacity: 0; transition: opacity .35s ease, visibility 0s .35s; }
+.ru-slide.ativo { visibility: visible; opacity: 1; transition: opacity .35s ease; }
+.ru-slide > div { display: flex; flex-direction: column; gap: 14px; }
+.ru-ctl { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: auto; }
+.ru-pontos { display: flex; align-items: center; }
+.ru-ponto { position: relative; width: 24px; height: 28px; padding: 0; border: 0; background: transparent; cursor: pointer; transition: width .2s; }
+.ru-ponto::before { content: ''; position: absolute; left: 50%; top: 50%; width: 8px; height: 8px; border-radius: 999px; transform: translate(-50%, -50%);
+  background: var(--la-texto-suave); opacity: .55; transition: width .2s, opacity .2s, background .2s; }
+.ru-ponto:hover::before { opacity: .9; }
+.ru-ponto.ativo { width: 40px; }
+.ru-ponto.ativo::before { width: 24px; background: var(--la-marca-dourado); opacity: 1; }
+.ru-pausa { width: 36px; height: 36px; display: grid; place-items: center; padding: 0; border-radius: 50%; border: 1px solid var(--la-borda-padrao);
+  background: var(--la-fundo-superficie); color: var(--la-texto-secundario); cursor: pointer; }
+.ru-pausa:hover { background: var(--la-fundo-superficie-2); color: var(--la-texto-principal); }
+.ru-ponto:focus-visible, .ru-pausa:focus-visible { outline: 2px solid var(--la-marca-dourado-vivo); outline-offset: 2px; }
+@media (prefers-reduced-motion: reduce) { .ru-slide, .ru-slide.ativo { transition: none; } .ru-ponto, .ru-ponto::before { transition: none; } }

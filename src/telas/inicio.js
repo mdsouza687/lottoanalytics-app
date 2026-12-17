@@ -11,9 +11,11 @@ import { nomeLoteria } from '../lib/loterias.js';
 import { puro, rico } from '../lib/texto.js';
 import { regras, R, estiloLot, logoLoteria } from '../lib/jogos.js';
 import { historico } from '../lib/painel.js';
+import { hojeBR } from '../lib/semanas.js';
 import { base, ORDEM, AMERICANA } from './agenda.js';
 import '../componentes/premios-pagos.js';
 import '../componentes/premios-estimados.js';
+import '../componentes/resultado-dia.js';
 
 // Página Inicial no desenho do Figma (Início – Computador/Celular, 16/12/2026), com tudo o que a anterior tinha:
 // cabeçalho "Olá, <nome>" com Atualizar resultados e Gerar jogos · convites pendentes (link do organizador e bolões em
@@ -22,27 +24,20 @@ import '../componentes/premios-estimados.js';
 // meus bolões ativos · avisos recentes · Agenda de sorteios e Lotéricas · aviso de jogo responsável.
 // Saíram daqui (continuam no app): o menu do avatar (agora no Perfil, pelo menu lateral), o tema (Perfil) e os
 // cartões de Previsão, Desvio e Histórico (estão em Análises).
-const CHAVE_LOT = 'la7_painel_loteria';
 const pad2 = n => String(n).padStart(2, '0');
 const dataBR = iso => { if (!iso) return ''; const [a, m, d] = String(iso).split('-'); return d && m ? `${d}/${m}/${a}` : iso; };
 
 class LaInicio extends LitElement {
-  static properties = { _convites: { state: true }, _brilho: { state: true }, _v: { state: true }, _boloes: { state: true },
-    _avisos: { state: true }, _lot: { state: true }, _hist: { state: true }, _base: { state: true }, _atualizando: { state: true } };
+  static properties = { _convites: { state: true }, _brilho: { state: true }, _v: { state: true },
+    _avisos: { state: true }, _dia: { state: true }, _base: { state: true }, _atualizando: { state: true } };
   createRenderRoot() { return this; }
-
-  constructor() {
-    super();
-    let l = null; try { l = localStorage.getItem(CHAVE_LOT); } catch (e) { /* sem armazenamento */ }
-    this._lot = ORDEM.includes(l) ? l : 'megasena';
-  }
 
   connectedCallback() {
     super.connectedCallback();
     setTimeout(() => avisarSalvosPremiados(), 1500); // Jogos Salvos premiados (aviso do Desktop ao abrir)
     this._off = aoMudarConta(() => { this._v = (this._v || 0) + 1; });
     this._carregar();
-    regras().then(() => { base().then(b => { this._base = b; }).catch(() => { this._base = {}; }); this._carregarLoteria(); });
+    regras().then(() => { base().then(b => { this._base = b; this._carregarDia(); }).catch(() => { this._base = {}; this._dia = []; }); });
   }
   disconnectedCallback() { super.disconnectedCallback(); this._off && this._off(); }
 
@@ -53,24 +48,33 @@ class LaInicio extends LitElement {
     if (link) itens.push({ link: true, nome: link.bolao_nome });
     (meus || []).filter(b => b.convite_status === 'pendente').forEach(b => itens.push({ pid: b.participante_id, bid: b.bolao_id, nome: b.nome }));
     this._convites = itens;
-    this._boloes = meus == null ? 'erro' : meus.filter(b => b.convite_status === 'aceito' && !b.encerrado);
     // Em segundo plano, sem travar a tela (como no app ativo)
     temNovidadePremios(meus || []).then(v => { this._brilho = v; }).catch(() => {});
     rpc('rpc_participante_minhas_notificacoes').then(l => { this._avisos = l || []; }).catch(() => { this._avisos = 'erro'; });
     import('./avisos.js').then(m => { this._tituloAviso = m.tituloAviso; this.requestUpdate(); }).catch(() => {});
   }
 
-  _carregarLoteria() {
-    const l = this._lot; this._hist = null;
-    historico(l).then(h => { if (this._lot === l) this._hist = h; }).catch(() => { if (this._lot === l) this._hist = []; });
+  // "Último resultado": todos os resultados do dia de hoje (Brasília), um por loteria, na ordem do app. Se hoje ainda não saiu
+  // nenhum, mostra os do último dia em que saiu (vários, se foram vários). A data de cada um aparece no cartão.
+  async _carregarDia() {
+    const seq = this._seqDia = (this._seqDia || 0) + 1;
+    const chave = d => d ? d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate()) : '';
+    try {
+      const b = this._base || {};
+      const datas = ORDEM.map(l => chave(b[l] && b[l].ultData)).filter(Boolean);
+      if (!datas.length) { if (seq === this._seqDia) this._dia = []; return; }
+      const hoje = hojeBR(), alvo = datas.includes(hoje) ? hoje : datas.reduce((a, x) => (x > a ? x : a));
+      const lots = ORDEM.filter(l => b[l] && chave(b[l].ultData) === alvo);
+      const itens = (await Promise.all(lots.map(l => historico(l, 1).then(h => (h[0] ? { l, h: h[0], nome: nomeLoteria(l) } : null)).catch(() => null)))).filter(Boolean);
+      if (seq === this._seqDia) this._dia = itens;
+    } catch (e) { if (seq === this._seqDia) this._dia = []; }
   }
-  _escolher(l) { this._lot = l; try { localStorage.setItem(CHAVE_LOT, l); } catch (e) { /* ok */ } this._carregarLoteria(); }
 
   async _atualizar() {
     const pe = this.querySelector('la-premios-estimados');
     if (!pe || this._atualizando) return;
     this._atualizando = true;
-    try { await pe.atualizar(); base().then(b => { this._base = b; }).catch(() => {}); this._carregarLoteria(); }
+    try { await pe.atualizar(); base().then(b => { this._base = b; this._carregarDia(); }).catch(() => {}); }
     finally { this._atualizando = false; }
   }
 
@@ -117,51 +121,30 @@ class LaInicio extends LitElement {
       ${h.mt ? html`<span class="la-selo ouro">${h.mt}</span>` : ''}${cfg.ignorar ? '' : ''}`;
   }
 
-  _ultimo() {
-    const l = this._lot, h = this._hist && this._hist[0], b = this._base && this._base[l];
+  // Um resultado do carrossel "Último resultado" (a troca, as bolinhas e a pausa ficam em <la-resultado-dia>)
+  _slideResultado(it) {
+    const { l, h } = it, b = this._base && this._base[l];
     const premio = b && b.est != null ? (AMERICANA[l] ? traduzirValor(String(b.est)) : moeda(b.est)) : null;
-    return html`<section class="la-cartao ini-ultimo" style=${estiloLot(l)}>
+    return html`<div style=${estiloLot(l)}>
       <div class="la-secao-cab"><h2>${t('v7.ini.ultimo')}</h2>
         <button type="button" class="la-link" @click=${() => ir('/resultado/' + l)}>${puro(t('geral.ver_resultado_ultimo'))}</button></div>
       <div class="ini-info">${this._chip(l)}
-        <span class="la-linha-sub">${h ? t('dash.concurso_num', { n: h.c }) + (h.d ? ' · ' + dataBR(h.d) : '') : ''}</span>
-        <label class="ini-trocar"><span class="vh">${t('organizador.selecione_loteria')}</span>
-          <select @change=${e => this._escolher(e.target.value)} aria-label=${t('organizador.selecione_loteria')}>
-            ${ORDEM.map(x => html`<option value=${x} ?selected=${x === l}>${nomeLoteria(x)}</option>`)}</select></label>
-      </div>
-      ${this._hist == null ? html`<div class="la-bolas">${[1, 2, 3, 4, 5, 6].map(() => html`<span class="la-bola la-esqueleto" aria-hidden="true"></span>`)}</div>`
-        : !h ? html`<p class="la-vazio">${t('v7.dash.sem_historico')}</p>`
-        : html`<div class="la-bolas">${this._bolasSorteio(l, h)}</div>`}
+        <span class="la-linha-sub">${t('dash.concurso_num', { n: h.c }) + (h.d ? ' · ' + dataBR(h.d) : '')}</span></div>
+      <div class="la-bolas">${this._bolasSorteio(l, h)}</div>
       <div class="ini-selos">
         ${b && b.acumulou ? html`<span class="la-selo alerta"><m3e-icon name="local_fire_department"></m3e-icon>${puro(t('dash.acumulou'))}</span>` : ''}
         ${premio ? html`<span class="la-selo">${t('dash.premio_estimado')}: ${premio}</span>` : ''}
       </div>
-    </section>`;
+    </div>`;
+  }
+
+  _ultimo() {
+    return html`<la-resultado-dia class="la-cartao ini-ultimo" .itens=${this._dia ?? null} .renderItem=${it => this._slideResultado(it)}></la-resultado-dia>`;
   }
 
   _premios() {
-    const premiados = puro(t('boloes.trofeu_jogos_premiados'));
     return html`<section class="la-cartao ini-premios">
-      <la-premios-pagos></la-premios-pagos>
-      <button type="button" class="la-btn ini-premiados ${this._brilho ? 'tem-novidade' : ''}" @click=${() => ir('/premiados')}>
-        <m3e-icon name="trophy"></m3e-icon><span>${premiados}</span></button>
-    </section>`;
-  }
-
-  _boloesHtml() {
-    const l = this._boloes;
-    return html`<section class="la-cartao ini-boloes">
-      <div class="la-secao-cab"><h2>${t('v7.ini.boloes_ativos')}</h2><button type="button" class="la-link" @click=${() => ir('/boloes')}>${t('v7.ini.ver_todos')}</button></div>
-      ${l == null ? html`<div class="la-esqueleto" style="height:120px"></div>`
-        : l === 'erro' ? html`<div class="la-vazio"><m3e-icon name="cloud_off"></m3e-icon>${t('boloes.erro_carregar_boloes', { msg: '' })}
-            <button type="button" class="la-btn" @click=${() => this._carregar()}>${t('geral.tentar_de_novo')}</button></div>`
-        : !l.length ? html`<div class="la-vazio"><m3e-icon name="groups"></m3e-icon>${t('boloes.nenhum_ativo')}</div>`
-        : html`<div>${l.slice(0, 4).map(b => html`<button type="button" class="la-linha" @click=${() => ir('/bolao/' + b.bolao_id)}>
-            <span class="la-linha-txt"><span class="la-linha-tit">${b.nome}</span>
-              <span class="la-linha-sub">${b.multi_loteria ? t('boloes.multi_loteria') : (b.concurso ? t('boloes.concurso_esc', { n: b.concurso }) : nomeLoteria(b.loteria))}</span></span>
-            ${!b.multi_loteria && b.loteria ? this._chip(b.loteria) : ''}
-            ${b.ativado_em ? html`<span class="la-selo ok">${t('v7.ini.ativo')}</span>` : html`<span class="la-selo alerta">${t('boloes.aguardando_ativacao')}</span>`}
-          </button>`)}</div>`}
+      <la-premios-pagos rico></la-premios-pagos>
     </section>`;
   }
 
@@ -191,23 +174,22 @@ class LaInicio extends LitElement {
             <button type="button" class="la-btn" @click=${() => ir('/gerar')}><m3e-icon name="casino"></m3e-icon>${t('hero.gerar_jogos')}</button>
             <button type="button" class="la-btn" ?disabled=${this._atualizando} @click=${() => this._atualizar()}>
               <m3e-icon name="refresh" class=${this._atualizando ? 'girando' : ''}></m3e-icon>${t('v7.ini.atualizar')}</button>
+            <button type="button" class="la-btn ini-premiados ${this._brilho ? 'tem-novidade' : ''}" @click=${() => ir('/premiados')}>
+              <m3e-icon name="trophy"></m3e-icon><span>${puro(t('boloes.trofeu_jogos_premiados'))}</span></button>
+            <button type="button" class="la-btn" @click=${() => ir('/agenda')}><m3e-icon name="calendar_month"></m3e-icon>${t('home.atalho_agenda')}</button>
+            <button type="button" class="la-btn" @click=${() => ir('/lotericas')}><m3e-icon name="location_on"></m3e-icon>${t('home.atalho_lotericas')}</button>
           </div>
         </header>
 
         ${this._convitesHtml()}
 
-        <section class="ini-secao">
-          <div class="la-secao-cab"><h2>${t('v7.ini.premios_titulo')}</h2><button type="button" class="la-link" @click=${() => ir('/agenda')}>${t('v7.ini.ver_todas')}</button></div>
-          <la-premios-estimados modo="inicio"></la-premios-estimados>
-        </section>
+        <!-- Os prêmios estimados não aparecem na Página Inicial (ficam em Bolões e na Agenda). O componente continua montado,
+             escondido, só porque é ele que roda a atualização dos resultados do botão "Atualizar resultados" e mostra o relatório. -->
+        <la-premios-estimados modo="inicio" style="display:none" aria-hidden="true"></la-premios-estimados>
 
         <div class="la-duas">${this._ultimo()}${this._premios()}</div>
-        <div class="la-duas">${this._boloesHtml()}${this._avisosHtml()}</div>
+        ${this._avisosHtml()}
 
-        <div class="ini-rodape">
-          <button type="button" class="la-btn" @click=${() => ir('/agenda')}><m3e-icon name="calendar_month"></m3e-icon>${t('home.atalho_agenda')}</button>
-          <button type="button" class="la-btn" @click=${() => ir('/lotericas')}><m3e-icon name="location_on"></m3e-icon>${t('home.atalho_lotericas')}</button>
-        </div>
         <p class="aviso-garantia">${rico(t('home.aviso_garantia'))}</p>
       </div>`;
   }

@@ -2,7 +2,7 @@ import { LitElement, html } from 'lit';
 import { t } from '../lib/i18n.js';
 import { ir } from '../lib/rotas.js';
 import { puro } from '../lib/texto.js';
-import { regras, R, estiloLot } from '../lib/jogos.js';
+import { regras, R, estiloLot, historicoDaBase } from '../lib/jogos.js';
 import { ultimosGerados } from '../lib/jogos-gerados.js';
 
 // Ferramentas de qualidade do Desktop 6.2.1, numa tela só (#/qualidade/<loteria>):
@@ -58,9 +58,13 @@ class LaQualidade extends LitElement {
     this.comp = { ocupado: true }; this._att(); await espera();
     try {
       const base = ultimosGerados.loteria === l ? ultimosGerados.base : '24';
-      const [sorteados, filtros] = await Promise.all([L._gjObterSorteadosCacheadoPWA(l), L._gjCalcFiltrosEstatCacheadoPWA(l, base, numDez)]);
+      // base ⭐ (só sorteios especiais): filtros e histórico do motor de IA saem só dos resultados especiais (como no Gerar Jogos)
+      const hEsp = base === 'especial' ? await historicoDaBase(l, 'especial') : null;
+      const [sorteados, filtros] = hEsp
+        ? [await L._gjObterSorteadosCacheadoPWA(l), hEsp.length ? L._calcFiltrosEstatCorePWA(hEsp, l, numDez) : null]
+        : await Promise.all([L._gjObterSorteadosCacheadoPWA(l), L._gjCalcFiltrosEstatCacheadoPWA(l, base, numDez)]);
       const m1 = L._gjGerarEstatPWA(l, numDez, [], [], qty, filtros, sorteados) || [];
-      const h = L._gjHistoricoDoCachePWA();
+      const h = hEsp || L._gjHistoricoDoCachePWA();
       const m2 = (h.length ? L._gerarComIAPWA(l, numDez, [], [], qty, h, sorteados) : null) || [];
       const media = js => js.length ? Math.round(js.reduce((a, j) => a + L._calcScoreJogoPWA(Array.from(j), filtros, l), 0) / js.length) : null;
       this.comp = { qty, m1: media(m1), m2: media(m2), n1: m1.length, n2: m2.length };

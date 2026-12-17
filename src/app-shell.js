@@ -2,7 +2,7 @@ import { LitElement, html } from 'lit';
 import { SITE } from './lib/site.js';
 import { t, aoMudarIdioma } from './lib/i18n.js';
 import { PALETA, temaAtual, aoMudarTema } from './lib/tema.js';
-import { iniciarSessao, aoMudarSessao, usuarioAtual, sessaoPronta, emRecuperacao } from './lib/sessao.js';
+import { iniciarSessao, aoMudarSessao, usuarioAtual, sessaoPronta, emRecuperacao, sair } from './lib/sessao.js';
 import { rotaAtual, aoMudarRota, ir } from './lib/rotas.js';
 import { registrarRota, etapas, irParaEtapa } from './lib/trilha.js';
 import { conta, aoMudarConta, carregarConta, limparConta } from './lib/conta.js';
@@ -248,6 +248,8 @@ class LaApp extends LitElement {
           <div class="mais-folha" role="dialog" aria-label=${t('v7.nav.mais')}>
             ${this._usuario(c, secao)}
             ${noMais.map(d => this._item(d, secao))}
+            <a class="ml-item ml-sair" href="#" title=${t('geral.sair')} @click=${e => { e.preventDefault(); this._mais = false; sair(); }}>
+              <m3e-icon name="logout" aria-hidden="true"></m3e-icon><span class="ml-rot">${t('geral.sair')}</span></a>
           </div>` : ''}
       </div>`;
     }

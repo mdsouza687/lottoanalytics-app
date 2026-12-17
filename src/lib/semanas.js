@@ -3,6 +3,9 @@
 // Regra (5.8.0): gasto vinculado num domingo conta na segunda seguinte, exceto no último dia do período.
 const fmt = x => x.toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit', year: 'numeric' });
 
+/** Data de hoje em Brasília, como AAAA-MM-DD (para comparar com datas de sorteios, sem depender do fuso do aparelho). */
+export function hojeBR() { return new Date().toLocaleDateString('en-CA', { timeZone: 'America/Sao_Paulo' }); }
+
 export function parseDataBR(str) {
   if (!str) return null;
   const m = String(str).match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/);

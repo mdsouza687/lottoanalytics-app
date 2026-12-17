@@ -37,6 +37,8 @@
 .pp-bilhetes { display: inline-flex; align-items: center; gap: 6px; margin-top: 6px; padding: 4px 12px; border-radius: 999px; font-size: 13px; font-weight: 600;
   background: var(--md-sys-color-secondary-container); color: var(--md-sys-color-on-secondary-container); }
 .pp-bilhetes m3e-icon { font-size: 16px; }
+.pp-chips { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px 8px; margin-top: 6px; }
+.pp-chips .pp-bilhetes, .p-hero .pp-chips .pp-bilhetes { margin-top: 0; }
 
 /* Abertura (entrar / criar conta / esqueci a senha / trocar senha) */
 .abertura { width: min(440px, 100%); margin: 0 auto; padding: 16px 20px 32px; display: flex; flex-direction: column; gap: 22px; }
@@ -778,6 +780,7 @@ m3e-theme { --card: var(--md-sys-color-surface-container-low); --bg2: var(--md-s
 .p-hero .pp-titulo { font-size: 11px; }
 .p-hero .pp-valor { font-size: clamp(22px, calc(2.2 * var(--la-vw, 1vw)), 28px); }
 .p-hero .pp-bilhetes { font-size: 12px; padding: 3px 10px; margin-top: 4px; }
+.p-hero .pp-chips { margin-top: 4px; }
 /* Jogo vinculado ainda sem bilhete (12/12/2026) */
 .jogo .quebra { flex-basis: 100%; height: 0; }  /* quebra de linha: o selo fica ABAIXO das bolinhas (pedido de 12/12/2026) */
 .sit-aguarda { font-size: 16px; color: var(--warn); }
