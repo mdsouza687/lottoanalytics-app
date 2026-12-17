@@ -3,6 +3,7 @@ import '@fontsource-variable/plus-jakarta-sans';
 import './styles/icones.css'; // fonte de ícones reduzida (scripts/icones.mjs)
 import './styles/base.css';
 import './styles/tokens.css'; // tokens do Figma (gerado)
+import './styles/formas.css'; // formas decorativas (Azul Expressivo) como fundo dos cartões e da página
 import './lib/escala.js'; // celulares que montam a página como computador (~980 px): amplia e usa o layout de celular
 import './lib/seletor.js'; // listas de opções no visual do app (nada da lista padrão do Android/Windows)
 

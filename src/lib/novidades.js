@@ -5,6 +5,24 @@ import { t, idiomaAtual } from './i18n.js';
 import { aviso } from './avisos.js';
 
 const NOVIDADES = {
+  '6.5.8': {
+    'pt-BR': [
+      'Visual: formas decorativas em tons de azul (biscoito, flor e sol) como fundo dos cartões e da página, nos temas claro e escuro.',
+      'Prêmio estimado e Cash Value da Powerball e da Mega Millions voltam a se atualizar sozinhos, e também ao tocar em "Atualizar".'
+    ],
+    'en-US': [
+      'Look: decorative blue shapes (cookie, flower and sun) as the background of cards and pages, in light and dark themes.',
+      'Estimated prize and Cash Value for Powerball and Mega Millions update on their own again, and also when you tap "Update".'
+    ],
+    'es-ES': [
+      'Aspecto: formas decorativas en tonos azules (galleta, flor y sol) como fondo de las tarjetas y de la página, en los temas claro y oscuro.',
+      'El premio estimado y el Cash Value de Powerball y Mega Millions vuelven a actualizarse solos, y también al tocar "Actualizar".'
+    ],
+    'it-IT': [
+      'Aspetto: forme decorative in tonalità di blu (biscotto, fiore e sole) come sfondo delle schede e della pagina, nei temi chiaro e scuro.',
+      'Il premio stimato e il Cash Value di Powerball e Mega Millions tornano ad aggiornarsi da soli, e anche toccando "Aggiorna".'
+    ]
+  },
   '6.5.7': {
     'pt-BR': [
       'Planos: depois de entrar, o atalho "Planos" fica sempre à mão (no topo, no computador, e no menu "Mais", no celular). Mostra o seu plano, os dias que faltam do teste gratuito e, em breve, a troca de plano pelo app.',
