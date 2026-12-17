@@ -5,6 +5,20 @@ import { t, idiomaAtual } from './i18n.js';
 import { aviso } from './avisos.js';
 
 const NOVIDADES = {
+  '6.6.0': {
+    'pt-BR': [
+      'Visual: o trevo de quatro folhas ficou maior e as formas decorativas (trevo, biscoito e flor) agora ficam fixas no fundo da janela, bem afastadas entre si e em tons de azul levemente diferentes, no computador e no celular.'
+    ],
+    'en-US': [
+      'Look: the four-leaf clover is bigger and the decorative shapes (clover, cookie and flower) now stay fixed in the window background, well apart from each other and in slightly different shades of blue, on computer and phone.'
+    ],
+    'es-ES': [
+      'Aspecto: el trébol de cuatro hojas es más grande y las formas decorativas (trébol, galleta y flor) quedan fijas en el fondo de la ventana, bien separadas entre sí y en tonos de azul ligeramente distintos, en el ordenador y en el móvil.'
+    ],
+    'it-IT': [
+      'Aspetto: il quadrifoglio è più grande e le forme decorative (quadrifoglio, biscotto e fiore) restano fisse sullo sfondo della finestra, ben distanziate tra loro e in tonalità di blu leggermente diverse, su computer e telefono.'
+    ]
+  },
   '6.5.9': {
     'pt-BR': [
       'Visual: um trevo de quatro folhas em azul suave sai do canto superior direito das telas largas (computador e tablet), nos temas claro e escuro.'
