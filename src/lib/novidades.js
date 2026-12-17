@@ -5,6 +5,20 @@ import { t, idiomaAtual } from './i18n.js';
 import { aviso } from './avisos.js';
 
 const NOVIDADES = {
+  '6.5.9': {
+    'pt-BR': [
+      'Visual: um trevo de quatro folhas em azul suave sai do canto superior direito das telas largas (computador e tablet), nos temas claro e escuro.'
+    ],
+    'en-US': [
+      'Look: a soft blue four-leaf clover peeks out from the top right corner of wide screens (computer and tablet), in light and dark themes.'
+    ],
+    'es-ES': [
+      'Aspecto: un trébol de cuatro hojas en azul suave asoma por la esquina superior derecha de las pantallas anchas (ordenador y tableta), en los temas claro y oscuro.'
+    ],
+    'it-IT': [
+      'Aspetto: un quadrifoglio blu tenue spunta dall\'angolo in alto a destra degli schermi larghi (computer e tablet), nei temi chiaro e scuro.'
+    ]
+  },
   '6.5.8': {
     'pt-BR': [
       'Visual: formas decorativas em tons de azul (biscoito, flor e sol) como fundo dos cartões e da página, nos temas claro e escuro.',
