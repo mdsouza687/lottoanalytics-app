@@ -5,7 +5,7 @@ import { rpc } from './supabase.js';
 import { regras, R, gerarSurpresinha, MOTORES } from './jogos.js';
 
 const cacheHist = new Map(); // loteria → { em, lista }
-/** Últimos sorteios da loteria, do mais novo para o mais antigo: [{ c, d, n:[int], n2, t, x, mt }]. */
+/** Últimos sorteios da loteria, do mais novo para o mais antigo: [{ c, d, n:[int], n2, t, x, mt, mu }] (mu = multiplicador das loterias dos EUA). */
 export async function historico(loteria, limite = 300) {
   const c = cacheHist.get(loteria);
   // Só reaproveita se a busca guardada pediu pelo menos a mesma quantidade (a tela de entrada pede 1; sem isso a
@@ -14,7 +14,7 @@ export async function historico(loteria, limite = 300) {
   const r = await rpc('rpc_analise_historico', { p_loteria: loteria, p_limite: limite }, 15000);
   const lista = (Array.isArray(r) ? r : []).map(h => ({
     c: parseInt(h.c, 10), d: h.d, n: (h.n || []).map(v => parseInt(v, 10)),
-    n2: h.n2 ? h.n2.map(v => parseInt(v, 10)) : null, t: h.t ? h.t.map(v => parseInt(v, 10)) : null, x: h.x != null ? parseInt(h.x, 10) : null,
+    n2: h.n2 ? h.n2.map(v => parseInt(v, 10)) : null, mu: h.mu ? String(h.mu) : null, t: h.t ? h.t.map(v => parseInt(v, 10)) : null, x: h.x != null ? parseInt(h.x, 10) : null,
     // Mês da Sorte / Time do Coração: o banco (rpc_analise_historico) devolve no campo 'm' — sem isso a Página Inicial
     // ficava sem o mês da Dia de Sorte e o time da Timemania (achado em produção, 10/12). Junta os espaços do nome do time.
     mt: (h.m || h.mt) ? String(h.m || h.mt).replace(/\s*\/\s*/, '/').replace(/\s+/g, ' ').trim() : null

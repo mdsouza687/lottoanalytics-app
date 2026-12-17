@@ -5,6 +5,28 @@ import { t, idiomaAtual } from './i18n.js';
 import { aviso } from './avisos.js';
 
 const NOVIDADES = {
+  '6.5.6': {
+    'pt-BR': [
+      'Powerball, Mega Millions e +Milionária: no "Último resultado" da Página Inicial, as bolas, o nome (POWERBALL, MEGA BALL ou TREVO) e a bola extra ou os trevos ficam sempre na mesma linha. As bolas se ajustam à largura da tela.',
+      'Loterias dos EUA: o "Último resultado" da Página Inicial agora mostra também o Multiplicador e o Cash Value.'
+    ],
+    'en-US': [
+      'Powerball, Mega Millions and +Milionária: in the Home "Latest result", the balls, the name (POWERBALL, MEGA BALL or CLOVER) and the extra ball or clovers always stay on the same line. The balls adjust to the screen width.',
+      'US lotteries: the Home "Latest result" now also shows the Multiplier and the Cash Value.'
+    ],
+    'en-GB': [
+      'Powerball, Mega Millions and +Milionária: in the Home "Latest result", the balls, the name (POWERBALL, MEGA BALL or CLOVER) and the extra ball or clovers always stay on the same line. The balls adjust to the screen width.',
+      'US lotteries: the Home "Latest result" now also shows the Multiplier and the Cash Value.'
+    ],
+    'es-ES': [
+      'Powerball, Mega Millions y +Milionária: en el "Último resultado" de Inicio, las bolas, el nombre (POWERBALL, MEGA BALL o TRÉBOL) y la bola extra o los tréboles quedan siempre en la misma línea. Las bolas se ajustan al ancho de la pantalla.',
+      'Loterías de EE. UU.: el "Último resultado" de Inicio ahora muestra también el Multiplicador y el Cash Value.'
+    ],
+    'it-IT': [
+      'Powerball, Mega Millions e +Milionária: nell\'"Ultimo risultato" della Home, le palline, il nome (POWERBALL, MEGA BALL o QUADRIFOGLIO) e la palla extra o i quadrifogli restano sempre sulla stessa riga. Le palline si adattano alla larghezza dello schermo.',
+      'Lotterie USA: l\'"Ultimo risultato" della Home ora mostra anche il Moltiplicatore e il Cash Value.'
+    ],
+  },
   '6.5.5': {
     'pt-BR': [
       'Página Inicial: o "Último resultado" agora passa pelo último resultado de cada uma das 11 loterias, do mais recente para o mais antigo.',

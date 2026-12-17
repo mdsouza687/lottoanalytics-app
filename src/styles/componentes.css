@@ -655,6 +655,28 @@ m3e-theme { --card: var(--la-fundo-superficie); --bg2: var(--la-fundo-superficie
 .ru-slide { grid-area: 1 / 1; min-width: 0; visibility: hidden; opacity: 0; transition: opacity .35s ease, visibility 0s .35s; }
 .ru-slide.ativo { visibility: visible; opacity: 1; transition: opacity .35s ease; }
 .ru-slide > div { display: flex; flex-direction: column; gap: 14px; }
+/* Resultados com extra (Powerball, Mega Millions, +Milionária): as bolas principais, o rótulo e a bola extra / os trevos ficam
+   sempre na MESMA linha; as bolas encolhem conforme a largura do cartão (container query) para caberem sem quebrar */
+.la-bolas.com-extra { flex-wrap: nowrap; gap: 12px; }
+.la-bolas.com-extra .la-bola { flex: none; }
+@container (max-width: 559px) {
+  .la-bolas.com-extra, .la-bolas.com-extra .ini-xgrupo { gap: 8px; }
+  .la-bolas.com-extra .la-bola { width: 40px; height: 40px; font-size: 15px; }
+}
+@container (max-width: 459px) {
+  .la-bolas.com-extra, .la-bolas.com-extra .ini-xgrupo { gap: 6px; }
+  .la-bolas.com-extra .la-bola { width: 34px; height: 34px; font-size: 13px; }
+}
+@container (max-width: 389px) {
+  .la-bolas.com-extra, .la-bolas.com-extra .ini-xgrupo { gap: 4px; }
+  .la-bolas.com-extra .la-bola { width: 28px; height: 28px; font-size: 12px; border-width: 1.5px; }
+  .la-bolas.com-extra .ini-xsep { font-size: 10px; letter-spacing: .03em; }
+}
+@container (max-width: 319px) {
+  .la-bolas.com-extra, .la-bolas.com-extra .ini-xgrupo { gap: 3px; }
+  .la-bolas.com-extra .la-bola { width: 24px; height: 24px; font-size: 11px; }
+}
+
 /* Dupla Sena: cada sorteio numa linha só ("1º SORTEIO" ao lado dos seus números). As bolas se ajustam à largura do cartão
    (container query), para sempre caberem sem rolagem, do celular ao computador */
 la-resultado-dia { container-type: inline-size; }
