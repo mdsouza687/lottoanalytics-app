@@ -11,7 +11,6 @@ import { nomeLoteria } from '../lib/loterias.js';
 import { puro, rico } from '../lib/texto.js';
 import { regras, R, estiloLot, logoLoteria } from '../lib/jogos.js';
 import { historico } from '../lib/painel.js';
-import { hojeBR } from '../lib/semanas.js';
 import { base, ORDEM, AMERICANA } from './agenda.js';
 import '../componentes/premios-pagos.js';
 import '../componentes/premios-estimados.js';
@@ -54,18 +53,13 @@ class LaInicio extends LitElement {
     import('./avisos.js').then(m => { this._tituloAviso = m.tituloAviso; this.requestUpdate(); }).catch(() => {});
   }
 
-  // "Último resultado": todos os resultados do dia de hoje (Brasília), um por loteria, na ordem do app. Se hoje ainda não saiu
-  // nenhum, mostra os do último dia em que saiu (vários, se foram vários). A data de cada um aparece no cartão.
+  // "Último resultado": o último resultado de cada uma das 11 loterias, o mais recente primeiro (empate: a ordem do app).
+  // Cada cartão mostra o concurso e a data do próprio sorteio.
   async _carregarDia() {
     const seq = this._seqDia = (this._seqDia || 0) + 1;
-    const chave = d => d ? d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate()) : '';
     try {
-      const b = this._base || {};
-      const datas = ORDEM.map(l => chave(b[l] && b[l].ultData)).filter(Boolean);
-      if (!datas.length) { if (seq === this._seqDia) this._dia = []; return; }
-      const hoje = hojeBR(), alvo = datas.includes(hoje) ? hoje : datas.reduce((a, x) => (x > a ? x : a));
-      const lots = ORDEM.filter(l => b[l] && chave(b[l].ultData) === alvo);
-      const itens = (await Promise.all(lots.map(l => historico(l, 1).then(h => (h[0] ? { l, h: h[0], nome: nomeLoteria(l) } : null)).catch(() => null)))).filter(Boolean);
+      const itens = (await Promise.all(ORDEM.map((l, k) => historico(l, 1).then(h => (h[0] ? { l, h: h[0], nome: nomeLoteria(l), k } : null)).catch(() => null)))).filter(Boolean);
+      itens.sort((a, b) => String(b.h.d || '').localeCompare(String(a.h.d || '')) || a.k - b.k);
       if (seq === this._seqDia) this._dia = itens;
     } catch (e) { if (seq === this._seqDia) this._dia = []; }
   }
@@ -116,9 +110,16 @@ class LaInicio extends LitElement {
     const cfg = R().LOTERIA_CFG_PWA[l] || {};
     const nums = l === 'supersete' ? h.n.map(d => String(d)) : h.n.map(pad2);
     return html`${nums.map(n => html`<span class="la-bola">${n}</span>`)}
-      ${h.t && h.t.length ? h.t.map(n => html`<span class="la-bola extra" title=${t('jogo.trevo_abrev')}>${n}</span>`) : ''}
-      ${h.x != null ? html`<span class="la-bola extra">${pad2(h.x)}</span>` : ''}
+      ${h.t && h.t.length ? html`<span class="ini-xgrupo"><span class="ini-xsep trevo">${puro(t('resultado.trevo'))}</span>${h.t.map(n => html`<span class="la-bola trevo" title=${t('jogo.trevo_abrev')}>${n}</span>`)}</span>` : ''}
+      ${h.x != null ? html`<span class="ini-xgrupo"><span class="ini-xsep extra">${l === 'megamillions' ? 'MEGA BALL' : 'POWERBALL'}</span><span class="la-bola extra">${pad2(h.x)}</span></span>` : ''}
       ${h.mt ? html`<span class="la-selo ouro">${h.mt}</span>` : ''}${cfg.ignorar ? '' : ''}`;
+  }
+
+  // Dupla Sena tem dois sorteios por concurso: cada um com o seu rótulo (os mesmos textos da tela de Resultado)
+  _duplaSorteios(h) {
+    const linha = (rotulo, ns) => html`<div class="ini-dupla"><small class="meta">${puro(t(rotulo))}</small>
+      <div class="la-bolas">${ns.map(n => html`<span class="la-bola">${pad2(n)}</span>`)}</div></div>`;
+    return html`${linha('resultado.primeiro_sorteio', h.n)}${linha('resultado.segundo_sorteio', h.n2)}`;
   }
 
   // Um resultado do carrossel "Último resultado" (a troca, as bolinhas e a pausa ficam em <la-resultado-dia>)
@@ -130,7 +131,7 @@ class LaInicio extends LitElement {
         <button type="button" class="la-link" @click=${() => ir('/resultado/' + l)}>${puro(t('geral.ver_resultado_ultimo'))}</button></div>
       <div class="ini-info">${this._chip(l)}
         <span class="la-linha-sub">${t('dash.concurso_num', { n: h.c }) + (h.d ? ' · ' + dataBR(h.d) : '')}</span></div>
-      <div class="la-bolas">${this._bolasSorteio(l, h)}</div>
+      ${h.n2 && h.n2.length ? this._duplaSorteios(h) : html`<div class="la-bolas">${this._bolasSorteio(l, h)}</div>`}
       <div class="ini-selos">
         ${b && b.acumulou ? html`<span class="la-selo alerta"><m3e-icon name="local_fire_department"></m3e-icon>${puro(t('dash.acumulou'))}</span>` : ''}
         ${premio ? html`<span class="la-selo">${t('dash.premio_estimado')}: ${premio}</span>` : ''}

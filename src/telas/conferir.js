@@ -69,7 +69,7 @@ class LaConferir extends LitElement {
   _extras(j, res) {
     const L = R(), ex = j.extras || {}, out = [];
     if (ex.extra != null) out.push(html`<span class="la-bola extra ${Number(res.bolaExtra) === Number(ex.extra) ? 'acerto' : ''}">${pad2(ex.extra)}</span>`);
-    if (j.trevos && j.trevos.length) { const st = new Set((res.trevos || []).map(Number)); out.push(html`${j.trevos.map(tv => html`<span class="la-bola extra ${st.has(Number(tv)) ? 'acerto' : ''}" title=${t('jogo.trevo_abrev')}>${tv}</span>`)}`); }
+    if (j.trevos && j.trevos.length) { const st = new Set((res.trevos || []).map(Number)); out.push(html`${j.trevos.map(tv => html`<span class="la-bola trevo ${st.has(Number(tv)) ? 'acerto' : ''}" title=${t('jogo.trevo_abrev')}>${tv}</span>`)}`); }
     if (ex.mes != null && ex.mes !== '') { const nome = L.MESES_PWA[Number(ex.mes) - 1] || ''; const hit = !!res.mes && String(res.mes).trim().toLowerCase() === nome.toLowerCase(); out.push(html`<span class="la-selo ${hit ? 'ok' : ''}">${nome}</span>`); }
     if (ex.time != null && ex.time !== '') { const nome = L.LA_TIMEMANIA_TIMES[Number(ex.time)] || ''; const nrm = x => String(x || '').replace(/\s*\/\s*/g, '/').replace(/\s+/g, ' ').trim().toLowerCase(); const hit = !!res.time && nrm(res.time) === nrm(nome); out.push(html`<span class="la-selo ${hit ? 'ok' : ''}">${nome}</span>`); }
     return out;
@@ -100,7 +100,7 @@ class LaConferir extends LitElement {
           <span class="la-linha-sub">${sem(t('v7.conf.concurso_data', { n: res.concurso, data: res.data || '' }))}</span></div>
         <div class="la-bolas">${res.dezenas.map(n => html`<span class="la-bola">${l === 'supersete' ? n : pad2(parseInt(n, 10))}</span>`)}
           ${res.bolaExtra != null ? html`<span class="la-bola extra">${pad2(res.bolaExtra)}</span>` : ''}
-          ${res.trevos && res.trevos.length ? res.trevos.map(tv => html`<span class="la-bola extra" title=${t('jogo.trevo_abrev')}>${tv}</span>`) : ''}
+          ${res.trevos && res.trevos.length ? res.trevos.map(tv => html`<span class="la-bola trevo" title=${t('jogo.trevo_abrev')}>${tv}</span>`) : ''}
           ${res.mes ? html`<span class="la-selo ouro">${res.mes}</span>` : ''}${res.time ? html`<span class="la-selo ouro">${res.time}</span>` : ''}</div>
         ${res.dezenas2 && res.dezenas2.length ? html`<p class="rotulo-campo">${sem(t('resultado.segundo_sorteio'))}</p><div class="la-bolas">${res.dezenas2.map(n => html`<span class="la-bola">${pad2(parseInt(n, 10))}</span>`)}</div>` : ''}
       </section>

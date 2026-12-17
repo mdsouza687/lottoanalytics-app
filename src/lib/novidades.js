@@ -5,6 +5,33 @@ import { t, idiomaAtual } from './i18n.js';
 import { aviso } from './avisos.js';
 
 const NOVIDADES = {
+  '6.5.5': {
+    'pt-BR': [
+      'Página Inicial: o "Último resultado" agora passa pelo último resultado de cada uma das 11 loterias, do mais recente para o mais antigo.',
+      'Dupla Sena: o 1º e o 2º sorteio aparecem no "Último resultado", cada um numa linha, com os seus números. As bolas se ajustam à largura da tela.',
+      'A bola extra (Powerball e Mega Millions) e o trevo (+Milionária) voltaram a ter cor própria, como na versão anterior (ciano e verde), com o nome ao lado: TREVO, POWERBALL ou MEGA BALL.'
+    ],
+    'en-US': [
+      'Home: "Latest result" now goes through the latest result of each of the 11 lotteries, from the most recent to the oldest.',
+      'Dupla Sena: the 1st and 2nd draws now appear in "Latest result", each on its own line with its numbers. The balls adjust to the screen width.',
+      'The extra ball (Powerball and Mega Millions) and the clover (+Milionária) have their own colors again, as in the previous version (cyan and green), with the name beside them: CLOVER, POWERBALL or MEGA BALL.'
+    ],
+    'en-GB': [
+      'Home: "Latest result" now goes through the latest result of each of the 11 lotteries, from the most recent to the oldest.',
+      'Dupla Sena: the 1st and 2nd draws now appear in "Latest result", each on its own line with its numbers. The balls adjust to the screen width.',
+      'The extra ball (Powerball and Mega Millions) and the clover (+Milionária) have their own colours again, as in the previous version (cyan and green), with the name beside them: CLOVER, POWERBALL or MEGA BALL.'
+    ],
+    'es-ES': [
+      'Inicio: el "Último resultado" ahora recorre el último resultado de cada una de las 11 loterías, del más reciente al más antiguo.',
+      'Dupla Sena: el 1.º y el 2.º sorteo aparecen en el "Último resultado", cada uno en una línea con sus números. Las bolas se ajustan al ancho de la pantalla.',
+      'La bola extra (Powerball y Mega Millions) y el trébol (+Milionária) vuelven a tener color propio, como en la versión anterior (cian y verde), con el nombre al lado: TRÉBOL, POWERBALL o MEGA BALL.'
+    ],
+    'it-IT': [
+      'Home: l\'"Ultimo risultato" ora scorre l\'ultimo risultato di ciascuna delle 11 lotterie, dal più recente al più vecchio.',
+      'Dupla Sena: la 1ª e la 2ª estrazione compaiono nell\'"Ultimo risultato", ciascuna su una riga con i suoi numeri. Le palline si adattano alla larghezza dello schermo.',
+      'La palla extra (Powerball e Mega Millions) e il quadrifoglio (+Milionária) hanno di nuovo un colore proprio, come nella versione precedente (ciano e verde), con il nome accanto: QUADRIFOGLIO, POWERBALL o MEGA BALL.'
+    ],
+  },
   '6.5.4': {
     'pt-BR': [
       'Página Inicial: o "Último resultado" agora mostra todos os resultados do dia, um de cada vez, trocando sozinho a cada 7 segundos. Ele para quando você passa o mouse ou toca, e há botão de pausar e bolinhas para ir direto a um resultado.',

@@ -50,7 +50,17 @@
   background: var(--la-fundo-superficie); border: 2px solid var(--cor-lot, var(--la-borda-forte)); color: var(--cor-lot-num, var(--la-texto-principal));
   font: 700 16px/1 var(--la-fonte); font-variant-numeric: tabular-nums; }
 .la-bola.acerto { background: var(--la-marca-dourado-vivo); border-color: var(--la-marca-dourado-vivo); color: #1A1305; }
-.la-bola.extra { border-style: dashed; }
+.la-bola.extra, .la-bola.trevo { color: #fff; }
+/* Bola extra (Powerball / Mega Millions) e trevos (+Milionária) têm cor PRÓPRIA, diferente da cor da loteria: as mesmas da versão 6.2.1 */
+.la-bola.extra { background: #00BCD4; border-color: #00BCD4; }
+.la-bola.trevo { background: #0fae8a; border-color: #0fae8a; }
+.la-bola.extra.acerto, .la-bola.trevo.acerto { background: var(--la-marca-dourado-vivo); border-color: var(--la-marca-dourado-vivo); color: #1A1305; }
+/* Rótulo colorido antes dos extras ("TREVO", "POWERBALL", "MEGA BALL"), como no painel da versão 6.2.1 */
+/* rótulo + bola(s) do extra ficam juntos: se faltar espaço, o grupo inteiro vai para a linha de baixo */
+.ini-xgrupo { display: inline-flex; align-items: center; gap: 12px; flex-wrap: nowrap; }
+.ini-xsep { font: 700 11px/1 var(--la-fonte); letter-spacing: .06em; text-transform: uppercase; margin: 0 -2px 0 2px; }
+.ini-xsep.extra { color: #00a5bb; }
+.ini-xsep.trevo { color: #0fae8a; }
 
 /* Linha de lista */
 .la-linha { display: flex; align-items: center; gap: 14px; padding: 10px 0; border-top: 1px solid var(--la-borda-padrao); min-width: 0;
@@ -645,14 +655,32 @@ m3e-theme { --card: var(--la-fundo-superficie); --bg2: var(--la-fundo-superficie
 .ru-slide { grid-area: 1 / 1; min-width: 0; visibility: hidden; opacity: 0; transition: opacity .35s ease, visibility 0s .35s; }
 .ru-slide.ativo { visibility: visible; opacity: 1; transition: opacity .35s ease; }
 .ru-slide > div { display: flex; flex-direction: column; gap: 14px; }
+/* Dupla Sena: cada sorteio numa linha só ("1º SORTEIO" ao lado dos seus números). As bolas se ajustam à largura do cartão
+   (container query), para sempre caberem sem rolagem, do celular ao computador */
+la-resultado-dia { container-type: inline-size; }
+.ini-dupla { display: flex; align-items: center; gap: 14px; }
+.ini-dupla > .meta { flex: 0 0 6.5em; font-weight: 700; letter-spacing: .04em; }
+.ini-dupla .la-bolas { flex-wrap: nowrap; gap: 10px; min-width: 0; }
+@container (max-width: 479px) {
+  .ini-dupla { gap: 10px; }
+  .ini-dupla > .meta { flex-basis: 5.5em; font-size: 12px; }
+  .ini-dupla .la-bolas { gap: 6px; }
+  .ini-dupla .la-bola { width: 40px; height: 40px; font-size: 15px; }
+}
+@container (max-width: 379px) {
+  .ini-dupla { gap: 8px; }
+  .ini-dupla > .meta { flex-basis: 4.6em; font-size: 11px; }
+  .ini-dupla .la-bolas { gap: 4px; }
+  .ini-dupla .la-bola { width: 30px; height: 30px; font-size: 13px; border-width: 1.5px; }
+}
 .ru-ctl { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: auto; }
-.ru-pontos { display: flex; align-items: center; }
-.ru-ponto { position: relative; width: 24px; height: 28px; padding: 0; border: 0; background: transparent; cursor: pointer; transition: width .2s; }
+.ru-pontos { display: flex; align-items: center; flex: 1; min-width: 0; }
+.ru-ponto { position: relative; flex: 0 1 24px; min-width: 14px; height: 28px; padding: 0; border: 0; background: transparent; cursor: pointer; transition: flex-basis .2s; }
 .ru-ponto::before { content: ''; position: absolute; left: 50%; top: 50%; width: 8px; height: 8px; border-radius: 999px; transform: translate(-50%, -50%);
   background: var(--la-texto-suave); opacity: .55; transition: width .2s, opacity .2s, background .2s; }
 .ru-ponto:hover::before { opacity: .9; }
-.ru-ponto.ativo { width: 40px; }
-.ru-ponto.ativo::before { width: 24px; background: var(--la-marca-dourado); opacity: 1; }
+.ru-ponto.ativo { flex-basis: 40px; }
+.ru-ponto.ativo::before { width: calc(100% - 8px); background: var(--la-marca-dourado); opacity: 1; }
 .ru-pausa { width: 36px; height: 36px; display: grid; place-items: center; padding: 0; border-radius: 50%; border: 1px solid var(--la-borda-padrao);
   background: var(--la-fundo-superficie); color: var(--la-texto-secundario); cursor: pointer; }
 .ru-pausa:hover { background: var(--la-fundo-superficie-2); color: var(--la-texto-principal); }

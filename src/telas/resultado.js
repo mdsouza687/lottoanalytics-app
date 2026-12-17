@@ -146,7 +146,7 @@ class LaResultado extends LitElement {
               ${titulo(sem(t('v7.res.dezenas')), (isUs ? L._LOCAL_US[l] : r.local) ? sem(t('resultado.realizado_em')) + ': ' + (isUs ? L._LOCAL_US[l] : r.local) : '')}
               ${dez2 ? html`<p class="rotulo-campo">${sem(t('resultado.primeiro_sorteio'))}</p>` : ''}${this._bolas(dez)}
               ${dez2 ? html`<p class="rotulo-campo">${sem(t('resultado.segundo_sorteio'))}</p>${this._bolas(dez2)}` : ''}
-              ${!isUs && r.trevos && r.trevos.length ? html`<p class="rotulo-campo">${sem(t('resultado.trevo'))}</p><div class="la-bolas">${r.trevos.map(n => html`<span class="la-bola extra">${n}</span>`)}</div>` : ''}
+              ${!isUs && r.trevos && r.trevos.length ? html`<p class="rotulo-campo">${sem(t('resultado.trevo'))}</p><div class="la-bolas">${r.trevos.map(n => html`<span class="la-bola trevo">${n}</span>`)}</div>` : ''}
               ${isUs && dd.bolaExtra != null ? html`<p class="rotulo-campo">${l === 'megamillions' ? 'MEGA BALL' : 'POWERBALL'}</p><div class="la-bolas"><span class="la-bola extra">${pad2(dd.bolaExtra)}</span></div>` : ''}
               ${isUs && dd.multiplier ? html`<p class="la-linha-sub">${sem(t('resultado.mult_label', { x: dd.multiplier }))}</p>` : ''}
               ${!isUs && l === 'diasorte' && r.mes ? html`<p class="res-extra">${sem(t('resultado.mes_sorte'))} <span class="la-selo ouro">${r.mes}</span></p>` : ''}

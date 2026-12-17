@@ -45,7 +45,7 @@ function rotuloSeGanhar(l) {
 
 const brl = v => Number(v || 0).toLocaleString(idiomaAtual(), { style: 'currency', currency: 'BRL' });
 
-function bola(n, acertou, extra) { return html`<span class="la-bola ${acertou ? 'acerto' : ''} ${extra ? 'extra' : ''}">${String(n).padStart(2, '0')}</span>`; }
+function bola(n, acertou, extra) { return html`<span class="la-bola ${acertou ? 'acerto' : ''} ${extra || ''}">${String(n).padStart(2, '0')}</span>`; }
 
 // Mês da Sorte / Time do Coração do jogo (_mesTimeCorRotulo do celular): o NOME (o banco guarda o número do mês e o
 // índice do time) e marcado quando bateu com o sorteado — eles também premiam.
