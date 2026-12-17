@@ -49,6 +49,11 @@
 .topo-sino, .topo-voltar { position: relative; width: 42px; height: 42px; display: grid; place-items: center; cursor: pointer; flex: none;
   border: 1px solid var(--la-borda-padrao); border-radius: var(--la-raio-medio); background: transparent; color: var(--la-texto-principal); }
 .topo-sino:hover, .topo-voltar:hover { background: var(--la-fundo-superficie-2); }
+.topo-planos { display: inline-flex; align-items: center; gap: 8px; height: 42px; padding: 0 16px; box-sizing: border-box; flex: none; text-decoration: none;
+  border: 1px solid var(--la-borda-padrao); border-radius: var(--la-raio-medio); background: transparent; color: var(--la-texto-principal); font: 600 14px/20px var(--la-fonte); }
+.topo-planos:hover { background: var(--la-fundo-superficie-2); }
+.topo-planos.ativo { border-color: var(--la-marca-dourado); color: var(--la-marca-dourado); }
+.topo-planos m3e-icon { font-size: 20px; --m3e-icon-size: 20px; }
 .topo-sino m3e-icon, .topo-voltar m3e-icon { font-size: 20px; --m3e-icon-size: 20px; }
 .topo-sino .ml-ponto { position: absolute; top: 8px; right: 9px; margin: 0; box-shadow: 0 0 0 2px var(--la-fundo-superficie); }
 
@@ -82,7 +87,7 @@
   .topo-logo { width: 36px; height: 36px; border-radius: 9px; flex: none; }
   .topo-voltar { width: 40px; height: 40px; }
   .topo-titulo { margin: 0; font: 600 16px/24px var(--la-fonte); color: var(--la-texto-principal); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .topo-trilha, .topo-idioma { display: none; }
+  .topo-trilha, .topo-idioma, .topo-planos { display: none; }
   .topo-sino { width: 40px; height: 40px; }
   .principal { margin-left: 0; padding: calc(65px + 16px) max(16px, env(safe-area-inset-right, 0px)) calc(75px + 24px + env(safe-area-inset-bottom, 0px)) max(16px, env(safe-area-inset-left, 0px)); }
   .trilha-cel { display: block; margin-top: -8px; }

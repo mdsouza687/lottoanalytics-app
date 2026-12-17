@@ -27,6 +27,16 @@ const TOKEN_SENHA = new URLSearchParams(location.search).get('trocarSenha');
 // Regra de senha do Figma (16/12/2026): pelo menos 8 caracteres, com letras e números
 const SENHA_OK = s => s.length >= 8 && /[A-Za-z]/.test(s) && /\d/.test(s);
 
+// Traduz o erro de um pedido que ENVIA e-mail (cadastro, nova senha, reenvio) numa mensagem clara. O Supabase devolve coisas como "HTTP 504"
+// (servidor de e-mail lento ou fora do ar), "Error sending recovery email" ou "unexpected_failure": o usuário comum não entende nada disso.
+function msgEmailErro(error) {
+  const txt = (error.code || '') + ' ' + (error.message || '');
+  if (!navigator.onLine || /failed to fetch|networkerror|load failed/i.test(txt)) return t('v7.auth.sem_rede');
+  if (/rate.?limit|over_email_send/i.test(txt)) return t('v7.auth.limite_email');
+  if (error.status >= 500 || /sending.*e-?mail|unexpected_failure|request_timeout|HTTP 5\d\d|gateway|timed? ?out/i.test(txt)) return t('v7.auth.erro_envio_email');
+  return error.message;
+}
+
 class LaEntrar extends LitElement {
   static properties = { _land: { state: true }, _modo: { state: true }, _msg: { state: true }, _ok: { state: true }, _enviando: { state: true }, _ver: { state: true }, _pixTipo: { state: true }, _pais: { state: true }, _docTipo: { state: true }, _confirmar: { state: true }, _recup: { state: true } };
   createRenderRoot() { return this; }
@@ -89,7 +99,7 @@ class LaEntrar extends LitElement {
     const { data, error } = await sb.auth.signUp({ email, password: senha, options: { emailRedirectTo: SITE + '/', data: { nome_completo: nome, whatsapp: ehBR ? whatsapp.replace(/\D/g, '') : whatsappDoPais(pais, whatsapp), cpf: usaCpf ? docNum : '', pix: ehBR ? pix : '', pix_tipo: this._pixTipo,
       pais, doc_tipo: tipoDoc, doc_ultimos: ultimosDoDocumento(docNum), estado_residencia: estado, data_nascimento: nasc, cadastro_pendente: true, quer_teste: !temConviteLink(), idioma: idiomaAtual() } } }).catch(e => ({ error: e }));
     this._enviando = false;
-    if (error) return this._erro(error.message);
+    if (error) return this._erro(msgEmailErro(error));
     // com a confirmação de e-mail ligada, e-mail que já tem conta volta sem erro e sem identidade: avisa em vez de dizer "conta criada"
     if (data && data.user && !data.session && Array.isArray(data.user.identities) && !data.user.identities.length) return this._erro(t('v7.auth.email_ja_cadastrado'));
     if (data && data.session) {
@@ -106,7 +116,7 @@ class LaEntrar extends LitElement {
     this._enviando = true;
     const { error } = await sb.auth.resetPasswordForEmail(email, { redirectTo: SITE + '/' }).catch(e => ({ error: e }));
     this._enviando = false;
-    if (error) return this._erro(/rate.?limit|over_email_send/i.test((error.code || '') + ' ' + (error.message || '')) ? t('v7.auth.limite_email') : error.message);
+    if (error) return this._erro(msgEmailErro(error));
     this._msg = t('v7.auth.link_enviado', { email }); this._ok = true;
   }
 
@@ -126,7 +136,7 @@ class LaEntrar extends LitElement {
     this._enviando = true;
     const { error } = await sb.auth.resend({ type: 'signup', email, options: { emailRedirectTo: SITE + '/' } }).catch(e => ({ error: e }));
     this._enviando = false;
-    if (error) return this._erro(/rate.?limit|over_email_send/i.test((error.code || '') + ' ' + (error.message || '')) ? t('v7.auth.limite_email') : error.message);
+    if (error) return this._erro(msgEmailErro(error));
     this._msg = t('v7.auth.confirmacao_reenviada', { email }); this._ok = true;
   }
 

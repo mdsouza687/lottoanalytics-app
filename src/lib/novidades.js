@@ -5,6 +5,24 @@ import { t, idiomaAtual } from './i18n.js';
 import { aviso } from './avisos.js';
 
 const NOVIDADES = {
+  '6.5.7': {
+    'pt-BR': [
+      'Planos: depois de entrar, o atalho "Planos" fica sempre à mão (no topo, no computador, e no menu "Mais", no celular). Mostra o seu plano, os dias que faltam do teste gratuito e, em breve, a troca de plano pelo app.',
+      'E-mails: nova senha, confirmação de cadastro e reenvio agora funcionam pelo nosso e-mail (suporte@lottoanalytics.com.br). Se o envio falhar, o app mostra uma mensagem clara em vez de um erro técnico.'
+    ],
+    'en-US': [
+      'Plans: after signing in, the "Plans" shortcut is always at hand (at the top on computer, and in the "More" menu on phone). It shows your plan, the days left in your free trial and, soon, plan changes in the app.',
+      'E-mails: new password, sign-up confirmation and resend now go through our own e-mail (suporte@lottoanalytics.com.br). If sending fails, the app shows a clear message instead of a technical error.'
+    ],
+    'es-ES': [
+      'Planes: después de entrar, el acceso "Planes" queda siempre a mano (arriba en el ordenador y en el menú "Más" en el móvil). Muestra tu plan, los días que faltan de la prueba gratuita y, pronto, el cambio de plan desde la app.',
+      'Correos: la nueva contraseña, la confirmación de registro y el reenvío ahora salen de nuestro correo (suporte@lottoanalytics.com.br). Si el envío falla, la app muestra un mensaje claro en lugar de un error técnico.'
+    ],
+    'it-IT': [
+      'Piani: dopo l\'accesso, la scorciatoia "Piani" è sempre a portata di mano (in alto sul computer e nel menu "Altro" sul telefono). Mostra il tuo piano, i giorni che mancano alla prova gratuita e, presto, il cambio di piano dall\'app.',
+      'Email: nuova password, conferma della registrazione e reinvio ora passano dalla nostra email (suporte@lottoanalytics.com.br). Se l\'invio fallisce, l\'app mostra un messaggio chiaro invece di un errore tecnico.'
+    ]
+  },
   '6.5.6': {
     'pt-BR': [
       'Powerball, Mega Millions e +Milionária: no "Último resultado" da Página Inicial, as bolas, o nome (POWERBALL, MEGA BALL ou TREVO) e a bola extra ou os trevos ficam sempre na mesma linha. As bolas se ajustam à largura da tela.',

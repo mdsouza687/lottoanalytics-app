@@ -53,6 +53,7 @@ export function rotulo(hash) {
     case 'premiados': return tx('boloes.trofeu_jogos_premiados', 'Jogos Premiados');
     case 'resultado': return c === 'locais' ? tx('resultado.locais_titulo', 'Locais premiados') : tx('v7.trilha.resultado', 'Resultado');
     case 'ferramentas': case 'qualidade': case 'conferir': return tx('v7.fx.mais_ferramentas', 'Ferramentas');
+    case 'planos': return tx('v7.planos.titulo', 'Planos');
     case 'admin': return tx('v7.fx.painel_admin', 'Administração');
     case 'organizador': {
       if (!a) return tx('nav.organizador', 'Organizador');

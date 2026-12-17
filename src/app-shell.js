@@ -28,7 +28,7 @@ const MANUAL = SITE + '/manual/';
 // o resto fica no "Mais".
 const NA_BARRA = ['inicio', 'boloes', 'analises', 'avisos'];
 // Telas principais (as da barra de baixo e as listas de nível raiz): o celular mostra o logo; as de detalhe mostram a seta de voltar (Figma)
-const RAIZ = ['inicio', 'boloes', 'avisos', 'perfil', 'relatorios', 'historico', 'analises', 'organizador', 'admin'];
+const RAIZ = ['inicio', 'boloes', 'avisos', 'perfil', 'relatorios', 'historico', 'analises', 'organizador', 'admin', 'planos'];
 const iniciais = n => (n || '').trim().split(/\s+/).filter(Boolean).map(p => p[0]).slice(0, 2).join('').toUpperCase() || '?';
 function destinos(c) {
   return [
@@ -39,6 +39,8 @@ function destinos(c) {
     { id: 'historico', icone: 'history', rotulo: t('nav.historico') },
     { id: 'analises', icone: 'insights', rotulo: t('nav.analises') },
     ...(c.organizador ? [{ id: 'organizador', icone: 'campaign', rotulo: t('nav.organizador') }] : []),
+    // Planos: no computador fica à vista no topo (ao lado do idioma); no celular, aqui no "Mais"
+    { id: 'planos', icone: 'workspace_premium', rotulo: t('v7.planos.titulo'), soCelular: true },
     { id: 'manual', icone: 'menu_book', rotulo: t('nav.manual'), externo: () => window.open(MANUAL + (c.organizador ? 'gestor/manual-gestor.html' : 'participante/manual-participante.html'), '_blank', 'noopener') }
   ];
 }
@@ -128,6 +130,7 @@ class LaApp extends LitElement {
         return html`<la-resultado loteria=${lot} concurso=${conc || ''}></la-resultado>`;
       }
       case 'ferramentas': return html`<la-ferramentas aba=${sub || 'estatisticas'} loteria=${this._rota.partes[2] || 'megasena'}></la-ferramentas>`;
+      case 'planos': return html`<la-planos></la-planos>`;
       case 'admin': return html`<la-admin></la-admin>`;
       case 'qualidade': return html`<la-qualidade loteria=${sub || 'megasena'}></la-qualidade>`;
       case 'conferir': return html`<la-conferir loteria=${sub || 'megasena'}></la-conferir>`;
@@ -169,6 +172,12 @@ class LaApp extends LitElement {
   _sino(c) {
     return html`<button type="button" class="topo-sino" aria-label=${t('nav.avisos')} title=${t('nav.avisos')} @click=${() => ir('/avisos')}>
       <m3e-icon name="notifications" aria-hidden="true"></m3e-icon>${c.naoLidas > 0 ? html`<span class="ml-ponto"></span>` : ''}</button>`;
+  }
+
+  // Atalho "Planos" no topo (só no computador/tablet): quem entra com o teste gratuito precisa achar a troca de plano sempre à mão
+  _planos(secao) {
+    return html`<a class="topo-planos ${secao === 'planos' ? 'ativo' : ''}" href="#/planos" aria-current=${secao === 'planos' ? 'page' : 'false'} @click=${e => { e.preventDefault(); ir('/planos'); }}>
+      <m3e-icon name="workspace_premium" aria-hidden="true"></m3e-icon>${t('v7.planos.titulo')}</a>`;
   }
 
   _marca() {
@@ -225,7 +234,7 @@ class LaApp extends LitElement {
       <div class="app" ?data-raiz=${raiz} data-secao=${secao}>
         <nav class="menu-lateral" aria-label=${t('v7.nav.principal')}>
           ${this._marca()}
-          ${lista.map(d => this._item(d, secao))}
+          ${lista.filter(d => !d.soCelular).map(d => this._item(d, secao))}
           <span class="ml-espaco"></span>
           ${this._usuario(c, secao)}
         </nav>
@@ -237,7 +246,7 @@ class LaApp extends LitElement {
             <span class="topo-titulo">${secao === 'inicio' ? t('v7.nav.inicio') : secao === 'boloes' && this._rota.partes.length <= 1 ? t('boloes.meus_boloes') : (atual && atual.rot) || ''}</span>
           </div>
           <div class="topo-trilha">${secao === 'inicio' ? html`<span class="topo-inicio">${t('v7.nav.inicio')}</span>` : this._trilha(secao)}</div>
-          <div class="topo-acoes">${raiz ? html`<span class="topo-video">${this._comoFazer(secao)}</span>` : ''}${this._sino(c)}<la-seletor-idioma class="topo-idioma"></la-seletor-idioma></div>
+          <div class="topo-acoes">${raiz ? html`<span class="topo-video">${this._comoFazer(secao)}</span>` : ''}${this._sino(c)}${this._planos(secao)}<la-seletor-idioma class="topo-idioma"></la-seletor-idioma></div>
         </header>
         <main class="principal">${secao === 'inicio' ? '' : html`<div class="trilha-cel">${this._trilha(secao)}</div>`}${this._tela()}</main>
         <nav class="barra-inferior" aria-label=${t('v7.nav.principal')}>
