@@ -5,6 +5,24 @@ import { t, idiomaAtual } from './i18n.js';
 import { aviso } from './avisos.js';
 
 const NOVIDADES = {
+  '6.6.1': {
+    'pt-BR': [
+      'Planos pagos: agora você assina o PRO direto no app, em Planos. O plano Mensal é uma assinatura no cartão; Trimestral, Semestral e Anual são pagamento único (PIX ou cartão) com 5%, 10% e 20% de desconto. Você acompanha o pagamento na própria tela e pode cancelar a assinatura quando quiser: o acesso vale até o fim do período já pago.',
+      'Por enquanto o pagamento pelo app vale só para o Brasil; nos outros países o acesso PRO continua sendo liberado pelo administrador.'
+    ],
+    'en-US': [
+      'Paid plans: you can now subscribe to PRO right in the app, under Plans. The Monthly plan is a card subscription; Quarterly, Semiannual and Annual are one-time payments (PIX or card) with 5%, 10% and 20% off. You follow the payment on the same screen and can cancel the subscription any time: access lasts until the end of the period already paid.',
+      'For now, paying in the app is only available in Brazil; in other countries PRO access is still granted by the administrator.'
+    ],
+    'es-ES': [
+      'Planes de pago: ahora puedes suscribirte al PRO directamente en la app, en Planes. El plan Mensual es una suscripción con tarjeta; Trimestral, Semestral y Anual son pago único (PIX o tarjeta) con 5 %, 10 % y 20 % de descuento. Sigues el pago en la misma pantalla y puedes cancelar la suscripción cuando quieras: el acceso dura hasta el final del período ya pagado.',
+      'Por ahora el pago en la app solo está disponible en Brasil; en otros países el acceso PRO lo sigue concediendo el administrador.'
+    ],
+    'it-IT': [
+      'Piani a pagamento: ora puoi abbonarti al PRO direttamente nell\'app, in Piani. Il piano Mensile è un abbonamento con carta; Trimestrale, Semestrale e Annuale sono pagamenti una tantum (PIX o carta) con il 5%, il 10% e il 20% di sconto. Segui il pagamento nella stessa schermata e puoi annullare l\'abbonamento quando vuoi: l\'accesso dura fino alla fine del periodo già pagato.',
+      'Per ora il pagamento nell\'app è disponibile solo in Brasile; negli altri paesi l\'accesso PRO continua a essere concesso dall\'amministratore.'
+    ]
+  },
   '6.6.0': {
     'pt-BR': [
       'Visual: o trevo de quatro folhas ficou maior e as formas decorativas (trevo, biscoito e flor) agora ficam fixas no fundo da janela, bem afastadas entre si e em tons de azul levemente diferentes, no computador e no celular.'
