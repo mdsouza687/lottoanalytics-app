@@ -5,6 +5,28 @@ import { t, idiomaAtual } from './i18n.js';
 import { aviso } from './avisos.js';
 
 const NOVIDADES = {
+  '6.6.2': {
+    'pt-BR': [
+      'Página Inicial: o carrossel do Último resultado abre bem mais rápido. Durante o horário do sorteio, o cartão mostra "Aguardando resultado" e volta ao normal assim que o resultado sai.',
+      'Novo botão Convidar: envia o link do app para quem você quer convidar (no computador, copia a mensagem com o link).',
+      'Saíram da Página Inicial o botão Atualizar e o texto de resumo; o sinal de jogo vigente agora fica na linha do logo da loteria, no canto direito do cartão.'
+    ],
+    'en-US': [
+      'Home: the Latest result carousel opens much faster. During the draw, the card shows "Waiting for the result" and goes back to normal as soon as the result is out.',
+      'New Invite button: sends the app link to the people you want to invite (on a computer, it copies the message with the link).',
+      'The Update button and the summary text left the Home; the active-games signal now sits on the lottery logo line, at the right corner of the card.'
+    ],
+    'es-ES': [
+      'Inicio: el carrusel del Último resultado abre mucho más rápido. Durante el horario del sorteo, la tarjeta muestra "Esperando el resultado" y vuelve a la normalidad en cuanto sale el resultado.',
+      'Nuevo botón Invitar: envía el enlace de la app a quien quieras invitar (en el ordenador, copia el mensaje con el enlace).',
+      'Salieron de Inicio el botón Actualizar y el texto de resumen; la señal de juego vigente ahora está en la línea del logo de la lotería, en la esquina derecha de la tarjeta.'
+    ],
+    'it-IT': [
+      'Home: il carosello dell\'Ultimo risultato si apre molto più in fretta. Durante l\'orario dell\'estrazione, la scheda mostra "In attesa del risultato" e torna normale appena esce il risultato.',
+      'Nuovo pulsante Invita: invia il link dell\'app a chi vuoi invitare (sul computer, copia il messaggio con il link).',
+      'Dalla Home sono usciti il pulsante Aggiorna e il testo di riepilogo; il segnale di gioco vigente ora sta sulla riga del logo della lotteria, nell\'angolo destro della scheda.'
+    ]
+  },
   '6.6.1': {
     'pt-BR': [
       'Planos pagos: agora você assina o PRO direto no app, em Planos. O plano Mensal é uma assinatura no cartão; Trimestral, Semestral e Anual são pagamento único (PIX ou cartão) com 5%, 10% e 20% de desconto. Você acompanha o pagamento na própria tela e pode cancelar a assinatura quando quiser: o acesso vale até o fim do período já pago.',

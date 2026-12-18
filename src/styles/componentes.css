@@ -108,9 +108,9 @@
 .pe-topo { display: flex; align-items: center; justify-content: space-between; min-height: 20px; }
 .pe-card small.meta { font: 500 12px/16px var(--la-fonte); color: var(--la-texto-secundario); }
 .pe-card b, .pe-card b.num { font: 700 20px/28px var(--la-fonte); color: var(--la-texto-principal); font-variant-numeric: tabular-nums; }
-/* Sinal de jogo vigente: no canto inferior direito do cartão, como na 6.2.1 (premio-btn .jogo-vigente-dot: bottom/right), alinhado às margens do cartão. */
+/* Sinal de jogo vigente: na linha do logo da loteria, no canto superior direito do cartão (.pe-topo já separa as duas pontas). */
 .pe-card { --pe-px: 20px; --pe-py: 18px; }
-.pe-card .jogo-vigente-dot { position: absolute; right: var(--pe-px); bottom: var(--pe-py); }
+.pe-card .jogo-vigente-dot { position: static; flex: none; margin-left: 8px; }
 .pe-especial { background: var(--la-marca-dourado-fundo); }
 .pe-esp-nome { font: 600 12px/16px var(--la-fonte); text-transform: none; color: var(--la-marca-dourado); }
 .pe-esp-nome m3e-icon { color: var(--la-marca-dourado) !important; }
@@ -708,3 +708,12 @@ la-resultado-dia { container-type: inline-size; }
 .ru-pausa:hover { background: var(--la-fundo-superficie-2); color: var(--la-texto-principal); }
 .ru-ponto:focus-visible, .ru-pausa:focus-visible { outline: 2px solid var(--la-marca-dourado-vivo); outline-offset: 2px; }
 @media (prefers-reduced-motion: reduce) { .ru-slide, .ru-slide.ativo { transition: none; } .ru-ponto, .ru-ponto::before { transition: none; } }
+
+/* Cartão do último resultado enquanto o sorteio acontece: "Aguardando resultado" no lugar das bolinhas (volta sozinho ao normal) */
+.ini-aguardando { display: flex; align-items: center; gap: 12px; min-height: 56px; margin: 8px 0 4px; color: var(--la-texto-secundario); }
+.ini-aguardando b { font: 600 18px/24px var(--la-fonte); color: var(--la-texto-principal); }
+.ini-aguardando-pontos { display: inline-flex; gap: 6px; }
+.ini-aguardando-pontos i { width: 10px; height: 10px; border-radius: 50%; background: var(--cor-lot, var(--la-marca-dourado)); opacity: .35; animation: ini-espera 1.2s ease-in-out infinite; }
+.ini-aguardando-pontos i:nth-child(2) { animation-delay: .2s; } .ini-aguardando-pontos i:nth-child(3) { animation-delay: .4s; }
+@keyframes ini-espera { 0%, 80%, 100% { opacity: .35; transform: scale(.8); } 40% { opacity: 1; transform: scale(1.15); } }
+@media (prefers-reduced-motion: reduce) { .ini-aguardando-pontos i { animation: none; opacity: .8; } }

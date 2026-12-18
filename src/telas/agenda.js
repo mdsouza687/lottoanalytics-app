@@ -5,6 +5,7 @@ import { ir } from '../lib/rotas.js';
 import { nomeLoteria } from '../lib/loterias.js';
 import { parseDataBR } from '../lib/semanas.js';
 import { rico } from '../lib/texto.js';
+import { ultimoDeResultados } from '../lib/ultimo-resultado.js';
 import { estiloLot, logoLoteria } from '../lib/jogos.js';
 
 // Agenda de sorteios, com as regras do app ativo (renderAgenda / _agSorteios / _agFeriado / _agPremio):
@@ -51,10 +52,16 @@ export function premioCurto(est, k) {
   return t('agenda.valor_mil', { v: f(v / 1e3) });
 }
 
-let cacheBase = null, cacheEm = 0;
-/** Último e próximo concurso, prêmio estimado e se acumulou, por loteria (cache de 5 min). */
-export async function base() {
-  if (cacheBase && Date.now() - cacheEm < 300000) return cacheBase;
+let cacheBase = null, cacheEm = 0, emVoo = null;
+/** Último e próximo concurso, prêmio estimado, se acumulou e o último resultado já pronto para o carrossel (`ult`), por loteria
+ *  (cache de 5 min; `forcar` ignora o cache — usado enquanto se espera um resultado). Chamadas ao mesmo tempo dividem a mesma busca. */
+export function base(forcar = false) {
+  if (!forcar && cacheBase && Date.now() - cacheEm < 300000) return Promise.resolve(cacheBase);
+  if (emVoo) return emVoo;
+  emVoo = buscarBase().finally(() => { emVoo = null; });
+  return emVoo;
+}
+async function buscarBase() {
   const [br, us] = await Promise.all([sb.from('resultados').select('loteria,dados'), sb.from('us_jackpots').select('loteria,jackpot,cash')]);
   if (br.error) throw br.error;
   const out = {};
@@ -65,7 +72,7 @@ export async function base() {
     if (!d.dataApuracao && d.data) d.dataApuracao = d.data;
     if (d.numeroConcursoProximo == null && d.proximoConcurso != null) d.numeroConcursoProximo = d.proximoConcurso;
     const est = Number(d.valorEstimadoProximoConcurso);
-    out[x.loteria] = { ultNum: parseInt(d.numero, 10) || 0, ultData: parseDataBR(d.dataApuracao), proxNum: parseInt(d.numeroConcursoProximo, 10) || 0, proxData: parseDataBR(d.dataProximoConcurso), est: est > 0 ? est : null, acumulou: !!d.acumulado };
+    out[x.loteria] = { ultNum: parseInt(d.numero, 10) || 0, ultData: parseDataBR(d.dataApuracao), proxNum: parseInt(d.numeroConcursoProximo, 10) || 0, proxData: parseDataBR(d.dataProximoConcurso), est: est > 0 ? est : null, acumulou: !!d.acumulado, ult: ultimoDeResultados(x.dados) };
   });
   (us.data || []).forEach(x => { if (out[x.loteria]) { out[x.loteria].est = x.jackpot || null; out[x.loteria].cash = x.cash || null; } });
   cacheBase = out; cacheEm = Date.now();

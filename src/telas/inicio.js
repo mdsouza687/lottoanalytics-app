@@ -11,13 +11,14 @@ import { nomeLoteria } from '../lib/loterias.js';
 import { puro, rico } from '../lib/texto.js';
 import { regras, R, estiloLot, logoLoteria } from '../lib/jogos.js';
 import { historico } from '../lib/painel.js';
-import { base, ORDEM, AMERICANA } from './agenda.js';
+import { base, ORDEM, AMERICANA, DIAS, feriado } from './agenda.js';
+import { aguardandoResultado } from '../lib/aguardando.js';
+import { SITE_PRINCIPAL } from '../lib/site.js';
 import '../componentes/premios-pagos.js';
-import '../componentes/premios-estimados.js';
 import '../componentes/resultado-dia.js';
 
 // Página Inicial no desenho do Figma (Início – Computador/Celular, 16/12/2026), com tudo o que a anterior tinha:
-// cabeçalho "Olá, <nome>" com Atualizar resultados e Gerar jogos · convites pendentes (link do organizador e bolões em
+// cabeçalho "Olá, <nome>" com Gerar jogos e Convidar · convites pendentes (link do organizador e bolões em
 // que a pessoa foi adicionada) com Aceitar/Recusar · prêmio estimado das próximas loterias (com os concursos especiais e o
 // sinal de jogo vigente) · último resultado da loteria escolhida · prêmios de loterias recebidos e Jogos Premiados ·
 // meus bolões ativos · avisos recentes · Agenda de sorteios e Lotéricas · aviso de jogo responsável.
@@ -28,7 +29,7 @@ const dataBR = iso => { if (!iso) return ''; const [a, m, d] = String(iso).split
 
 class LaInicio extends LitElement {
   static properties = { _convites: { state: true }, _brilho: { state: true }, _v: { state: true },
-    _avisos: { state: true }, _dia: { state: true }, _base: { state: true }, _atualizando: { state: true } };
+    _avisos: { state: true }, _dia: { state: true }, _base: { state: true }, _tic: { state: true } };
   createRenderRoot() { return this; }
 
   connectedCallback() {
@@ -36,9 +37,12 @@ class LaInicio extends LitElement {
     setTimeout(() => avisarSalvosPremiados(), 1500); // Jogos Salvos premiados (aviso do Desktop ao abrir)
     this._off = aoMudarConta(() => { this._v = (this._v || 0) + 1; });
     this._carregar();
-    regras().then(() => { base().then(b => { this._base = b; this._carregarDia(); }).catch(() => { this._base = {}; this._dia = []; }); });
+    // As regras do app e a base (resultados + prêmios) chegam juntas: antes uma esperava a outra e o carrossel só começava depois.
+    Promise.all([regras(), base()]).then(([, b]) => { this._base = b; this._carregarDia(b); }).catch(() => { this._base = {}; this._dia = []; });
+    // A cada 30 s: reavalia a janela do sorteio ("Aguardando resultado") e, enquanto algum cartão espera, busca o resultado de novo.
+    this._relogio = setInterval(() => this._passar(), 30000);
   }
-  disconnectedCallback() { super.disconnectedCallback(); this._off && this._off(); }
+  disconnectedCallback() { super.disconnectedCallback(); this._off && this._off(); clearInterval(this._relogio); }
 
   async _carregar() {
     carregarConta().catch(() => {});
@@ -54,22 +58,45 @@ class LaInicio extends LitElement {
   }
 
   // "Último resultado": o último resultado de cada uma das 11 loterias, o mais recente primeiro (empate: a ordem do app).
-  // Cada cartão mostra o concurso e a data do próprio sorteio.
-  async _carregarDia() {
+  // Cada cartão mostra o concurso e a data do próprio sorteio. Vem direto da base (tabela `resultados`, 1 consulta): antes eram
+  // 11 chamadas ao histórico (0,8 a 2,8 s cada). Só uma loteria cuja linha não traga dezenas cai no caminho antigo.
+  async _carregarDia(b) {
     const seq = this._seqDia = (this._seqDia || 0) + 1;
     try {
-      const itens = (await Promise.all(ORDEM.map((l, k) => historico(l, 1).then(h => (h[0] ? { l, h: h[0], nome: nomeLoteria(l), k } : null)).catch(() => null)))).filter(Boolean);
+      const itens = (await Promise.all(ORDEM.map(async (l, k) => {
+        const ult = b && b[l] && b[l].ult;
+        if (ult) return { l, h: ult, nome: nomeLoteria(l), k };
+        const h = await historico(l, 1).catch(() => []);
+        return h[0] ? { l, h: h[0], nome: nomeLoteria(l), k } : null;
+      }))).filter(Boolean);
       itens.sort((a, b) => String(b.h.d || '').localeCompare(String(a.h.d || '')) || a.k - b.k);
       if (seq === this._seqDia) this._dia = itens;
     } catch (e) { if (seq === this._seqDia) this._dia = []; }
   }
 
-  async _atualizar() {
-    const pe = this.querySelector('la-premios-estimados');
-    if (!pe || this._atualizando) return;
-    this._atualizando = true;
-    try { await pe.atualizar(); base().then(b => { this._base = b; this._carregarDia(); }).catch(() => {}); }
-    finally { this._atualizando = false; }
+  // "Aguardando resultado": só dentro da janela do sorteio e enquanto o resultado do dia não chegou (regras em lib/aguardando.js)
+  _espera(l, ultISO) {
+    const b = this._base && this._base[l];
+    if (!b) return { aguardando: false };
+    return aguardandoResultado({ americana: !!AMERICANA[l], dias: DIAS[l], proxData: b.proxData, ultISO: ultISO || null, feriado }, new Date());
+  }
+  _passar() {
+    if (document.hidden) return;
+    this._tic = Date.now(); // redesenha: a janela do sorteio abre e fecha no horário
+    if ((this._dia || []).some(it => this._espera(it.l, it.h.d).aguardando)) {
+      base(true).then(b => { this._base = b; this._carregarDia(b); }).catch(() => {});
+    }
+  }
+
+  // Convite com o link do app para novos participantes/clientes: folha de compartilhar do aparelho (WhatsApp, e-mail…);
+  // onde não existe (computador), copia a mensagem com o link.
+  async _convidar() {
+    const msg = t('v7.ini.convite_msg');
+    try {
+      if (navigator.share) { await navigator.share({ title: t('v7.ini.convite_titulo'), text: msg, url: SITE_PRINCIPAL }); return; }
+    } catch (e) { if (e && e.name === 'AbortError') return; /* fechou a folha: nada a fazer; outro erro: copia */ }
+    try { await navigator.clipboard.writeText(msg + ' ' + SITE_PRINCIPAL); aviso(t('v7.ini.convite_copiado')); }
+    catch (e) { aviso(msg + ' ' + SITE_PRINCIPAL); }
   }
 
   async _aceitar(it) {
@@ -126,6 +153,17 @@ class LaInicio extends LitElement {
   _slideResultado(it) {
     const { l, h } = it, b = this._base && this._base[l];
     const premio = b && b.est != null ? (AMERICANA[l] ? traduzirValor(String(b.est)) : moeda(b.est)) : null;
+    const espera = this._espera(l, h.d);
+    if (espera.aguardando) {
+      const n = AMERICANA[l] ? (b && b.ultNum ? b.ultNum + 1 : h.c + 1) : ((b && b.proxNum) || h.c + 1);
+      return html`<div style=${estiloLot(l)}>
+        <div class="la-secao-cab"><h2>${t('v7.ini.ultimo')}</h2>
+          <button type="button" class="la-link" @click=${() => ir('/resultado/' + l)}>${puro(t('geral.ver_resultado_ultimo'))}</button></div>
+        <div class="ini-info">${this._chip(l)}
+          <span class="la-linha-sub">${t('dash.concurso_num', { n }) + ' · ' + dataBR(espera.dataSorteio)}</span></div>
+        <div class="ini-aguardando" role="status"><span class="ini-aguardando-pontos" aria-hidden="true"><i></i><i></i><i></i></span><b>${t('v7.ini.aguardando')}</b></div>
+      </div>`;
+    }
     return html`<div style=${estiloLot(l)}>
       <div class="la-secao-cab"><h2>${t('v7.ini.ultimo')}</h2>
         <button type="button" class="la-link" @click=${() => ir('/resultado/' + l)}>${puro(t('geral.ver_resultado_ultimo'))}</button></div>
@@ -172,11 +210,10 @@ class LaInicio extends LitElement {
     return html`
       <div class="ini">
         <header class="la-cab">
-          <div><h1>${nome ? t('perfil.ola_nome', { nome }) : t('v7.nav.inicio')}</h1><p>${t('v7.ini.sub')}</p></div>
+          <div><h1>${nome ? t('perfil.ola_nome', { nome }) : t('v7.nav.inicio')}</h1></div>
           <div class="la-cab-acoes">
             <button type="button" class="la-btn" @click=${() => ir('/gerar')}><m3e-icon name="casino"></m3e-icon>${t('hero.gerar_jogos')}</button>
-            <button type="button" class="la-btn" ?disabled=${this._atualizando} @click=${() => this._atualizar()}>
-              <m3e-icon name="refresh" class=${this._atualizando ? 'girando' : ''}></m3e-icon>${t('v7.ini.atualizar')}</button>
+            <button type="button" class="la-btn" @click=${() => this._convidar()}><m3e-icon name="person_add"></m3e-icon>${t('v7.ini.convidar')}</button>
             <button type="button" class="la-btn ini-premiados ${this._brilho ? 'tem-novidade' : ''}" @click=${() => ir('/premiados')}>
               <m3e-icon name="trophy"></m3e-icon><span>${puro(t('boloes.trofeu_jogos_premiados'))}</span></button>
             <button type="button" class="la-btn" @click=${() => ir('/agenda')}><m3e-icon name="calendar_month"></m3e-icon>${t('home.atalho_agenda')}</button>
@@ -185,10 +222,6 @@ class LaInicio extends LitElement {
         </header>
 
         ${this._convitesHtml()}
-
-        <!-- Os prêmios estimados não aparecem na Página Inicial (ficam em Bolões e na Agenda). O componente continua montado,
-             escondido, só porque é ele que roda a atualização dos resultados do botão "Atualizar resultados" e mostra o relatório. -->
-        <la-premios-estimados modo="inicio" style="display:none" aria-hidden="true"></la-premios-estimados>
 
         <div class="la-duas">${this._ultimo()}${this._premios()}</div>
         ${this._avisosHtml()}
