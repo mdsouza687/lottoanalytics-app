@@ -5,6 +5,28 @@ import { t, idiomaAtual } from './i18n.js';
 import { aviso } from './avisos.js';
 
 const NOVIDADES = {
+  '6.6.3': {
+    'pt-BR': [
+      'Agenda semanal de sorteios como na versão anterior: um cartão só, com uma aba para cada dia de sorteio, sem a rolagem de uma lista de dias.',
+      'Plano PRO: o pedido de pagamento vale 15 minutos. Passado o prazo sem pagar, ele some da tela e você pode gerar outro.',
+      'Foto de perfil: agora é recortada em quadrado mantendo o rosto inteiro dentro do círculo.'
+    ],
+    'en-US': [
+      'Weekly draw schedule as in the previous version: a single card with one tab for each draw day, without scrolling through a list of days.',
+      'PRO plan: the payment order is valid for 15 minutes. If it is not paid in time, it disappears from the screen and you can create a new one.',
+      'Profile photo: it is now cropped to a square that keeps the whole face inside the circle.'
+    ],
+    'es-ES': [
+      'Agenda semanal de sorteos como en la versión anterior: una sola tarjeta con una pestaña para cada día de sorteo, sin desplazarse por una lista de días.',
+      'Plan PRO: el pedido de pago vale 15 minutos. Pasado el plazo sin pagar, desaparece de la pantalla y puedes generar otro.',
+      'Foto de perfil: ahora se recorta en cuadrado manteniendo el rostro completo dentro del círculo.'
+    ],
+    'it-IT': [
+      'Agenda settimanale delle estrazioni come nella versione precedente: una sola scheda con una linguetta per ogni giorno di estrazione, senza scorrere un elenco di giorni.',
+      'Piano PRO: l\'ordine di pagamento vale 15 minuti. Passato il termine senza pagare, sparisce dalla schermata e puoi crearne un altro.',
+      'Foto del profilo: ora viene ritagliata in quadrato mantenendo tutto il viso dentro il cerchio.'
+    ]
+  },
   '6.6.2': {
     'pt-BR': [
       'Página Inicial: o carrossel do Último resultado abre bem mais rápido. Durante o horário do sorteio, o cartão mostra "Aguardando resultado" e volta ao normal assim que o resultado sai.',

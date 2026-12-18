@@ -30,7 +30,7 @@
   text-decoration: none; color: #fff; }
 .ml-avatar { width: 38px; height: 38px; border-radius: 50%; flex: none; display: grid; place-items: center; overflow: hidden;
   background: #C99A2E; color: #fff; font: 600 14px var(--la-fonte); }
-.ml-avatar img { width: 100%; height: 100%; object-fit: cover; }
+.ml-avatar img { width: 100%; height: 100%; object-fit: cover;  object-position: 50% 28%; } /* fotos antigas (não quadradas): mostra a parte de cima, onde fica o rosto */
 .ml-usuario-txt { display: flex; flex-direction: column; min-width: 0; }
 .ml-usuario-txt b { font: 600 14px/20px var(--la-fonte); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .ml-usuario-txt small { font: 500 12px/16px var(--la-fonte); color: var(--la-nav-texto); }

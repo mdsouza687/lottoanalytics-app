@@ -102,6 +102,8 @@ class LaAgenda extends LitElement {
     if (!this._dados) return html`<div class="ag"><div class="la-esqueleto" style="height:260px"></div></div>`;
     const S = this._dados, hT = S.hoje.getTime();
     const sem = this._semana;
+    const sel = S.dias.find(d => d.chave === this._sel) || S.dias.find(d => d.data.getTime() === hT) || S.dias[0];
+    const abrev = d => d.data.toLocaleDateString(loc, { weekday: 'short' }).replace(/\./g, '').toUpperCase();
     return html`
       <div class="ag">
         <header class="la-cab"><div><h1>${t('agenda.titulo')}</h1><p>${S.seg.toLocaleDateString(loc, { day: 'numeric', month: 'short' })} — ${S.dom.toLocaleDateString(loc, { day: 'numeric', month: 'short', year: 'numeric' })}</p></div>
@@ -109,18 +111,21 @@ class LaAgenda extends LitElement {
             <button type="button" class="la-btn" ?disabled=${sem <= 0} @click=${() => { this._semana--; this._montar(); }}><m3e-icon name="chevron_left"></m3e-icon>${t('agenda.semana_anterior')}</button>
             <button type="button" class="la-btn" ?disabled=${sem >= 3} @click=${() => { this._semana++; this._montar(); }}>${t('agenda.proxima_semana')}<m3e-icon name="chevron_right"></m3e-icon></button>
           </div></header>
-        ${!S.dias.length ? html`<div class="la-cartao la-vazio"><span>${t('agenda.sem_sorteios')}</span></div>` : html`
-          <div class="ag-grade">${S.dias.map(d => html`
-            <section class="la-cartao ag-dia ${d.data.getTime() === hT ? 'hoje' : ''}">
-              <div class="la-secao-cab"><h2>${d.data.toLocaleDateString(loc, { weekday: 'long' })}</h2><span class="la-linha-sub">${d.data.toLocaleDateString(loc, { day: '2-digit', month: '2-digit' })}</span></div>
-              ${d.feriado ? html`<div class="ac-nota"><m3e-icon name="warning" aria-hidden="true"></m3e-icon><span>${t('agenda.feriado')}</span></div>` : ''}
-              ${d.itens.map(it => { const p = premioCurto(it.est, it.k); const logo = logoLoteria(it.k); return html`
-                <button type="button" class="la-linha ag-sorteio" style=${estiloLot(it.k)} title=${t('geral.ver_resultado_ultimo')} @click=${() => ir('/resultado/' + it.k)}>
-                  <span class="ag-l1">${logo ? html`<span class="la-chip-lot"><img src=${logo} alt=${nomeLoteria(it.k)} height="20"></span>` : html`<span class="la-selo">${nomeLoteria(it.k)}</span>`}
-                    <span class="ag-conc">${t('resultado.concurso_n', { n: it.num })}</span></span>
-                  <span class="ag-l2">${p ? html`${String(t('geral.premio_estimado')).replace(/<[^>]+>/g, '').replace(/:\s*$/, '')}: <b class="num">${p}</b>` : ''}${AMERICANA[it.k] ? html` <span class="ag-nota">${t('agenda.hora_ny')}${it.cash ? ' · Cash ' + traduzirValor(it.cash) : ''}</span>` : ''}</span>
-                </button>`; })}
-            </section>`)}</div>`}
+        ${!sel ? html`<div class="la-cartao la-vazio"><span>${t('agenda.sem_sorteios')}</span></div>` : html`
+          <section class="la-cartao ag-cartao">
+            <div class="la-abas ag-dias" role="tablist">${S.dias.map(d => html`
+              <button type="button" role="tab" aria-selected=${d === sel} class="${d === sel ? 'on' : ''} ${d.data.getTime() === hT ? 'hoje' : ''}"
+                aria-label=${d.data.toLocaleDateString(loc, { weekday: 'long', day: 'numeric', month: 'long' })} @click=${() => { this._sel = d.chave; }}>
+                <span>${abrev(d)}</span><b>${d.data.getDate()}</b></button>`)}</div>
+            <div class="la-secao-cab ag-titulo"><h2>${sel.data.toLocaleDateString(loc, { weekday: 'long', day: 'numeric', month: 'long' })}</h2></div>
+            ${sel.feriado ? html`<div class="ac-nota"><m3e-icon name="warning" aria-hidden="true"></m3e-icon><span>${t('agenda.feriado')}</span></div>` : ''}
+            <div class="ag-grade" role="tabpanel">${sel.itens.map(it => { const p = premioCurto(it.est, it.k); const logo = logoLoteria(it.k); return html`
+              <button type="button" class="ag-sorteio" style=${estiloLot(it.k)} title=${t('geral.ver_resultado_ultimo')} @click=${() => ir('/resultado/' + it.k)}>
+                <span class="ag-l1">${logo ? html`<span class="la-chip-lot"><img src=${logo} alt=${nomeLoteria(it.k)} height="20"></span>` : html`<span class="la-selo">${nomeLoteria(it.k)}</span>`}
+                  <span class="ag-conc">${t('resultado.concurso_n', { n: it.num })}</span></span>
+                <span class="ag-l2">${p ? html`${String(t('geral.premio_estimado')).replace(/<[^>]+>/g, '').replace(/:\s*$/, '')}: <b class="num">${p}</b>` : ''}${AMERICANA[it.k] ? html` <span class="ag-nota">${t('agenda.hora_ny')}${it.cash ? ' · Cash ' + traduzirValor(it.cash) : ''}</span>` : ''}</span>
+              </button>`; })}</div>
+          </section>`}
         <p class="la-linha-sub" style="white-space:normal">${rico(t('agenda.aviso'))}</p>
       </div>`;
   }

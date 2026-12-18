@@ -18,6 +18,8 @@ const dataCurta = d => new Date(d).toLocaleDateString(idiomaAtual(), { day: '2-d
 const moeda = centavos => (centavos / 100).toLocaleString(idiomaAtual(), { style: 'currency', currency: 'BRL' });
 const CLASSE_STATUS = { aprovado: 'ok', pendente: 'alerta', divergente: 'alerta', recusado: 'erro', cancelado: '', reembolsado: '' };
 const ESPERA_RETORNO_MS = 3000, TENTATIVAS_RETORNO = 20, PENDENTE_RECENTE_MS = 30 * 60 * 1000;
+// O pedido de pagamento (PIX ou checkout) vale 15 minutos; passado o prazo sem pagar, ele some da tela (o banco também o esconde e o cancela no Mercado Pago).
+const PEDIDO_VALE_MS = 15 * 60 * 1000;
 const ITENS_PRO = [1, 2, 3, 4, 5];
 
 class LaPlanos extends LitElement {
@@ -41,6 +43,8 @@ class LaPlanos extends LitElement {
     if (voltou) { history.replaceState(null, '', location.pathname + location.hash); this._painelAberto = true; }
     this._vis = () => { if (!document.hidden && this._temPendente()) this._acompanhar(); };
     document.addEventListener('visibilitychange', this._vis);
+    // Quando o prazo de 15 minutos do pedido acaba com a tela aberta, o pedido some sozinho (sem esperar a pessoa recarregar).
+    this._relogio = setInterval(() => { if (this._painelAberto || this._pagamentos().some(x => x.status === 'pendente') || (this._assinatura() || {}).status === 'pendente') this.requestUpdate(); }, 15000);
     this._tecla = e => { if (e.key === 'Escape') this._fecharDialogo(); };
     this._carregar().then(() => {
       if (voltou || this._temPendente()) { this._painelAberto = true; this._acompanhar(); }
@@ -50,6 +54,7 @@ class LaPlanos extends LitElement {
     super.disconnectedCallback();
     this._off && this._off();
     document.removeEventListener('visibilitychange', this._vis);
+    clearInterval(this._relogio);
     this._desmontarDialogo();
   }
 
@@ -69,7 +74,7 @@ class LaPlanos extends LitElement {
   _plano(cod) { return this._planos.find(x => x.codigo === cod) || null; }
   // Pagamento que ainda não terminou (aguardando o Mercado Pago), criado há pouco: a tela volta a conferir quando a pessoa retorna.
   _temPendente() {
-    const recente = x => x && x.status === 'pendente' && Date.now() - new Date(x.created_at).getTime() < PENDENTE_RECENTE_MS;
+    const recente = x => x && x.status === 'pendente' && Date.now() - new Date(x.created_at).getTime() < PEDIDO_VALE_MS;
     return recente(this._pagamentos()[0]) || recente(this._assinatura());
   }
   // Plano pago que ainda vale hoje (o último pagamento aprovado e liberado com data futura).
@@ -263,7 +268,7 @@ class LaPlanos extends LitElement {
 
   // ---------- Painel de status do pagamento ----------
   _estadoPainel() {
-    const recente = x => x && Date.now() - new Date(x.created_at).getTime() < PENDENTE_RECENTE_MS;
+    const recente = x => x && Date.now() - new Date(x.created_at).getTime() < (x.status === 'pendente' ? PEDIDO_VALE_MS : PENDENTE_RECENTE_MS);
     const cand = [this._pagamentos()[0], this._assinatura()].filter(recente).sort((x, y) => new Date(y.created_at) - new Date(x.created_at))[0];
     if (!cand) return this._aguardando ? { tipo: 'aguardando', pag: null } : null;
     const pix = /pix/i.test(cand.metodo || '');
@@ -340,6 +345,7 @@ class LaPlanos extends LitElement {
           <span class="pl-status-ico ${cfg.tom}"><m3e-icon name=${cfg.icone} aria-hidden="true"></m3e-icon></span>
           <h2>${cfg.titulo}</h2>
           <p class="pl-texto">${cfg.texto}</p>
+          ${est.tipo === 'aguardando' || est.tipo === 'pix' ? html`<p class="pl-texto pl-vence"><m3e-icon name="hourglass_top" aria-hidden="true"></m3e-icon>${t('v7.planos.vence_aviso', { min: 15 })}</p>` : ''}
           <ul class="pl-passos">${cfg.passos}</ul>
           <div class="pl-status-botoes">${cfg.botoes}</div>
         </section>

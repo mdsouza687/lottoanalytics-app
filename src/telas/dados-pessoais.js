@@ -5,6 +5,7 @@ import { aviso, confirmar } from '../lib/avisos.js';
 import { mascaraCpf, mascaraPix, mascaraTelefone, whatsappValido } from '../lib/formularios.js';
 import { carregarConta, conta } from '../lib/conta.js';
 import { PAISES, documentoValido, ultimosDoDocumento } from '../lib/paises.js';
+import { recortarRosto } from '../lib/foto.js';
 
 // Dados Pessoais, igual ao app ativo (_dadosPessoaisCardHtml / _salvarDadosPessoais): foto (reduzida a 400 px,
 // "avatars/<id>/avatar.jpg"), nome, e-mail (só leitura), WhatsApp, telefone, CPF, tipo e chave PIX, CEP com busca
@@ -14,15 +15,6 @@ const mascaraCep = v => (v || '').replace(/\D/g, '').slice(0, 8).replace(/(\d{5}
 async function buscarCep(cep) {
   cep = (cep || '').replace(/\D/g, ''); if (cep.length !== 8) return null;
   try { const d = await (await fetch('https://viacep.com.br/ws/' + cep + '/json/')).json(); return d && !d.erro ? { rua: d.logradouro || '', bairro: d.bairro || '', cidade: d.localidade || '', uf: d.uf || '' } : null; } catch (e) { return null; }
-}
-
-function reduzir(file, lado) {
-  return new Promise((ok, erro) => {
-    const img = new Image();
-    img.onload = () => { let w = img.width, h = img.height; if (w > h && w > lado) { h = Math.round(h * lado / w); w = lado; } else if (h >= w && h > lado) { w = Math.round(w * lado / h); h = lado; }
-      const c = document.createElement('canvas'); c.width = w; c.height = h; c.getContext('2d').drawImage(img, 0, 0, w, h); c.toBlob(b => b ? ok(b) : erro(new Error('imagem')), 'image/jpeg', 0.85); };
-    img.onerror = () => erro(new Error(t('geral.arquivo_nao_imagem_valida'))); img.src = URL.createObjectURL(file);
-  });
 }
 
 class LaDadosPessoais extends LitElement {
@@ -61,7 +53,7 @@ class LaDadosPessoais extends LitElement {
     const f = e.target.files && e.target.files[0]; if (!f) return;
     aviso(t('perfil.enviando_foto'));
     try {
-      const blob = await reduzir(f, 400);
+      let blob; try { blob = await recortarRosto(f, 400); } catch (er) { throw new Error(t('geral.arquivo_nao_imagem_valida')); }
       const uid = (await sb.auth.getUser()).data.user.id;
       const up = await sb.storage.from('avatars').upload(uid + '/avatar.jpg', blob, { upsert: true, contentType: 'image/jpeg' });
       if (up.error) throw up.error;
