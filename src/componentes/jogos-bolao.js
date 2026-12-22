@@ -4,6 +4,7 @@ import { sb } from '../lib/supabase.js';
 import { aviso, confirmar, pedirMotivo } from '../lib/avisos.js';
 import { nomeLoteria } from '../lib/loterias.js';
 import { estiloLot, R, regras } from '../lib/jogos.js';
+import { base } from '../telas/agenda.js';
 
 // Aba Jogos do bolão, com o conteúdo do app ativo (_secaoBilhetesHtml, _secaoJogosPorLoteriaHtml, renderJogo):
 // bilhetes (fotos/PDF) · legenda Ativo/Finalizado/Premiado · um bloco por loteria com "Se ganhar na X — sorteio de
@@ -34,9 +35,13 @@ function parteEstimada(estimativa, info) {
   return info.cotas_pagas_total ? liquido * (Number(info.cotas || 0) / Number(info.cotas_pagas_total)) : liquido * (Number(info.pct_cota) / 100);
 }
 
-function rotuloSeGanhar(l) {
+function rotuloSeGanhar(l, prox) {
   const dias = DIAS[l];
   if (!dias) return t('boloes.se_ganhar_na', { nome: nomeLoteria(l) });
+  // A data OFICIAL do próximo concurso manda: a Caixa antecipa e adia sorteios (o de domingo feito no sábado 19/12/2026 aparecia
+  // como "domingo"). Sem ela, vale a tabela de dias da semana.
+  const agora = new Date(), hoje0 = new Date(agora.getFullYear(), agora.getMonth(), agora.getDate());
+  if (prox instanceof Date && !isNaN(prox) && prox >= hoje0) return t('boloes.se_ganhar_na_dia', { nome: nomeLoteria(l), dia: t('geral.dia_semana_' + prox.getDay()) });
   const hoje = new Date().getDay();
   let alvo = hoje;
   if (!dias.includes(hoje)) for (let i = 1; i <= 7; i++) { const d = (hoje + i) % 7; if (dias.includes(d)) { alvo = d; break; } }
@@ -111,11 +116,12 @@ function vinculadoEm(iso) {
 
 
 class LaJogosBolao extends LitElement {
-  static properties = { org: { type: Boolean }, bolaoId: { attribute: 'bolao-id' }, jogos: { attribute: false }, bilhetes: { attribute: false }, info: { attribute: false }, _excluidos: { state: true }, _premios: { state: true }, _filtro: { state: true } };
+  static properties = { org: { type: Boolean }, bolaoId: { attribute: 'bolao-id' }, jogos: { attribute: false }, bilhetes: { attribute: false }, info: { attribute: false }, _excluidos: { state: true }, _premios: { state: true }, _prox: { state: true }, _filtro: { state: true } };
   createRenderRoot() { return this; }
   constructor() { super(); this._filtro = {}; }
   connectedCallback() {
     super.connectedCallback(); this._carregarExcluidos(); premiosEstimados().then(p => { this._premios = p; }, () => { this._premios = {}; });
+    base().then(b => { this._prox = b; }, () => {});
     // Nomes de meses/times e cores das loterias vêm das regras: redesenha quando carregarem (sem isso o mês e o time sumiam).
     if (!R()) regras().then(() => this.requestUpdate(), () => {});
   }
@@ -217,7 +223,7 @@ class LaJogosBolao extends LitElement {
     return html`
       <section class="la-cartao bloco-loteria" style=${estiloLot(l)}>
         ${parte != null ? html`
-          <div class="parte-estimada"><span class="meta"><m3e-icon name="trophy"></m3e-icon>${rotuloSeGanhar(l)}</span>
+          <div class="parte-estimada"><span class="meta"><m3e-icon name="trophy"></m3e-icon>${rotuloSeGanhar(l, this._prox && this._prox[l] ? this._prox[l].proxData : null)}</span>
             <b class="num">${brl(parte)}</b>
             <span class="meta">${t('boloes.sua_parte_estimada', { pct: this.info.pct_cota, estimativa: est })}</span></div>` : ''}
         <div class="bloco-cab"><h2><m3e-icon name="casino"></m3e-icon>${nomeLoteria(l)}</h2><span class="bloco-qtd" title=${t('organizador.jogos_vinculados_agora_titulo')} aria-label=${jogos.length + ' · ' + t('organizador.jogos_vinculados_agora_titulo')}>${jogos.length}</span>

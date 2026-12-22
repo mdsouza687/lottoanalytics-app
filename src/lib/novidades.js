@@ -5,6 +5,24 @@ import { t, idiomaAtual } from './i18n.js';
 import { aviso } from './avisos.js';
 
 const NOVIDADES = {
+  '6.6.4': {
+    'pt-BR': [
+      'Agenda de sorteios: quando a Caixa antecipa um sorteio (como o de domingo feito no sábado 19/12), ele aparece só no dia em que acontece, sem repetir o domingo.',
+      'O "Se ganhar no..." dos jogos do bolão também passa a usar a data oficial do próximo sorteio.',
+    ],
+    'en-US': [
+      'Draw schedule: when the lottery moves a draw earlier (like the Sunday draw held on Saturday, Dec 19), it now shows only on the day it really happens, with no repeated Sunday.',
+      'The "If it wins on..." line of the pool games also uses the official date of the next draw now.',
+    ],
+    'es-ES': [
+      'Agenda de sorteos: cuando la lotería adelanta un sorteo (como el del domingo celebrado el sábado 19/12), ahora aparece solo el día en que ocurre, sin repetir el domingo.',
+      'El «Si gana el...» de los juegos de la quiniela también usa ahora la fecha oficial del próximo sorteo.',
+    ],
+    'it-IT': [
+      'Agenda delle estrazioni: quando la lotteria anticipa un\'estrazione (come quella della domenica fatta sabato 19/12), ora compare solo nel giorno in cui avviene, senza ripetere la domenica.',
+      'Anche il «Se vince di...» dei giochi del pool usa ora la data ufficiale della prossima estrazione.',
+    ],
+  },
   '6.6.3': {
     'pt-BR': [
       'Agenda semanal de sorteios como na versão anterior: um cartão só, com uma aba para cada dia de sorteio, sem a rolagem de uma lista de dias.',

@@ -5,6 +5,7 @@ import { ir } from '../lib/rotas.js';
 import { confirmar } from '../lib/avisos.js';
 import { carregarConta } from '../lib/conta.js';
 import { rico } from '../lib/texto.js';
+import { nomeLoteria } from '../lib/loterias.js';
 
 // Avisos, igual ao app ativo (renderNotificacoes / _tituloNotificacao / _abrirNotificacao):
 // lista com ícone por tipo, título montado pelo tipo e pelos dados, data e hora, não lidos em destaque;
@@ -32,6 +33,10 @@ export function tituloAviso(tipo, p) {
   if (tipo === 'ocr_comprovante') return t(p.ok ? 'notif.tipo_ocr_ok' : 'notif.tipo_ocr_falha', { nome: p.participante_nome || '?', bolao: p.bolao_nome || '' });
   if (tipo === 'jogo_excluido' || tipo === 'bilhete_excluido') return t('notif.tipo_' + tipo, { bolao: p.bolao_nome || '', motivo: p.motivo || '—' }); // compliance (15/12/2026)
   if (tipo === 'novo_organizador_teste') return t('notif.tipo_novo_organizador_teste', { nome: p.nome || '?' });
+  if (tipo === 'calendario_sorteio') { // só para o administrador (texto em português, como os outros avisos dele): a Caixa mudou os dias de um sorteio
+    const nd = ['dom', 'seg', 'ter', 'qua', 'qui', 'sex', 'sáb'], lista = v => (Array.isArray(v) ? v : []).map(d => nd[d]).join(', ');
+    return 'Dias de sorteio mudaram: os 3 últimos de ' + nomeLoteria(p.loteria) + ' caíram em ' + lista(p.dias_observados) + ' (a tabela do app diz ' + lista(p.dias_tabela) + '). Atualize a tabela de dias do app.';
+  }
   const fixo = { confirmacao_pagamento: 'notif.tipo_confirmacao_pagamento', resultado_sem_premio: 'notif.tipo_resultado_sem_premio', resultado_com_premio: 'notif.tipo_resultado_com_premio',
     convite_criado: 'notif.tipo_convite_criado', convite_aceito: 'notif.tipo_convite_aceito', novo_bolao: 'notif.tipo_novo_bolao' }[tipo];
   return fixo ? t(fixo) : tipo;

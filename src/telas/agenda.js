@@ -36,7 +36,12 @@ const proximo = (d, dias, pulaFeriado) => { let x = d; for (let i = 0; i < 20; i
 function sorteios(k, b, h, fim) {
   const dias = DIAS[k], out = [], br = !AMERICANA[k];
   let cur, num;
-  if (b.proxData && b.proxNum && b.proxData >= h) { cur = b.proxData; num = b.proxNum; out.push({ data: cur, num, est: b.est, cash: b.cash }); }
+  if (b.proxData && b.proxNum && b.proxData >= h) {
+    cur = b.proxData; num = b.proxNum; out.push({ data: cur, num, est: b.est, cash: b.cash });
+    // Sorteio ANTECIPADO pela Caixa (ex.: o de domingo feito no sábado 19/12/2026): a data oficial vem antes do próximo dia regular da
+    // tabela e ocupa o lugar dele. A projeção continua a partir desse dia regular, senão ele reaparecia como um sorteio que não existe.
+    if (b.ultData) { const reg = proximo(b.ultData, dias, false); if (cur < reg) cur = reg; }
+  }
   else if (b.ultData && b.ultNum) { cur = b.ultData; num = b.ultNum; let g = 0; do { cur = proximo(cur, dias, br); num++; } while (cur < h && ++g < 400); out.push({ data: cur, num, est: b.est, cash: b.cash }); }
   else return out;
   for (let i = 0; i < 60; i++) { cur = proximo(cur, dias, br); num++; if (cur > fim) break; out.push({ data: cur, num, est: null }); }
