@@ -5,6 +5,33 @@ import { t, idiomaAtual } from './i18n.js';
 import { aviso } from './avisos.js';
 
 const NOVIDADES = {
+  '6.6.6': {
+    'pt-BR': [
+      'Tabela de ganhadores do Resultado corrigida: os títulos GANHADORES e PRÊMIO não se sobrepõem mais e ficam alinhados à direita.',
+      'No celular, o botão Visão geral fica logo abaixo da barra de cima, no canto direito, sob o ícone de idioma.',
+      'Manuais do Participante e do Organizador atualizados com as telas novas, em 5 idiomas.',
+    ],
+    'en-US': [
+      'Winners table on the Result screen fixed: the WINNERS and PRIZE headings no longer overlap and are right-aligned.',
+      'On the phone, the Overview button now sits just below the top bar, at the right edge, under the language icon.',
+      'Participant and Organizer manuals updated with the new screens, in 5 languages.',
+    ],
+    'en-GB': [
+      'Winners table on the Result screen fixed: the WINNERS and PRIZE headings no longer overlap and are right-aligned.',
+      'On the phone, the Overview button now sits just below the top bar, at the right edge, under the language icon.',
+      'Participant and Organiser manuals updated with the new screens, in 5 languages.',
+    ],
+    'es-ES': [
+      'Tabla de ganadores del Resultado corregida: los títulos GANADORES y PREMIO ya no se superponen y quedan alineados a la derecha.',
+      'En el móvil, el botón Visión general queda justo debajo de la barra superior, en el lado derecho, bajo el icono de idioma.',
+      'Manuales del Participante y del Organizador actualizados con las pantallas nuevas, en 5 idiomas.',
+    ],
+    'it-IT': [
+      'Tabella dei vincitori del Risultato corretta: i titoli VINCITORI e PREMIO non si sovrappongono più e sono allineati a destra.',
+      'Sul telefono, il pulsante Panoramica sta subito sotto la barra in alto, sul lato destro, sotto l\'icona della lingua.',
+      'Manuali del Partecipante e dell\'Organizzatore aggiornati con le schermate nuove, in 5 lingue.',
+    ],
+  },
   '6.6.5': {
     'pt-BR': [
       'Planos PRO: promoção de lançamento por tempo limitado, com descontos maiores no trimestral, semestral e anual (o preço normal aparece riscado). O mensal continua R$ 25,00.',
