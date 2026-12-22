@@ -5,6 +5,33 @@ import { t, idiomaAtual } from './i18n.js';
 import { aviso } from './avisos.js';
 
 const NOVIDADES = {
+  '6.7.2': {
+    'pt-BR': [
+      "Divisão do prêmio mais clara: Crédito no saldo e Reserva podem ficar em Desligado ou Automático, e o PIX paga obrigatoriamente todo o restante.",
+      "O Termo de Constituição e os Termos e Condições mostram só o que está ligado, com os valores do bolão.",
+      "Manuais e Regras de Funcionamento atualizados.",
+    ],
+    'en-US': [
+      "Clearer prize split: Credit to balance and Reserve can be Off or Automatic, and PIX always pays everything left over.",
+      "The Formation Agreement and the Terms and Conditions show only what is on, with the pool’s values.",
+      "Manuals and Operating Rules updated.",
+    ],
+    'en-GB': [
+      "Clearer prize split: Credit to balance and Reserve can be Off or Automatic, and PIX always pays everything left over.",
+      "The Formation Agreement and the Terms and Conditions show only what is on, with the syndicate’s values.",
+      "Manuals and Operating Rules updated.",
+    ],
+    'es-ES': [
+      "Reparto del premio más claro: Crédito en el saldo y Reserva pueden estar en Desactivado o Automático, y el PIX paga obligatoriamente todo lo demás.",
+      "El Acta de constitución y los Términos y Condiciones muestran solo lo activado, con los valores del grupo.",
+      "Manuales y Reglas de funcionamiento actualizados.",
+    ],
+    'it-IT': [
+      "Divisione del premio più chiara: Accredito sul saldo e Riserva possono essere Disattivati o Automatici, e il PIX paga sempre tutto il resto.",
+      "L’Atto costitutivo e i Termini e condizioni mostrano solo ciò che è attivo, con i valori del gruppo.",
+      "Manuali e Regole di funzionamento aggiornati.",
+    ],
+  },
   '6.7.1': {
     'pt-BR': [
       'Na tela antes do login há um botão para assistir ao vídeo de visão geral do aplicativo.',

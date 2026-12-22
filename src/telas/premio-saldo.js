@@ -1,4 +1,5 @@
 import { LitElement, html } from 'lit';
+import { dividir } from '../lib/premio-regra.js';
 import { t, idiomaAtual } from '../lib/i18n.js';
 import { sb } from '../lib/supabase.js';
 import { ir } from '../lib/rotas.js';
@@ -28,7 +29,7 @@ class LaPremioSaldo extends LitElement {
       const tempo = new Promise((_, rej) => setTimeout(() => rej(new Error(sem(t('boloes.tempo_esgotado')))), 20000));
       const [vivo, rb, rh, rp, rf] = await Promise.race([Promise.all([
         L._buscarDadosBolaoAoVivo(id),
-        sb.from('boloes').select('nome,premio_creditado,faixa1_inicio,faixa1_teto,faixa1_percentual,faixa2_teto,faixa3_fim,preco_cota,reserva_transferencia_auto,premio_credito_auto,faixas_ativas').eq('id', id).maybeSingle(),
+        sb.from('boloes').select('nome,premio_creditado,faixa1_inicio,faixa1_teto,faixa1_percentual,faixa2_teto,faixa3_fim,preco_cota,reserva_transferencia_auto,premio_credito_auto,faixas_ativas,regra_premio').eq('id', id).maybeSingle(),
         sb.rpc('rpc_listar_creditos_premio', { p_bolao_id: id }),
         sb.from('bolao_participantes').select('nome,cotas,status,status_pag,valor_reservado_proximo_bolao,valor_pix_premio').eq('bolao_id', id).is('deleted_at', null).order('created_at', { ascending: true }),
         sb.rpc('rpc_faixa1_resumo', { p_bolao_id: id })
@@ -44,7 +45,7 @@ class LaPremioSaldo extends LitElement {
       const f1Res = (rf && !rf.error && rf.data) || null, f1Pct = Number(b.faixa1_percentual == null ? 25 : b.faixa1_percentual);
       const cotas = eleg.reduce((a, p) => a + (p.cotas || 0), 0);
       this.c = {
-        nome: b.nome || '', faixasAtivas: b.faixas_ativas !== false, apurado, jaCred, disponivel: Math.max(0, apurado - jaCred), rodadas, depositos,
+        regra: Number(b.regra_premio || 1), nome: b.nome || '', faixasAtivas: b.faixas_ativas !== false, apurado, jaCred, disponivel: Math.max(0, apurado - jaCred), rodadas, depositos,
         historico: rh.data || [], todos, eleg, precoCota: Number(b.preco_cota || 0), reservaAuto: !!b.reserva_transferencia_auto, creditoAuto: !!b.premio_credito_auto,
         f1Inicio: Number(b.faixa1_inicio == null ? 0.05 : b.faixa1_inicio), f1Pct, f1Res,
         f1Teto: f1Res ? (cotas > 0 ? Number(f1Res.restante || 0) / cotas : 0) : L._faixa1PorCotaEstimada(f1Pct, b.preco_cota),
@@ -64,7 +65,8 @@ class LaPremioSaldo extends LitElement {
     const total = c.eleg.reduce((a, p) => a + (p.cotas || 0), 0);
     if (!total) return html`<div class="erro" role="alert"><span>${sem(t('boloes.nenhum_participante_elegivel_credito'))}</span></div>`;
     const porCota = valor / total;
-    const fx = c.faixasAtivas === false ? { credito: porCota, reserva: 0, pix: 0 } : L._calcFaixasPremioPorCota(porCota, c.f1Teto, c.f2Teto, c.precoCota);
+    const fx = c.regra >= 2 ? dividir(porCota, { credito: c.creditoAuto, reserva: c.reservaAuto, preco: c.precoCota }, c.f1Teto)
+      : c.faixasAtivas === false ? { credito: porCota, reserva: 0, pix: 0 } : L._calcFaixasPremioPorCota(porCota, c.f1Teto, c.f2Teto, c.precoCota);
     const div = fx.reserva > 0 || fx.pix > 0, m = L._bMoney;
     return html`<div class="ps-previa">
       <h3>${sem(t('boloes.rateio_por_participante'))}</h3>
@@ -122,13 +124,13 @@ class LaPremioSaldo extends LitElement {
     this._carregar();
   }
 
-  // Faixa 1 (crédito no saldo): Manual/Automático grava ao tocar.
+  // Faixa 1 (crédito no saldo): Desligado/Automático grava ao tocar.
   async _creditoAuto(auto) {
     if (this.c.creditoAuto === auto) return;
     const { error } = await sb.from('boloes').update({ premio_credito_auto: auto }).eq('id', this.bolaoId);
     if (error) { aviso(sem(t('organizador.erro_salvar_modo', { msg: error.message }))); this._att(); return; }
     this.c.creditoAuto = auto; this._att();
-    aviso('✓ ' + sem(t(auto ? 'organizador.credito_auto_ligado' : 'organizador.credito_auto_desligado')));
+    aviso('✓ ' + sem(t(this.c.regra >= 2 ? (auto ? 'v7.pr.credito_on' : 'v7.pr.credito_off') : (auto ? 'organizador.credito_auto_ligado' : 'organizador.credito_auto_desligado'))));
   }
 
   // _salvarFaixasComumPWA: valida a ordem das faixas e grava; avisa os participantes da mudança.
@@ -146,6 +148,40 @@ class LaPremioSaldo extends LitElement {
     this._carregar(); // o teto restante da Faixa 1 depende do percentual: refaz a conta com os dados do servidor
   }
 
+  // Regra 2: salva o percentual e a reserva, e avisa os participantes do que passou a valer.
+  async _salvarDivisao() {
+    const L = R(), e = this.e, pct = L._parseMoedaBRL(e.f1pct);
+    this.faixasMsg = '';
+    if (!(pct >= 0) || pct > 100) { this.faixasMsg = sem(t('organizador.faixa_pct_invalida')); this._att(); return; }
+    const { error } = await sb.from('boloes').update({ faixa1_percentual: pct, reserva_transferencia_auto: e.reservaAuto }).eq('id', this.bolaoId);
+    if (error) { this.faixasMsg = error.message; this._att(); return; }
+    aviso('✓ ' + sem(t('v7.pr.salvo')));
+    const linhas = [t('v7.pr.notif_corpo', { nome: this.c.nome })];
+    if (this.c.creditoAuto) linhas.push(t('v7.pr.notif_credito', { pct: L._fmtPctPWA(pct) }));
+    if (e.reservaAuto) linhas.push(t('v7.pr.notif_reserva'));
+    linhas.push(t('v7.pr.notif_pix'));
+    sb.rpc('rpc_admin_enviar_push', { p_modo: 'bolao', p_bolao_id: this.bolaoId, p_participante_user_id: null, p_titulo: t('v7.pr.notif_titulo'), p_corpo: linhas.join('\n') })
+      .then(r => { if (r.error) console.warn('[notificar divisão]', r.error.message); });
+    this._carregar();
+  }
+
+  _divisao() {
+    const L = R(), c = this.c, e = this.e;
+    return html`
+      <p class="meta">${sem(t('v7.pr.ajuda'))}</p>
+      <div class="ps-faixa"><h3>${sem(t('v7.pr.credito_h'))}</h3>
+        ${this._seletor(sem(t('organizador.faixa_modo_credito')), c.creditoAuto, sem(t('geral.desligado')), sem(t('geral.automatico')), a => this._creditoAuto(a))}
+        ${c.creditoAuto ? html`<span class="rotulo-campo">${sem(t('organizador.faixa1_pct_label'))}</span>
+          <m3e-form-field variant="outlined"><input type="text" inputmode="decimal" .value=${e.f1pct} @input=${ev => { e.f1pct = ev.target.value; }}><span slot="suffix">%</span></m3e-form-field>
+          <p class="meta">${sem(t('v7.pr.credito_ajuda', { pct: L._fmtPctPWA(c.f1Pct) }))}</p>` : ''}</div>
+      <div class="ps-faixa"><h3>${sem(t('v7.pr.reserva_h'))}</h3>
+        ${this._seletor(sem(t('organizador.faixa_modo_reserva')), e.reservaAuto, sem(t('geral.desligada')), sem(t('geral.automatica')), a => { e.reservaAuto = a; this._att(); })}
+        ${e.reservaAuto ? html`<p class="meta">${sem(t('v7.pr.reserva_ajuda', { cota: fmt2(c.precoCota) }))}</p>` : ''}</div>
+      <div class="ps-faixa"><h3>${sem(t('v7.pr.pix_h'))}</h3><p class="meta">${sem(t('v7.pr.pix_ajuda'))}</p></div>
+      ${this.faixasMsg ? html`<div class="erro" role="alert"><span>${this.faixasMsg}</span></div>` : ''}
+      <button type="button" class="la-btn ouro" @click=${() => this._salvarDivisao()}><m3e-icon name="save"></m3e-icon>${sem(t('geral.salvar'))}</button>`;
+  }
+
   async _aplicarReservas() {
     aviso(sem(t('geral.carregando_pontos')));
     const { data, error } = await sb.rpc('rpc_aplicar_reservas_pendentes_bolao', { p_bolao_id: this.bolaoId });
@@ -159,10 +195,10 @@ class LaPremioSaldo extends LitElement {
 
   _rotuloRodada(r) { return r ? (r.semana || (R().loterianome(r.loteria) + ' — ' + r.concurso)) : null; }
 
-  _seletor(rotulo, auto, rotAuto, aoMudar) {
+  _seletor(rotulo, auto, rotDesl, rotAuto, aoMudar) {
     return html`<div class="ps-seletor"><span>${rotulo}</span>
       <m3e-segmented-button @click=${ev => { const s = ev.target.closest('m3e-button-segment'); if (s) aoMudar(s.getAttribute('value') === 'auto'); }}>
-        <m3e-button-segment value="manual" ?checked=${!auto}>${sem(t('geral.manual'))}</m3e-button-segment>
+        <m3e-button-segment value="manual" ?checked=${!auto}>${rotDesl}</m3e-button-segment>
         <m3e-button-segment value="auto" ?checked=${auto}>${rotAuto}</m3e-button-segment></m3e-segmented-button></div>`;
   }
 
@@ -178,11 +214,11 @@ class LaPremioSaldo extends LitElement {
     const brl = v => Number(v).toLocaleString('pt-BR', { minimumFractionDigits: 2 });
     return html`
       <p class="meta">${sem(t('organizador.faixas_ajuda'))}</p>
-      ${linha(sem(t('organizador.faixa1_titulo_curto')), this._seletor(sem(t('organizador.faixa_modo_credito')), c.creditoAuto, sem(t('geral.automatico')), a => this._creditoAuto(a)),
+      ${linha(sem(t('organizador.faixa1_titulo_curto')), this._seletor(sem(t('organizador.faixa_modo_credito')), c.creditoAuto, sem(t('geral.desligado')), sem(t('geral.automatico')), a => this._creditoAuto(a)),
         moeda(e.f1de, v => { e.f1de = v; }), sem(t('organizador.faixa1_pct_label')),
         html`<m3e-form-field variant="outlined"><input type="text" inputmode="decimal" .value=${e.f1pct} @input=${ev => { e.f1pct = ev.target.value; }}><span slot="suffix">%</span></m3e-form-field>`)}
       ${c.f1Res ? html`<p class="meta">${sem(t('organizador.faixa1_pct_dica', { creditado: L._bMoney(c.f1Res.creditado), teto: L._bMoney(c.f1Res.teto_total), pct: L._fmtPctPWA(c.f1Pct) }))}</p>` : ''}
-      ${linha(sem(t('organizador.faixa2_titulo_curto')), this._seletor(sem(t('organizador.faixa_modo_reserva')), e.reservaAuto, sem(t('geral.automatica')), a => { e.reservaAuto = a; this._att(); }),
+      ${linha(sem(t('organizador.faixa2_titulo_curto')), this._seletor(sem(t('organizador.faixa_modo_reserva')), e.reservaAuto, sem(t('geral.desligada')), sem(t('geral.automatica')), a => { e.reservaAuto = a; this._att(); }),
         f2de ? moeda(f2de, null, true) : html`<m3e-form-field variant="outlined" class="travado"><input type="text" disabled .value=${sem(t('organizador.faixa2_de_apos_f1'))}></m3e-form-field>`,
         sem(t('geral.ate')), moeda(e.f2ate, v => { e.f2ate = v; this._att(); }))}
       ${linha(sem(t('organizador.faixa3_titulo_curto')), null, moeda(f3de, null, true), sem(t('geral.ate')), moeda(e.f3ate, v => { e.f3ate = v; }))}
@@ -243,12 +279,13 @@ class LaPremioSaldo extends LitElement {
             : html`<div class="vazio"><m3e-icon name="info"></m3e-icon><span>${sem(t('boloes.deposito_nenhum'))}</span></div>`}
         </section>
 
-        <section class="painel">
+        ${c.regra >= 2 ? html`<section class="painel">
+          <h2><m3e-icon name="tune"></m3e-icon>${sem(t('v7.pr.titulo'))}</h2>${this._divisao()}</section>` : html`<section class="painel">
           <div class="ps-cab-faixas"><h2><m3e-icon name="tune"></m3e-icon>${sem(t('organizador.faixas_titulo'))}</h2>
             <m3e-switch ?checked=${c.faixasAtivas} @change=${ev => this._alternarFaixas(ev.target.checked)}></m3e-switch></div>
           ${c.faixasAtivas ? this._faixas() : html`<p class="meta">${sem(t('organizador.faixas_desligadas_nota'))}</p>
-            ${this._seletor(sem(t('organizador.faixa_modo_credito')), c.creditoAuto, sem(t('geral.automatico')), a => this._creditoAuto(a))}`}
-        </section>
+            ${this._seletor(sem(t('organizador.faixa_modo_credito')), c.creditoAuto, sem(t('geral.desligado')), sem(t('geral.automatico')), a => this._creditoAuto(a))}`}
+        </section>`}
 
         ${c.todos.length ? html`<section class="painel">
           <h2><m3e-icon name="pending_actions"></m3e-icon>${sem(t('organizador.reserva_pix_pendentes_titulo'))}</h2>

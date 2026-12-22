@@ -4,14 +4,16 @@
 import { t, idiomaAtual } from './i18n.js';
 import { sb } from './supabase.js';
 import { aviso, confirmar, alertar } from './avisos.js';
+import { carregarRegra, htmlDivisao } from './premio-regra.js';
 
-let geradores = null;
+let geradores = null, regra = null; // regra de divisão do bolão do documento aberto
 async function carregar() {
   if (geradores) return geradores;
   const { instalarDocumentos } = await import('../legado/documentos.js');
   geradores = instalarDocumentos({
     t, sb, toast: m => aviso(String(m).replace(/<[^>]+>/g, '')), laConfirm: confirmar, laAlerta: alertar, _idiomaAtual: idiomaAtual,
-    SUPABASE_CONFIG: { url: import.meta.env.VITE_SUPABASE_URL, key: import.meta.env.VITE_SUPABASE_KEY }, versao: __VERSAO__
+    SUPABASE_CONFIG: { url: import.meta.env.VITE_SUPABASE_URL, key: import.meta.env.VITE_SUPABASE_KEY }, versao: __VERSAO__,
+    divisao: () => (regra && regra.regra >= 2 ? htmlDivisao(regra) : '')
   });
   return geradores;
 }
@@ -20,6 +22,7 @@ async function carregar() {
 export async function abrirDocumento(tipo, bolaoId, info) {
   try {
     const g = await carregar();
+    regra = await carregarRegra(bolaoId);
     g.definirInfo(info);
     if (tipo === 'termos') return g.abrirTermosCondicoes();
     if (tipo === 'constituicao') return g.abrirTermoConstituicao(bolaoId);
@@ -32,6 +35,7 @@ export async function abrirDocumento(tipo, bolaoId, info) {
 export async function abrirDocumentoOrganizador(tipo, bolaoId) {
   try {
     const g = await carregar();
+    regra = await carregarRegra(bolaoId);
     if (tipo === 'relatorio') return g._rbGerarRelatorioBolao(bolaoId);
     if (tipo === 'constituicao') return g._rbGerarTermoConstituicao(bolaoId);
     if (tipo === 'termos') return g._rbGerarTermosCondicoes(bolaoId);

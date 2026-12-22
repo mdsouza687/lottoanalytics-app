@@ -154,11 +154,22 @@ ${[...incluidas].map(f => funcoes.get(f)).join('\n')}
 ${P.janela ? '  // Todas as funções ficam também na janela: os documentos gerados têm botões que as chamam pelo nome.\n  Object.keys(todas).forEach(function (k) { window[k] = todas[k]; });' : ''}
   return Object.assign({ ${P.api}${P.api && P.vars.length ? ', ' : ''}${P.vars.join(', ')} }, todas);
 `;
-new Function('amb', corpo); // falha aqui (na extração) se o código copiado tiver erro de sintaxe
+// Documentos: nos bolões com a regra 2 o trecho da divisão do prêmio vem do app novo (amb.divisao()).
+function comDivisao(s) {
+  if (PRESET !== 'documentos') return s;
+  let n = 0;
+  s = s.replace(/('<p>'\+t\(info\.faixas_ativas===false\?'termos\.p_divisao_dos_premios_sem_faixas'[^\n]*?\+'<\/p>')\+(\s*)(\(info\.faixas_ativas===false\?'':_exemploFaixasHtmlEstatico\([^\n]*?info\.faixa1_percentual\)\))/g,
+    (m, p, esp, ex) => { n++; return '(amb.divisao()||(' + p + '+' + esp + ex + '))'; });
+  s = s.replace(/'<p>'\+t\(info\.faixas_ativas===false\?'termos\.p_8_sem_faixas'[^\n]*\+'<\/p>'/g, m => { n++; return '(amb.divisao()||(' + m + '))'; });
+  if (n !== 4) throw new Error('trechos da divisão do prêmio: ' + n + ' de 4');
+  return s;
+}
+const corpoFinal = comDivisao(corpo);
+new Function('amb', corpoFinal); // falha aqui (na extração) se o código copiado tiver erro de sintaxe
 const saida = `// GERADO por scripts/extrair-legado.mjs ${PRESET} a partir do app ativo — NÃO editar à mão.
 // ${incluidas.size} funções e ${varsIncl.size} constantes copiadas. O app novo fornece: ${[...DO_APP_NOVO].join(', ')}.
 /* eslint-disable */
-const CODIGO = ${JSON.stringify(corpo)};
+const CODIGO = ${JSON.stringify(corpoFinal)};
 export function ${P.instalar}(amb) {
   return new Function('amb', CODIGO)(amb); // modo solto, como no app ativo
 }
