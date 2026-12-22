@@ -5,6 +5,28 @@ import { t, idiomaAtual } from './i18n.js';
 import { aviso } from './avisos.js';
 
 const NOVIDADES = {
+  '6.6.8': {
+    'pt-BR': [
+      'Página de apresentação: os botões Como funciona, Loterias e Baixar agora abrem o conteúdo logo abaixo da barra (tocar de novo fecha), com letras maiores e mais fáceis de ler.',
+      'O botão Baixar para Windows funciona mesmo quando o GitHub demora a responder.',
+    ],
+    'en-US': [
+      'Welcome page: the How it works, Lotteries and Download buttons now open their content right below the bar (tap again to close), with larger, easier-to-read text.',
+      'The Download for Windows button works even when GitHub is slow to respond.',
+    ],
+    'en-GB': [
+      'Welcome page: the How it works, Lotteries and Download buttons now open their content right below the bar (tap again to close), with larger, easier-to-read text.',
+      'The Download for Windows button works even when GitHub is slow to respond.',
+    ],
+    'es-ES': [
+      'Página de presentación: los botones Cómo funciona, Loterías y Descargar ahora abren su contenido justo debajo de la barra (tocar de nuevo cierra), con letras más grandes y fáciles de leer.',
+      'El botón Descargar para Windows funciona incluso cuando GitHub tarda en responder.',
+    ],
+    'it-IT': [
+      'Pagina di presentazione: i pulsanti Come funziona, Lotterie e Scarica ora aprono il loro contenuto subito sotto la barra (tocca di nuovo per chiudere), con testo più grande e facile da leggere.',
+      'Il pulsante Scarica per Windows funziona anche quando GitHub risponde lentamente.',
+    ],
+  },
   '6.6.7': {
     'pt-BR': [
       'Página de apresentação com três seções novas: Como funciona (três passos), Loterias atendidas (as 11 loterias com os dias de sorteio) e Baixe o aplicativo.',

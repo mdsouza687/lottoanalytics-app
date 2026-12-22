@@ -197,35 +197,41 @@ html.land-sem-rolagem, html.land-sem-rolagem body { overflow: hidden !important;
 .land-recursos p { margin: 0; font: 400 14px/20px var(--la-fonte); color: var(--la-texto-secundario); }
 .land-aviso { margin: 0; padding: 15px var(--lp) 18px; text-align: center; font: 500 12px/16px var(--la-fonte); color: var(--la-texto-suave); }
 
-/* Como funciona, Loterias e Baixar o app (22/12/2026) */
-.land-como, .land-lot, .land-baixar { padding: 40px var(--lp) 8px; border-top: 1px solid var(--la-borda-padrao); }
-.land-baixar { padding-bottom: 32px; }
-.land-sec-cab { margin: 0 0 22px; }
-.land-sec-cab h2 { margin: 0 0 4px; font: 700 24px/32px var(--la-fonte); color: var(--la-texto-principal); }
-.land-sec-cab p { margin: 0; font: 400 15px/22px var(--la-fonte); color: var(--la-texto-secundario); }
-.land-passos article, .land-lot-grade article, .land-baixar-grade article { background: var(--la-fundo-superficie); border: 1px solid var(--la-borda-padrao); border-radius: 16px; }
-.land-passos h3, .land-lot-grade h3, .lb-corpo h3 { margin: 0; font: 600 16px/24px var(--la-fonte); color: var(--la-texto-principal); }
-.land-passos p, .lb-corpo p { margin: 4px 0 0; font: 400 14px/20px var(--la-fonte); color: var(--la-texto-secundario); }
-.land-passos { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
-.land-passos article { position: relative; display: flex; align-items: flex-start; gap: 14px; padding: 20px; }
-.lp-num { position: absolute; top: 12px; right: 18px; font: 800 30px/1 var(--la-fonte); color: var(--la-marca-dourado); opacity: .3; }
-.land-lot-grade { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
-.land-lot-grade article { display: flex; flex-direction: column; gap: 6px; padding: 16px 16px 16px 18px; border-left: 4px solid var(--cor-lot, var(--la-marca-dourado-vivo)); }
-.land-lot-grade img { height: 22px; width: auto; max-width: 117px; object-fit: contain; object-position: left center; }
-.land-lot-grade p { margin: 0; font: 400 13px/18px var(--la-fonte); color: var(--la-texto-secundario); }
-.land-lot-grade p b { font-weight: 600; color: var(--la-texto-principal); } .land-lot-grade p small { color: var(--la-texto-suave); font-size: 12px; }
-.land-baixar-grade { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
-.land-baixar-grade article { display: flex; align-items: flex-start; gap: 16px; padding: 24px; }
-.lb-corpo { display: flex; flex-direction: column; align-items: flex-start; gap: 10px; min-width: 0; }
-.lb-corpo p { margin: 0; }
-.lb-btn { width: auto; display: inline-flex; align-items: center; justify-content: center; gap: 8px; padding-inline: 20px; text-decoration: none; }
-.lb-btn m3e-icon { font-size: 20px; --m3e-icon-size: 20px; }
-.lb-info { font: 500 13px/18px var(--la-fonte); color: var(--la-texto-secundario); }
-.lb-aviso { font: 400 12px/16px var(--la-fonte); color: var(--la-texto-suave); }
-.lb-corpo ul { margin: 0; padding-left: 18px; display: flex; flex-direction: column; gap: 6px; font: 400 14px/20px var(--la-fonte); color: var(--la-texto-secundario); }
-.lb-link { display: inline-flex; align-items: center; gap: 6px; font: 600 14px/20px var(--la-fonte); color: var(--la-marca-dourado); text-decoration: none; }
-.lb-link m3e-icon { font-size: 16px; --m3e-icon-size: 16px; }
-@media (max-width: 1100px) { .entrada-larga .land-passos { grid-template-columns: minmax(0, 1fr); } .entrada-larga .land-lot-grade { grid-template-columns: repeat(2, minmax(0, 1fr)); } .entrada-larga .land-baixar-grade { grid-template-columns: minmax(0, 1fr); } }
+/* Painéis dos botões da barra (Como funciona, Loterias, Baixar) — abrem logo abaixo da barra, tocar de novo fecha (22/12/2026) */
+.land-nav a.on { color: var(--la-marca-dourado); border-bottom-color: var(--la-marca-dourado-vivo); }
+.land-painel { padding: 32px var(--lp); background: var(--la-fundo-superficie); border-bottom: 1px solid var(--la-borda-padrao); }
+.lpn-int { max-width: 1180px; margin: 0 auto; }
+.lpn-cab { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; margin: 0 0 24px; }
+.lpn-cab h2 { margin: 0 0 6px; font: 700 28px/36px var(--la-fonte); color: var(--la-texto-principal); }
+.lpn-cab p { margin: 0; font: 400 17px/26px var(--la-fonte); color: var(--la-texto-secundario); }
+.lpn-fechar { flex: none; display: grid; place-items: center; width: 44px; height: 44px; border-radius: 12px; border: 1px solid var(--la-borda-padrao); background: var(--la-fundo-pagina); color: var(--la-texto-principal); cursor: pointer; }
+.lpn-fechar:hover { filter: brightness(.97); }
+.lpn-passos article, .lpn-lot article, .lpn-baixar article { background: var(--la-fundo-pagina); border: 1px solid var(--la-borda-padrao); border-radius: 18px; }
+.lpn-passos { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+.lpn-passos article { position: relative; display: flex; flex-direction: column; align-items: flex-start; gap: 14px; padding: 24px; }
+.lpn-num { position: absolute; top: 16px; right: 22px; font: 800 36px/1 var(--la-fonte); color: var(--la-marca-dourado); opacity: .3; }
+.lpn-passos h3 { margin: 0; font: 700 20px/28px var(--la-fonte); color: var(--la-texto-principal); }
+.lpn-passos p { margin: -6px 0 0; font: 400 16px/24px var(--la-fonte); color: var(--la-texto-secundario); }
+.lpn-lot { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; }
+.lpn-lot article { display: flex; flex-direction: column; align-items: flex-start; gap: 10px; padding: 18px 18px 18px 20px; border-left: 5px solid var(--cor-lot, var(--la-marca-dourado-vivo)); }
+.lpn-lot img { height: 28px; width: auto; max-width: 150px; object-fit: contain; object-position: left center; }
+.lpn-lot h3 { margin: 0; font: 700 18px/26px var(--la-fonte); color: var(--la-texto-principal); }
+.lpn-dias { display: flex; flex-wrap: wrap; gap: 6px; }
+.lpn-dias span { padding: 4px 10px; border-radius: 999px; background: var(--la-marca-dourado-fundo); color: var(--la-marca-dourado); font: 700 14px/20px var(--la-fonte); text-transform: capitalize; }
+.lpn-lot small { font: 500 13px/18px var(--la-fonte); color: var(--la-texto-suave); }
+.lpn-baixar { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+.lpn-baixar article { display: flex; align-items: flex-start; gap: 18px; padding: 26px; }
+.lb-corpo { display: flex; flex-direction: column; align-items: flex-start; gap: 12px; min-width: 0; }
+.lb-corpo h3 { margin: 0; font: 700 20px/28px var(--la-fonte); color: var(--la-texto-principal); }
+.lb-corpo p { margin: 0; font: 400 16px/24px var(--la-fonte); color: var(--la-texto-secundario); }
+.lb-btn { width: auto; display: inline-flex; align-items: center; justify-content: center; gap: 8px; padding-inline: 24px; text-decoration: none; }
+.lb-btn m3e-icon { font-size: 22px; --m3e-icon-size: 22px; }
+.lb-info { font: 600 15px/22px var(--la-fonte); color: var(--la-texto-secundario); }
+.lb-aviso { font: 400 14px/20px var(--la-fonte); color: var(--la-texto-secundario); }
+.lb-corpo ul { margin: 0; padding-left: 20px; display: flex; flex-direction: column; gap: 8px; font: 400 16px/24px var(--la-fonte); color: var(--la-texto-secundario); }
+.lb-link { display: inline-flex; align-items: center; gap: 6px; font: 700 15px/22px var(--la-fonte); color: var(--la-marca-dourado); text-decoration: none; }
+.lb-link m3e-icon { font-size: 18px; --m3e-icon-size: 18px; }
+@media (max-width: 1100px) { .lpn-passos, .lpn-baixar { grid-template-columns: minmax(0, 1fr); } .lpn-lot { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 
 /* computador mais estreito */
 @media (max-width: 1100px) { .entrada-larga .land-hero { grid-template-columns: minmax(0, 1fr); } .entrada-larga .land-recursos { grid-template-columns: repeat(2, minmax(0, 1fr)); } .land-frase { display: none; } }
@@ -261,13 +267,14 @@ html.land-sem-rolagem, html.land-sem-rolagem body { overflow: hidden !important;
 .entrada-estreita .lr-ico { width: 48px; height: 48px; border-radius: 12px; } .entrada-estreita .lr-ico m3e-icon { font-size: 24px; --m3e-icon-size: 24px; }
 .entrada-estreita .land-recursos article { gap: 14px; }
 .entrada-estreita .land-aviso { padding: 14px 16px 6px; text-align: left; }
-.entrada-estreita .land-como, .entrada-estreita .land-lot, .entrada-estreita .land-baixar { padding: 26px 16px 8px; border-top: 0; }
-.entrada-estreita .land-sec-cab { margin-bottom: 16px; } .entrada-estreita .land-sec-cab h2 { font-size: 20px; line-height: 28px; }
-.entrada-estreita .land-passos, .entrada-estreita .land-baixar-grade { grid-template-columns: minmax(0, 1fr); gap: 12px; }
-.entrada-estreita .land-passos article { padding: 16px; gap: 12px; }
-.entrada-estreita .land-lot-grade { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
-.entrada-estreita .land-lot-grade article { padding: 12px 12px 12px 14px; }
-.entrada-estreita .land-baixar-grade article { padding: 18px; gap: 12px; }
+/* painéis no celular */
+.entrada-estreita .land-painel { padding: 20px 16px 24px; }
+.entrada-estreita .lpn-cab { margin-bottom: 16px; } .entrada-estreita .lpn-cab h2 { font-size: 22px; line-height: 30px; } .entrada-estreita .lpn-cab p { font-size: 16px; line-height: 24px; }
+.entrada-estreita .lpn-passos, .entrada-estreita .lpn-baixar { grid-template-columns: minmax(0, 1fr); gap: 12px; }
+.entrada-estreita .lpn-passos article { padding: 18px; }
+.entrada-estreita .lpn-lot { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.entrada-estreita .lpn-lot article { padding: 14px 12px 14px 14px; } .entrada-estreita .lpn-lot img { max-width: 100%; }
+.entrada-estreita .lpn-baixar article { padding: 18px; gap: 14px; }
 .entrada-estreita .lb-btn { align-self: stretch; }
 
 .entrada-estreita .land-versao { padding-bottom: 24px; }
