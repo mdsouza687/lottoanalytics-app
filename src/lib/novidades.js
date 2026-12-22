@@ -5,6 +5,28 @@ import { t, idiomaAtual } from './i18n.js';
 import { aviso } from './avisos.js';
 
 const NOVIDADES = {
+  '6.7.0': {
+    'pt-BR': [
+      'Página de apresentação no celular: a barra ficou só com o logo, o globo de idiomas e o Entrar.',
+      'Os botões Como funciona e Baixar agora ficam à vista na página, logo abaixo de "Criar minha conta gratuitamente", e abrem em popup.',
+    ],
+    'en-US': [
+      'Welcome page on the phone: the bar now has only the logo, the language globe and Sign in.',
+      'The How it works and Download buttons are now visible on the page, right below "Create my free account", and open in a popup.',
+    ],
+    'en-GB': [
+      'Welcome page on the phone: the bar now has only the logo, the language globe and Sign in.',
+      'The How it works and Download buttons are now visible on the page, right below "Create my free account", and open in a popup.',
+    ],
+    'es-ES': [
+      'Página de presentación en el móvil: la barra queda solo con el logo, el globo de idiomas y Entrar.',
+      'Los botones Cómo funciona y Descargar ahora están a la vista en la página, justo debajo de "Crear mi cuenta gratis", y se abren en una ventana emergente.',
+    ],
+    'it-IT': [
+      'Pagina di presentazione sul telefono: la barra ha solo il logo, il globo delle lingue e Accedi.',
+      'I pulsanti Come funziona e Scarica ora sono in vista nella pagina, subito sotto "Crea il mio account gratis", e si aprono in un popup.',
+    ],
+  },
   '6.6.9': {
     'pt-BR': [
       'Página de apresentação: Como funciona, Loterias e Baixar agora abrem em um popup no centro da tela, sem mexer na página inicial. Fecha no X, com Esc ou tocando fora.',

@@ -111,13 +111,6 @@ html.land-sem-rolagem, html.land-sem-rolagem body { overflow: hidden !important;
 .land-nav a:hover, .land-nav a:focus-visible { color: var(--la-texto-principal); border-bottom-color: var(--la-marca-dourado-vivo); outline: none; }
 .land-entrar { border: 0; border-radius: 12px; padding: 12px 28px; background: var(--la-texto-principal); color: var(--la-fundo-pagina); font: 600 15px/24px var(--la-fonte); cursor: pointer; flex: none; }
 .land-entrar:hover { filter: brightness(1.15); } .land-entrar:focus-visible { outline: 3px solid var(--la-marca-dourado-vivo); outline-offset: 2px; }
-.land-menu { display: none; position: relative; }
-.land-hamb { width: 44px; height: 44px; border: 0; border-radius: 12px; background: transparent; color: var(--la-texto-principal); display: grid; place-items: center; cursor: pointer; }
-.land-hamb m3e-icon { font-size: 24px; --m3e-icon-size: 24px; }
-.land-menu-lista { position: absolute; z-index: 20; top: calc(100% + 6px); right: 0; min-width: 200px; display: flex; flex-direction: column; gap: 2px; padding: 8px; border-radius: 16px; background: var(--la-fundo-superficie); border: 1px solid var(--la-borda-padrao); box-shadow: 0 12px 32px rgba(0, 0, 0, .18); }
-.land-menu-lista a { padding: 12px 14px; border-radius: 10px; color: var(--la-texto-principal); text-decoration: none; font: 600 15px/22px var(--la-fonte); }
-.land-menu-lista a:hover { background: var(--la-fundo-superficie-2); }
-.land-menu-lista la-seletor-idioma { padding: 6px 8px 2px; }
 
 /* destaque */
 .land-hero { display: grid; grid-template-columns: minmax(0, 1fr); gap: 48px; align-items: start; padding: 56px var(--lp) 36px; }
@@ -242,9 +235,10 @@ html.land-sem-rolagem, html.land-sem-rolagem body { overflow: hidden !important;
 .entrada-estreita .land-topo { padding: 12px 16px; gap: 10px; }
 .entrada-estreita .land-logo { gap: 10px; } .entrada-estreita .land-logo img { width: 40px; height: 40px; border-radius: 10px; }
 .entrada-estreita .land-logo b { font-size: 16px; line-height: 24px; gap: 5px; }
-.entrada-estreita .land-frase, .entrada-estreita .land-nav, .entrada-estreita .land-topo > la-seletor-idioma { display: none; }
-.entrada-estreita .land-entrar { margin-left: auto; padding: 10px 18px; border-radius: 12px; font-size: 14px; line-height: 20px; }
-.entrada-estreita .land-menu { display: block; }
+.entrada-estreita .land-frase, .entrada-estreita .land-nav { display: none; }
+.entrada-estreita .land-topo > la-seletor-idioma { display: block; margin-left: auto; }
+.entrada-estreita .land-topo > la-seletor-idioma .idioma-sigla { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; } /* celular: só o globo (a sigla fica para leitor de tela) */
+.entrada-estreita .land-entrar { margin-left: 0; padding: 10px 18px; border-radius: 12px; font-size: 14px; line-height: 20px; }
 .entrada-estreita .land-hero, .entrada-estreita .land-hero.aberto { grid-template-columns: minmax(0, 1fr); gap: 14px; padding: 24px 16px 0; }
 .entrada-estreita .land-esq { gap: 14px; }
 .entrada-estreita .land-eyebrow { letter-spacing: .1em; } .entrada-estreita .land-eyebrow i { width: 32px; }
@@ -256,6 +250,10 @@ html.land-sem-rolagem, html.land-sem-rolagem body { overflow: hidden !important;
 .entrada-estreita .land-mais { position: static; width: 100%; } .entrada-estreita .land-mais > button.texto { width: 100%; padding-inline: 8px; }
 .entrada-estreita .land-mais-lista { right: 0; left: 0; min-width: 0; }
 .entrada-estreita .land-cta { align-self: stretch; min-width: 0; width: 100%; }
+.land-atalhos { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 8px; }
+.land-atalhos button { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; min-height: 76px; padding: 10px 6px; border-radius: 16px; border: 1px solid var(--la-borda-padrao); background: var(--la-fundo-superficie); color: var(--la-texto-principal); font: 600 14px/18px var(--la-fonte); text-align: center; cursor: pointer; }
+.land-atalhos button m3e-icon { font-size: 26px; --m3e-icon-size: 26px; color: var(--la-marca-dourado); }
+.land-atalhos button:active { filter: brightness(.96); }
 .entrada-estreita { overflow-x: clip; max-width: 100vw; }
 .entrada-estreita .land-dados { grid-template-columns: minmax(0, 1fr); gap: 14px; }
 .entrada-estreita .land-loteria { padding: 20px; gap: 8px; }

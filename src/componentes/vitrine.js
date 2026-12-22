@@ -21,7 +21,7 @@ const CHAVE_WIN = 'la7_win_release';
 const rolarPara = id => { const e = document.getElementById(id); if (e) e.scrollIntoView({ behavior: 'smooth', block: 'start' }); };
 
 class LaVitrine extends LitElement {
-  static properties = { cartao: { attribute: false }, aberto: { type: Boolean }, modo: { type: String }, larga: { type: Boolean }, _lot: { state: true }, _base: { state: true }, _pronto: { state: true }, _est: { state: true }, _menu: { state: true }, _menuNav: { state: true }, _win: { state: true }, _painel: { state: true } };
+  static properties = { cartao: { attribute: false }, aberto: { type: Boolean }, modo: { type: String }, larga: { type: Boolean }, _lot: { state: true }, _base: { state: true }, _pronto: { state: true }, _est: { state: true }, _menu: { state: true }, _win: { state: true }, _painel: { state: true } };
   createRenderRoot() { return this; }
   constructor() {
     super();
@@ -31,7 +31,6 @@ class LaVitrine extends LitElement {
     this._fecha = e => {
       const alvo = e.target.closest ? e.target : e.target.parentElement;
       if (this._menu && !(alvo && alvo.closest('.land-mais'))) this._menu = false;
-      if (this._menuNav && !(alvo && alvo.closest('.land-menu'))) this._menuNav = false;
     };
   }
   async connectedCallback() {
@@ -67,18 +66,16 @@ class LaVitrine extends LitElement {
   disconnectedCallback() { document.removeEventListener('click', this._fecha); document.removeEventListener('keydown', this._tecla); document.documentElement.style.overflow = ''; super.disconnectedCallback(); }
   updated(mudou) { if (mudou.has('_painel')) document.documentElement.style.overflow = this._painel ? 'hidden' : ''; }
   _escolher(l) { this._lot = l; this._menu = false; try { localStorage.setItem(CHAVE_LOT, l); } catch (e) { /* ok */ } }
-  _evento(nome, detail) { this._menuNav = false; this._painel = null; this.dispatchEvent(new CustomEvent(nome, { bubbles: true, detail })); }
-  _ir(id) { this._menuNav = false; rolarPara(id); }
+  _evento(nome, detail) { this._painel = null; this.dispatchEvent(new CustomEvent(nome, { bubbles: true, detail })); }
   // botões da barra: "Como funciona", "Loterias" e "Baixar" abrem o seu painel logo abaixo da barra (tocar de novo fecha); "Recursos" rola até os cartões
   _nav(tipo, alvo) {
-    this._menuNav = false;
     if (tipo === 'rolar') { this._painel = null; rolarPara(alvo); return; }
     this._painel = this._painel === alvo ? null : alvo;
     if (this._painel) this.updateComplete.then(() => { const x = this.querySelector('.lpn-fechar'); if (x) x.focus({ preventScroll: true }); });
   }
-  _itemNav(k, tipo, alvo, menu) {
+  _itemNav(k, tipo, alvo) {
     const on = tipo === 'painel' && this._painel === alvo;
-    return html`<a role=${menu ? 'menuitem' : 'button'} href="#" class=${on ? 'on' : ''} aria-expanded=${tipo === 'painel' ? (on ? 'true' : 'false') : nothing} @click=${e => { e.preventDefault(); this._nav(tipo, alvo); }}>${t(k)}</a>`;
+    return html`<a role="button" href="#" class=${on ? 'on' : ''} aria-expanded=${tipo === 'painel' ? (on ? 'true' : 'false') : nothing} @click=${e => { e.preventDefault(); this._nav(tipo, alvo); }}>${t(k)}</a>`;
   }
   _renderPainel(instalado, win) {
     const p = this._painel;
@@ -141,25 +138,19 @@ class LaVitrine extends LitElement {
       ? (this.larga ? t('v7.land.proximo', { n: b.proxNum }) : t('dash.concurso_num', { n: b.proxNum })) : t('dash.proximo', { data: prox || '—' });
     const instalado = rodandoInstalado(), win = this._win;
     const navegacao = [['v7.land.nav_como', 'painel', 'como'], ['v7.land.nav_loterias', 'painel', 'loterias'], ...(instalado ? [] : [['v7.land.nav_baixar', 'painel', 'baixar']])];
+    // celular: Como funciona e Baixar também ficam à vista na página (no computador estão na barra de cima); "Loterias" não entra: as abas das loterias já estão logo abaixo
+    const atalhos = navegacao.filter(([, tipo, alvo]) => tipo === 'painel' && alvo !== 'loterias').map(([k, , alvo]) => [k, alvo, { como: 'help', baixar: 'download' }[alvo]]);
     const passos = [['person_add', 'v7.land.como_1'], ['groups', 'v7.land.como_2'], ['notifications_active', 'v7.land.como_3']];
     return html`
       <header class="land-topo">
         <a class="land-logo" href="#" @click=${e => { e.preventDefault(); window.scrollTo({ top: 0, behavior: 'smooth' }); }}><img src="./icons/icon-192.png" alt="" width="48" height="48"><b><span>LOTTO</span> <em>ANALYTICS</em></b></a>
         <span class="land-frase">${t('v7.land.titulo')}</span>
         <nav class="land-nav" aria-label=${t('v7.nav.principal')}>
-          ${navegacao.map(([k, tipo, alvo]) => this._itemNav(k, tipo, alvo, false))}
+          ${navegacao.map(([k, tipo, alvo]) => this._itemNav(k, tipo, alvo))}
           <a href="#planos" @click=${e => { e.preventDefault(); this._evento('land-criar', { fixo: true }); }}>${t('v7.land.nav_planos')}</a>
         </nav>
         <la-seletor-idioma class="land-idioma"></la-seletor-idioma>
         <button type="button" class="land-entrar ${this.modo === 'entrar' ? 'on' : ''}" aria-expanded=${this.modo === 'entrar' ? 'true' : 'false'} aria-controls="land-login" @click=${() => this._evento('land-entrar')}>${t('auth.entrar')}</button>
-        <span class="land-menu">
-          <button type="button" class="land-hamb" aria-label=${t('v7.land.menu')} aria-haspopup="menu" aria-expanded=${this._menuNav ? 'true' : 'false'} @click=${() => { this._menuNav = !this._menuNav; }}><m3e-icon name="menu"></m3e-icon></button>
-          ${this._menuNav ? html`<div class="land-menu-lista" role="menu">
-            ${navegacao.map(([k, tipo, alvo]) => this._itemNav(k, tipo, alvo, true))}
-            <a role="menuitem" href="#planos" @click=${e => { e.preventDefault(); this._evento('land-criar', { fixo: true }); }}>${t('v7.land.nav_planos')}</a>
-            <la-seletor-idioma></la-seletor-idioma>
-          </div>` : ''}
-        </span>
       </header>
 
       <section class="land-hero ${this.aberto ? 'aberto' : ''}" id="land-hero">
@@ -168,6 +159,7 @@ class LaVitrine extends LitElement {
           <h1>${t('v7.land.h1_a')} <em>${t('v7.land.h1_b')}</em></h1>
           <p class="land-sub">${t('v7.land.sub')}</p>
           ${this.larga ? '' : html`<button type="button" class="land-btn ouro land-cta ${this.modo === 'criar' ? 'on' : ''}" aria-expanded=${this.modo === 'criar' ? 'true' : 'false'} aria-controls="land-login" @click=${() => this._evento('land-criar')}>${t('v7.land.cta_criar_cartao')}</button>`}
+          ${this.larga ? '' : html`<div class="land-atalhos">${atalhos.map(([k, alvo, ic]) => html`<button type="button" @click=${() => this._nav('painel', alvo)}><m3e-icon name=${ic}></m3e-icon><span>${t(k)}</span></button>`)}</div>`}
           ${!this._pronto ? '' : html`
           <div class="land-abas" role="radiogroup" aria-label=${t('organizador.selecione_loteria')}>
             ${PRINCIPAIS.map(x => this._aba(x, l))}
