@@ -5,6 +5,28 @@ import { t, idiomaAtual } from './i18n.js';
 import { aviso } from './avisos.js';
 
 const NOVIDADES = {
+  '6.6.9': {
+    'pt-BR': [
+      'Página de apresentação: Como funciona, Loterias e Baixar agora abrem em um popup no centro da tela, sem mexer na página inicial. Fecha no X, com Esc ou tocando fora.',
+      'Letras maiores e cartões das loterias mais claros, com os dias de sorteio em etiquetas. O botão Recursos saiu da barra.',
+    ],
+    'en-US': [
+      'Welcome page: How it works, Lotteries and Download now open in a popup in the middle of the screen, without moving the home page. Close it with the X, Esc or by tapping outside.',
+      'Larger text and clearer lottery cards, with the draw days as tags. The Features button was removed from the bar.',
+    ],
+    'en-GB': [
+      'Welcome page: How it works, Lotteries and Download now open in a popup in the middle of the screen, without moving the home page. Close it with the X, Esc or by tapping outside.',
+      'Larger text and clearer lottery cards, with the draw days as tags. The Features button was removed from the bar.',
+    ],
+    'es-ES': [
+      'Página de presentación: Cómo funciona, Loterías y Descargar ahora se abren en una ventana emergente en el centro de la pantalla, sin mover la página de inicio. Se cierra con la X, con Esc o tocando fuera.',
+      'Letras más grandes y tarjetas de las loterías más claras, con los días de sorteo en etiquetas. El botón Recursos salió de la barra.',
+    ],
+    'it-IT': [
+      'Pagina di presentazione: Come funziona, Lotterie e Scarica ora si aprono in un popup al centro dello schermo, senza spostare la pagina iniziale. Si chiude con la X, con Esc o toccando fuori.',
+      'Testo più grande e schede delle lotterie più chiare, con i giorni di estrazione in etichette. Il pulsante Funzioni è uscito dalla barra.',
+    ],
+  },
   '6.6.8': {
     'pt-BR': [
       'Página de apresentação: os botões Como funciona, Loterias e Baixar agora abrem o conteúdo logo abaixo da barra (tocar de novo fecha), com letras maiores e mais fáceis de ler.',

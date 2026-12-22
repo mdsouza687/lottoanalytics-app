@@ -27,6 +27,7 @@ class LaVitrine extends LitElement {
     super();
     let l = null; try { l = localStorage.getItem(CHAVE_LOT); } catch (e) { /* ok */ }
     this._lot = ORDEM.includes(l) ? l : 'megasena';
+    this._tecla = e => { if (e.key === 'Escape' && this._painel) this._painel = null; };
     this._fecha = e => {
       const alvo = e.target.closest ? e.target : e.target.parentElement;
       if (this._menu && !(alvo && alvo.closest('.land-mais'))) this._menu = false;
@@ -36,6 +37,7 @@ class LaVitrine extends LitElement {
   async connectedCallback() {
     super.connectedCallback();
     document.addEventListener('click', this._fecha);
+    document.addEventListener('keydown', this._tecla);
     if (!rodandoInstalado()) this._carregarWin();
     await regras(); this._pronto = true;
     base().then(b => { this._base = b; }).catch(() => { this._base = {}; });
@@ -62,7 +64,8 @@ class LaVitrine extends LitElement {
     const nome = d => new Date(2024, 0, 7 + d).toLocaleDateString(idiomaAtual(), { weekday: 'short' }).replace(/\.$/, '');
     return (DIAS[x] || []).slice().sort((a, b) => (a || 7) - (b || 7)).map(nome);
   }
-  disconnectedCallback() { document.removeEventListener('click', this._fecha); super.disconnectedCallback(); }
+  disconnectedCallback() { document.removeEventListener('click', this._fecha); document.removeEventListener('keydown', this._tecla); document.documentElement.style.overflow = ''; super.disconnectedCallback(); }
+  updated(mudou) { if (mudou.has('_painel')) document.documentElement.style.overflow = this._painel ? 'hidden' : ''; }
   _escolher(l) { this._lot = l; this._menu = false; try { localStorage.setItem(CHAVE_LOT, l); } catch (e) { /* ok */ } }
   _evento(nome, detail) { this._menuNav = false; this._painel = null; this.dispatchEvent(new CustomEvent(nome, { bubbles: true, detail })); }
   _ir(id) { this._menuNav = false; rolarPara(id); }
@@ -71,7 +74,7 @@ class LaVitrine extends LitElement {
     this._menuNav = false;
     if (tipo === 'rolar') { this._painel = null; rolarPara(alvo); return; }
     this._painel = this._painel === alvo ? null : alvo;
-    if (this._painel) this.updateComplete.then(() => rolarPara('land-painel'));
+    if (this._painel) this.updateComplete.then(() => { const x = this.querySelector('.lpn-fechar'); if (x) x.focus({ preventScroll: true }); });
   }
   _itemNav(k, tipo, alvo, menu) {
     const on = tipo === 'painel' && this._painel === alvo;
@@ -80,7 +83,7 @@ class LaVitrine extends LitElement {
   _renderPainel(instalado, win) {
     const p = this._painel;
     const passos = [['person_add', 'v7.land.como_1'], ['groups', 'v7.land.como_2'], ['notifications_active', 'v7.land.como_3']];
-    const cab = (tt, sub) => html`<div class="lpn-cab"><div><h2>${t(tt)}</h2><p>${t(sub)}</p></div>
+    const cab = (tt, sub) => html`<div class="lpn-cab"><div><h2 id="lpn-tit">${t(tt)}</h2><p>${t(sub)}</p></div>
       <button type="button" class="lpn-fechar" aria-label=${t('geral.fechar')} title=${t('geral.fechar')} @click=${() => { this._painel = null; }}><m3e-icon name="close"></m3e-icon></button></div>`;
     let corpo = '';
     if (p === 'como') {
@@ -120,7 +123,8 @@ class LaVitrine extends LitElement {
           </article>
         </div>`;
     }
-    return html`<section class="land-painel" id="land-painel" aria-live="polite"><div class="lpn-int">${corpo}</div></section>`;
+    return html`<div class="land-pop" @click=${e => { if (e.target === e.currentTarget) this._painel = null; }}>
+      <section class="land-painel" id="land-painel" role="dialog" aria-modal="true" aria-labelledby="lpn-tit"><div class="lpn-int">${corpo}</div></section></div>`;
   }
   _aba(x, l) {
     return html`<button type="button" role="radio" aria-checked=${x === l ? 'true' : 'false'} aria-label=${nomeLoteria(x)} class="${x === l ? 'on' : ''}" @click=${() => this._escolher(x)}>
@@ -136,7 +140,7 @@ class LaVitrine extends LitElement {
     const concurso = b && b.proxNum
       ? (this.larga ? t('v7.land.proximo', { n: b.proxNum }) : t('dash.concurso_num', { n: b.proxNum })) : t('dash.proximo', { data: prox || '—' });
     const instalado = rodandoInstalado(), win = this._win;
-    const navegacao = [['v7.land.nav_como', 'painel', 'como'], ['v7.land.nav_recursos', 'rolar', 'land-recursos'], ['v7.land.nav_loterias', 'painel', 'loterias'], ...(instalado ? [] : [['v7.land.nav_baixar', 'painel', 'baixar']])];
+    const navegacao = [['v7.land.nav_como', 'painel', 'como'], ['v7.land.nav_loterias', 'painel', 'loterias'], ...(instalado ? [] : [['v7.land.nav_baixar', 'painel', 'baixar']])];
     const passos = [['person_add', 'v7.land.como_1'], ['groups', 'v7.land.como_2'], ['notifications_active', 'v7.land.como_3']];
     return html`
       <header class="land-topo">
@@ -157,8 +161,6 @@ class LaVitrine extends LitElement {
           </div>` : ''}
         </span>
       </header>
-
-      ${this._painel ? this._renderPainel(instalado, win) : ''}
 
       <section class="land-hero ${this.aberto ? 'aberto' : ''}" id="land-hero">
         <div class="land-esq">
@@ -199,7 +201,8 @@ class LaVitrine extends LitElement {
       <section class="land-recursos" id="land-recursos">${recursos.map(([ic, k]) => html`<article><span class="lr-ico"><m3e-icon name=${ic}></m3e-icon></span>
         <div><h2>${t(k + '_t')}</h2><p>${t(k + '_d')}</p></div></article>`)}</section>
 
-      <p class="land-aviso">${t('v7.land.aviso')}</p>`;
+      <p class="land-aviso">${t('v7.land.aviso')}</p>
+      ${this._painel ? this._renderPainel(instalado, win) : ''}`;
   }
 }
 customElements.define('la-vitrine', LaVitrine);
