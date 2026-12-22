@@ -174,9 +174,9 @@ class LaApp extends LitElement {
       <m3e-icon name="notifications" aria-hidden="true"></m3e-icon>${c.naoLidas > 0 ? html`<span class="ml-ponto"></span>` : ''}</button>`;
   }
 
-  // Atalho "Planos" no topo (só no computador/tablet): quem entra com o teste gratuito precisa achar a troca de plano sempre à mão
+  // Atalho "Planos" no topo (computador e celular; no celular só o ícone): quem entra com o teste gratuito precisa achar a troca de plano sempre à mão
   _planos(secao) {
-    return html`<a class="topo-planos ${secao === 'planos' ? 'ativo' : ''}" href="#/planos" aria-current=${secao === 'planos' ? 'page' : 'false'} @click=${e => { e.preventDefault(); ir('/planos'); }}>
+    return html`<a class="topo-planos ${secao === 'planos' ? 'ativo' : ''}" href="#/planos" title=${t('v7.planos.titulo')} aria-label=${t('v7.planos.titulo')} aria-current=${secao === 'planos' ? 'page' : 'false'} @click=${e => { e.preventDefault(); ir('/planos'); }}>
       <m3e-icon name="workspace_premium" aria-hidden="true"></m3e-icon>${t('v7.planos.titulo')}</a>`;
   }
 

@@ -5,6 +5,32 @@ import { t, idiomaAtual } from './i18n.js';
 import { aviso } from './avisos.js';
 
 const NOVIDADES = {
+  '6.6.5': {
+    'pt-BR': [
+      'Planos PRO: promoção de lançamento por tempo limitado, com descontos maiores no trimestral, semestral e anual (o preço normal aparece riscado). O mensal continua R$ 25,00.',
+      'Bilhete de bolão da Caixa: o leitor separa os jogos A, B, C e D e reconhece as cotas. Marque "Este bilhete é uma cota de bolão da Caixa" na revisão: o prêmio e o custo de cada jogo passam a ser a sua fração (ex.: 1 de 25 cotas).',
+      'Celular: Planos e idioma no topo de todas as telas, e os botões de ação do bolão e dos participantes em ladrilhos alinhados.',
+      'O brilho do botão Jogos Premiados voltou à Página Inicial quando há jogo premiado novo.'
+    ],
+    'en-US': [
+      'PRO plans: a limited-time launch offer with bigger discounts on the quarterly, semiannual and annual plans (the regular price is shown crossed out). Monthly stays R$ 25.00.',
+      'Caixa pool tickets: the reader now separates games A, B, C and D and recognizes the shares. Tick "This ticket is a share of a Caixa pool" on the review screen: the prize and the cost of each game become your fraction (e.g. 1 of 25 shares).',
+      'Phone: Plans and language at the top of every screen, and the action buttons of the pool and the participants in aligned tiles.',
+      'The glow on the Winning Games button is back on the home page when there is a new winning game.'
+    ],
+    'es-ES': [
+      'Planes PRO: promoción de lanzamiento por tiempo limitado, con descuentos mayores en el trimestral, semestral y anual (el precio normal aparece tachado). El mensual sigue en R$ 25,00.',
+      'Boleto de peña de Caixa: el lector separa los juegos A, B, C y D y reconoce las cuotas. Marca «Este boleto es una cuota de una peña de Caixa» en la revisión: el premio y el costo de cada juego pasan a ser tu fracción (p. ej., 1 de 25 cuotas).',
+      'Móvil: Planes e idioma en la parte superior de todas las pantallas, y los botones de acción de la quiniela y de los participantes en mosaicos alineados.',
+      'El brillo del botón Juegos Premiados vuelve a la página de inicio cuando hay un juego premiado nuevo.'
+    ],
+    'it-IT': [
+      'Piani PRO: promozione di lancio a tempo limitato, con sconti maggiori sul trimestrale, semestrale e annuale (il prezzo normale appare barrato). Il mensile resta a R$ 25,00.',
+      'Ricevuta del gruppo Caixa: il lettore separa le giocate A, B, C e D e riconosce le quote. Seleziona «Questa ricevuta è una quota di un gruppo Caixa» nella revisione: il premio e il costo di ogni giocata diventano la tua frazione (es. 1 di 25 quote).',
+      'Cellulare: Piani e lingua in alto in tutte le schermate, e i pulsanti di azione del gruppo e dei partecipanti in riquadri allineati.',
+      'Il bagliore del pulsante Giocate Vincenti è tornato nella pagina iniziale quando c\'è una nuova giocata vincente.'
+    ],
+  },
   '6.6.4': {
     'pt-BR': [
       'Agenda de sorteios: quando a Caixa antecipa um sorteio (como o de domingo feito no sábado 19/12), ele aparece só no dia em que acontece, sem repetir o domingo.',

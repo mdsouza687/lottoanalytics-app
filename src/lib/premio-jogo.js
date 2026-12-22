@@ -22,7 +22,7 @@ const MILIONARIA = [
   { dez: 2, tMin: 2, tMax: 2, re: /2[^0-9]*2\s*trevo/i }, { dez: 2, tMin: 1, tMax: 1, re: /2[^0-9]*1\s*trevo/i }
 ];
 
-export function calcPremioJogo(loteria, jogo, res, nomesTimes) {
+function calcPremioJogoCheio(loteria, jogo, res, nomesTimes) {
   if (!loteria || !jogo || !res || !res.dezenas || !res.dezenas.length) return null;
   const nums = (jogo.numeros || []).map(Number), ex = jogo.extras || {}, faixas = res.faixas || [];
   // Super Sete: posicional, um dígito por coluna
@@ -74,6 +74,27 @@ export function calcPremioJogo(loteria, jogo, res, nomesTimes) {
     if (nome && norm(nome) === norm(res.mes)) { mesAcertou = true; const fm = faixas.find(p => /m[eê]s/i.test(p.descricao || '')); if (fm && fm.valorPremio) valor += Number(fm.valorPremio); }
   }
   return { premiado: valor > 0, acertos: ac, valor: valor > 0 ? valor : 0, dezenasAcertadas: new Set(nums.filter(n => s.has(n))), timeAcertou, mesAcertou };
+}
+
+/** Fração do prêmio de um jogo que é cota de bolão da Caixa (bilhete "BOLÃO CAIXA": "1 cota do total de 25").
+ *  Vem de jogo.extras.cotas = { minhas, total }; null quando o jogo é inteiro (não é cota). */
+export function fracaoCotas(jogo) {
+  const c = jogo && jogo.extras && jogo.extras.cotas;
+  const minhas = c ? Number(c.minhas) : 0, total = c ? Number(c.total) : 0;
+  return minhas >= 1 && total > 1 && minhas <= total ? { minhas, total } : null;
+}
+
+// Valor em reais da minha parte: minhas ÷ total do valor pago pela Caixa, arredondado PARA BAIXO ao centavo
+// (não mostra mais do que vai cair no bolso). Mantém o valor cheio em valorCheio e a fração em fracao.
+function _minhaParte(valor, f) { return Math.floor(valor * f.minhas / f.total * 100 + 1e-9) / 100; }
+
+export function calcPremioJogo(loteria, jogo, res, nomesTimes) {
+  const p = calcPremioJogoCheio(loteria, jogo, res, nomesTimes);
+  const f = p && fracaoCotas(jogo);
+  if (!f || !(p.valor > 0)) return p;
+  const out = { ...p, valorCheio: p.valor, fracao: f, valor: _minhaParte(p.valor, f) };
+  if (Array.isArray(p.porSorteio)) out.porSorteio = p.porSorteio.map(r => ({ ...r, valorCheio: r.valor, valor: _minhaParte(r.valor, f) }));
+  return out;
 }
 
 /** Resultado (dados do banco) no formato que calcPremioJogo usa — o mesmo do Conferir. */

@@ -110,7 +110,9 @@ class LaEnviarBilhete extends LitElement {
       teimAtiva: teim > 1, teimTipo: 'online', teimN: teim || 2,
       jogos: (ocr.jogos || []).map(j => ({ texto: (j.numeros || []).join(', '), numeros: (j.numeros || []).slice() })),
       mes: ex.mes ? String(ex.mes) : '', time: timeIdx != null ? String(timeIdx) : '', timeLido: ex.time && timeIdx == null ? ex.time : '',
-      trevos: (ex.trevos || []).join(', '), confianca: ocr.confianca, textoOriginal: ocr.textoOriginal || '', verTexto: false, caminho, fotoUrl
+      trevos: (ex.trevos || []).join(', '), confianca: ocr.confianca, textoOriginal: ocr.textoOriginal || '', verTexto: false, caminho, fotoUrl,
+      // Bolão da Caixa ("COTA 25/25"): o bilhete é de 1 cota de um bolão maior, então o prêmio de cada jogo é uma fração do prêmio cheio.
+      cotasAtiva: !!ocr.cotas, cotasMinhas: ocr.cotas ? String(ocr.cotas.minhas || 1) : '1', cotasTotal: ocr.cotas && ocr.cotas.total ? String(ocr.cotas.total) : ''
     });
   }
 
@@ -157,6 +159,11 @@ class LaEnviarBilhete extends LitElement {
         ini = chk.vigente; g.concurso = String(ini);
       }
       const base = { mes: null, time: null, extra: null, ssCols: null, teimosinhaConcursos: null };
+      if (g.cotasAtiva) {
+        const mi = parseInt(g.cotasMinhas, 10), to = parseInt(g.cotasTotal, 10);
+        if (!(mi >= 1 && to > 1 && mi <= to)) return falha(t('v7.cota.invalidas'));
+        base.cotas = { minhas: mi, total: to }; // vai para jogos.extras: o app e o servidor calculam o prêmio como minhas ÷ total
+      }
       if (cfg.temMes) base.mes = g.mes ? parseInt(g.mes, 10) : null;
       if (cfg.temTime) base.time = g.time !== '' ? parseInt(g.time, 10) : null;
       let trevos = null;
@@ -176,9 +183,10 @@ class LaEnviarBilhete extends LitElement {
           : L._validarDezenasPWA(numeros, cfg);
         if (!val.ok) return falha(t('organizador.jogo_invalido_n', { n: j + 1 }) + ' ' + val.msg);
         const extras = Object.assign({}, base, { teimosinhaConcursos: teimStr, teimosinhaTipo: teimStr ? (g.teimTipo || 'online') : null, ssCols: cfg.superSete ? numeros.map(d => [d]) : null });
-        custo += L._calcCustoJogoPWA(loteria, cfg.superSete ? 7 : numeros.length);
+        custo += L._calcCustoJogoPWA(loteria, cfg.superSete ? 7 : numeros.length) * (base.cotas ? base.cotas.minhas / base.cotas.total : 1); // cota de bolão da Caixa: só a minha fração do preço
         concursos.forEach(c => itens.push({ loteria, numeros, trevos, extras, concurso_ref: c, _grupo: gi })); // _grupo: de qual bilhete veio
       }
+      custo = Math.round(custo * 100) / 100;
       concursos.forEach(c => rodadas.push({ loteria, concurso: c, custo }));
     }
     return { itens, rodadas };
@@ -319,6 +327,11 @@ class LaEnviarBilhete extends LitElement {
       ${cfg.temTime ? html`${campo(sem(t('organizador.time_do_coracao')), html`<select .value=${live(g.time)} @change=${e => { g.time = e.target.value; }}><option value="">${sem(t('geral.aleatoria'))}</option>
         ${L.LA_TIMEMANIA_TIMES.map((nm, i) => html`<option value=${String(i)} ?selected=${g.time === String(i)}>${nm}</option>`)}</select>`)}
         ${g.timeLido ? html`<p class="meta warn">${sem(t('organizador.time_lido_nao_encontrado', { nome: g.timeLido }))}</p>` : ''}` : ''}
+      <label class="ij-check"><m3e-checkbox ?checked=${g.cotasAtiva} @change=${e => { g.cotasAtiva = e.target.checked; this._att(); }}></m3e-checkbox>${t('v7.cota.titulo')}</label>
+      ${g.cotasAtiva ? html`<div class="ij-linha">
+        ${campo(t('v7.cota.minhas'), html`<input type="number" inputmode="numeric" min="1" .value=${live(g.cotasMinhas)} @input=${e => { g.cotasMinhas = e.target.value; this._att(); }}>`)}
+        ${campo(t('v7.cota.total'), html`<input type="number" inputmode="numeric" min="2" .value=${live(g.cotasTotal)} @input=${e => { g.cotasTotal = e.target.value; this._att(); }}>`)}</div>
+        <p class="meta">${(parseInt(g.cotasMinhas, 10) >= 1 && parseInt(g.cotasTotal, 10) > 1) ? t('v7.cota.explica', { minhas: parseInt(g.cotasMinhas, 10), total: parseInt(g.cotasTotal, 10) }) : t('v7.cota.invalidas')}</p>` : ''}
       <h2>${sem(t('organizador.jogos_reconhecidos_n', { n: g.jogos.length }))}</h2>
       ${!g.jogos.length ? html`<div class="vazio"><m3e-icon name="info"></m3e-icon><span>${sem(t('organizador.nenhum_jogo_reconhecido'))}</span></div>` : g.jogos.map((j, i) => html`<div class="bil-jogo">
         <m3e-form-field variant="outlined"><label slot="label">${i + 1}.</label><input type="text" inputmode="numeric" .value=${live(j.texto)} @input=${e => { j.texto = e.target.value; j.numeros = L._parseDezenasTexto(e.target.value); }}></m3e-form-field>

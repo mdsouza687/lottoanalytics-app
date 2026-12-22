@@ -851,6 +851,18 @@ m3e-theme { --card: var(--md-sys-color-surface-container-low); --bg2: var(--md-s
 .pl-grade { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; align-items: stretch; }
 @media (max-width: 1100px) { .pl-grade { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (max-width: 560px) { .pl-grade { grid-template-columns: minmax(0, 1fr); } }
+/* Promoção de lançamento: faixa, preço normal riscado e selo "Por tempo limitado" em vermelho */
+.pl-promo { display:flex; align-items:center; gap:14px; padding:14px 18px; margin:0 0 16px; border-radius: var(--la-raio-grande);
+  background: color-mix(in srgb, var(--la-marca-dourado) 13%, var(--la-fundo-superficie)); border:1px solid color-mix(in srgb, var(--la-marca-dourado) 50%, transparent); }
+.pl-promo-ico { width:40px; height:40px; flex:none; display:grid; place-items:center; border-radius:50%; background: var(--la-marca-dourado); color: var(--la-marca-sobre-dourado); }
+.pl-promo-txt { flex:1; min-width:0; display:flex; flex-direction:column; gap:2px; }
+.pl-promo-txt b { font:700 17px/24px var(--la-fonte); color: var(--la-texto-principal); }
+.pl-promo-txt span { font:400 14px/20px var(--la-fonte); color: var(--la-texto-secundario); }
+.pl-de { display:block; font:600 16px/20px var(--la-fonte); color: var(--la-texto-secundario); text-decoration: line-through; text-decoration-thickness: 2px; text-decoration-color: color-mix(in srgb, var(--la-texto-secundario) 80%, transparent); }
+.pl-preco.promo { margin-top: 2px; }
+.pl-promo .la-selo.urgente { color: var(--la-estado-erro); background: var(--la-estado-erro-fundo); font-weight: 800; }
+@media (max-width: 560px) { .pl-promo { flex-wrap: wrap; row-gap: 8px; } .pl-promo-txt { flex: 1 1 calc(100% - 60px); } .pl-promo .la-selo { margin-left: 54px; } }
+.pl-de.oculto { visibility: hidden; }
 .pl-opcao { display: flex; flex-direction: column; gap: 6px; padding: 20px; min-height: 276px; border-radius: var(--la-raio-grande); background: var(--la-fundo-superficie); border: 1px solid var(--la-borda-padrao); box-sizing: border-box; }
 @media (max-width: 560px) { .pl-opcao { min-height: 0; } }
 .pl-opcao.destaque { border: 2px solid var(--la-marca-dourado); }

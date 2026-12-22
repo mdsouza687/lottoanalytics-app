@@ -61,7 +61,7 @@ class LaPlanos extends LitElement {
   async _carregar() {
     try {
       const [planos, dados] = await Promise.all([
-        sb.from('planos').select('codigo,nome,meses,preco_centavos,recorrente').eq('ativo', true).order('ordem').then(r => { if (r.error) throw r.error; return r.data || []; }),
+        sb.from('planos').select('codigo,nome,meses,preco_centavos,preco_normal_centavos,recorrente').eq('ativo', true).order('ordem').then(r => { if (r.error) throw r.error; return r.data || []; }),
         rpc('rpc_meu_pagamento')
       ]);
       this._planos = planos; this._dados = dados; this._erro = false;
@@ -197,17 +197,22 @@ class LaPlanos extends LitElement {
   }
 
   // ---------- Escolha do período ----------
-  _opcao(p, base) {
-    const desconto = base && p.meses > 1 ? Math.round((1 - p.preco_centavos / (p.meses * base.preco_centavos)) * 100) : 0;
+  // Desconto do plano em relação a pagar o mensal todo mês (o selo vale para o preço cobrado agora, com ou sem promoção).
+  _desconto(p, base) { return base && p.meses > 1 ? Math.round((1 - p.preco_centavos / (p.meses * base.preco_centavos)) * 100) : 0; }
+  // Promoção de lançamento ligada = algum plano está sendo cobrado abaixo do preço normal (liga e desliga no banco, sem nova versão).
+  _preLista(p) { return p.preco_normal_centavos && p.preco_normal_centavos > p.preco_centavos ? p.preco_normal_centavos : 0; }
+
+  _opcao(p, base, promo, maior) {
+    const desconto = this._desconto(p, base), lista = this._preLista(p);
     const assAtiva = p.recorrente && (this._assinatura() || {}).status === 'ativa';
-    const melhor = desconto >= 20;
+    const melhor = desconto > 0 && desconto === maior;
     return html`
       <article class="pl-opcao${melhor ? ' destaque' : ''}">
         <header class="pl-opcao-cab">
           <h3>${t('v7.planos.per_' + p.meses)}</h3>
           ${desconto > 0 ? html`<span class="la-selo ouro">${melhor ? t('v7.planos.melhor_preco', { n: desconto }) : t('v7.planos.desconto', { n: desconto })}</span>` : ''}
         </header>
-        <p class="pl-preco"><b>${moeda(p.preco_centavos)}</b></p>
+        <p class="pl-preco${promo ? ' promo' : ''}">${lista ? html`<s class="pl-de">${moeda(lista)}</s>` : promo ? html`<s class="pl-de oculto" aria-hidden="true">${moeda(0)}</s>` : ''}<b>${moeda(p.preco_centavos)}</b></p>
         <p class="pl-equiv">${p.recorrente ? t('v7.planos.cobrado_mes') : p.meses > 1 ? t('v7.planos.por_mes', { valor: moeda(Math.round(p.preco_centavos / p.meses)) }) : html`&nbsp;`}</p>
         <p class="pl-nota">${p.recorrente ? t('v7.planos.nota_rec') : t('v7.planos.nota_unico_n', { n: p.meses })}</p>
         <button type="button" class="la-btn ${assAtiva ? '' : 'escuro'}" ?disabled=${!!this._ocupado || assAtiva} @click=${() => { this._planoEscolhido = p; }}>
@@ -221,10 +226,18 @@ class LaPlanos extends LitElement {
     if (this._erro || !this._planos.length) return html`<section class="pl-sec"><p class="pl-texto">${t('v7.planos.err_carregar')}</p></section>`;
     if (this._dados && this._dados.pais_atendido === false) return '';
     const base = this._planos.find(p => p.meses === 1);
+    const promo = this._planos.some(p => this._preLista(p) > 0);
+    const maior = Math.max(0, ...this._planos.map(p => this._desconto(p, base)));
     return html`
       <section class="pl-sec">
         <header class="pl-sec-cab"><h2>${t('v7.planos.escolher')}</h2><p>${t('v7.planos.escolher_sub')}</p></header>
-        <div class="pl-grade">${this._planos.map(p => this._opcao(p, base))}</div>
+        ${promo ? html`
+          <div class="pl-promo">
+            <span class="pl-promo-ico"><m3e-icon name="local_fire_department" aria-hidden="true"></m3e-icon></span>
+            <div class="pl-promo-txt"><b>${t('v7.planos.promo_titulo')}</b><span>${t('v7.planos.promo_txt', { valor: moeda(base ? base.preco_centavos : 0) })}</span></div>
+            <span class="la-selo urgente">${t('v7.planos.promo_selo')}</span>
+          </div>` : ''}
+        <div class="pl-grade">${this._planos.map(p => this._opcao(p, base, promo, maior))}</div>
       </section>`;
   }
 

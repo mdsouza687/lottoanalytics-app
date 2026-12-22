@@ -5,6 +5,7 @@ import { aviso, confirmar, pedirMotivo } from '../lib/avisos.js';
 import { nomeLoteria } from '../lib/loterias.js';
 import { estiloLot, R, regras } from '../lib/jogos.js';
 import { base } from '../telas/agenda.js';
+import { fracaoCotas } from '../lib/premio-jogo.js';
 
 // Aba Jogos do bolão, com o conteúdo do app ativo (_secaoBilhetesHtml, _secaoJogosPorLoteriaHtml, renderJogo):
 // bilhetes (fotos/PDF) · legenda Ativo/Finalizado/Premiado · um bloco por loteria com "Se ganhar na X — sorteio de
@@ -159,7 +160,8 @@ class LaJogosBolao extends LitElement {
     const custos = {}, rodadas = {};
     for (const j of jogos) {
       const cfg = L.LOTERIA_CFG_PWA[j.loteria];
-      const v = j.extras && j.extras.aguarda_bilhete ? 0 : L._calcCustoJogoPWA(j.loteria, cfg && cfg.superSete ? 7 : (j.numeros || []).length);
+      const fc = fracaoCotas(j); // cota de bolão da Caixa: custo = preço cheio × minhas ÷ total
+      const v = j.extras && j.extras.aguarda_bilhete ? 0 : L._calcCustoJogoPWA(j.loteria, cfg && cfg.superSete ? 7 : (j.numeros || []).length) * (fc ? fc.minhas / fc.total : 1);
       custos[j.id] = v;
       const k = j.loteria + '|' + j.concurso; (rodadas[k] = rodadas[k] || { loteria: j.loteria, concurso: j.concurso, v: 0 }).v += v;
     }

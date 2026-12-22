@@ -81,3 +81,20 @@ Primeiro no banco de **teste** com as credenciais e usuários de teste do Mercad
 
 ## 10. Ordem de construção (depois da aprovação)
 migração e funções no banco de teste → funções do Mercado Pago em teste → tela Planos → textos nos 4 idiomas → testes completos → manuais → publicação em uma versão nova, nos quatro destinos.
+
+## Preços e promoção de lançamento (22/12/2026, implementado no código e no banco de TESTE; produção aguarda "pode subir")
+
+Mensal fixo R$ 25,00 (assinatura, sem promoção). Pagamento único:
+
+| Plano | Normal | Lançamento |
+|---|---|---|
+| Trimestral | R$ 67,50 (-10%) | R$ 52,50 (-30%) |
+| Semestral | R$ 120,00 (-20%) | R$ 90,00 (-40%) |
+| Anual | R$ 210,00 (-30%) | R$ 150,00 (-50%) |
+
+- `planos.preco_centavos` = preço COBRADO agora (mp-pagar e o webhook só leem ele, não mudaram). `preco_normal_centavos` e `preco_promo_centavos` guardam os dois valores.
+- Ligar/desligar sem publicar versão (SQL Editor): `select public.admin_promocao_lancamento(true);` liga, `(false)` volta ao normal. Só service_role/SQL Editor executa.
+- A tela Planos risca o preço normal e mostra a faixa "Promoção de lançamento / Por tempo limitado" (vermelho, negrito) quando `preco_centavos < preco_normal_centavos`; o selo "Melhor preço" vai para o plano de maior desconto.
+- Pedido aberto vale pelo preço de quando foi criado (15 min): `_mp_confirmar_pagamento` compara com `pagamentos.valor_centavos`, não com o preço atual do plano. Testado: promoção desligada no meio, pedido de R$ 52,50 liberou; valor errado ficou "divergente".
+- Migração: `lottoanalytics-backend/supabase/migrations/20261222120000_planos_promocao_lancamento.sql`.
+

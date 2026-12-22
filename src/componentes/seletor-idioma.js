@@ -13,7 +13,7 @@ class LaSeletorIdioma extends LitElement {
     return html`
       <m3e-button variant="text" aria-label=${t('v7.idioma')} title=${t('v7.idioma')}>
         <m3e-icon slot="icon" name="language"></m3e-icon>
-        <m3e-menu-trigger for=${this._id}>${SIGLA[atual]}</m3e-menu-trigger>
+        <m3e-menu-trigger for=${this._id}><span class="idioma-sigla">${SIGLA[atual]}</span></m3e-menu-trigger>
       </m3e-button>
       <m3e-menu id=${this._id}>
         ${IDIOMAS.map(i => html`

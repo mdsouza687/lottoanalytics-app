@@ -12,6 +12,7 @@ import { meusBoloesOrganizador } from './organizador.js';
 import { parseMoedaBRL } from './criar-bolao.js';
 import { carregarListas } from './adicionar-participante.js';
 import { regras } from '../lib/jogos.js';
+import { fracaoCotas } from '../lib/premio-jogo.js';
 
 // Participantes e Financeiro (renderParticipantesBolaoOrganizador do app ativo, com _pg*, _orgEnviarComprovantePix e os
 // botões de listas _plImportar / _plSalvarLista / _plCarregarLista): adicionar participante; importar planilha, salvar como
@@ -105,7 +106,7 @@ class LaParticipantesBolao extends LitElement {
       const L = await regras();
       const { data: js } = await sb.from('jogos').select('loteria,numeros,extras').eq('bolao_id', this.bolaoId).eq('status', 'ativo');
       const custo = (js || []).filter(j => !(j.extras && String(j.extras.aguarda_bilhete) === 'true'))
-        .reduce((a, j) => a + L._calcCustoJogoPWA(j.loteria, L.LOTERIA_CFG_PWA[j.loteria] && L.LOTERIA_CFG_PWA[j.loteria].superSete ? 7 : (j.numeros || []).length), 0);
+        .reduce((a, j) => { const fc = fracaoCotas(j); return a + L._calcCustoJogoPWA(j.loteria, L.LOTERIA_CFG_PWA[j.loteria] && L.LOTERIA_CFG_PWA[j.loteria].superSete ? 7 : (j.numeros || []).length) * (fc ? fc.minhas / fc.total : 1); }, 0);
       const b = this.bolao, tipo = b.tipo_organizacao || 'cotas', cotasAdmin = tipo === 'cotas' ? (b.admin_cotas == null ? 1 : Number(b.admin_cotas)) : 0;
       const ativos = this.parts.filter(p => (p.status || 'ativo') !== 'inativo' && !p.is_admin);
       const cotasPagas = this.parts.filter(p => (p.status || 'ativo') === 'ativo' && p.status_pag === 'pago').reduce((a, p) => a + Number(p.cotas || 0), 0) + cotasAdmin;
