@@ -132,6 +132,10 @@ function criarJanela() {
     show: false
   });
   win.on('close', () => salvarMonitor(win));
+  // A tela vem de um arquivo local (sem "Referer"), e o player do YouTube recusa (erro 153): identifica-se com o domínio do app.
+  win.webContents.session.webRequest.onBeforeSendHeaders(
+    { urls: ['https://www.youtube-nocookie.com/*', 'https://www.youtube.com/*'] },
+    (det, segue) => segue({ requestHeaders: { ...det.requestHeaders, Referer: 'https://lottoanalytics.com.br/' } }));
   win.loadFile(path.join(RAIZ, 'dist', 'index.html'));
   win.setMenuBarVisibility(false);
   linksExternos(win);

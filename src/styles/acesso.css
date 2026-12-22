@@ -250,6 +250,10 @@ html.land-sem-rolagem, html.land-sem-rolagem body { overflow: hidden !important;
 .entrada-estreita .land-mais { position: static; width: 100%; } .entrada-estreita .land-mais > button.texto { width: 100%; padding-inline: 8px; }
 .entrada-estreita .land-mais-lista { right: 0; left: 0; min-width: 0; }
 .entrada-estreita .land-cta { align-self: stretch; min-width: 0; width: 100%; }
+.land-video { display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; min-height: 48px; margin-top: 10px; padding: 10px 16px; border-radius: 12px; border: 1px solid var(--la-borda-padrao); background: transparent; color: inherit; font: inherit; font-weight: 700; cursor: pointer; }
+.land-video m3e-icon { font-size: 24px; --m3e-icon-size: 24px; color: var(--la-marca-dourado); }
+.land-video:hover { border-color: var(--la-marca-dourado); }
+.entrada-estreita .land-video { margin: 0 0 4px; }
 .land-atalhos { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 8px; }
 .land-atalhos button { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; min-height: 76px; padding: 10px 6px; border-radius: 16px; border: 1px solid var(--la-borda-padrao); background: var(--la-fundo-superficie); color: var(--la-texto-principal); font: 600 14px/18px var(--la-fonte); text-align: center; cursor: pointer; }
 .land-atalhos button m3e-icon { font-size: 26px; --m3e-icon-size: 26px; color: var(--la-marca-dourado); }

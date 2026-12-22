@@ -5,6 +5,7 @@ import { rpc } from '../lib/supabase.js';
 import { regras, estiloLot, logoLoteria } from '../lib/jogos.js';
 import { base, ORDEM, AMERICANA, DIAS } from '../telas/agenda.js';
 import { rodandoInstalado } from '../lib/pwa.js';
+import { VIDEO_GERAL, abrirVideo } from '../lib/videos.js';
 
 // Entrada do app (Figma "Entrada", 16/12/2026): a MESMA página no computador (web e Windows) e no celular.
 // Barra de cima (marca, frase, navegação, idioma, Entrar; no celular: Entrar + menu), "PLATAFORMA COMPLETA", chamada,
@@ -128,6 +129,12 @@ class LaVitrine extends LitElement {
       <img src=${logoLoteria(x)} alt="" width="117" height="22" decoding="async"></button>`;
   }
 
+  // vídeo "Visão geral" do idioma, antes do login (en-GB sem vídeo próprio usa o en-US)
+  _botaoVideo() {
+    const l = idiomaAtual(), url = VIDEO_GERAL[l] || (l === 'en-GB' ? VIDEO_GERAL['en-US'] : null);
+    return url ? html`<button type="button" class="land-video" @click=${() => abrirVideo(url)}><m3e-icon name="play_arrow"></m3e-icon><span>${t('v7.land.video')}</span></button>` : '';
+  }
+
   render() {
     const l = this._lot, b = this._base && this._base[l], est = this._est;
     const premio = b && b.est != null ? (AMERICANA[l] ? String(b.est) : moeda(b.est)) : '—';
@@ -159,6 +166,7 @@ class LaVitrine extends LitElement {
           <h1>${t('v7.land.h1_a')} <em>${t('v7.land.h1_b')}</em></h1>
           <p class="land-sub">${t('v7.land.sub')}</p>
           ${this.larga ? '' : html`<button type="button" class="land-btn ouro land-cta ${this.modo === 'criar' ? 'on' : ''}" aria-expanded=${this.modo === 'criar' ? 'true' : 'false'} aria-controls="land-login" @click=${() => this._evento('land-criar')}>${t('v7.land.cta_criar_cartao')}</button>`}
+          ${this.larga ? '' : this._botaoVideo()}
           ${this.larga ? '' : html`<div class="land-atalhos">${atalhos.map(([k, alvo, ic]) => html`<button type="button" @click=${() => this._nav('painel', alvo)}><m3e-icon name=${ic}></m3e-icon><span>${t(k)}</span></button>`)}</div>`}
           ${!this._pronto ? '' : html`
           <div class="land-abas" role="radiogroup" aria-label=${t('organizador.selecione_loteria')}>
@@ -187,6 +195,7 @@ class LaVitrine extends LitElement {
               <h2 class="land-card-tit">${t('v7.land.comece_titulo')}</h2>
               <p class="land-card-sub">${t('v7.land.teste30')}</p>
               <button type="button" class="land-btn ouro" @click=${() => this._evento('land-criar')}>${t('v7.land.cta_criar_cartao')}</button>
+              ${this._botaoVideo()}
             </div>` : ''}
       </section>
 

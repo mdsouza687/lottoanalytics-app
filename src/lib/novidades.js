@@ -5,6 +5,29 @@ import { t, idiomaAtual } from './i18n.js';
 import { aviso } from './avisos.js';
 
 const NOVIDADES = {
+  '6.7.1': {
+    'pt-BR': [
+      'Na tela antes do login há um botão para assistir ao vídeo de visão geral do aplicativo.',
+      'Vídeo de visão geral em português atualizado.',
+      'No aplicativo para Windows, os vídeos voltaram a tocar dentro do próprio app.',
+    ],
+    'en-US': [
+      'The screen before sign-in now has a button to watch the app overview video.',
+      'In the Windows app, videos play inside the app again.',
+    ],
+    'en-GB': [
+      'The screen before sign-in now has a button to watch the app overview video.',
+      'In the Windows app, videos play inside the app again.',
+    ],
+    'es-ES': [
+      'La pantalla anterior al inicio de sesión tiene un botón para ver el vídeo de presentación de la app.',
+      'En la app para Windows, los vídeos vuelven a reproducirse dentro de la app.',
+    ],
+    'it-IT': [
+      'Nella schermata prima dell\'accesso c\'è un pulsante per guardare il video di presentazione dell\'app.',
+      'Nell\'app per Windows, i video si riproducono di nuovo all\'interno dell\'app.',
+    ],
+  },
   '6.7.0': {
     'pt-BR': [
       'Página de apresentação no celular: a barra ficou só com o logo, o globo de idiomas e o Entrar.',
