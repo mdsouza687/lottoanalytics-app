@@ -3,7 +3,8 @@ import { t, idiomaAtual, moeda } from '../lib/i18n.js';
 import { nomeLoteria } from '../lib/loterias.js';
 import { rpc } from '../lib/supabase.js';
 import { regras, estiloLot, logoLoteria } from '../lib/jogos.js';
-import { base, ORDEM, AMERICANA } from '../telas/agenda.js';
+import { base, ORDEM, AMERICANA, DIAS } from '../telas/agenda.js';
+import { rodandoInstalado } from '../lib/pwa.js';
 
 // Entrada do app (Figma "Entrada", 16/12/2026): a MESMA página no computador (web e Windows) e no celular.
 // Barra de cima (marca, frase, navegação, idioma, Entrar; no celular: Entrar + menu), "PLATAFORMA COMPLETA", chamada,
@@ -14,10 +15,13 @@ import { base, ORDEM, AMERICANA } from '../telas/agenda.js';
 // porque celulares que montam a página como computador passam pelo zoom automático (lib/escala.js).
 const PRINCIPAIS = ['megasena', 'lotofacil', 'quina', 'lotomania', 'duplasena'];
 const CHAVE_LOT = 'la7_painel_loteria';
+const API_RELEASE = 'https://api.github.com/repos/mdsouza687/lottoanalytics-app/releases/latest';
+const PAGINA_RELEASE = 'https://github.com/mdsouza687/lottoanalytics-app/releases/latest';
+const CHAVE_WIN = 'la7_win_release';
 const rolarPara = id => { const e = document.getElementById(id); if (e) e.scrollIntoView({ behavior: 'smooth', block: 'start' }); };
 
 class LaVitrine extends LitElement {
-  static properties = { cartao: { attribute: false }, aberto: { type: Boolean }, modo: { type: String }, larga: { type: Boolean }, _lot: { state: true }, _base: { state: true }, _pronto: { state: true }, _est: { state: true }, _menu: { state: true }, _menuNav: { state: true } };
+  static properties = { cartao: { attribute: false }, aberto: { type: Boolean }, modo: { type: String }, larga: { type: Boolean }, _lot: { state: true }, _base: { state: true }, _pronto: { state: true }, _est: { state: true }, _menu: { state: true }, _menuNav: { state: true }, _win: { state: true } };
   createRenderRoot() { return this; }
   constructor() {
     super();
@@ -32,11 +36,28 @@ class LaVitrine extends LitElement {
   async connectedCallback() {
     super.connectedCallback();
     document.addEventListener('click', this._fecha);
+    if (!rodandoInstalado()) this._carregarWin();
     await regras(); this._pronto = true;
     base().then(b => { this._base = b; }).catch(() => { this._base = {}; });
     rpc('rpc_estatisticas_publicas').then(d => { const l = Array.isArray(d) ? d[0] : d; this._est = { ...this._est, premios: Number(l && l.total_premios || 0), bilhetes: Number(l && l.bilhetes_ganhadores || 0) }; }, () => { this._est = { ...this._est, premios: 0, bilhetes: 0 }; });
     // total de bolões ativos de todos os organizadores (se o servidor ainda não tiver a função, o cartão simplesmente não aparece)
     rpc('rpc_boloes_ativos_publico').then(n => { this._est = { ...this._est, boloes: Number(n || 0) }; }, () => { /* sem o cartão */ });
+  }
+  // versão e tamanho do instalador do Windows: vem do release mais recente no GitHub (repositório público); sem rede/limite, cai no link da página do release
+  async _carregarWin() {
+    try { const c = sessionStorage.getItem(CHAVE_WIN); if (c) { this._win = JSON.parse(c); return; } } catch (e) { /* ok */ }
+    try {
+      const r = await fetch(API_RELEASE, { headers: { Accept: 'application/vnd.github+json' } });
+      if (!r.ok) throw new Error('release ' + r.status);
+      const j = await r.json(), a = (j.assets || []).find(x => /\.exe$/i.test(x.name));
+      if (!a) throw new Error('sem instalador');
+      this._win = { v: String(j.tag_name || '').replace(/^v/, ''), mb: Math.round(a.size / 1048576), url: a.browser_download_url };
+      try { sessionStorage.setItem(CHAVE_WIN, JSON.stringify(this._win)); } catch (e) { /* ok */ }
+    } catch (e) { this._win = { falha: true }; }
+  }
+  _dias(x) {
+    const nome = d => new Date(2024, 0, 7 + d).toLocaleDateString(idiomaAtual(), { weekday: 'short' }).replace(/\.$/, '');
+    return (DIAS[x] || []).slice().sort((a, b) => (a || 7) - (b || 7)).map(nome).join(', ');
   }
   disconnectedCallback() { document.removeEventListener('click', this._fecha); super.disconnectedCallback(); }
   _escolher(l) { this._lot = l; this._menu = false; try { localStorage.setItem(CHAVE_LOT, l); } catch (e) { /* ok */ } }
@@ -55,7 +76,9 @@ class LaVitrine extends LitElement {
     const recursos = [['bar_chart', 'v7.land.r4'], ['groups', 'v7.land.r1'], ['casino', 'v7.land.r2'], ['notifications_active', 'v7.land.r3']];
     const concurso = b && b.proxNum
       ? (this.larga ? t('v7.land.proximo', { n: b.proxNum }) : t('dash.concurso_num', { n: b.proxNum })) : t('dash.proximo', { data: prox || '—' });
-    const navegacao = [['v7.land.nav_como', 'land-recursos'], ['v7.land.nav_recursos', 'land-recursos'], ['v7.land.nav_loterias', 'land-hero']];
+    const instalado = rodandoInstalado(), win = this._win;
+    const navegacao = [['v7.land.nav_como', 'land-como'], ['v7.land.nav_recursos', 'land-recursos'], ['v7.land.nav_loterias', 'land-loterias'], ...(instalado ? [] : [['v7.land.nav_baixar', 'land-baixar']])];
+    const passos = [['person_add', 'v7.land.como_1'], ['groups', 'v7.land.como_2'], ['notifications_active', 'v7.land.como_3']];
     return html`
       <header class="land-topo">
         <a class="land-logo" href="#" @click=${e => { e.preventDefault(); window.scrollTo({ top: 0, behavior: 'smooth' }); }}><img src="./icons/icon-192.png" alt="" width="48" height="48"><b><span>LOTTO</span> <em>ANALYTICS</em></b></a>
@@ -112,8 +135,49 @@ class LaVitrine extends LitElement {
             </div>` : ''}
       </section>
 
+      <section class="land-como" id="land-como">
+        <div class="land-sec-cab"><h2>${t('v7.land.como_t')}</h2><p>${t('v7.land.como_sub')}</p></div>
+        <div class="land-passos">${passos.map(([ic, k], i) => html`<article><span class="lp-num">${i + 1}</span><span class="lr-ico"><m3e-icon name=${ic}></m3e-icon></span>
+          <div><h3>${t(k + '_t')}</h3><p>${t(k + '_d')}</p></div></article>`)}</div>
+      </section>
+
       <section class="land-recursos" id="land-recursos">${recursos.map(([ic, k]) => html`<article><span class="lr-ico"><m3e-icon name=${ic}></m3e-icon></span>
         <div><h2>${t(k + '_t')}</h2><p>${t(k + '_d')}</p></div></article>`)}</section>
+
+      <section class="land-lot" id="land-loterias">
+        <div class="land-sec-cab"><h2>${t('v7.land.lot_t')}</h2><p>${t('v7.land.lot_sub')}</p></div>
+        <div class="land-lot-grade">${ORDEM.map(x => html`<article style=${estiloLot(x)}>
+          <img src=${logoLoteria(x)} alt="" width="117" height="22" loading="lazy" decoding="async">
+          <h3>${nomeLoteria(x)}</h3>
+          <p>${t('v7.land.lot_dias')}: <b>${this._dias(x)}</b>${AMERICANA[x] ? html` <small>(${t('v7.land.lot_eua')})</small>` : ''}</p></article>`)}</div>
+      </section>
+
+      ${instalado ? '' : html`<section class="land-baixar" id="land-baixar">
+        <div class="land-sec-cab"><h2>${t('v7.land.baixar_t')}</h2><p>${t('v7.land.baixar_sub')}</p></div>
+        <div class="land-baixar-grade">
+          <article class="lb-win">
+            <span class="lr-ico"><m3e-icon name="desktop_windows"></m3e-icon></span>
+            <div class="lb-corpo">
+              <h3>${t('v7.land.win_t')}</h3>
+              <p>${t('v7.land.win_d')}</p>
+              ${!win ? html`<span class="lb-info">${t('v7.land.win_carregando')}</span>`
+                : win.falha ? html`<a class="land-btn ouro lb-btn" href=${PAGINA_RELEASE} target="_blank" rel="noopener"><m3e-icon name="open_in_new"></m3e-icon>${t('v7.land.win_fallback_btn')}</a>`
+                : html`<a class="land-btn ouro lb-btn" href=${win.url} rel="noopener"><m3e-icon name="download"></m3e-icon>${t('v7.land.win_btn')}</a>
+                  <span class="lb-info">${t('v7.land.win_info', { v: win.v, mb: win.mb })}</span>`}
+              <small class="lb-aviso">${t('v7.land.win_aviso')}</small>
+            </div>
+          </article>
+          <article class="lb-cel">
+            <span class="lr-ico"><m3e-icon name="smartphone"></m3e-icon></span>
+            <div class="lb-corpo">
+              <h3>${t('v7.land.cel_t')}</h3>
+              <p>${t('v7.land.cel_d')}</p>
+              <ul><li>${t('v7.land.cel_android')}</li><li>${t('v7.land.cel_iphone')}</li></ul>
+              <a class="lb-link" href="./manual/participante/manual-participante.html" target="_blank" rel="noopener">${t('v7.land.cel_manual')}<m3e-icon name="open_in_new"></m3e-icon></a>
+            </div>
+          </article>
+        </div>
+      </section>`}
       <p class="land-aviso">${t('v7.land.aviso')}</p>`;
   }
 }

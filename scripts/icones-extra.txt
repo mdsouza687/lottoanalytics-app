@@ -121,3 +121,5 @@ lock_reset
 circle
 info
 check
+desktop_windows
+smartphone

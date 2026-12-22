@@ -5,6 +5,28 @@ import { t, idiomaAtual } from './i18n.js';
 import { aviso } from './avisos.js';
 
 const NOVIDADES = {
+  '6.6.7': {
+    'pt-BR': [
+      'Página de apresentação com três seções novas: Como funciona (três passos), Loterias atendidas (as 11 loterias com os dias de sorteio) e Baixe o aplicativo.',
+      'Nova área de downloads: baixe o app para Windows (versão e tamanho sempre atualizados) e veja como instalar no Android e no iPhone.',
+    ],
+    'en-US': [
+      'The welcome page has three new sections: How it works (three steps), Supported lotteries (all 11 lotteries with their draw days) and Get the app.',
+      'New downloads area: get the Windows app (version and size always up to date) and see how to install it on Android and iPhone.',
+    ],
+    'en-GB': [
+      'The welcome page has three new sections: How it works (three steps), Supported lotteries (all 11 lotteries with their draw days) and Get the app.',
+      'New downloads area: get the Windows app (version and size always up to date) and see how to install it on Android and iPhone.',
+    ],
+    'es-ES': [
+      'La página de presentación tiene tres secciones nuevas: Cómo funciona (tres pasos), Loterías disponibles (las 11 loterías con sus días de sorteo) y Descarga la aplicación.',
+      'Nueva área de descargas: descarga la app para Windows (versión y tamaño siempre al día) y mira cómo instalarla en Android y iPhone.',
+    ],
+    'it-IT': [
+      'La pagina di presentazione ha tre nuove sezioni: Come funziona (tre passi), Lotterie disponibili (le 11 lotterie con i giorni di estrazione) e Scarica l\'app.',
+      'Nuova area download: scarica l\'app per Windows (versione e dimensione sempre aggiornate) e guarda come installarla su Android e iPhone.',
+    ],
+  },
   '6.6.6': {
     'pt-BR': [
       'Tabela de ganhadores do Resultado corrigida: os títulos GANHADORES e PRÊMIO não se sobrepõem mais e ficam alinhados à direita.',
