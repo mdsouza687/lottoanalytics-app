@@ -63,7 +63,7 @@ export function abrirVideo(url) {
 // ── Botão "Como fazer" (LA_CF_TELAS + LA_VIDEO_GERAL do app ativo) ──────────────────────────────
 // Nas telas listadas, um botão redondo ▶ com o texto em arco abre o vídeo de visão geral do idioma.
 // Liga/desliga no Perfil (mesma chave do ativo: la_cf_off = '1' desliga).
-export const VIDEO_GERAL = { 'pt-BR': 'https://youtu.be/6a_56vK_f7w', 'es-ES': 'https://youtu.be/CpTH3CzKJiw', 'en-GB': 'https://youtu.be/NRvGpQzdp3Y', 'en-US': 'https://youtu.be/vH69Dsc4SXk', 'it-IT': 'https://youtu.be/2fDkpYcIUDg' };
+export const VIDEO_GERAL = { 'pt-BR': 'https://youtu.be/6a_56vK_f7w', 'es-ES': 'https://youtu.be/8did_uoxuqI', 'en-GB': 'https://youtu.be/NRvGpQzdp3Y', 'en-US': 'https://youtu.be/vH69Dsc4SXk', 'it-IT': 'https://youtu.be/Q31VxiKJih8' };
 
 // Rotas do app novo que correspondem às telas de LA_CF_TELAS (participante). Telas do organizador entram aqui
 // quando forem portadas (painel, criar/editar bolão, participantes, jogos, bilhete, palpites, prêmio→saldo, transferir…).
