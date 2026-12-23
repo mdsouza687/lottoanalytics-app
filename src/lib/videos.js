@@ -4,11 +4,11 @@ import { t, idiomaAtual } from './i18n.js';
 
 // Copiado de LA_VIDEOS_DOC do app ativo (6.2.1).
 export const VIDEOS_DOC = {
-  'doc-termos': { 'pt-BR': 'https://youtu.be/zs5sZzhHNnI', 'en-US': 'https://youtu.be/1JczC08_E38', 'en-GB': 'https://youtu.be/L4EC_vHm-tQ', 'es-ES': 'https://youtu.be/W92_-uAsGYY', 'it-IT': 'https://youtu.be/xX6USHhAVWI' },
-  'doc-termo': { 'pt-BR': 'https://youtu.be/EtvwYvC8feg', 'en-US': 'https://youtu.be/5vMYe92L1jo', 'en-GB': 'https://youtu.be/BcdVlU-hdmE', 'es-ES': 'https://youtu.be/ZHrBxHWhxog', 'it-IT': 'https://youtu.be/lkIufYwqFzc' },
+  'doc-termos': { 'pt-BR': 'https://youtu.be/J5aqIS5Imus', 'en-US': 'https://youtu.be/1JczC08_E38', 'en-GB': 'https://youtu.be/L4EC_vHm-tQ', 'es-ES': 'https://youtu.be/W92_-uAsGYY', 'it-IT': 'https://youtu.be/xX6USHhAVWI' },
+  'doc-termo': { 'pt-BR': 'https://youtu.be/4lPRr0WNiHc', 'en-US': 'https://youtu.be/5vMYe92L1jo', 'en-GB': 'https://youtu.be/BcdVlU-hdmE', 'es-ES': 'https://youtu.be/ZHrBxHWhxog', 'it-IT': 'https://youtu.be/lkIufYwqFzc' },
   'doc-dossie': { 'pt-BR': 'https://youtu.be/QC1lOmiWR60', 'en-US': 'https://youtu.be/yZ1HG29DRvs', 'es-ES': 'https://youtu.be/zODgYdU4NHo', 'it-IT': 'https://youtu.be/5HHGvAnKQPY', 'en-GB': 'https://youtu.be/bkfS8dCsENI' },
-  'doc-regras': { 'pt-BR': 'https://youtu.be/eZs-gAPQFD8', 'en-US': 'https://youtu.be/xmdVuMKNI60', 'en-GB': 'https://youtu.be/YvAqBIZ93I0', 'es-ES': 'https://youtu.be/u3yhEbPYA-E', 'it-IT': 'https://youtu.be/-0lsGc376vo' },
-  'doc-itcmd': { 'pt-BR': 'https://youtu.be/6uz189SI4Po', 'en-US': 'https://youtu.be/3t3ZMnJyzUU', 'en-GB': 'https://youtu.be/LfYgNdI-a8o', 'es-ES': 'https://youtu.be/dn8aOxzkrTk', 'it-IT': 'https://youtu.be/HTVWXzJbmcs' }
+  'doc-regras': { 'pt-BR': 'https://youtu.be/WvONSJdx6WI', 'en-US': 'https://youtu.be/xmdVuMKNI60', 'en-GB': 'https://youtu.be/YvAqBIZ93I0', 'es-ES': 'https://youtu.be/u3yhEbPYA-E', 'it-IT': 'https://youtu.be/-0lsGc376vo' },
+  'doc-itcmd': { 'pt-BR': 'https://youtu.be/R8_zSr7266A', 'en-US': 'https://youtu.be/3t3ZMnJyzUU', 'en-GB': 'https://youtu.be/LfYgNdI-a8o', 'es-ES': 'https://youtu.be/dn8aOxzkrTk', 'it-IT': 'https://youtu.be/HTVWXzJbmcs' }
 };
 
 /** URL do vídeo do documento no idioma atual (en-GB → en-US → pt-BR), ou null. */
