@@ -236,10 +236,10 @@ class LaEntrar extends LitElement {
     const trocarPais = e => { this._pais = e.target.value; this._docTipo = (PAISES[this._pais].docs[0] || { id: 'cpf' }).id; this._msg = ''; };
     return html`
       ${this._selecao('au-pais', t('v7.pais.pais'), ORDEM_PAISES.map(p => [p, t('v7.pais.' + p)]), pais, trocarPais)}
-      ${ehBR ? html`<div class="ac-par">
+      ${ehBR ? html`<p class="ac-nota-doc"><m3e-icon name="info" aria-hidden="true"></m3e-icon>${t('v7.pais.estrangeiro_br')}</p><div class="ac-par">
         ${this._campo('au-whatsapp', t('auth.whatsapp_ddd'), { auto: 'tel', modo: 'tel', ph: c.fone, mascara: mascaraTelefone })}
         ${this._campo('au-cpf', t('geral.cpf'), { modo: 'numeric', ph: '000.000.000-00', max: 14, mascara: mascaraCpf })}
-      </div>` : html`
+      </div>` : html`<p class="ac-nota-doc"><m3e-icon name="info" aria-hidden="true"></m3e-icon>${t('v7.pais.estrangeiro')}</p>
         ${this._campo('au-whatsapp', t('auth.whatsapp_ddd').replace(/\s*\(.*\)\s*$/, '') + ' (+' + c.ddi + ')', { auto: 'tel', modo: 'tel', ph: c.fone, max: 20 })}
         ${this._selecao('au-doctipo', t('v7.pais.doc_tipo'), docs.map(d => [d.id, d.nome]), tipo, e => { this._docTipo = e.target.value; })}
         ${this._campo('au-doc', t('v7.pais.doc_num'), { modo: ehCpf ? 'numeric' : 'text', max: ehCpf ? 14 : 24, ph: ehCpf ? '000.000.000-00' : '', mascara: ehCpf ? mascaraCpf : (v => v.toUpperCase()) })}
