@@ -12,6 +12,7 @@ import { puro, rico } from '../lib/texto.js';
 import { regras, R, estiloLot, logoLoteria } from '../lib/jogos.js';
 import { historico } from '../lib/painel.js';
 import { base, ORDEM, AMERICANA, esperaResultado } from './agenda.js';
+import { instaladorWindows, podeBaixarWindows } from '../lib/instalador.js';
 import { SITE_PRINCIPAL } from '../lib/site.js';
 import '../componentes/premios-pagos.js';
 import '../componentes/resultado-dia.js';
@@ -28,7 +29,7 @@ const dataBR = iso => { if (!iso) return ''; const [a, m, d] = String(iso).split
 
 class LaInicio extends LitElement {
   static properties = { _convites: { state: true }, _brilho: { state: true }, _v: { state: true },
-    _avisos: { state: true }, _dia: { state: true }, _base: { state: true }, _tic: { state: true } };
+    _avisos: { state: true }, _dia: { state: true }, _base: { state: true }, _tic: { state: true }, _win: { state: true } };
   createRenderRoot() { return this; }
 
   connectedCallback() {
@@ -36,6 +37,7 @@ class LaInicio extends LitElement {
     setTimeout(() => avisarSalvosPremiados(), 1500); // Jogos Salvos premiados (aviso do Desktop ao abrir)
     this._off = aoMudarConta(() => { this._v = (this._v || 0) + 1; });
     this._carregar();
+    if (podeBaixarWindows()) instaladorWindows(w => { this._win = w; });
     // As regras do app e a base (resultados + prêmios) chegam juntas: antes uma esperava a outra e o carrossel só começava depois.
     Promise.all([regras(), base()]).then(([, b]) => { this._base = b; this._carregarDia(b); }).catch(() => { this._base = {}; this._dia = []; });
     // A cada 30 s: reavalia a janela do sorteio ("Aguardando resultado") e, enquanto algum cartão espera, busca o resultado de novo.
@@ -209,13 +211,15 @@ class LaInicio extends LitElement {
       <div class="ini">
         <header class="la-cab">
           <div><h1>${nome ? t('perfil.ola_nome', { nome }) : t('v7.nav.inicio')}</h1></div>
-          <div class="la-cab-acoes">
+          <div class="la-cab-acoes ${this._win ? 'seis' : ''}">
             <button type="button" class="la-btn" @click=${() => ir('/gerar')}><m3e-icon name="casino"></m3e-icon>${t('hero.gerar_jogos')}</button>
             <button type="button" class="la-btn" @click=${() => this._convidar()}><m3e-icon name="person_add"></m3e-icon>${t('v7.ini.convidar')}</button>
             <button type="button" class="la-btn ini-premiados ${this._brilho ? 'tem-novidade' : ''}" @click=${() => ir('/premiados')}>
               <m3e-icon name="trophy"></m3e-icon><span>${puro(t('boloes.trofeu_jogos_premiados'))}</span></button>
             <button type="button" class="la-btn" @click=${() => ir('/agenda')}><m3e-icon name="calendar_month"></m3e-icon>${t('home.atalho_agenda')}</button>
             <button type="button" class="la-btn" @click=${() => ir('/lotericas')}><m3e-icon name="location_on"></m3e-icon>${t('home.atalho_lotericas')}</button>
+            ${this._win ? html`<a class="la-btn ini-baixar" href=${this._win.url} rel="noopener"
+              title=${this._win.mb ? t('v7.land.win_info', { v: this._win.v, mb: this._win.mb }) : t('v7.land.win_versao', { v: this._win.v })}><m3e-icon name="download"></m3e-icon>${t('v7.land.win_btn')}</a>` : ''}
           </div>
         </header>
 

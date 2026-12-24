@@ -145,12 +145,21 @@
 .ini .aviso-garantia { max-width: none; text-align: left; color: var(--la-texto-suave); }
 .vh { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 /* Atalhos da Página Inicial todos no alto (Gerar jogos, Atualizar, Jogos premiados, Agenda, Lotéricas).
-   Computador: numa fileira à direita do título. Celular: grade de 2 colunas, com "Jogos premiados" na linha inteira. */
-.ini .la-cab-acoes { justify-content: flex-end; }
+   Computador (24/12/2026): o "Olá" fica sozinho na linha e os botões vêm embaixo, todos do mesmo tamanho, na largura inteira. São 5, ou 6
+   (classe "seis") no navegador do Windows, que ganha "Baixar para Windows": 3 + 3.
+   Celular: grade de 2 colunas, com "Jogos premiados" na linha inteira. */
+.ini .la-cab { flex-direction: column; align-items: stretch; }
+.ini .la-cab-acoes { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); }
+.ini .la-cab-acoes .la-btn { padding-left: 12px; padding-right: 12px; text-decoration: none; }
+.ini .la-cab-acoes.seis { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+@media (min-width: 768px) and (max-width: 1199px) {
+  .ini .la-cab-acoes:not(.seis) { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+  .ini .la-cab-acoes:not(.seis) > * { grid-column: span 3; }
+  .ini .la-cab-acoes:not(.seis) > :nth-child(-n+3) { grid-column: span 2; }
+}
 @media (max-width: 767px) {
-  .ini .la-cab-acoes { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-  .ini .la-cab-acoes .la-btn { padding-left: 12px; padding-right: 12px; }
-  .ini .la-cab-acoes .ini-premiados { grid-column: 1 / -1; }
+  .ini .la-cab-acoes, .ini .la-cab-acoes.seis { grid-template-columns: 1fr 1fr; gap: 10px; }
+  .ini .la-cab-acoes:not(.seis) .ini-premiados { grid-column: 1 / -1; }
 }
 
 /* ajustes de celular da Página Inicial (16/12/2026) */

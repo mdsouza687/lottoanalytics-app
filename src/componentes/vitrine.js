@@ -5,6 +5,7 @@ import { rpc } from '../lib/supabase.js';
 import { regras, estiloLot, logoLoteria } from '../lib/jogos.js';
 import { base, ORDEM, AMERICANA, DIAS } from '../telas/agenda.js';
 import { rodandoInstalado } from '../lib/pwa.js';
+import { instaladorWindows } from '../lib/instalador.js';
 import { VIDEO_GERAL, abrirVideo } from '../lib/videos.js';
 
 // Entrada do app (Figma "Entrada", 16/12/2026): a MESMA página no computador (web e Windows) e no celular.
@@ -16,9 +17,7 @@ import { VIDEO_GERAL, abrirVideo } from '../lib/videos.js';
 // porque celulares que montam a página como computador passam pelo zoom automático (lib/escala.js).
 const PRINCIPAIS = ['megasena', 'lotofacil', 'quina', 'lotomania', 'duplasena'];
 const CHAVE_LOT = 'la7_painel_loteria';
-const API_RELEASE = 'https://api.github.com/repos/mdsouza687/lottoanalytics-app/releases/latest';
 const PAGINA_RELEASE = 'https://github.com/mdsouza687/lottoanalytics-app/releases/latest';
-const CHAVE_WIN = 'la7_win_release';
 const rolarPara = id => { const e = document.getElementById(id); if (e) e.scrollIntoView({ behavior: 'smooth', block: 'start' }); };
 
 class LaVitrine extends LitElement {
@@ -38,27 +37,12 @@ class LaVitrine extends LitElement {
     super.connectedCallback();
     document.addEventListener('click', this._fecha);
     document.addEventListener('keydown', this._tecla);
-    if (!rodandoInstalado()) this._carregarWin();
+    if (!rodandoInstalado()) instaladorWindows(w => { this._win = w; });
     await regras(); this._pronto = true;
     base().then(b => { this._base = b; }).catch(() => { this._base = {}; });
     rpc('rpc_estatisticas_publicas').then(d => { const l = Array.isArray(d) ? d[0] : d; this._est = { ...this._est, premios: Number(l && l.total_premios || 0), bilhetes: Number(l && l.bilhetes_ganhadores || 0) }; }, () => { this._est = { ...this._est, premios: 0, bilhetes: 0 }; });
     // total de bolões ativos de todos os organizadores (se o servidor ainda não tiver a função, o cartão simplesmente não aparece)
     rpc('rpc_boloes_ativos_publico').then(n => { this._est = { ...this._est, boloes: Number(n || 0) }; }, () => { /* sem o cartão */ });
-  }
-  // versão e tamanho do instalador do Windows: vem do release mais recente no GitHub (repositório público); sem rede/limite, cai no link da página do release
-  async _carregarWin() {
-    // o instalador desta versão tem endereço previsível: o botão já nasce com ele; a consulta ao GitHub só acrescenta o tamanho (e corrige o endereço se mudar)
-    const padrao = { v: __VERSAO__, mb: null, url: `https://github.com/mdsouza687/lottoanalytics-app/releases/download/v${__VERSAO__}/LottoAnalytics-Setup-${__VERSAO__}.exe` };
-    this._win = padrao;
-    try { const c = sessionStorage.getItem(CHAVE_WIN); if (c) { this._win = JSON.parse(c); return; } } catch (e) { /* ok */ }
-    try {
-      const r = await fetch(API_RELEASE, { headers: { Accept: 'application/vnd.github+json' } });
-      if (!r.ok) throw new Error('release ' + r.status);
-      const j = await r.json(), a = (j.assets || []).find(x => /\.exe$/i.test(x.name));
-      if (!a) throw new Error('sem instalador');
-      this._win = { v: String(j.tag_name || '').replace(/^v/, ''), mb: Math.round(a.size / 1048576), url: a.browser_download_url };
-      try { sessionStorage.setItem(CHAVE_WIN, JSON.stringify(this._win)); } catch (e) { /* ok */ }
-    } catch (e) { /* fica o endereço padrão */ }
   }
   _diasLista(x) {
     const nome = d => new Date(2024, 0, 7 + d).toLocaleDateString(idiomaAtual(), { weekday: 'short' }).replace(/\.$/, '');
