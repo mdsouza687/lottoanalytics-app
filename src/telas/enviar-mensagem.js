@@ -136,7 +136,7 @@ class LaEnviarMensagem extends LitElement {
           <m3e-form-field variant="outlined"><label slot="label">${sem(t('boloes.titulo'))}</label>
             <input .value=${this.titulo} @input=${e => { this.titulo = e.target.value; }}></m3e-form-field>
           <m3e-form-field variant="outlined"><label slot="label">${sem(t('boloes.mensagem'))}</label>
-            <textarea rows="8" .value=${this.corpo} @input=${e => { this.corpo = e.target.value; }}></textarea></m3e-form-field>
+            <textarea class="cresce" rows="8" .value=${this.corpo} @input=${e => { this.corpo = e.target.value; }}></textarea></m3e-form-field>
           ${this.msg ? html`<div class=${this.msg[0] === 'ok' ? 'entrar-aviso ok' : 'erro'} role="alert"><span>${this.msg[1]}</span></div>` : ''}
           <button type="button" class="la-btn ouro" ?disabled=${this.ocupado} @click=${() => this._enviar()}><m3e-icon name="send"></m3e-icon>${sem(t('geral.enviar'))}</button>
           <button type="button" class="la-btn" ?disabled=${this.ocupado} @click=${() => this._whats()}><m3e-icon name="chat"></m3e-icon>${sem(t('whats.abrir'))}</button>

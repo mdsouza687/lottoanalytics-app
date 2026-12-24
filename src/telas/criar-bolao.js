@@ -1,6 +1,6 @@
 import { LitElement, html } from 'lit';
 import { live } from 'lit/directives/live.js';
-import { t } from '../lib/i18n.js';
+import { t, idiomaAtual } from '../lib/i18n.js';
 import { sb } from '../lib/supabase.js';
 import { ir } from '../lib/rotas.js';
 import { aviso, confirmar } from '../lib/avisos.js';
@@ -45,12 +45,20 @@ export function fimPeriodo(inicioIso, modalidade) {
 // "Título do aviso (deixe em branco pro padrão):" → "Título do aviso" (a explicação já aparece acima dos campos).
 const semParenteses = s => String(s).replace(/\s*\(.*$/, '').replace(/:$/, '');
 
+// Valor digitado → número: 100000 · 100000,00 · 100.000,00 · 100.000 · 100,000.00. Separador seguido de 3 algarismos é de milhar
+// (antes, "100.000" era gravado como 100 reais); seguido de 1 ou 2, é de centavos.
 export function parseMoedaBRL(s) {
   if (!s) return NaN;
-  let limpo = String(s).trim().replace(/[^\d,.-]/g, '');
-  if (limpo.indexOf(',') !== -1) limpo = limpo.replace(/\./g, '').replace(',', '.');
-  return parseFloat(limpo);
+  const v = String(s).trim().replace(/[^\d,.-]/g, '').replace(/[.,]+$/, '');
+  if (/^-?[1-9]\d{0,2}([.,]\d{3})+$/.test(v)) return parseFloat(v.replace(/[.,]/g, ''));
+  const i = Math.max(v.lastIndexOf('.'), v.lastIndexOf(','));
+  return parseFloat(i < 0 ? v : v.slice(0, i).replace(/[.,]/g, '') + '.' + v.slice(i + 1));
 }
+const maiuscula = s => String(s).charAt(0).toUpperCase() + String(s).slice(1);
+/** Número → texto do campo de valor, com o separador de milhar do idioma: 100.000,00. */
+export const valorCampo = v => new Intl.NumberFormat(idiomaAtual(), { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(v || 0);
+/** Ao sair do campo: mostra o valor como será gravado, para a pessoa conferir. O que não é valor fica como foi digitado. */
+export const arrumarValor = s => { const n = parseMoedaBRL(s); return n >= 0 ? valorCampo(n) : s; };
 
 class LaCriarBolao extends LitElement {
   static properties = { bolaoId: { type: String, attribute: 'bolao-id' }, _v: { state: true }, _erro: { state: true }, _enviando: { state: true }, _pronto: { state: true }, _erroAcao: { state: true } };
@@ -95,11 +103,11 @@ class LaCriarBolao extends LitElement {
         inicio: mIni ? mIni[3] + '-' + mIni[2] + '-' + mIni[1] : inicioSemanaAtual(), fimEsp: especial ? (b.semana_fim || '') : '',
         data: dh ? dh.getFullYear() + '-' + p2(dh.getMonth() + 1) + '-' + p2(dh.getDate()) : '', hora: dh ? p2(dh.getHours()) + ':' + p2(dh.getMinutes()) : '21:00',
         admNome: b.admin_nome || '', admTel: b.admin_telefone || '', pixTipo: b.admin_pix_tipo || 'cpf', pix: b.admin_pix || '',
-        docTipo: b.admin_cpf_tipo || 'cpf', cpf: b.admin_cpf || '', preco: Number(b.preco_cota || 0).toFixed(2).replace('.', ','),
+        docTipo: b.admin_cpf_tipo || 'cpf', cpf: b.admin_cpf || '', preco: valorCampo(b.preco_cota),
         avisoTitulo: b.push_encerramento_titulo || '', avisoCorpo: b.push_encerramento_corpo || '', tipoOrg: b.tipo_organizacao || 'nenhuma',
         adminCotas: String(b.admin_cotas || 1), percentual: String(b.admin_percentual_premio == null ? 10 : b.admin_percentual_premio),
-        valorFixo: Number(b.valor_fixo_organizacao || 0).toFixed(2).replace('.', ','), palpitesAtivos: b.palpites_ativos !== false,
-        limitePalpites: b.limite_palpites_secao != null ? Number(b.limite_palpites_secao).toFixed(2).replace('.', ',') : '',
+        valorFixo: valorCampo(b.valor_fixo_organizacao), palpitesAtivos: b.palpites_ativos !== false,
+        limitePalpites: b.limite_palpites_secao != null ? valorCampo(b.limite_palpites_secao) : '',
         limitePremio: String(b.push_limite_premio_cota == null ? 500 : Number(b.push_limite_premio_cota)), periodoMudou: false
       });
       this._pronto = true; this._set('nome', this.f.nome);
@@ -252,15 +260,15 @@ class LaCriarBolao extends LitElement {
   }
 
   // Campos de data e hora levam o rótulo sempre no alto: vazios, o navegador mostra "dd/mm/aaaa" e o rótulo ficaria por cima.
-  _campo(rotulo, conteudo, cls = '') {
+  _campo(rotulo, conteudo, cls = '', aviso = '') { // aviso: texto sempre visível abaixo do campo
     const dataHora = conteudo && conteudo.strings && /type="(date|time)"/.test(conteudo.strings.join(''));
-    return html`<m3e-form-field variant="outlined" class=${cls} float-label=${dataHora ? 'always' : 'auto'}><label slot="label">${rotulo}</label>${conteudo}</m3e-form-field>`;
+    return html`<m3e-form-field variant="outlined" class=${cls} float-label=${dataHora ? 'always' : 'auto'} hide-subscript=${aviso ? 'never' : 'auto'}><label slot="label">${rotulo}</label>${conteudo}${aviso ? html`<span slot="hint">${aviso}</span>` : ''}</m3e-form-field>`;
   }
 
   render() {
     if (!this._pronto) return html`<div class="cb"><div class="la-esqueleto" style="height:300px"></div></div>`;
     if (this._erroCarga) return html`<div class="tela"><div class="erro" role="alert"><span>${this._erroCarga}</span></div></div>`;
-    const f = this.f, ins = k => e => this._set(k, e.target.value);
+    const f = this.f, ins = k => e => this._set(k, e.target.value), arr = k => e => this._set(k, arrumarValor(e.target.value));
     const pixTipos = { cpf: 'CPF', cnpj: 'CNPJ', telefone: t('geral.telefone'), email: t('geral.email'), aleatoria: t('geral.aleatoria') };
     return html`
       <div class="cb form-bolao">
@@ -269,7 +277,7 @@ class LaCriarBolao extends LitElement {
         <div class="cb-colunas"><div class="cb-col">
         <section class="la-cartao">
           <div class="la-secao-cab"><h2>${t('v7.cb.dados_bolao')}</h2></div>
-          ${this._campo(t('organizador.nome_do_bolao'), html`<input .value=${live(f.nome)} @input=${ins('nome')} maxlength="80">`)}
+          ${this._campo(t('organizador.nome_do_bolao'), html`<textarea class="cresce" rows="1" .value=${live(f.nome)} @input=${ins('nome')} @keydown=${e => { if (e.key === 'Enter') { e.preventDefault(); e.target.blur(); } }} maxlength="80"></textarea>`)}
           <div>
             <p class="rotulo-campo">${t('organizador.icone_do_bolao')}</p>
             <div class="icones-bolao" role="radiogroup" aria-label=${t('organizador.icone_do_bolao')}>
@@ -304,10 +312,10 @@ class LaCriarBolao extends LitElement {
             <summary><m3e-icon name="notifications_active"></m3e-icon>${puro(t('boloes.avisos_devedores'))}</summary>
             <p class="meta">${t('boloes.title_editar_aviso')}</p>
             ${this._campo(semParenteses(t('boloes.titulo_aviso_prompt')), html`<input maxlength="80" .value=${live(f.avisoTitulo)} @input=${ins('avisoTitulo')}>`)}
-            ${this._campo(semParenteses(t('boloes.mensagem_aviso_prompt')), html`<textarea rows="3" maxlength="300" .value=${live(f.avisoCorpo)} @input=${ins('avisoCorpo')}></textarea>`)}
+            ${this._campo(semParenteses(t('boloes.mensagem_aviso_prompt')), html`<textarea class="cresce" rows="3" maxlength="300" .value=${live(f.avisoCorpo)} @input=${ins('avisoCorpo')}></textarea>`)}
           </details>
-          ${this._campo(t('organizador.valor_cota_base') + (this.editando && this.ativado ? ' — ' + t('organizador.travado_pos_ativacao') : ''),
-            html`<input inputmode="decimal" placeholder="0,00" ?disabled=${this.editando && this.ativado} .value=${live(f.preco)} @input=${ins('preco')}>`, this.editando && this.ativado ? 'somente-leitura' : '')}
+          ${this._campo(t('organizador.valor_cota_base'),
+            html`<input inputmode="decimal" placeholder="0,00" ?disabled=${this.editando && this.ativado} .value=${live(f.preco)} @input=${ins('preco')} @change=${arr('preco')}>`, this.editando && this.ativado ? 'somente-leitura' : '', this.editando && this.ativado ? maiuscula(t('organizador.travado_pos_ativacao')) : '')}
         </section>
 
         <section class="la-cartao">
@@ -316,7 +324,7 @@ class LaCriarBolao extends LitElement {
             ${['nenhuma', 'cotas', 'percentual', 'fixo'].map(v => html`<option value=${v} ?selected=${f.tipoOrg === v}>${t('organizador.tipo_org_' + v)}</option>`)}</select>`)}
           ${f.tipoOrg === 'cotas' ? this._campo(t('organizador.quantas_cotas_admin'), html`<input type="number" min="1" .value=${live(f.adminCotas)} @input=${ins('adminCotas')}>`) : ''}
           ${f.tipoOrg === 'percentual' ? this._campo(t('organizador.percentual_do_premio'), html`<input type="number" min="0" max="100" .value=${live(f.percentual)} @input=${ins('percentual')}>`) : ''}
-          ${f.tipoOrg === 'fixo' ? this._campo(t('organizador.valor_fixo_reais'), html`<input inputmode="decimal" placeholder="0,00" .value=${live(f.valorFixo)} @input=${ins('valorFixo')}>`) : ''}
+          ${f.tipoOrg === 'fixo' ? this._campo(t('organizador.valor_fixo_reais'), html`<input inputmode="decimal" placeholder="0,00" .value=${live(f.valorFixo)} @input=${ins('valorFixo')} @change=${arr('valorFixo')}>`) : ''}
         </section>
         </div><div class="cb-col">
         <section class="la-cartao">
@@ -325,7 +333,7 @@ class LaCriarBolao extends LitElement {
           <datalist id="adm-nomes">${(this.admins || []).map(a => html`<option value=${a.admin_nome}></option>`)}</datalist>
           ${this._campo(t('auth.whatsapp_ddd'), html`<input type="tel" inputmode="tel" placeholder="(00) 00000-0000" .value=${live(f.admTel)}
             @input=${e => { e.target.value = mascaraTelefone(e.target.value); this._set('admTel', e.target.value); }}>`)}
-          <div class="linha-pix">
+          <div class="linha-pix empilha">
             ${this._campo('PIX', html`<select @change=${e => { this._set('pixTipo', e.target.value); this._set('pix', ''); }}>
               ${Object.entries(pixTipos).map(([v, r]) => html`<option value=${v} ?selected=${f.pixTipo === v}>${r}</option>`)}</select>`, 'pix-tipo')}
             ${this._campo(t('perfil.chave_pix'), html`<input .value=${live(f.pix)} @input=${e => { e.target.value = mascaraPix(e.target.value, f.pixTipo); this._set('pix', e.target.value); }}>`)}
@@ -344,7 +352,7 @@ class LaCriarBolao extends LitElement {
           <label class="ij-switch eb-switch"><span>${t('organizador.palpites_ativos_label')}</span>
             <m3e-switch ?checked=${f.palpitesAtivos} @change=${e => this._set('palpitesAtivos', e.target.checked)}></m3e-switch></label>
           <p class="meta">${t('organizador.palpites_ativos_dica')}</p>
-          ${this._campo(t('organizador.limite_palpites_label'), html`<input inputmode="decimal" placeholder=${t('organizador.limite_palpites_sem')} .value=${live(f.limitePalpites)} @input=${ins('limitePalpites')}>`)}
+          ${this._campo(t('organizador.limite_palpites_label'), html`<input inputmode="decimal" placeholder=${t('organizador.limite_palpites_sem')} .value=${live(f.limitePalpites)} @input=${ins('limitePalpites')} @change=${arr('limitePalpites')}>`)}
           <p class="meta">${t('organizador.limite_palpites_dica')}</p>
           ${this._campo(puro(t('boloes.avisar_premio_maior')).replace('&gt;', '>') + ' (R$ ' + t('boloes.por_cota') + ')', html`<input type="number" min="0" step="1" .value=${live(f.limitePremio)} @input=${ins('limitePremio')}>`)}
           <p class="meta">${t('boloes.title_avisar_premio')}</p>

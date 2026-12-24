@@ -160,7 +160,7 @@ class LaAvisarParticipantes extends LitElement {
             <m3e-form-field variant="outlined"><label slot="label">${sem(t('boloes.titulo'))}</label>
               <input .value=${this.titulo} @input=${e => { this.titulo = e.target.value; }}></m3e-form-field>
             <m3e-form-field variant="outlined"><label slot="label">${sem(t('boloes.mensagem'))}</label>
-              <textarea rows="4" .value=${this.corpo} @input=${e => { this.corpo = e.target.value; }}></textarea></m3e-form-field>
+              <textarea class="cresce" rows="4" .value=${this.corpo} @input=${e => { this.corpo = e.target.value; }}></textarea></m3e-form-field>
             ${this.erro ? html`<div class="erro" role="alert"><span>${this.erro}</span></div>` : ''}
             <button type="button" class="la-btn ouro" ?disabled=${this.enviando} @click=${() => this._enviar()}><m3e-icon name="notifications_active"></m3e-icon>${sem(t('organizador.enviar_aviso'))}</button>`}
         </section>
@@ -171,7 +171,7 @@ class LaAvisarParticipantes extends LitElement {
             <select .value=${this.waModo} @change=${e => { this.waModo = e.target.value; }}>
               <option value="bolao">${sem(t('whats.todos'))}</option><option value="bolao_pendentes">${sem(t('whats.pendentes'))}</option></select></m3e-form-field>
           <m3e-form-field variant="outlined"><label slot="label">${sem(t('boloes.mensagem'))}</label>
-            <textarea rows="4" .value=${this.waCorpo} @input=${e => { this.waCorpo = e.target.value; }}></textarea></m3e-form-field>
+            <textarea class="cresce" rows="4" .value=${this.waCorpo} @input=${e => { this.waCorpo = e.target.value; }}></textarea></m3e-form-field>
           <button type="button" class="la-btn" ?disabled=${this.waCarregando} @click=${() => this._whats()}><m3e-icon name="chat"></m3e-icon>${sem(t('whats.abrir'))}</button>
           ${this.waCarregando ? html`<m3e-loading-indicator></m3e-loading-indicator>` : ''}
           ${this.waErro ? html`<div class="erro" role="alert"><span>${this.waErro}</span></div>` : ''}

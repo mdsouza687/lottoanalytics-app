@@ -566,7 +566,7 @@ m3e-theme { --card: var(--la-fundo-superficie); --bg2: var(--la-fundo-superficie
 .cb .la-cartao { gap: 14px; }
 .cb .ij-linha, .cb .linha-pix, .cb .linha-periodo { display: grid; gap: 14px; }
 .cb .ij-linha { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-.cb .linha-pix { grid-template-columns: minmax(110px, 160px) minmax(0, 1fr); align-items: start; }
+.cb .linha-pix { grid-template-columns: repeat(auto-fit, minmax(min(100%, 150px), 1fr)); align-items: start; }
 .cb .linha-periodo { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto; align-items: center; }
 .icones-bolao { display: flex; gap: 8px; flex-wrap: wrap; }
 .icone-op { width: 40px; height: 40px; border-radius: var(--la-raio-medio); border: 1px solid var(--la-borda-padrao); background: var(--la-fundo-superficie); color: var(--la-texto-secundario); cursor: pointer; display: grid; place-items: center; }
@@ -760,4 +760,56 @@ la-resultado-dia { container-type: inline-size; }
   :is(.botoes-acao, .lo-acoes, .pb-acoes) > .la-btn { width: 100%; flex-direction: column; gap: 4px; min-height: 68px; text-align: center; white-space: normal; line-height: 20px; padding: 10px 12px; }
   :is(.botoes-acao, .lo-acoes, .pb-acoes) > .la-btn:last-of-type:nth-child(odd) { grid-column: 1 / -1; flex-direction: row; gap: 8px; min-height: 48px; }
   :is(.botoes-acao, .lo-acoes, .pb-acoes) > :not(.la-btn) { grid-column: 1 / -1; }
+}
+
+/* ---- Tudo cabe na caixa (24/12/2026): cotas de R$ 100 mil, nomes compridos e jogos de até 20 dezenas. O tamanho da letra dos
+   valores e a altura do campo das dezenas são ajustados por lib/caber.js. ---- */
+.conf-indic .la-cartao > b, .bl-saldo, .pp-valor, .pe-card b.num, .parte-estimada > b, .jogo-premio b, .org-arrec, .res .la-linha-sub b { white-space: nowrap; overflow-wrap: normal; }
+.conf-indic.uma-coluna { grid-template-columns: minmax(0, 1fr); gap: 10px; }
+.conf-indic.uma-coluna > .la-cartao { flex-direction: row; align-items: center; justify-content: space-between; gap: 12px; padding-top: 12px; padding-bottom: 12px; }
+.conf-indic.uma-coluna > .la-cartao > small { flex: 1; min-width: 0; }
+.bl .linhas dd.valor, .part-fin dd { white-space: nowrap; overflow-wrap: normal; }
+.part-fin { grid-template-columns: repeat(auto-fit, minmax(118px, 1fr)); }
+textarea.cresce { display: block; width: 100%; box-sizing: border-box; padding: 0; border: 0; resize: none; overflow: hidden; background: transparent; color: inherit; font: inherit; line-height: 1.6; font-variant-numeric: tabular-nums; }
+.bil-jogo textarea.cresce { word-spacing: .3em; }
+.linha-pix { grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 1fr)); }
+.linha-pix.empilha, .cb .linha-pix.empilha { grid-template-columns: minmax(0, 1fr); }
+.ag-sorteio .num { font-size: clamp(12.5px, 4vw, 14px); }
+.cg-pix-tipo + .cg-cresce { flex-basis: 260px; } /* chave PIX por e-mail ou aleatória: linha própria quando não cabe ao lado */
+.bol-titulo { flex-wrap: wrap; row-gap: 8px; }
+.bol-nome { display: flex; align-items: center; gap: 12px; flex: 1 1 auto; min-width: 0; max-width: 100%; }
+.bol-titulo b { white-space: normal; overflow: visible; overflow-wrap: anywhere; }
+.la-linha-tit, .la-linha-sub, .nm { white-space: normal; overflow-wrap: anywhere; }
+.la-secao-cab .la-link, .org-bolao-txt .la-linha-sub { white-space: normal; }
+.hi-lista .la-linha { flex-wrap: wrap; row-gap: 6px; } .hi-lista .la-linha-txt { flex: 1 1 130px; min-width: 130px; } .hi-ganho { white-space: nowrap; margin-left: auto; }
+.rel-item > summary > span.num { white-space: nowrap; flex: none; } .rel-item > summary > b { flex: 1 1 150px; }
+@media (min-width: 768px) and (max-width: 1199px) { .cb .linha-periodo { grid-template-columns: minmax(0, 1fr) auto; } .cb .linha-periodo > :nth-child(2) { grid-column: 1; grid-row: 2; } }
+.la-secao-cab .la-link { text-align: right; }
+.jogo-premio { flex-wrap: wrap; }
+.ps-valor { flex-wrap: wrap; } .ps-valor m3e-form-field { flex: 1 1 190px; }
+.res .res-tabela { table-layout: auto; }
+.res .res-tabela th { overflow: visible; }
+.res .res-tabela td:first-child { white-space: normal; }
+.res .res-tabela col { width: auto; }
+/* tamanho das dezenas conforme a loteria: até 10 normais; de 11 a 20 (Mega-Sena, Lotofácil, Quina…) um pouco menores; mais que isso
+   (Lotomania, 50), 10 por linha como no volante. O Super Sete tem colunas próprias. */
+:is(.jogo, .bloco-loteria) .bolas:has(> .la-bola:nth-of-type(11)) { gap: 6px; }
+:is(.jogo, .bloco-loteria) .bolas:has(> .la-bola:nth-of-type(11)) > .la-bola { width: 34px; height: 34px; font-size: 13px; }
+.bolas:not(.ss):has(> :is(.bola, .la-bola):nth-child(30)) { display: grid; grid-template-columns: repeat(10, minmax(0, 36px)); gap: 4px; }
+.bolas:not(.ss):has(> :is(.bola, .la-bola):nth-child(30)) > :is(.bola, .la-bola) { width: 100%; height: auto; aspect-ratio: 1; font-size: 12px; border-width: 1.5px; }
+.bolas:not(.ss):has(> :is(.bola, .la-bola):nth-child(30)) > :not(.bola, .la-bola) { grid-column: 1 / -1; }
+@media (max-width: 767px) {
+  .bl-titulo { flex-wrap: wrap; } .bl-titulo h1 { flex: 1 1 calc(100% - 60px); }
+  .app[data-raiz]:not([data-secao='inicio']) .principal .la-cab p, .app[data-raiz]:not([data-secao='inicio']) .principal .tela > header p { padding-right: 52px; } /* espaço do botão de vídeo */
+  .pt-corpo .part-grade { grid-template-columns: repeat(auto-fit, minmax(min(126px, 100%), 1fr)); }
+  .la-abas button, .bloco-loteria .la-abas button { padding-left: clamp(4px, calc((100vw - 290px) * .155), 22px); padding-right: clamp(4px, calc((100vw - 290px) * .155), 22px); }
+  /* jogo: nº e situação em cima, dezenas na largura toda (20 dezenas em 3 linhas, no lugar de 5) */
+  .jogo:not(.teim-familia) > .bolas { order: 1; flex: 1 0 100%; gap: 6px; }
+  .jogo:not(.teim-familia) > :not(.jogo-n, .jogo-sit, .bolas, .jogo-dupla) { order: 2; }
+  .jogo:not(.teim-familia) > .jogo-n { flex: 1; }
+  .jogo-com-lixeira:not(.teim-familia) > .jogo:not(.teim-familia) { padding-right: 0; } /* as dezenas usam também a coluna da lixeira, que fica na linha do nº */
+  .jogo-com-lixeira:not(.teim-familia) > .jogo:not(.teim-familia) > :is(.jogo-n, .jogo-sit) { min-height: 36px; display: inline-flex; align-items: center; }
+  .jogo-com-lixeira > .jogo > .jogo-sit { margin-right: 44px; }
+  .teim-familia.jogo-com-lixeira:has(.la-bola:nth-child(30)) { padding-right: 0; } .teim-familia.jogo-com-lixeira:has(.la-bola:nth-child(30)) .bolas > .jogo-n { min-height: 36px; }
+  .jogo .la-bola { width: 36px; height: 36px; }
 }

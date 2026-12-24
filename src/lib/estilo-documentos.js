@@ -18,7 +18,8 @@ td{border-color:#E4DFD2!important}
 [style*="#1a1f2e"]{background:#0F1D38!important}
 button[style*="#16a34a"]{background:#9A6A0E!important;border-radius:999px!important;color:#fff!important}
 button[style*="transparent"]{border-radius:999px!important;border-color:#B8C3DB!important}
-@media screen{body{margin:0!important;padding:0 12px 20px!important}#print-bar{position:sticky!important;margin:0 -12px}#print-spacer{height:14px!important}.la-rolagem{overflow-x:auto;max-width:100%}}`;
+@media screen{body{margin:0!important;padding:0 12px 20px!important}#print-bar{position:sticky!important;margin:0 -12px}#print-spacer{height:14px!important}.la-rolagem{overflow-x:auto;max-width:100%}}
+@media screen and (max-width:480px){#print-bar{gap:8px!important;padding-left:12px!important;padding-right:12px!important}#print-bar>*{min-width:0}#print-bar button{flex:none;white-space:nowrap;padding-left:14px!important;padding-right:14px!important}}`;
 
 // Cinzas, dourado e verde claros demais para texto pequeno → tom mais escuro da mesma cor (contraste mínimo 4,5).
 const ESCURECE = {
@@ -35,6 +36,9 @@ function ajustar(doc) {
     if (novo) trocas.push([e, novo]);
   });
   trocas.forEach(([e, novo]) => e.style.setProperty('color', novo, 'important'));
+  // o valor não se separa do símbolo da moeda no fim da linha (R$ 100.000,00)
+  const textos = doc.createTreeWalker(doc.body, 4); // 4 = só textos
+  for (let n = textos.nextNode(); n; n = textos.nextNode()) if (/(?:\$|€|£) [\d−-]/.test(n.nodeValue)) n.nodeValue = n.nodeValue.replace(/(\$|€|£) (?=[\d−-])/g, '$1\u00a0').replace(/([−-])(?=R\$|\$|€|£)/g, '$1\u2060'); // o sinal de menos também fica junto
   // tabela larga rola dentro do próprio quadro; a página não fica mais larga que a tela
   doc.querySelectorAll('table').forEach(tb => {
     if (tb.closest('.la-rolagem')) return;

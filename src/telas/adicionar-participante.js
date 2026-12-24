@@ -7,7 +7,7 @@ import { ir } from '../lib/rotas.js';
 import { aviso, confirmar, alertar, pedirTexto } from '../lib/avisos.js';
 import { puro } from '../lib/texto.js';
 import { botaoPorqueCpf, explicarCpf } from '../lib/cpf.js';
-import { parseMoedaBRL } from './criar-bolao.js';
+import { parseMoedaBRL, arrumarValor } from './criar-bolao.js';
 import { mascaraCpf, cpfValido } from '../lib/formularios.js';
 import { prepararWhatsapp } from '../lib/whatsapp.js';
 import { umaVez } from '../lib/uma-vez.js';
@@ -202,7 +202,7 @@ class LaAdicionarParticipante extends LitElement {
           ${botaoPorqueCpf()}` : ''}
         <div class="ij-linha">
           ${this._campo(t('boloes.th_cotas'), html`<input type="number" min="1" .value=${live(v.cotas)} @input=${set('cotas')}>`)}
-          ${this._campo(t('boloes.th_valor_barra_cota'), html`<input inputmode="decimal" placeholder="0,00" .value=${live(v.valor)} @input=${set('valor')}>`)}
+          ${this._campo(t('boloes.th_valor_barra_cota'), html`<input inputmode="decimal" placeholder="0,00" .value=${live(v.valor)} @input=${set('valor')} @change=${e => { v.valor = arrumarValor(e.target.value); this._att(); }}>`)}
         </div>
         ${this._campo(t('boloes.th_pagamento'), html`<select @change=${set('status')}>
           <option value="naopagou" ?selected=${v.status === 'naopagou'}>${t('geral.pendente')}</option>

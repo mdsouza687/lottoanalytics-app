@@ -1,3 +1,4 @@
+import { puro } from '../lib/texto.js';
 import { LitElement, html } from 'lit';
 import { t, idiomaAtual } from '../lib/i18n.js';
 import { sb } from '../lib/supabase.js';
@@ -19,7 +20,7 @@ async function premiosEstimados() {
   if (cachePremios && Date.now() - cacheEm < 5 * 60 * 1000) return cachePremios;
   const mapa = {};
   const [br, us] = await Promise.all([sb.from('resultados').select('loteria,dados'), sb.from('us_jackpots').select('loteria,jackpot,cash')]);
-  (br.data || []).forEach(r => { const v = r.dados && r.dados.valorEstimadoProximoConcurso; if (v) mapa[r.loteria] = 'R$ ' + Number(v).toLocaleString('pt-BR', { minimumFractionDigits: 2 }); });
+  (br.data || []).forEach(r => { const v = r.dados && r.dados.valorEstimadoProximoConcurso; if (v) mapa[r.loteria] = 'R$\u00a0' + Number(v).toLocaleString('pt-BR', { minimumFractionDigits: 2 }); });
   (us.data || []).forEach(r => { mapa[r.loteria] = r.jackpot || null; });
   cachePremios = mapa; cacheEm = Date.now();
   return mapa;
@@ -284,7 +285,7 @@ class LaJogosBolao extends LitElement {
     const todos = ordemG.map(k => grupos[k]).concat(teim).sort((a, b) => (a.tipo === 'teimosinha' ? a.ordem : parseInt(a.concurso, 10)) > (b.tipo === 'teimosinha' ? b.ordem : parseInt(b.concurso, 10)) ? -1 : 1);
     const vig = todos.filter(x => x.status === 'vigente'), fin = todos.filter(x => x.status !== 'vigente');
     let n = 0;
-    const desenhar = it => it.tipo === 'teimosinha' ? this._familia(it, n++) : html`<p class="grupo-concurso">${t('boloes.concurso_esc_loteria', { nome: nomeLoteria(it.loteria), n: it.concurso })}${this.org && it.status === 'vigente' ? html`<m3e-button variant="text" class="btn-excluir-rodada" title=${t('v7.fx.title_excluir_rodada_devolve_saldo')} @click=${() => this._excluirRodada(it.loteria, it.concurso)}><m3e-icon slot="icon" name="delete"></m3e-icon>${t('v7.fx.btn_excluir_rodada_inteira')}</m3e-button>` : ''}</p>
+    const desenhar = it => it.tipo === 'teimosinha' ? this._familia(it, n++) : html`<p class="grupo-concurso">${t('boloes.concurso_esc_loteria', { nome: nomeLoteria(it.loteria), n: it.concurso })}${this.org && it.status === 'vigente' ? html`<m3e-button variant="text" class="btn-excluir-rodada" title=${t('v7.fx.title_excluir_rodada_devolve_saldo')} @click=${() => this._excluirRodada(it.loteria, it.concurso)}><m3e-icon slot="icon" name="delete"></m3e-icon>${puro(t('v7.fx.btn_excluir_rodada_inteira'))}</m3e-button>` : ''}</p>
       <div class="lista-jogos">${it.itens.map((j, i) => this._jogo(j, i))}</div>`;
     return html`${vig.map(desenhar)}
       ${fin.length ? html`<details class="jogos-finalizados"><summary class="resumo-det">${t('boloes.concursos_finalizados_n', { n: fin.length })}</summary>${fin.map(desenhar)}</details>` : ''}`;

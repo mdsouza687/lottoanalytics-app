@@ -20,6 +20,12 @@ const sem = s => puro(String(s || '').replace(/<[^>]+>/g, '')).trim();
 
 let carrinho = null; // { bolaoId, grupos: [{ loteria, concurso, teimAtiva, teimTipo, teimN, jogos:[{texto,numeros}], mes, time, timeLido, trevos, confianca, textoOriginal, verTexto, caminho, fotoUrl }] }
 
+// Dezenas escritas como no bilhete e na lista de jogos, conforme a loteria: 03 08 11 (Super Sete: um algarismo por coluna).
+const textoDezenas = (loteria, numeros) => (numeros || []).map(n => loteria === 'supersete' ? n : String(n).padStart(2, '0')).join(' ');
+// Dezenas digitadas ou coladas com qualquer separador (03 08 11 · 3,8,11 · 03-08-11 · uma por linha) ou sem nenhum, porque o teclado
+// numérico do iPhone não tem espaço: 030811. Antes, o que vinha depois de um traço se perdia sem aviso.
+const lerDezenas = (loteria, texto) => (String(texto || '').match(loteria === 'supersete' ? /\d/g : /\d{1,2}/g) || []).map(Number);
+
 class LaEnviarBilhete extends LitElement {
   static properties = { bolaoId: { type: String, attribute: 'bolao-id' }, _pronto: { state: true }, _v: { state: true } };
   createRenderRoot() { return this; }
@@ -111,7 +117,7 @@ class LaEnviarBilhete extends LitElement {
       loteria: ocr.loteria && L.LOTERIA_CFG_PWA[ocr.loteria] ? ocr.loteria : lots[0],
       concurso: ocr.concurso ? String(ocr.concurso) : '',
       teimAtiva: teim > 1, teimTipo: 'online', teimN: teim || 2,
-      jogos: (ocr.jogos || []).map(j => ({ texto: (j.numeros || []).join(', '), numeros: (j.numeros || []).slice() })),
+      jogos: (ocr.jogos || []).map(j => ({ texto: textoDezenas(ocr.loteria, j.numeros), numeros: (j.numeros || []).slice() })),
       mes: ex.mes ? String(ex.mes) : '', time: timeIdx != null ? String(timeIdx) : '', timeLido: ex.time && timeIdx == null ? ex.time : '',
       trevos: (ex.trevos || []).join(', '), confianca: ocr.confianca, textoOriginal: ocr.textoOriginal || '', verTexto: false, caminho, fotoUrl, semJogos: !(ocr.jogos && ocr.jogos.length),
       // Bolão da Caixa ("COTA 25/25"): o bilhete é de 1 cota de um bolão maior, então o prêmio de cada jogo é uma fração do prêmio cheio.
@@ -171,7 +177,7 @@ class LaEnviarBilhete extends LitElement {
       if (cfg.temTime) base.time = g.time !== '' ? parseInt(g.time, 10) : null;
       let trevos = null;
       if (cfg.hasTrevo) {
-        trevos = L._parseDezenasTexto(g.trevos || '');
+        trevos = (String(g.trevos || '').match(/\d/g) || []).map(Number); // de 1 a 6, com ou sem separador
         const ok = trevos.length >= cfg.trevosMin && trevos.length <= cfg.trevosMax && new Set(trevos).size === trevos.length && trevos.every(v => v >= 1 && v <= cfg.trevosUniverse);
         if (!ok) return falha(t('organizador.trevos_invalidos', { min: cfg.trevosMin, max: cfg.trevosMax }));
       }
@@ -333,7 +339,7 @@ class LaEnviarBilhete extends LitElement {
         <a href="#" @click=${e => { e.preventDefault(); g.verTexto = !g.verTexto; this._att(); }}>${sem(t('organizador.ver_texto_lido'))}</a></span></div>
         ${g.verTexto ? html`<pre class="bil-texto">${g.textoOriginal}</pre>` : ''}` : ''}
       <div class="ij-linha">
-        ${campo(sem(t('organizador.selecione_loteria')), html`<select .value=${live(g.loteria)} @change=${e => { g.loteria = e.target.value; this._att(); this._preencherConcursos(); }}>
+        ${campo(sem(t('organizador.selecione_loteria')), html`<select .value=${live(g.loteria)} @change=${e => { g.loteria = e.target.value; g.jogos.forEach(j => { j.texto = textoDezenas(g.loteria, j.numeros); }); this._att(); this._preencherConcursos(); }}>
           ${this._loterias().map(l => html`<option value=${l} ?selected=${l === g.loteria}>${L.loterianome(l)}</option>`)}</select>`)}
         ${campo(sem(t('organizador.numero_concurso')), html`<input type="number" inputmode="numeric" .value=${live(g.concurso)} @input=${e => { g.concurso = e.target.value; }}>`)}
       </div>
@@ -358,7 +364,7 @@ class LaEnviarBilhete extends LitElement {
         : html`<img class="bil-foto" src=${g.fotoUrl} alt="" title=${sem(t('boloes.ver_tamanho_real'))} @click=${() => window.open(g.fotoUrl, '_blank', 'noopener')}>`}
       <h2>${sem(t('organizador.jogos_reconhecidos_n', { n: g.jogos.length }))}</h2>
       ${!g.jogos.length ? html`<div class="vazio"><m3e-icon name="info"></m3e-icon><span>${sem(t('organizador.nenhum_jogo_reconhecido'))}</span></div>` : g.jogos.map((j, i) => html`<div class="bil-jogo">
-        <m3e-form-field variant="outlined"><label slot="label">${i + 1}.</label><input type="text" inputmode="numeric" .value=${live(j.texto)} @input=${e => { j.texto = e.target.value; j.numeros = L._parseDezenasTexto(e.target.value); }}></m3e-form-field>
+        <m3e-form-field variant="outlined"><label slot="label">${i + 1}.</label><textarea class="cresce" rows="1" inputmode="numeric" .value=${live(j.texto)} @keydown=${e => { if (e.key === 'Enter') { e.preventDefault(); e.target.blur(); } }} @input=${e => { j.texto = e.target.value; j.numeros = lerDezenas(g.loteria, j.texto); }} @change=${() => { j.texto = textoDezenas(g.loteria, j.numeros); this._att(); /* ao sair, mostra o jogo como será gravado */ }}></textarea></m3e-form-field>
         <m3e-icon-button aria-label=${t('geral.remover')} @click=${() => { g.jogos.splice(i, 1); this._att(); }}><m3e-icon name="close"></m3e-icon></m3e-icon-button></div>`)}
       <button type="button" class="la-btn texto" @click=${() => { g.jogos.push({ texto: '', numeros: [] }); this._att(); }}><m3e-icon name="add"></m3e-icon>${sem(t('organizador.adicionar_jogo_manual'))}</button>
       ${cfg.hasTrevo ? campo(sem(t('organizador.trevos_placeholder', { min: cfg.trevosMin, max: cfg.trevosMax })), html`<input type="text" inputmode="numeric" .value=${live(g.trevos)} @input=${e => { g.trevos = e.target.value; }}>`) : ''}

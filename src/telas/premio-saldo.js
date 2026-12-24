@@ -6,6 +6,7 @@ import { ir } from '../lib/rotas.js';
 import { aviso, confirmar } from '../lib/avisos.js';
 import { puro } from '../lib/texto.js';
 import { regras, R } from '../lib/jogos.js';
+import { parseMoedaBRL, valorCampo } from './criar-bolao.js';
 
 // Prêmio → Saldo (renderPremioSaldo do app ativo). Quem grava é sempre o servidor (rpc_creditar_premio_saldo,
 // rpc_creditar_deposito_avulso, rpc_aplicar_reservas_pendentes_bolao); a tela mostra o mesmo resumo, a prévia do rateio
@@ -60,7 +61,7 @@ class LaPremioSaldo extends LitElement {
 
   // Prévia do rateio (_psAtualizarRateioPreview): a RPC continua sendo a única fonte de verdade.
   _previa() {
-    const L = R(), c = this.c, valor = L._parseMoedaBRL(this.valor);
+    const L = R(), c = this.c, valor = parseMoedaBRL(this.valor);
     if (!valor || isNaN(valor) || valor <= 0) return '';
     const total = c.eleg.reduce((a, p) => a + (p.cotas || 0), 0);
     if (!total) return html`<div class="erro" role="alert"><span>${sem(t('boloes.nenhum_participante_elegivel_credito'))}</span></div>`;
@@ -78,7 +79,7 @@ class LaPremioSaldo extends LitElement {
   }
 
   async _creditar() {
-    const L = R(), c = this.c, valor = L._parseMoedaBRL(this.valor);
+    const L = R(), c = this.c, valor = parseMoedaBRL(this.valor);
     this.erro = '';
     if (!valor || isNaN(valor) || valor <= 0) { aviso(sem(t('boloes.informe_valor_valido'))); return; }
     const rot = this.rodada !== '' ? this._rotuloRodada(c.rodadas[Number(this.rodada)]) : null;
@@ -101,15 +102,15 @@ class LaPremioSaldo extends LitElement {
   }
 
   async _depositar() {
-    const L = R(), valor = L._parseMoedaBRL(this.depValor);
+    const valor = parseMoedaBRL(this.depValor);
     this.depErro = '';
     if (!valor || isNaN(valor) || valor <= 0) { aviso(sem(t('boloes.informe_valor_valido'))); return; }
-    if (!(await confirmar(sem(t('boloes.deposito_confirmar', { valor: fmt2(valor) })), sem(t('boloes.deposito_btn'))))) return;
+    if (!(await confirmar(sem(t('boloes.deposito_confirmar', { valor: valorCampo(valor) })), sem(t('boloes.deposito_btn'))))) return;
     this.ocupado = true; this._att();
     try {
       const { error } = await sb.rpc('rpc_creditar_deposito_avulso', { p_bolao_id: this.bolaoId, p_valor: valor, p_descricao: this.depDesc.trim() || null });
       if (error) throw error;
-      aviso('✓ ' + sem(t('boloes.deposito_ok', { valor: fmt2(valor) })));
+      aviso('✓ ' + sem(t('boloes.deposito_ok', { valor: valorCampo(valor) })));
       this.depValor = ''; this.depDesc = '';
       await this._carregar();
     } catch (e) { this.depErro = sem(t('geral.erro_enviar', { msg: e.message })); }
@@ -137,7 +138,7 @@ class LaPremioSaldo extends LitElement {
   async _salvarFaixas() {
     const L = R(), e = this.e;
     this.faixasMsg = '';
-    const f1de = L._parseMoedaBRL(e.f1de), f1pct = L._parseMoedaBRL(e.f1pct), f2ate = L._parseMoedaBRL(e.f2ate), f3ate = L._parseMoedaBRL(e.f3ate);
+    const f1de = parseMoedaBRL(e.f1de), f1pct = L._parseMoedaBRL(e.f1pct), f2ate = parseMoedaBRL(e.f2ate), f3ate = parseMoedaBRL(e.f3ate);
     if (!(f1pct >= 0) || f1pct > 100) { this.faixasMsg = sem(t('organizador.faixa_pct_invalida')); this._att(); return; }
     const f1Est = L._faixa1PorCotaEstimada(f1pct, this.c.precoCota || 0);
     if (!(f1de >= 0) || !(f2ate > f1Est) || !(f3ate > f2ate)) { this.faixasMsg = sem(t('organizador.faixa_fim_menor')); this._att(); return; }
@@ -207,7 +208,7 @@ class LaPremioSaldo extends LitElement {
     const moeda = (valor, aoMudar, travado) => html`<m3e-form-field variant="outlined" class=${travado ? 'travado' : ''}><span slot="prefix">R$</span>
       <input type="text" inputmode="decimal" .value=${valor} ?disabled=${travado} title=${travado ? sem(t('organizador.de_automatico')) : ''} @input=${ev => aoMudar && aoMudar(ev.target.value)}></m3e-form-field>`;
     const f2de = c.f1Res ? fmt2(Number(c.f1Res.teto_total || 0) + 0.01) : null;
-    const f3de = fmt2((L._parseMoedaBRL(e.f2ate) || c.f2Teto) + 0.01);
+    const f3de = fmt2((parseMoedaBRL(e.f2ate) || c.f2Teto) + 0.01);
     const linha = (titulo, seletor, de, ateRot, ate) => html`<div class="ps-faixa"><h3>${titulo}</h3>${seletor || ''}
       <div class="ij-linha"><div><span class="rotulo-campo">${sem(t('geral.de'))}</span>${de}</div><div><span class="rotulo-campo">${ateRot}</span>${ate}</div></div></div>`;
     const exemplos = L._calcExemplosFaixasPWA(L._faixa1PorCotaEstimada(c.f1Pct, c.precoCota), c.f2Teto, c.precoCota, c.reservaAuto);

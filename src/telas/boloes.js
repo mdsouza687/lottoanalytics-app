@@ -65,7 +65,7 @@ class LaBoloes extends LitElement {
     const ativo = b.ativado_em;
     return html`
       <button type="button" class="la-cartao bol-card ${b.encerrado ? 'encerrado' : ''}" @click=${() => ir((b.so_organizo ? '/organizador/bolao/' : '/bolao/') + b.bolao_id)}>
-        <span class="bol-titulo"><span class="la-icone-q"><m3e-icon name=${iconeBolao(b.icone)}></m3e-icon></span><b>${b.nome}</b>
+        <span class="bol-titulo"><span class="bol-nome"><span class="la-icone-q"><m3e-icon name=${iconeBolao(b.icone)}></m3e-icon></span><b>${b.nome}</b></span>
           ${!ativo ? html`<span class="la-selo alerta">${t('boloes.aguardando_ativacao')}</span>`
             : b.so_organizo ? html`<span class="la-selo ok">${t('organizador.status_ativado')}</span>`
             : html`<span class="la-selo ${b.convite_status === 'aceito' ? 'ok' : ''}">${situacao.startsWith('boloes.') ? b.convite_status : situacao}</span>`}</span>

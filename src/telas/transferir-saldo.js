@@ -5,6 +5,7 @@ import { ir } from '../lib/rotas.js';
 import { aviso, confirmar } from '../lib/avisos.js';
 import { puro } from '../lib/texto.js';
 import { regras, R } from '../lib/jogos.js';
+import { parseMoedaBRL } from './criar-bolao.js';
 
 // Transferir saldo para outro bolão (renderTransferirSaldoBolao do app ativo): destino = bolões do organizador ainda não
 // ativados; o servidor simula (rpc_simular_transferencia_saldo: divisão proporcional às cotas, quanto cada um recebe e
@@ -38,7 +39,7 @@ class LaTransferirSaldo extends LitElement {
   _limpar() { this.sim = null; this.erro = ''; this._att(); }
 
   async _simular() {
-    const valor = R()._parseMoedaBRL(this.valor);
+    const valor = parseMoedaBRL(this.valor);
     if (!this.destino) { aviso(sem(t('boloes.ts_sem_destino'))); return; }
     if (!valor || isNaN(valor) || valor <= 0) { aviso(sem(t('boloes.informe_valor_valido'))); return; }
     this.ocupado = true; this.sim = null; this.erro = ''; this._att();
@@ -52,7 +53,7 @@ class LaTransferirSaldo extends LitElement {
 
   async _transferir() {
     if (!this.sim || !this.sim.ok) return;
-    const valor = R()._parseMoedaBRL(this.valor), nomeDest = (this.lista.find(b => b.id === this.destino) || {}).nome || '';
+    const valor = parseMoedaBRL(this.valor), nomeDest = (this.lista.find(b => b.id === this.destino) || {}).nome || '';
     const v = valor.toFixed(2).replace('.', ',');
     if (!(await confirmar(sem(t('boloes.ts_confirmar', { valor: v, destino: nomeDest })), sem(t('boloes.ts_transferir'))))) return;
     this.ocupado = true; this._att();

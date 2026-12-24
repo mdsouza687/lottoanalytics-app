@@ -92,7 +92,8 @@ class LaBolao extends LitElement {
     try { const d = await dadosAoVivo(this.bolaoId); this._ctx = { ...this._ctx, jogos: d && d.jogos, bilhetes: (d && d.bilhetes) || [], rodadas: d && d.rodadas }; } catch (e) { /* mantém */ }
   }
 
-  _linha(k, v, cls = '') { return html`<dt>${k}</dt><dd class=${cls}>${v}</dd>`; }
+  // valor em dinheiro fica inteiro na mesma linha (o rótulo é que quebra)
+  _linha(k, v, cls = '') { return html`<dt>${k}</dt><dd class="${cls} ${typeof v === 'string' && /^[−\-\s]*(\p{Sc}|[A-Z]{1,3}\p{Sc})|\p{Sc}$/u.test(v) ? 'valor' : ''}">${v}</dd>`; }
 
   // Aba Informações (Figma): informações gerais e sua cota à esquerda; pagamento e mensagens à direita.
   _geral() {

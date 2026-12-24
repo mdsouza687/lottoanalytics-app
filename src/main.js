@@ -38,10 +38,12 @@ import { instalarPortalAdministrador } from './lib/resultados.js';
 import { instalarBackupWindows } from './lib/backup.js';
 import { verificarNovidades } from './lib/novidades.js';
 import { avisarMudancaEndereco } from './lib/mudanca-endereco.js';
+import { iniciarAjuste } from './lib/caber.js'; // valores altos, nomes longos e jogos de até 20 dezenas cabem nas caixas
 import { AMBIENTE } from './lib/supabase.js';
 import './app-shell.js';
 
 window.M3eSnackbar = M3eSnackbar;
+iniciarAjuste();
 iniciarTema();
 iniciarIdioma();
 registrarSW();

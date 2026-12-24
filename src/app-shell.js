@@ -186,7 +186,7 @@ class LaApp extends LitElement {
   }
 
   // a etapa atual da trilha sempre à vista (no celular a trilha rola de lado)
-  updated() { const ol = this.querySelector('.trilha ol'); if (ol) ol.scrollLeft = ol.scrollWidth; }
+  updated() { this.querySelectorAll('.trilha ol').forEach(ol => { ol.scrollLeft = ol.scrollWidth; }); } // são duas trilhas (barra do computador e celular): a etapa atual fica à vista nas duas
 
   // Trilha de navegação com as últimas 4 etapas, clicáveis (lib/trilha.js — como o breadcrumb do celular 6.2.1, que tinha 3).
   _trilha(secao) {

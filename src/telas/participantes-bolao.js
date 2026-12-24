@@ -9,7 +9,7 @@ import { mascaraCpf, mascaraPix, cpfValido, emailValido } from '../lib/formulari
 import { enviarComprovanteOrganizador } from '../lib/pagamento.js';
 import { botaoPorqueCpf, explicarCpf } from '../lib/cpf.js';
 import { meusBoloesOrganizador } from './organizador.js';
-import { parseMoedaBRL } from './criar-bolao.js';
+import { parseMoedaBRL, valorCampo as reais } from './criar-bolao.js';
 import { carregarListas } from './adicionar-participante.js';
 import { regras } from '../lib/jogos.js';
 import { fracaoCotas } from '../lib/premio-jogo.js';
@@ -20,7 +20,6 @@ import { fracaoCotas } from '../lib/premio-jogo.js';
 // da cota, pagamento, situação, e-mail, WhatsApp, CPF, endereço, PIX, comprovante em nome dele e remover.
 // CPF obrigatório (09/12): o campo não aceita CPF inválido, e a planilha só importa quem tem CPF válido.
 const norm = s => String(s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/\s+/g, ' ').trim();
-const reais = v => Number(v || 0).toFixed(2).replace('.', ',');
 
 // Leitura de planilha (cópia de _lstAcharCabecalho / _lstParseLinhas / _lstLerArquivo), agora também com a coluna CPF.
 function acharCabecalho(linhas) {
@@ -286,7 +285,7 @@ class LaParticipantesBolao extends LitElement {
         ${this._f(t('geral.email'), html`<input type="email" .value=${live(p.email || '')} @change=${e => this._campo(p, 'email', e.target.value)}>`)}
         ${this._f(t('auth.whatsapp_ddd'), html`<input type="tel" inputmode="tel" .value=${live(p.whatsapp || p.telefone || '')} @change=${e => this._campo(p, 'whatsapp', e.target.value)}>`)}
         ${this._f(t('organizador.endereco'), html`<input .value=${live(p.endereco || '')} @change=${e => this._campo(p, 'endereco', e.target.value)}>`)}
-        <div class="linha-pix">
+        <div class="linha-pix empilha">
           ${this._f('PIX', html`<select @change=${e => this._campo(p, 'pix_tipo', e.target.value)}>
             ${Object.entries(pixTipos).map(([v, r]) => html`<option value=${v} ?selected=${(p.pix_tipo || 'cpf') === v}>${r}</option>`)}</select>`, 'pix-tipo')}
           ${this._f(t('perfil.chave_pix'), html`<input .value=${live(p.pix || '')} @input=${e => { e.target.value = mascaraPix(e.target.value, p.pix_tipo || 'cpf'); }} @change=${e => this._campo(p, 'pix', e.target.value)}>`)}
