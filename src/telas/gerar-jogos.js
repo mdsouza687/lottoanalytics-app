@@ -231,8 +231,8 @@ class LaGerarJogos extends LitElement {
       const { data, error } = await sb.rpc('rpc_vincular_jogos_bolao', { p_jogos: itens, p_bolao_id: this.destino });
       if (error) throw error;
       await garantirAguardaBilhete(data);
-      const n = (data || []).length;
-      aviso(n < itens.length ? sem(t('organizador.jogo_ja_existia_parcial', { n: itens.length - n })) : '✓ ' + sem(t('organizador.jogos_vinculados')));
+      const n = (data || []).length, esperados = itens.reduce((a, it) => a + (it.espelho ? 2 : 1), 0); // o espelho é mais um jogo
+      aviso(n < esperados ? sem(t('organizador.jogo_ja_existia_parcial', { n: esperados - n })) : '✓ ' + sem(t('organizador.jogos_vinculados')));
       for (const cc of concursos) await L._ijUpsertCustoRodada(this.destino, P.loteria, cc, 0, user.id); // só garante a rodada; custo 0
       this.vinculado = true; // fica na tela: os volantes continuam disponíveis para imprimir
     } catch (e) { this.erroAcao = sem(t('organizador.erro_adicionar_jogo', { msg: e.message })); }
@@ -334,17 +334,19 @@ class LaGerarJogos extends LitElement {
       <m3e-icon-button ?disabled=${P.pag >= np - 1} @click=${() => { P.pag = np - 1; this._att(); }}><m3e-icon name="last_page"></m3e-icon></m3e-icon-button>
       <small class="meta">${sem(t('organizador.jogos_a_b_de_n', { a: ini + 1, b: fim, n: tot }))}</small></div>` : '';
     const linhas = [];
+    // trevos, bola extra, mês da sorte e time do coração: iguais no jogo e na Aposta espelho dele (cada um tem os seus)
+    const comp = x => { const ex = x.extras || {}; return html`
+          ${x.trevos && x.trevos.length ? html`<span class="meta">${t('jogo.trevo_abrev')}</span>${x.trevos.map(n => html`<span class="bola trevo">${n}</span>`)}` : ''}
+          ${ex.extra != null ? html`<span class="meta">+</span><span class="bola extra">${pad2(ex.extra)}</span>` : ''}
+          ${ex.mes ? html`<span class="tag neutra">${L.MESES_PWA[Number(ex.mes) - 1] || ex.mes}</span>` : ''}
+          ${ex.time != null && ex.time !== '' ? html`<span class="tag neutra">${L.LA_TIMEMANIA_TIMES[Number(ex.time)] || ex.time}</span>` : ''}`; };
     for (let i = ini; i < fim; i++) {
-      const j = P.jogos[i], it = P.itens[i], ex = it.extras || {};
+      const j = P.jogos[i], it = P.itens[i];
       const kp = String(i), ke = i + '-e';
       linhas.push(html`<li class=${this._marcado(P, kp) ? '' : 'gj-off'}><input type="checkbox" class="gj-chk" .checked=${this._marcado(P, kp)} aria-label=${String(i + 1)} @change=${e => this._alternar(P, kp, e.target.checked)}><span class="meta gj-i">${i + 1}.</span>
         <span class="bolas">${j._ssCols ? j._ssCols.map((c, ci) => html`<span class="ss-col"><small>${ci + 1}</small>${c.map(d => html`<span class="bola lot">${d}</span>`)}</span>`)
-          : Array.from(j).map(n => html`<span class="bola lot">${pad2(n)}</span>`)}
-          ${it.trevos && it.trevos.length ? html`<span class="meta">${t('jogo.trevo_abrev')}</span>${it.trevos.map(n => html`<span class="bola trevo">${n}</span>`)}` : ''}
-          ${ex.extra != null ? html`<span class="meta">+</span><span class="bola extra">${pad2(ex.extra)}</span>` : ''}
-          ${ex.mes ? html`<span class="tag neutra">${L.MESES_PWA[Number(ex.mes) - 1] || ex.mes}</span>` : ''}
-          ${ex.time != null && ex.time !== '' ? html`<span class="tag neutra">${L.LA_TIMEMANIA_TIMES[Number(ex.time)] || ex.time}</span>` : ''}</span>
-        ${it.espelho ? html`<span class="bolas gj-esp ${this._marcado(P, ke) ? '' : 'gj-off'}"><input type="checkbox" class="gj-chk" .checked=${this._marcado(P, ke)} @change=${e => this._alternar(P, ke, e.target.checked)}><m3e-icon name="flip"></m3e-icon>${it.espelho.numeros.map(n => html`<span class="bola lot">${pad2(n)}</span>`)}</span>` : ''}
+          : Array.from(j).map(n => html`<span class="bola lot">${pad2(n)}</span>`)}${comp(it)}</span>
+        ${it.espelho ? html`<span class="bolas gj-esp ${this._marcado(P, ke) ? '' : 'gj-off'}"><input type="checkbox" class="gj-chk" .checked=${this._marcado(P, ke)} @change=${e => this._alternar(P, ke, e.target.checked)}><m3e-icon name="flip"></m3e-icon>${it.espelho.numeros.map(n => html`<span class="bola lot">${pad2(n)}</span>`)}${comp(it.espelho)}</span>` : ''}
         ${P.filtros ? html`<span class="gj-score"><m3e-icon name="star"></m3e-icon>${L._calcScoreJogoPWA(j, P.filtros, P.loteria)}</span>` : ''}</li>`);
     }
     return html`<section class="la-cartao gj-previa" style=${estiloLot(P.loteria)}>

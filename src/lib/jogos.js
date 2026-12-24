@@ -86,6 +86,21 @@ export async function garantirAguardaBilhete(linhas) {
   }
 }
 
+/** Jogos que já estão no bolão, por chave (loteria | concurso | dezenas | trevos): é o que o bilhete recebido atende.
+ *  Substitui a _jogosDoBolaoPorChave do app antigo, que deixava a Aposta espelho de fora — o bilhete dela ficava solto (sem
+ *  jogo e sem custo) e sobrava no bolão quando a rodada era excluída (Private Club, Dia de Sorte 1381, 24/12/2026). */
+export async function jogosDoBolaoPorChave(bolaoId, itens) {
+  const mapa = {}; if (!itens || !itens.length) return mapa;
+  const lots = [...new Set(itens.map(i => i.loteria))], concs = [...new Set(itens.map(i => i.concurso_ref))];
+  for (let de = 0; ; de += 1000) {
+    const { data, error } = await sb.from('jogos').select('id,loteria,concurso_ref,numeros,trevos,extras,duplicata_num').eq('bolao_id', bolaoId)
+      .is('deleted_at', null).in('loteria', lots).in('concurso_ref', concs).order('id').range(de, de + 999);
+    if (error) throw error;
+    (data || []).forEach(j => { if (!(j.duplicata_num || 0)) mapa[L._chaveJogoBilhete(j.loteria, j.concurso_ref, j.numeros, j.trevos)] = j; });
+    if ((data || []).length < 1000) return mapa;
+  }
+}
+
 /** Concurso vigente (número) da loteria, ou null. */
 export async function concursoVigente(loteria) {
   try { const v = await L._concursoVigenteCachePWA(loteria); return v && v.concursoNum ? Number(v.concursoNum) : null; } catch (e) { return null; }

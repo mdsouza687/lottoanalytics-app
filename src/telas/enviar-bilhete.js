@@ -5,7 +5,8 @@ import { sb } from '../lib/supabase.js';
 import { ir } from '../lib/rotas.js';
 import { aviso, confirmar, pedirMotivo } from '../lib/avisos.js';
 import { puro } from '../lib/texto.js';
-import { regras, R, concursoVigente, concursoDoBolao } from '../lib/jogos.js';
+import { regras, R, concursoVigente, concursoDoBolao, jogosDoBolaoPorChave } from '../lib/jogos.js';
+import { fracaoCotas } from '../lib/premio-jogo.js';
 import { meusBoloesOrganizador } from './organizador.js';
 import { enviarComProgresso } from '../lib/upload.js';
 
@@ -204,18 +205,20 @@ class LaEnviarBilhete extends LitElement {
       if (!bolaoId) { this.erro = sem(t('boloes.escolha_bolao')); return; }
       const { data: { user } } = await sb.auth.getUser();
       if (!user) { aviso(sem(t('geral.sessao_expirada'))); return; }
-      const existentes = await L._jogosDoBolaoPorChave(bolaoId, coleta.itens);
+      const existentes = await jogosDoBolaoPorChave(bolaoId, coleta.itens); // inclui a Aposta espelho
+      const comBilhete = new Set(); // jogos deste bolão que já têm bilhete guardado
+      { const rb = await sb.from('bolao_bilhetes').select('jogo_ids').eq('bolao_id', bolaoId).not('jogo_ids', 'is', null); if (rb.error) throw rb.error; (rb.data || []).forEach(b => (b.jogo_ids || []).forEach(x => comBilhete.add(x))); }
+      // custo por concurso; bilhete de bolão da Caixa (cota) entra só com a minha fração do preço, como na tela e na exclusão
+      const porRodada = its => { const m = new Map(); its.forEach(it => { const k = it.loteria + '|' + it.concurso_ref, fc = fracaoCotas(it), r = m.get(k) || { loteria: it.loteria, concurso: it.concurso_ref, custo: 0 }; r.custo += L._rodadasDeItens([it])[0].custo * (fc ? fc.minhas / fc.total : 1); m.set(k, r); }); return [...m.values()].map(r => ({ ...r, custo: Math.round(r.custo * 100) / 100 })); };
       const aCobrar = L._unicosPorChave(coleta.itens).filter(it => { const e = existentes[K(it)]; return !e || (e.extras && e.extras.aguarda_bilhete); });
-      const sg = await L._guardaSaldoBolao(bolaoId, L._rodadasDeItens(aCobrar).map(r => ({ loteria: r.loteria, custo: r.custo })));
+      const sg = await L._guardaSaldoBolao(bolaoId, porRodada(aCobrar).map(r => ({ loteria: r.loteria, custo: r.custo })));
       if (sg) { this.erro = sem(sg); return; }
       const { data, error } = await sb.rpc('rpc_vincular_jogos_bolao', { p_jogos: coleta.itens.map(({ _grupo, ...it }) => it), p_bolao_id: bolaoId });
       if (error) throw error;
-      const recebidos = (data || []).length;
-      aviso(recebidos < coleta.itens.length ? sem(t('organizador.jogo_ja_existia_parcial', { n: coleta.itens.length - recebidos })) : '✓ ' + sem(t('organizador.jogos_vinculados')));
       const entraram = {}; (data || []).forEach(r => { entraram[L._chaveJogoBilhete(r.loteria, r.concurso_ref, r.numeros, r.trevos)] = 1; });
       const cobrados = L._unicosPorChave(coleta.itens).filter(it => { const e = existentes[K(it)]; return e ? !!(e.extras && e.extras.aguarda_bilhete) : !!entraram[K(it)]; });
       const custos = {}, tocadas = {};
-      L._rodadasDeItens(cobrados).forEach(r => { custos[r.loteria + '|' + r.concurso] = r.custo; });
+      porRodada(cobrados).forEach(r => { custos[r.loteria + '|' + r.concurso] = r.custo; });
       cobrados.forEach(it => { tocadas[it.loteria + '|' + it.concurso_ref] = 1; });
       // UMA gravação por concurso: _ijUpsertCustoRodada SOMA ao custo que já existe, e coleta.rodadas tem uma linha por
       // bilhete × concurso. Com dois bilhetes da mesma loteria para os mesmos concursos, o total do concurso era somado
@@ -227,10 +230,14 @@ class LaEnviarBilhete extends LitElement {
         gravadas.add(k);
         await L._ijUpsertCustoRodada(bolaoId, rr.loteria, rr.concurso, custos[k] || 0, user.id);
       }
+      // "Aguardando bilhete" sai de todo jogo atendido: do que já estava no bolão e do que voltou de Jogos Salvos (rodada excluída
+      // antes do bilhete), que o servidor reaproveita com a marca antiga. O mês, o time e a cota que valem são os do bilhete.
+      const linhas = {}; (data || []).forEach(r => { linhas[L._chaveJogoBilhete(r.loteria, r.concurso_ref, r.numeros, r.trevos)] = r; });
       for (const it of cobrados) {
-        const ex = existentes[K(it)];
+        const ex = linhas[K(it)] || existentes[K(it)];
         if (ex && ex.extras && ex.extras.aguarda_bilhete) {
           const novo = Object.assign({}, ex.extras); delete novo.aguarda_bilhete;
+          for (const k of ['mes', 'time', 'cotas']) if (it.extras && it.extras[k] != null) novo[k] = it.extras[k];
           const ru = await sb.from('jogos').update({ extras: novo }).eq('id', ex.id);
           if (ru.error) throw ru.error;
         }
@@ -238,11 +245,23 @@ class LaEnviarBilhete extends LitElement {
       // cada bilhete guarda os jogos que trouxe: quando o último deles for excluído, o bilhete some junto (compliance, 15/12/2026)
       const idPorChave = {}; (data || []).forEach(r => { idPorChave[L._chaveJogoBilhete(r.loteria, r.concurso_ref, r.numeros, r.trevos)] = r.id; });
       Object.entries(existentes).forEach(([k, e]) => { if (e && e.id && !idPorChave[k]) idPorChave[k] = e.id; });
+      // Bilhete repetido (todos os jogos dele já têm bilhete aqui) ou cujos jogos não entraram neste bolão não é guardado: a cópia
+      // aumentava a contagem do aviso aos participantes e sobrava no bolão ao excluir a rodada (24/12/2026).
+      let entraramBil = 0, repetidos = 0, falha = '';
+      const sobras = [];
       for (const [gi, g] of carrinho.grupos.entries()) if (g.fotoUrl) {
         const jogoIds = [...new Set(coleta.itens.filter(it => it._grupo === gi).map(it => idPorChave[K(it)]).filter(Boolean))];
-        const { error: eb } = await sb.from('bolao_bilhetes').insert({ bolao_id: bolaoId, user_id: user.id, foto_url: g.fotoUrl, jogo_ids: jogoIds.length ? jogoIds : null });
-        if (eb) console.warn('[vincular] falha ao registrar bilhete', eb.message);
+        if (jogoIds.every(id => comBilhete.has(id))) { if (jogoIds.length) repetidos++; if (g.caminho) sobras.push(g.caminho); continue; }
+        const { error: eb } = await sb.from('bolao_bilhetes').insert({ bolao_id: bolaoId, user_id: user.id, foto_url: g.fotoUrl, jogo_ids: jogoIds });
+        if (eb) { falha = eb.message; if (g.caminho) sobras.push(g.caminho); continue; }
+        jogoIds.forEach(id => comBilhete.add(id)); entraramBil++;
       }
+      if (sobras.length) try { await sb.storage.from('bilhetes').remove(sobras); } catch (e) { console.warn('[bilhete repetido]', e.message); }
+      // A mensagem diz o que aconteceu: "já existia em outro lugar" é só o jogo que não está neste bolão. O que já estava aqui
+      // aguardando o bilhete foi atendido agora (dizer "ignorado" fazia o organizador excluir a rodada e enviar tudo de novo).
+      const fora = L._unicosPorChave(coleta.itens).filter(it => !idPorChave[K(it)]).length;
+      aviso([falha && sem(t('organizador.erro_enviar_bilhete', { msg: falha })), (entraramBil || !(falha || repetidos || fora)) && '✓ ' + sem(t('organizador.jogos_vinculados')),
+        repetidos && t('v7.bil.repetidos', { n: repetidos }), fora && sem(t('organizador.jogo_ja_existia_parcial', { n: fora }))].filter(Boolean).join(' '));
       carrinho = null;
       ir('/organizador/bolao/' + bolaoId);
     } catch (e) { this.erro = sem(t('organizador.erro_adicionar_jogo', { msg: e.message })); }

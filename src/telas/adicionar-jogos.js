@@ -217,10 +217,12 @@ class LaAdicionarJogos extends LitElement {
   _bolas(r, esp) {
     const cfg = this.cfg;
     if (cfg.superSete) return html`<span class="bolas ss">${r.ssCols.map((c, i) => html`<span class="ss-col"><small>${i + 1}</small>${c.map(d => html`<span class="bola lot">${d}</span>`)}</span>`)}</span>`;
-    const ex = this._extras(esp);
+    const L = R(), ex = this._extras(esp), mes = esp ? this.espMes : this.mes, time = esp ? this.espTime : this.time;
     return html`<span class="bolas">${r.numeros.map(n => html`<span class="bola lot">${pad2(n)}</span>`)}
       ${ex.length && cfg.hasTrevo ? html`<span class="meta">${t('jogo.trevo_abrev')}</span>${ex.map(n => html`<span class="bola trevo">${n}</span>`)}` : ''}
-      ${ex.length && cfg.americano ? html`<span class="meta">+</span>${ex.map(n => html`<span class="bola extra">${pad2(n)}</span>`)}` : ''}</span>`;
+      ${ex.length && cfg.americano ? html`<span class="meta">+</span>${ex.map(n => html`<span class="bola extra">${pad2(n)}</span>`)}` : ''}
+      ${cfg.temMes && mes ? html`<span class="tag neutra">${L.MESES_PWA[Number(mes) - 1]}</span>` : ''}
+      ${cfg.temTime && time !== '' ? html`<span class="tag neutra">${L.LA_TIMEMANIA_TIMES[Number(time)]}</span>` : ''}</span>`;
   }
   _custoPrevia() {
     const L = R(), l = this.loteria, cfg = this.cfg, r = this._numeros(false);

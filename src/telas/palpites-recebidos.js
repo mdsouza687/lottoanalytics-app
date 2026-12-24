@@ -34,16 +34,18 @@ function bolas(item, l) {
   const b = n => html`<span class="bola">${pad2(n)}</span>`;
   const nomeTime = v => (L.LA_TIMEMANIA_TIMES && L.LA_TIMEMANIA_TIMES[Number(v)]) || v;
   const nomeMes = v => (L.MESES_PWA && L.MESES_PWA[Number(v) - 1]) || v;
+  // trevos, bola extra, time e mês: iguais no jogo e na Aposta espelho dele (cada um tem os seus)
+  const comp = x => { const ex = x.extras || {}; return html`
+      ${x.trevos && x.trevos.length ? html`<span class="meta">${t('jogo.trevo_abrev')}</span>${x.trevos.map(n => html`<span class="bola trevo">${n}</span>`)}` : ''}
+      ${ex.extra != null ? html`<span class="meta">+</span><span class="bola extra">${pad2(ex.extra)}</span>` : ''}
+      ${l === 'timemania' && ex.time != null && ex.time !== '' ? html`<span class="tag neutra">${nomeTime(ex.time)}</span>` : ''}
+      ${l === 'diasorte' && ex.mes != null && ex.mes !== '' ? html`<span class="tag neutra">${nomeMes(ex.mes)}</span>` : ''}`; };
   return html`
     <div class="bolas">${ex.ssCols
       ? ex.ssCols.map((c, i) => html`<span class="ss-col"><small>${i + 1}</small>${(c || []).map(d => html`<span class="bola">${d}</span>`)}</span>`)
-      : (item.numeros || []).map(b)}
-      ${item.trevos && item.trevos.length ? html`<span class="meta">${t('jogo.trevo_abrev')}</span>${item.trevos.map(n => html`<span class="bola trevo">${n}</span>`)}` : ''}
-      ${ex.extra != null ? html`<span class="meta">+</span><span class="bola extra">${pad2(ex.extra)}</span>` : ''}
-      ${l === 'timemania' && ex.time != null && ex.time !== '' ? html`<span class="tag neutra">${nomeTime(ex.time)}</span>` : ''}
-      ${l === 'diasorte' && ex.mes != null && ex.mes !== '' ? html`<span class="tag neutra">${nomeMes(ex.mes)}</span>` : ''}
+      : (item.numeros || []).map(b)}${comp(item)}
     </div>
-    ${item.espelho && item.espelho.numeros ? html`<div class="bolas"><m3e-icon name="flip"></m3e-icon>${item.espelho.numeros.map(b)}</div>` : ''}`;
+    ${item.espelho && item.espelho.numeros ? html`<div class="bolas"><m3e-icon name="flip"></m3e-icon>${item.espelho.numeros.map(b)}${comp(item.espelho)}</div>` : ''}`;
 }
 
 class LaPalpitesRecebidos extends LitElement {

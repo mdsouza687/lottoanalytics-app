@@ -74,12 +74,13 @@ class LaAvisarParticipantes extends LitElement {
   async _carregar() {
     const id = this.bolaoId;
     const L = await regras().catch(() => null);
-    const [rJ, rB, rP, rU, rNome] = await Promise.all([
+    const [rJ, rB, rP, rU, rNome, rA] = await Promise.all([
       sb.from('bolao_concursos').select('id,loteria,concurso_ref').eq('bolao_id', id).is('jogos_avisados_em', null),
       sb.from('bolao_bilhetes').select('id').eq('bolao_id', id).is('notificado_em', null),
       sb.from('palpites').select('autor_nome,loteria,concursos,analisado_em').eq('bolao_id', id).eq('status', 'vinculado'),
       sb.from('bolao_concursos').select('jogos_avisados_em').eq('bolao_id', id).not('jogos_avisados_em', 'is', null).order('jogos_avisados_em', { ascending: false }).limit(1),
-      sb.from('boloes').select('nome').eq('id', id).maybeSingle()
+      sb.from('boloes').select('nome').eq('id', id).maybeSingle(),
+      sb.from('bolao_bilhetes').select('jogo_ids').eq('bolao_id', id).not('notificado_em', 'is', null).not('jogo_ids', 'is', null)
     ]);
     this.nome = rNome.data && rNome.data.nome;
     if (rJ.error || rB.error) { this.d = { falha: sem(t('organizador.erro_carregar_pendencias', { msg: (rJ.error || rB.error).message })) }; this._att(); return; }
@@ -99,8 +100,11 @@ class LaAvisarParticipantes extends LitElement {
       // jogos novos de cada loteria/concurso, com os números
       if (jN.length) {
         const ors = jN.map(j => `and(loteria.eq.${j.loteria},concurso_ref.eq.${j.concurso_ref})`).join(',');
-        const rJogos = await sb.from('jogos').select('loteria,concurso_ref,numeros,trevos,extras').eq('bolao_id', id).eq('status', 'ativo').eq('is_espelho', false).is('deleted_at', null).or(ors);
-        const det = !rJogos.error && rJogos.data && rJogos.data.length ? listaJogos(rJogos.data, L) : '';
+        const rJogos = await sb.from('jogos').select('id,loteria,concurso_ref,numeros,trevos,extras').eq('bolao_id', id).eq('status', 'ativo').is('deleted_at', null).order('created_at').order('id').or(ors); // com a Aposta espelho: também é jogo do bolão
+        // jogo cujo bilhete já foi avisado antes não é novidade: a lista acompanha a contagem de bilhetes novos
+        const jaAvisados = new Set(); (rA.error ? [] : rA.data || []).forEach(b => (b.jogo_ids || []).forEach(x => jaAvisados.add(x)));
+        const novos = (rJogos.error ? [] : rJogos.data || []).filter(j => !jaAvisados.has(j.id));
+        const det = novos.length ? listaJogos(novos, L) : '';
         if (det) this.corpo += '\n\n' + t('v7.aviso.jogos_adicionados') + '\n' + det;
       }
       this.waCorpo = this.corpo;

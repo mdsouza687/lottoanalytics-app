@@ -5,6 +5,12 @@ export function aviso(msg, acao, cb) {
   if (window.M3eSnackbar) window.M3eSnackbar.open(msg, acao || false, cb ? { actionCallback: cb } : undefined);
 }
 
+/** Fecha o aviso curto que está na tela, só se ainda for este texto (um aviso mais novo continua aparecendo). */
+export function fecharAviso(msg) {
+  const a = document.querySelector('m3e-snackbar[open]');
+  if (a && a.textContent.trim() === msg) window.M3eSnackbar.dismiss();
+}
+
 /** Abre um diálogo de confirmação. Resolve true se a pessoa confirmar. */
 export function confirmar(mensagem, rotuloConfirmar, perigoso = false) {
   return new Promise(resolve => {

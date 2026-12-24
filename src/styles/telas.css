@@ -565,7 +565,7 @@ m3e-button.perigo { --m3e-text-button-label-color: var(--erro); color: var(--err
 .gj-acoes { display: flex; flex-direction: column; gap: 8px; }
 .gj-ia { display: flex; gap: 10px; flex-wrap: wrap; }
 .gj-ia-item { display: flex; gap: 6px; align-items: center; flex: 1 1 200px; } .gj-ia-qtd { flex: 0 0 84px; } .gj-ia-item m3e-button { flex: 1; }
-.gj-lista li { flex-wrap: wrap; } .gj-esp { flex-basis: 100%; padding-left: 36px; opacity: .85; } .gj-esp m3e-icon { font-size: 18px; color: var(--md-sys-color-on-surface-variant); }
+.gj-lista li { flex-wrap: wrap; } .gj-esp { flex-basis: 100%; padding-left: 36px; } .gj-lista .tag.neutra, .ij-previa .tag.neutra { color: var(--la-texto-principal); } .gj-esp m3e-icon { font-size: 18px; color: var(--md-sys-color-on-surface-variant); }
 /* Resultado */
 .resultado .rotulo-campo { text-align: center; margin: 8px 0 4px; }
 .res-extra { text-align: center; margin: 8px 0 0; }

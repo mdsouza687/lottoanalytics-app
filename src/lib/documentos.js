@@ -3,7 +3,7 @@
 // alguém abre um documento. O texto jurídico é exatamente o do app ativo.
 import { t, idiomaAtual } from './i18n.js';
 import { sb } from './supabase.js';
-import { aviso, confirmar, alertar } from './avisos.js';
+import { aviso, fecharAviso, confirmar, alertar } from './avisos.js';
 import { carregarRegra, htmlDivisao } from './premio-regra.js';
 import { estilizarDocumento } from './estilo-documentos.js';
 
@@ -14,7 +14,8 @@ async function carregar() {
   geradores = instalarDocumentos({
     t, sb, toast: m => aviso(String(m).replace(/<[^>]+>/g, '')), laConfirm: confirmar, laAlerta: alertar, _idiomaAtual: idiomaAtual,
     SUPABASE_CONFIG: { url: import.meta.env.VITE_SUPABASE_URL, key: import.meta.env.VITE_SUPABASE_KEY }, versao: __VERSAO__,
-    estilizar: estilizarDocumento,
+    // chamado quando o documento aparece: o "Carregando…" e o "Gerando dossiê…" não ficam por cima do texto
+    estilizar: doc => { estilizarDocumento(doc); fecharAviso(t('geral.carregando_pontos')); fecharAviso(t('boloes.gerando_dossie')); },
     divisao: () => (regra && regra.regra >= 2 ? htmlDivisao(regra) : '')
   });
   return geradores;

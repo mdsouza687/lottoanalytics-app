@@ -181,7 +181,17 @@ class LaJogosBolao extends LitElement {
     this.dispatchEvent(new CustomEvent('recarregar', { bubbles: true, composed: true }));
   }
 
-  async _apagar(jogos) { await this._excluirComMotivo(jogos, 'excluir'); }
+  // O servidor exclui a Aposta espelho junto com o jogo dela (espelho_of): ela entra no resumo que todos recebem e o custo dela
+  // também volta ao saldo (antes só o do jogo principal voltava).
+  async _apagar(jogos) {
+    try {
+      const ids = jogos.map(j => j.id).filter(Boolean);
+      const { data, error } = await sb.from('jogos').select('id,loteria,concurso_ref,numeros,trevos,extras').eq('bolao_id', this.bolaoId).in('espelho_of', ids).is('deleted_at', null);
+      if (error) throw error;
+      jogos = [...jogos, ...(data || []).filter(e => !ids.includes(e.id)).map(e => ({ ...e, concurso: e.concurso_ref }))];
+    } catch (e) { aviso(t('organizador.jb_erro', { msg: (e && e.message) || String(e) })); return; }
+    await this._excluirComMotivo(jogos, 'excluir');
+  }
 
   // Organizador apaga um bilhete (foto/PDF): mesma regra de motivo, aviso e registro.
   async _excluirBilhete(id) {
@@ -200,7 +210,7 @@ class LaJogosBolao extends LitElement {
   // Excluir a rodada inteira: os jogos do concurso saem do bolão e voltam a ser Jogos Salvos; a rodada some e o custo
   // dela volta ao saldo — com a mesma regra de motivo, aviso e registro.
   async _excluirRodada(loteria, concurso) {
-    const jogos = (this.jogos || []).filter(j => j.loteria === loteria && String(j.concurso) === String(concurso) && j.id && !j.isEspelho);
+    const jogos = (this.jogos || []).filter(j => j.loteria === loteria && String(j.concurso) === String(concurso) && j.id);
     if (!jogos.length) return;
     await this._excluirComMotivo(jogos, 'rodada');
   }
@@ -210,7 +220,7 @@ class LaJogosBolao extends LitElement {
     let q = sb.from('bolao_concursos').select('id,custo').eq('bolao_id', this.bolaoId).eq('loteria', loteria);
     q = conc == null ? q.is('concurso_ref', null) : q.eq('concurso_ref', conc);
     const { data: linha } = await q.maybeSingle(); if (!linha) return;
-    let qj = sb.from('jogos').select('id', { count: 'exact', head: true }).eq('bolao_id', this.bolaoId).eq('loteria', loteria).eq('is_espelho', false).is('deleted_at', null);
+    let qj = sb.from('jogos').select('id', { count: 'exact', head: true }).eq('bolao_id', this.bolaoId).eq('loteria', loteria).is('deleted_at', null);
     qj = conc == null ? qj.is('concurso_ref', null) : qj.eq('concurso_ref', conc);
     const { count } = await qj;
     if (!count) { await sb.from('bolao_concursos').delete().eq('id', linha.id); return; }
