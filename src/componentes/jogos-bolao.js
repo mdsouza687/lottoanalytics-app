@@ -25,10 +25,11 @@ async function premiosEstimados() {
   return mapa;
 }
 
-// Mesma fórmula do ativo (_calcPremioProporcional): desconta a organização e divide pelas cotas pagas.
-function parteEstimada(estimativa, info) {
+// Mesma fórmula do ativo (_calcPremioProporcional): desconta a organização e divide pelas cotas pagas. `fracao` é a do jogo que é
+// cota de bolão da Caixa: se ele ganhar, só minhas ÷ total do prêmio entra no bolão (24/12/2026: a estimativa usava o prêmio cheio).
+function parteEstimada(estimativa, info, fracao) {
   if (!estimativa || info.pct_cota == null) return null;
-  const bruto = parseFloat(String(estimativa).replace(/[^\d,]/g, '').replace(/\./g, '').replace(',', '.'));
+  const bruto = (fracao ? fracao.minhas / fracao.total : 1) * parseFloat(String(estimativa).replace(/[^\d,]/g, '').replace(/\./g, '').replace(',', '.'));
   if (isNaN(bruto)) return null;
   let liquido = bruto;
   if (info.tipo_organizacao === 'percentual') liquido = bruto * (1 - (info.admin_percentual_premio == null ? 10 : Number(info.admin_percentual_premio)) / 100);
@@ -229,15 +230,18 @@ class LaJogosBolao extends LitElement {
 
   _bloco(l, jogos) {
     const est = this._premios && this._premios[l];
-    const parte = est ? parteEstimada(est, this.info) : null;
+    // Uma estimativa por tipo de jogo vigente: os inteiros (prêmio cheio) e cada cota de bolão da Caixa (ex.: 1/39 do prêmio).
+    const vivos = jogos.filter(j => j.status === 'vigente'), tipos = new Map();
+    (vivos.length ? vivos : jogos).forEach(j => { const f = fracaoCotas(j); tipos.set(f ? f.minhas + '/' + f.total : '', f); });
+    const partes = est ? [...tipos.values()].sort((a, b) => (a ? a.minhas / a.total : 2) < (b ? b.minhas / b.total : 2) ? 1 : -1).map(f => ({ f, valor: parteEstimada(est, this.info, f) })).filter(p => p.valor != null) : [];
     const filtro = this._filtro[l] || 'todos';
     const mostrar = filtro === 'premiados' ? jogos.filter(j => j.premiado) : jogos;
     return html`
       <section class="la-cartao bloco-loteria" style=${estiloLot(l)}>
-        ${parte != null ? html`
+        ${partes.map(p => html`
           <div class="parte-estimada"><span class="meta"><m3e-icon name="trophy"></m3e-icon>${rotuloSeGanhar(l, this._prox && this._prox[l] ? this._prox[l].proxData : null)}</span>
-            <b class="num">${brl(parte)}</b>
-            <span class="meta">${t('boloes.sua_parte_estimada', { pct: this.info.pct_cota, estimativa: est })}</span></div>` : ''}
+            <b class="num">${brl(p.valor)}</b>
+            <span class="meta">${p.f ? t('v7.cota.parte_estimada', { pct: this.info.pct_cota, estimativa: est, minhas: p.f.minhas, total: p.f.total }) : t('boloes.sua_parte_estimada', { pct: this.info.pct_cota, estimativa: est })}</span></div>`)}
         <div class="bloco-cab"><h2><m3e-icon name="casino"></m3e-icon>${nomeLoteria(l)}</h2><span class="bloco-qtd" title=${t('organizador.jogos_vinculados_agora_titulo')} aria-label=${jogos.length + ' · ' + t('organizador.jogos_vinculados_agora_titulo')}>${jogos.length}</span>
           <div class="la-abas" role="tablist">
             <button type="button" role="tab" aria-selected=${filtro === 'todos'} class=${filtro === 'todos' ? 'on' : ''} @click=${() => { this._filtro = { ...this._filtro, [l]: 'todos' }; }}>${t('geral.todos')}</button>

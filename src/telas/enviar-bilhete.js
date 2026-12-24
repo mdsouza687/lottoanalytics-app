@@ -73,7 +73,7 @@ class LaEnviarBilhete extends LitElement {
     const { data: { user } } = await sb.auth.getUser();
     if (!user) { aviso(sem(t('geral.sessao_expirada'))); return; }
     this.ocupado = true; this._att();
-    let comJogos = 0, erros = 0;
+    let comJogos = 0, semJogos = 0, semLeitura = 0, erros = 0;
     for (let i = 0; i < files.length; i++) {
       const file = files[i], prefixo = files.length > 1 ? sem(t('organizador.bilhete_n_de_m', { n: i + 1, m: files.length })) : '';
       try {
@@ -85,17 +85,19 @@ class LaEnviarBilhete extends LitElement {
         const url = sb.storage.from('bilhetes').getPublicUrl(caminho).data.publicUrl + '?v=' + Date.now();
         this.status = prefixo + sem(t('organizador.lendo_bilhete')); this._att();
         const ocr = await L._lerBilheteOcrPWA(url, pdf);
-        if (ocr && ocr.jogos && ocr.jogos.length) { this._adicionarGrupo(ocr, caminho, url); comJogos++; }
-        else { try { await sb.storage.from('bilhetes').remove([caminho]); } catch (e) {} }
+        // Sem jogo reconhecido, ou com a leitura fora do ar (null), o bilhete também vai para a conferência, com a foto à vista: o
+        // organizador digita as dezenas ali. Antes a foto era descartada e o aviso dizia "bilhete salvo normalmente" (24/12/2026).
+        this._adicionarGrupo(ocr || {}, caminho, url);
+        if (!ocr) semLeitura++; else if (ocr.jogos && ocr.jogos.length) comJogos++; else semJogos++;
       } catch (e) { erros++; console.warn('[enviar bilhete]', file.name, e.message); }
     }
     this.status = ''; this.ocupado = false;
-    if (comJogos) {
-      if (files.length > 1) aviso(sem(t('organizador.bilhetes_lote_resumo', { lidos: comJogos, total: files.length })));
+    if (comJogos || semJogos || semLeitura) {
+      if (!comJogos) aviso(sem(t(semJogos ? 'organizador.ocr_bilhete_sem_jogos' : 'organizador.ocr_bilhete_falhou')));
+      else if (files.length > 1) aviso(sem(t('organizador.bilhetes_lote_resumo', { lidos: comJogos, total: files.length })));
       this.revisao = true;
       this._preencherConcursos();
-    } else if (erros) aviso(sem(t('organizador.erro_enviar_bilhete', { msg: t('organizador.n_de_m_falharam', { n: erros, m: files.length }) })));
-    else aviso(sem(t('organizador.ocr_bilhete_sem_jogos')));
+    } else aviso(sem(t('organizador.erro_enviar_bilhete', { msg: t('organizador.n_de_m_falharam', { n: erros, m: files.length }) })));
     this._att();
   }
 
@@ -111,7 +113,7 @@ class LaEnviarBilhete extends LitElement {
       teimAtiva: teim > 1, teimTipo: 'online', teimN: teim || 2,
       jogos: (ocr.jogos || []).map(j => ({ texto: (j.numeros || []).join(', '), numeros: (j.numeros || []).slice() })),
       mes: ex.mes ? String(ex.mes) : '', time: timeIdx != null ? String(timeIdx) : '', timeLido: ex.time && timeIdx == null ? ex.time : '',
-      trevos: (ex.trevos || []).join(', '), confianca: ocr.confianca, textoOriginal: ocr.textoOriginal || '', verTexto: false, caminho, fotoUrl,
+      trevos: (ex.trevos || []).join(', '), confianca: ocr.confianca, textoOriginal: ocr.textoOriginal || '', verTexto: false, caminho, fotoUrl, semJogos: !(ocr.jogos && ocr.jogos.length),
       // Bolão da Caixa ("COTA 25/25"): o bilhete é de 1 cota de um bolão maior, então o prêmio de cada jogo é uma fração do prêmio cheio.
       cotasAtiva: !!ocr.cotas, cotasMinhas: ocr.cotas ? String(ocr.cotas.minhas || 1) : '1', cotasTotal: ocr.cotas && ocr.cotas.total ? String(ocr.cotas.total) : ''
     });
@@ -351,6 +353,9 @@ class LaEnviarBilhete extends LitElement {
         ${campo(t('v7.cota.minhas'), html`<input type="number" inputmode="numeric" min="1" .value=${live(g.cotasMinhas)} @input=${e => { g.cotasMinhas = e.target.value; this._att(); }}>`)}
         ${campo(t('v7.cota.total'), html`<input type="number" inputmode="numeric" min="2" .value=${live(g.cotasTotal)} @input=${e => { g.cotasTotal = e.target.value; this._att(); }}>`)}</div>
         <p class="meta">${(parseInt(g.cotasMinhas, 10) >= 1 && parseInt(g.cotasTotal, 10) > 1) ? t('v7.cota.explica', { minhas: parseInt(g.cotasMinhas, 10), total: parseInt(g.cotasTotal, 10) }) : t('v7.cota.invalidas')}</p>` : ''}
+      ${!g.semJogos ? '' : /\.pdf(\?|$)/i.test(g.fotoUrl)
+        ? html`<button type="button" class="la-btn" @click=${() => window.open(g.fotoUrl, '_blank', 'noopener')}><m3e-icon name="description"></m3e-icon>${sem(t('boloes.abrir_pdf'))}</button>`
+        : html`<img class="bil-foto" src=${g.fotoUrl} alt="" title=${sem(t('boloes.ver_tamanho_real'))} @click=${() => window.open(g.fotoUrl, '_blank', 'noopener')}>`}
       <h2>${sem(t('organizador.jogos_reconhecidos_n', { n: g.jogos.length }))}</h2>
       ${!g.jogos.length ? html`<div class="vazio"><m3e-icon name="info"></m3e-icon><span>${sem(t('organizador.nenhum_jogo_reconhecido'))}</span></div>` : g.jogos.map((j, i) => html`<div class="bil-jogo">
         <m3e-form-field variant="outlined"><label slot="label">${i + 1}.</label><input type="text" inputmode="numeric" .value=${live(j.texto)} @input=${e => { j.texto = e.target.value; j.numeros = L._parseDezenasTexto(e.target.value); }}></m3e-form-field>
