@@ -4,8 +4,9 @@ import { ir } from '../lib/rotas.js';
 import { puro } from '../lib/texto.js';
 import { aviso, alertar } from '../lib/avisos.js';
 import { sb } from '../lib/supabase.js';
+import { moeda } from '../lib/i18n.js';
 import { regras, R, estiloLot, logoLoteria } from '../lib/jogos.js';
-import { base } from '../telas/agenda.js';
+import { base, esperaResultado } from '../telas/agenda.js';
 import { atualizarResultados, textoSemNovidade } from '../lib/resultados.js';
 import { SORTEIOS_ESPECIAIS, CONCURSOS_ESPECIAIS_DATA, CONCURSOS_ESPECIAIS_INICIO_VENDAS, CONCURSOS_ESPECIAIS_PREMIO } from '../lib/especiais.js';
 
@@ -40,11 +41,32 @@ async function especiaisDaVez(L) {
 
 class LaPremiosEstimados extends LitElement {
   // modo="inicio": sem título e sem o cartão Atualizar (o botão fica no cabeçalho da Página Inicial, como no Figma)
-  static properties = { modo: { type: String }, _itens: { state: true }, _atualizando: { state: true }, _base: { state: true } };
+  static properties = { modo: { type: String }, _itens: { state: true }, _atualizando: { state: true }, _base: { state: true }, _tic: { state: true } };
   createRenderRoot() { return this; }
-  connectedCallback() { super.connectedCallback(); this._carregar(); }
+  connectedCallback() {
+    super.connectedCallback(); this._carregar();
+    // "Aguardando resultado" nos cartões: a cada 30 s (e ao voltar para o app) reavalia o horário e, enquanto espera, busca o resultado
+    this._relogio = setInterval(() => this._passar(), 30000);
+    this._aoVoltar = () => this._passar(); document.addEventListener('visibilitychange', this._aoVoltar);
+  }
+  disconnectedCallback() { super.disconnectedCallback(); clearInterval(this._relogio); document.removeEventListener('visibilitychange', this._aoVoltar); }
+  _espera(l) { return esperaResultado(l, this._base && this._base[l]); }
+  _passar() {
+    if (document.hidden || !this._base) return;
+    this._tic = Date.now();
+    const antes = Object.keys(this._base).filter(l => this._espera(l).aguardando);
+    base(antes.length > 0).then(b => {
+      if (b === this._base) return;
+      this._base = b;
+      if (antes.some(l => !this._espera(l).aguardando)) this._carregar().then(() => this._premiosDaBase()); // saiu resultado: atualiza prêmio, concurso e sinal de jogo vigente
+    }).catch(() => {});
+  }
   /** Botão Atualizar resultados (também chamado pelo cabeçalho da Página Inicial). */
   atualizar() { return this._atualizar(); }
+  // O prêmio do legado fica 5 min em cache; quando sai um resultado, vale o que acabou de chegar na base
+  _premiosDaBase() {
+    this._itens = (this._itens || []).map(x => { const b = this._base && this._base[x.l]; return b && typeof b.est === 'number' ? { ...x, p: { ...x.p, estimativa: moeda(b.est) } } : x; });
+  }
   async _carregar() {
     const L = await regras();
     base().then(b => { this._base = b; }).catch(() => { this._base = {}; });
@@ -132,7 +154,17 @@ class LaPremiosEstimados extends LitElement {
     return html`<small class="meta pe-prox">${sem(t('resultado.concurso_n', { n: Number(b.ultNum) + 1 }))}${dia ? ' · ' + dia : ''}</small>`;
   }
 
+  // Cartão durante a janela do sorteio, enquanto o resultado de hoje não chega
+  _aguardando(l, n) {
+    return html`<span class="pe-aguardando" role="status"><span class="ini-aguardando-pontos" aria-hidden="true"><i></i><i></i><i></i></span><b>${t('v7.ini.aguardando')}</b></span>
+      ${n ? html`<small class="meta pe-prox">${sem(t('resultado.concurso_n', { n }))}</small>` : ''}`;
+  }
+
   _cartao({ l, p, nome, vigente }) {
+    if (this._espera(l).aguardando) { const b = this._base[l];
+      return html`<button type="button" class="pe-card" style=${estiloLot(l)} title=${sem(t('geral.ver_resultado_ultimo'))} @click=${() => ir('/resultado/' + l)}>
+        ${this._topo(l, nome, vigente)}${this._aguardando(l, b.proxNum || (b.ultNum ? b.ultNum + 1 : 0))}
+      </button>`; }
     return html`<button type="button" class="pe-card" style=${estiloLot(l)} title=${sem(t('geral.ver_resultado_ultimo'))} @click=${() => ir('/resultado/' + l)}>
       ${this._topo(l, nome, vigente)}
       <small class="meta">${sem(t('geral.premio_estimado')).replace(/:$/, '')}</small>
@@ -147,7 +179,7 @@ class LaPremiosEstimados extends LitElement {
     return html`<button type="button" class="pe-card pe-especial" style=${estiloLot(e.l)} @click=${() => ir('/resultado/' + e.l + (e.jaSorteou ? '/' + e.concurso : ''))}>
       ${this._topo(e.l, R().loterianome(e.l), this._vigEsp && this._vigEsp[e.l + '|' + e.concurso])}
       <span class="pe-nome pe-esp-nome"><m3e-icon name="star"></m3e-icon>${nomeEspecial(e.l) || R().loterianome(e.l)}</span>
-      ${e.jaSorteou ? html`<small class="meta">${sem(t('resultado.concurso_n', { n: e.concurso }))}</small><b>${sem(t('geral.ver_resultado_ultimo'))} →</b>`
+      ${this._espera(e.l).aguardando && this._base[e.l].proxNum === e.concurso ? this._aguardando(e.l, e.concurso) : e.jaSorteou ? html`<small class="meta">${sem(t('resultado.concurso_n', { n: e.concurso }))}</small><b>${sem(t('geral.ver_resultado_ultimo'))} →</b>`
         : html`<small class="meta">${sem(t('geral.premio_estimado')).replace(/:$/, '')} · ${e.data}</small><b class="num">${valor}</b>`}
     </button>`;
   }

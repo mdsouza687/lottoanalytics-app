@@ -734,6 +734,9 @@ la-resultado-dia { container-type: inline-size; }
 .ini-aguardando { display: flex; align-items: center; gap: 12px; min-height: 56px; margin: 8px 0 4px; color: var(--la-texto-secundario); }
 .ini-aguardando b { font: 600 18px/24px var(--la-fonte); color: var(--la-texto-principal); }
 .ini-aguardando-pontos { display: inline-flex; gap: 6px; }
+/* a mesma espera dentro do cartão de cada loteria (prêmio estimado) */
+.pe-aguardando { display: flex; flex-direction: column; align-items: flex-start; justify-content: center; gap: 10px; min-height: 52px; }
+.pe-card .pe-aguardando b { font: 600 16px/22px var(--la-fonte); color: var(--la-texto-principal); overflow-wrap: normal; }
 .ini-aguardando-pontos i { width: 10px; height: 10px; border-radius: 50%; background: var(--cor-lot, var(--la-marca-dourado)); opacity: .35; animation: ini-espera 1.2s ease-in-out infinite; }
 .ini-aguardando-pontos i:nth-child(2) { animation-delay: .2s; } .ini-aguardando-pontos i:nth-child(3) { animation-delay: .4s; }
 @keyframes ini-espera { 0%, 80%, 100% { opacity: .35; transform: scale(.8); } 40% { opacity: 1; transform: scale(1.15); } }

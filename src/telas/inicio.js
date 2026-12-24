@@ -11,8 +11,7 @@ import { nomeLoteria } from '../lib/loterias.js';
 import { puro, rico } from '../lib/texto.js';
 import { regras, R, estiloLot, logoLoteria } from '../lib/jogos.js';
 import { historico } from '../lib/painel.js';
-import { base, ORDEM, AMERICANA, DIAS, feriado } from './agenda.js';
-import { aguardandoResultado } from '../lib/aguardando.js';
+import { base, ORDEM, AMERICANA, esperaResultado } from './agenda.js';
 import { SITE_PRINCIPAL } from '../lib/site.js';
 import '../componentes/premios-pagos.js';
 import '../componentes/resultado-dia.js';
@@ -76,16 +75,15 @@ class LaInicio extends LitElement {
 
   // "Aguardando resultado": só dentro da janela do sorteio e enquanto o resultado do dia não chegou (regras em lib/aguardando.js)
   _espera(l, ultISO) {
-    const b = this._base && this._base[l];
-    if (!b) return { aguardando: false };
-    return aguardandoResultado({ americana: !!AMERICANA[l], dias: DIAS[l], proxData: b.proxData, ultISO: ultISO || null, feriado }, new Date());
+    return esperaResultado(l, this._base && this._base[l], ultISO || null);
   }
   _passar() {
     if (document.hidden) return;
     this._tic = Date.now(); // redesenha: a janela do sorteio abre e fecha no horário
-    if ((this._dia || []).some(it => this._espera(it.l, it.h.d).aguardando)) {
-      base(true).then(b => { this._base = b; this._carregarDia(b); }).catch(() => {});
-    }
+    // Esperando: busca de novo a cada passada. Sem esperar: só quando o cache de 5 min vence (app aberto desde antes do sorteio
+    // ficava com a data do concurso anterior e nunca entrava em "Aguardando resultado").
+    const espera = (this._dia || []).some(it => this._espera(it.l, it.h.d).aguardando);
+    base(espera).then(b => { if (b !== this._base) { this._base = b; this._carregarDia(b); } }).catch(() => {});
   }
 
   // Convite com o link do app para novos participantes/clientes: folha de compartilhar do aparelho (WhatsApp, e-mail…);

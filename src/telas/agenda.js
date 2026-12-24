@@ -7,6 +7,7 @@ import { parseDataBR } from '../lib/semanas.js';
 import { rico } from '../lib/texto.js';
 import { ultimoDeResultados } from '../lib/ultimo-resultado.js';
 import { estiloLot, logoLoteria } from '../lib/jogos.js';
+import { aguardandoResultado } from '../lib/aguardando.js';
 
 // Agenda de sorteios, com as regras do app ativo (renderAgenda / _agSorteios / _agFeriado / _agPremio):
 // a partir do último e do próximo concurso de cada loteria, projeta os sorteios da semana (as da Caixa pulam
@@ -55,6 +56,12 @@ export function premioCurto(est, k) {
   if (v >= 1e9) return t(Math.round(v / 1e8) / 10 < 2 ? 'agenda.valor_bi_um' : 'agenda.valor_bi', { v: f(v / 1e9) });
   if (v >= 1e6) return t(Math.round(v / 1e5) / 10 < 2 ? 'agenda.valor_mi_um' : 'agenda.valor_mi', { v: f(v / 1e6) });
   return t('agenda.valor_mil', { v: f(v / 1e3) });
+}
+
+/** "Aguardando resultado" de uma loteria, a partir da base (carrossel da Página Inicial e cartões de prêmio estimado). */
+export function esperaResultado(l, b, ultISO = b && ((b.ult && b.ult.d) || (b.ultData ? chave(b.ultData) : null)), agora = new Date()) {
+  if (!b) return { aguardando: false, dataSorteio: null };
+  return aguardandoResultado({ americana: !!AMERICANA[l], dias: DIAS[l], proxData: b.proxData, ultISO: ultISO || null, feriado }, agora);
 }
 
 let cacheBase = null, cacheEm = 0, emVoo = null;
