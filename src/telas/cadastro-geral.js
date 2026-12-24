@@ -9,6 +9,7 @@ import { mascaraCpf, mascaraCnpj, cpfValido } from '../lib/formularios.js';
 import { botaoPorqueCpf, explicarCpf } from '../lib/cpf.js';
 import { whatsappPais } from './adicionar-participante.js';
 import { prepararWhatsapp } from '../lib/whatsapp.js';
+import { umaVez } from '../lib/uma-vez.js';
 
 // Cadastro geral de participantes (renderParticipantesAvulsosOrganizador do app ativo): adicionar ou editar (nome,
 // WhatsApp com país, e-mail, CPF, endereço com busca por CEP, chave PIX) e a lista em ordem alfabética com editar e
@@ -164,7 +165,7 @@ class LaCadastroGeral extends LitElement {
               <input type="text" .value=${f.pix} @input=${e => { const v = e.target.value; f.pix = f.pixTipo === 'cpf' ? mascaraCpf(v) : f.pixTipo === 'cnpj' ? mascaraCnpj(v) : v; e.target.value = f.pix; }}></m3e-form-field>
           </div>
           ${this.erro ? html`<div class="erro" role="alert"><span>${this.erro}</span></div>` : ''}
-          <button type="button" class="la-btn ouro" @click=${() => this._salvar()}><m3e-icon name=${ed ? 'save' : 'person_add'}></m3e-icon>${sem(t(ed ? 'geral.salvar' : 'boloes.adicionar'))}</button>
+          <button type="button" class="la-btn ouro" ?disabled=${this.ocupada} @click=${() => umaVez(this, () => this._salvar())}><m3e-icon name=${ed ? 'save' : 'person_add'}></m3e-icon>${sem(t(ed ? 'geral.salvar' : 'boloes.adicionar'))}</button>
           ${ed ? html`<button type="button" class="la-btn texto" @click=${() => this._cancelar()}>${sem(t('geral.cancelar'))}</button>` : ''}
         </section>
         ${!this.lista.length ? html`<section class="painel"><div class="vazio"><m3e-icon name="info"></m3e-icon><span>${sem(t('boloes.nenhum_avulso'))}</span></div></section>` : html`

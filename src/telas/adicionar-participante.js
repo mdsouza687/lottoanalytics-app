@@ -10,6 +10,7 @@ import { botaoPorqueCpf, explicarCpf } from '../lib/cpf.js';
 import { parseMoedaBRL } from './criar-bolao.js';
 import { mascaraCpf, cpfValido } from '../lib/formularios.js';
 import { prepararWhatsapp } from '../lib/whatsapp.js';
+import { umaVez } from '../lib/uma-vez.js';
 
 // Adicionar participante a um bolão (renderVincularParticipanteBolao do app ativo, com _vpb*, _apbConvidar e
 // "Carregar lista" (_plCarregarLista/_plEscolheLista/_plConfirmaCarregar)): busca no cadastro geral do organizador,
@@ -188,7 +189,7 @@ class LaAdicionarParticipante extends LitElement {
         ${this._campo('E-mail', html`<input type="email" .value=${live(n.email)} @input=${set('email')} autocomplete="off">`)}
         ${botaoPorqueCpf()}
         <div class="botoes-linha">
-          <button type="button" class="la-btn ouro" @click=${() => this._cadastrarNovo()}>${t('geral.continuar')}</button>
+          <button type="button" class="la-btn ouro" ?disabled=${this.ocupada} @click=${() => umaVez(this, () => this._cadastrarNovo())}>${t('geral.continuar')}</button>
           <button type="button" class="la-btn texto" @click=${() => { this.modo = 'busca'; this._erro = ''; this._att(); }}>${t('geral.cancelar')}</button>
         </div>
       </section>`;
@@ -207,7 +208,7 @@ class LaAdicionarParticipante extends LitElement {
           <option value="naopagou" ?selected=${v.status === 'naopagou'}>${t('geral.pendente')}</option>
           <option value="pago" ?selected=${v.status === 'pago'}>${puro(t('boloes.check_pago'))}</option></select>`)}
         <div class="botoes-linha">
-          <button type="button" class="la-btn ouro" @click=${() => this._vincular()}><m3e-icon name="check"></m3e-icon>${puro(t('organizador.confirmar_vinculo'))}</button>
+          <button type="button" class="la-btn ouro" ?disabled=${this.ocupada} @click=${() => umaVez(this, () => this._vincular())}><m3e-icon name="check"></m3e-icon>${puro(t('organizador.confirmar_vinculo'))}</button>
           <button type="button" class="la-btn texto" @click=${() => { this.sel = null; this._erro = ''; this._att(); }}>${t('geral.cancelar')}</button>
         </div>
       </section>`;

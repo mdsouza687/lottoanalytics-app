@@ -8,7 +8,7 @@ import { EMAIL_SUPORTE } from '../lib/site.js';
 import { podeInstalar, instalar, aoMudarInstalacao, rodandoInstalado } from '../lib/pwa.js';
 import { enviarComprovante } from '../lib/pagamento.js';
 import { rico } from '../lib/texto.js';
-import { conta } from '../lib/conta.js';
+import { conta, carregarConta } from '../lib/conta.js';
 import '../componentes/seletor-tema.js';
 import { temVideoGeral, comoFazerLigado, alternarComoFazer } from '../lib/videos.js';
 import { exportarBackup, importarBackup } from '../lib/backup.js';
@@ -63,7 +63,8 @@ class LaPerfil extends LitElement {
   }
 
   async _pedirPro() {
-    try { await rpc('rpc_solicitar_teste_organizador'); aviso(t('perfil.pro_solicitado_toast')); this._carregar(); }
+    // carregarConta: sem ela, o Organizador e o "Criar bolão" só apareciam depois de passar pela Página Inicial (24/12/2026)
+    try { await rpc('rpc_solicitar_teste_organizador'); aviso(t('perfil.pro_solicitado_toast')); this._carregar(); carregarConta().catch(() => {}); }
     catch (e) { aviso(t('geral.erro_enviar', { msg: e.message })); }
   }
 

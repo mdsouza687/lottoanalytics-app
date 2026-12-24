@@ -19,7 +19,12 @@ export function registrarRota(hash) {
   if (ehInicio(hash)) { pilha = []; salvar(); return; }
   const i = pilha.indexOf(hash);
   if (i >= 0) pilha = pilha.slice(0, i + 1); // voltou para uma tela do caminho
-  else pilha.push(hash);
+  else {
+    // Bolão recém-criado: voltar leva ao painel dele, e não ao formulário vazio, que parecia não ter criado nada (24/12/2026)
+    const criado = pilha[pilha.length - 1] === '#/organizador/criar-bolao' && /^#\/bolao\/([^/]+)\/adicionar-participante$/.exec(hash);
+    if (criado) pilha[pilha.length - 1] = '#/organizador/bolao/' + criado[1];
+    pilha.push(hash);
+  }
   if (pilha.length > 30) pilha = pilha.slice(-30);
   salvar();
 }
