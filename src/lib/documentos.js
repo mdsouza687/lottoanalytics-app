@@ -5,6 +5,7 @@ import { t, idiomaAtual } from './i18n.js';
 import { sb } from './supabase.js';
 import { aviso, confirmar, alertar } from './avisos.js';
 import { carregarRegra, htmlDivisao } from './premio-regra.js';
+import { estilizarDocumento } from './estilo-documentos.js';
 
 let geradores = null, regra = null; // regra de divisão do bolão do documento aberto
 async function carregar() {
@@ -13,6 +14,7 @@ async function carregar() {
   geradores = instalarDocumentos({
     t, sb, toast: m => aviso(String(m).replace(/<[^>]+>/g, '')), laConfirm: confirmar, laAlerta: alertar, _idiomaAtual: idiomaAtual,
     SUPABASE_CONFIG: { url: import.meta.env.VITE_SUPABASE_URL, key: import.meta.env.VITE_SUPABASE_KEY }, versao: __VERSAO__,
+    estilizar: estilizarDocumento,
     divisao: () => (regra && regra.regra >= 2 ? htmlDivisao(regra) : '')
   });
   return geradores;

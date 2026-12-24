@@ -39,7 +39,7 @@
  "boloes.cotas_ja_pagas_saldo": "Your {n} share(s) are already paid. Your transferred balance covers up to {max} share(s): you can increase here without paying anything. To go beyond that, talk to the organiser.",
  "boloes.cotas_ja_pagas_org": "Your {n} share(s) are already paid. To change the number of shares, talk to the organiser.",
  "boloes.dev_dica": "These people left the syndicate after receiving a balance transferred from another syndicate. The amount is no longer counted in the collected total: return it outside the app and mark it as returned.",
- "boloes.cotas_ja_pagas": "Your {n} share(s) are already paid. To pay for more shares, send the proof of the difference in the Finances tab: your shares update automatically. To reduce them, talk to the organiser.",
+ "boloes.cotas_ja_pagas": "Your {n} share(s) are already paid. To pay for more shares, send the proof of the difference in the Information tab: your shares update automatically. To reduce them, talk to the organiser.",
  "boloes.dossie_saldo_titulo": "Balance received from another syndicate",
  "boloes.dossie_saldo_sub": "Shows which syndicate the balance came from and why some PIX payments are lower than the full share price.",
  "boloes.dossie_saldo_de": "Transferred from the syndicate “{bolao}”",

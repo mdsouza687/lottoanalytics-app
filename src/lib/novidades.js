@@ -5,6 +5,43 @@ import { t, idiomaAtual } from './i18n.js';
 import { aviso } from './avisos.js';
 
 const NOVIDADES = {
+  '7.0.0': {
+    'pt-BR': [
+      "Documentos do bolão, Regras, ITCMD e manuais com o visual novo do aplicativo.",
+      "Manuais com vídeo em cada tópico, nos 5 idiomas.",
+      "Manuais, Regras e ITCMD abrem no idioma que você usa no aplicativo.",
+      "Os cartões das loterias mostram “Aguardando resultado” na hora do sorteio.",
+      "O aviso de pagamento indica a aba certa para enviar o comprovante: Informações.",
+    ],
+    'en-US': [
+      "Pool documents, Operating Rules, ITCMD and manuals with the app’s new look.",
+      "Manuals with a video for every topic, in all 5 languages.",
+      "Manuals, Operating Rules and ITCMD open in the language you use in the app.",
+      "Lottery cards show “Waiting for the result” at draw time.",
+      "The payment notice points to the right tab for sending the receipt: Information.",
+    ],
+    'en-GB': [
+      "Syndicate documents, Operating Rules, ITCMD and manuals with the app’s new look.",
+      "Manuals with a video for every topic, in all 5 languages.",
+      "Manuals, Operating Rules and ITCMD open in the language you use in the app.",
+      "Lottery cards show “Waiting for the result” at draw time.",
+      "The payment notice points to the right tab for sending the receipt: Information.",
+    ],
+    'es-ES': [
+      "Documentos del grupo, Reglas, ITCMD y manuales con el nuevo diseño de la app.",
+      "Manuales con vídeo en cada tema, en los 5 idiomas.",
+      "Los manuales, las Reglas y el ITCMD se abren en el idioma que usas en la app.",
+      "Las tarjetas de las loterías muestran “Esperando el resultado” a la hora del sorteo.",
+      "El aviso de pago indica la pestaña correcta para enviar el comprobante: Información.",
+    ],
+    'it-IT': [
+      "Documenti del gruppo, Regole, ITCMD e manuali con il nuovo aspetto dell’app.",
+      "Manuali con un video per ogni argomento, nelle 5 lingue.",
+      "Manuali, Regole e ITCMD si aprono nella lingua che usi nell’app.",
+      "Le schede delle lotterie mostrano “In attesa del risultato” all’ora dell’estrazione.",
+      "L’avviso di pagamento indica la scheda giusta per inviare la ricevuta: Informazioni.",
+    ],
+  },
   '6.7.2': {
     'pt-BR': [
       "Divisão do prêmio mais clara: Crédito no saldo e Reserva podem ficar em Desligado ou Automático, e o PIX paga obrigatoriamente todo o restante.",

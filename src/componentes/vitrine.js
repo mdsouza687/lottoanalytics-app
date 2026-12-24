@@ -1,5 +1,6 @@
 import { LitElement, html, nothing } from 'lit';
 import { t, idiomaAtual, moeda } from '../lib/i18n.js';
+import { noIdioma } from '../lib/site.js';
 import { nomeLoteria } from '../lib/loterias.js';
 import { rpc } from '../lib/supabase.js';
 import { regras, estiloLot, logoLoteria } from '../lib/jogos.js';
@@ -100,7 +101,7 @@ class LaVitrine extends LitElement {
               <h3>${t('v7.land.cel_t')}</h3>
               <p>${t('v7.land.cel_d')}</p>
               <ul><li>${t('v7.land.cel_android')}</li><li>${t('v7.land.cel_iphone')}</li></ul>
-              <a class="lb-link" href="./manual/participante/manual-participante.html" target="_blank" rel="noopener">${t('v7.land.cel_manual')}<m3e-icon name="open_in_new"></m3e-icon></a>
+              <a class="lb-link" href=${noIdioma('./manual/participante/manual-participante.html', idiomaAtual())} target="_blank" rel="noopener">${t('v7.land.cel_manual')}<m3e-icon name="open_in_new"></m3e-icon></a>
             </div>
           </article>
         </div>`;

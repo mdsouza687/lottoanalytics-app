@@ -1,7 +1,7 @@
 import { LitElement, html } from 'lit';
-import { SITE } from '../lib/site.js';
+import { SITE, noIdioma } from '../lib/site.js';
 import { unsafeHTML } from 'lit/directives/unsafe-html.js';
-import { t, moeda } from '../lib/i18n.js';
+import { t, moeda, idiomaAtual } from '../lib/i18n.js';
 import { sb, rpc } from '../lib/supabase.js';
 import { ir } from '../lib/rotas.js';
 import { aviso, confirmar } from '../lib/avisos.js';
@@ -365,7 +365,7 @@ class LaBolao extends LitElement {
           ${docs.map(([ic, txt, alvo, video, dica]) => html`
             <div class="doc-linha" title=${dica || ''}>
               <m3e-action-list>
-                <m3e-list-action @click=${() => alvo.startsWith('http') ? window.open(alvo, '_blank', 'noopener') : abrirDocumento(alvo.slice(4), id, this._ctx.info)}>
+                <m3e-list-action @click=${() => alvo.startsWith('http') ? window.open(noIdioma(alvo, idiomaAtual()), '_blank', 'noopener') : abrirDocumento(alvo.slice(4), id, this._ctx.info)}>
                   <m3e-icon slot="leading" name=${ic}></m3e-icon><span class="nm">${txt}</span>
                   ${alvo.startsWith('http') ? html`<m3e-icon slot="trailing" name="open_in_new"></m3e-icon>` : ''}
                 </m3e-list-action>

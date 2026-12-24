@@ -6,7 +6,7 @@ import { aviso, confirmar } from '../lib/avisos.js';
 import { temConviteLink, resolverConviteLink } from '../lib/convites.js';
 import { CHAVE_AVISO } from '../lib/inatividade.js';
 import { concluirCadastroPendente } from '../lib/cadastro-pendente.js';
-import { SITE, EMAIL_SUPORTE } from '../lib/site.js';
+import { SITE, EMAIL_SUPORTE, noIdioma } from '../lib/site.js';
 import { sair, fimRecuperacao } from '../lib/sessao.js';
 import { emailValido, whatsappValido, cpfValido, sugerirDominio, mascaraCpf, mascaraPix, mascaraTelefone } from '../lib/formularios.js';
 import { PAISES, ORDEM_PAISES, ESTADOS_US, paisDoIdioma, documentoValido, ultimosDoDocumento, maiorDeIdade, whatsappDoPais, whatsappDoPaisValido } from '../lib/paises.js';
@@ -269,7 +269,7 @@ class LaEntrar extends LitElement {
             </select>
             ${this._campo('au-pix', 'PIX ' + t('boloes.opcional_parenteses'), { mascara: v => mascaraPix(v, this._pixTipo) })}
           </div></details>` : ''}
-        <label class="ac-aceite"><input type="checkbox" id="au-aceite"><span>${t('v7.ac.aceite_1')} <a href="${SITE}/regras-funcionamento.html" target="_blank" rel="noopener">${t('v7.ac.termos')}</a> ${t('v7.ac.aceite_2')} <a href="${SITE}/regras-funcionamento.html" target="_blank" rel="noopener">${t('v7.ac.regras')}</a>.</span></label>
+        <label class="ac-aceite"><input type="checkbox" id="au-aceite"><span>${t('v7.ac.aceite_1')} <a href=${noIdioma(SITE + '/regras-funcionamento.html', idiomaAtual())} target="_blank" rel="noopener">${t('v7.ac.termos')}</a> ${t('v7.ac.aceite_2')} <a href=${noIdioma(SITE + '/regras-funcionamento.html', idiomaAtual())} target="_blank" rel="noopener">${t('v7.ac.regras')}</a>.</span></label>
         ${this._avisoMsg()}
         <button type="submit" class="la-btn ouro" @click=${e => this._enviar(e)} ?disabled=${this._enviando}>${this._enviando ? t('v7.carregando') : t('v7.ac.criar_btn')}</button>
         <p class="suporte-linha ac-ja-tem">${t('v7.ac.ja_tem')} <button type="button" class="land-link" @click=${() => this._pedirEntrar()}>${t('auth.entrar')}</button></p>

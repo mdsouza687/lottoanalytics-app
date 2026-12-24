@@ -1,6 +1,6 @@
 import { LitElement, html } from 'lit';
-import { SITE } from './lib/site.js';
-import { t, aoMudarIdioma } from './lib/i18n.js';
+import { SITE, noIdioma } from './lib/site.js';
+import { t, aoMudarIdioma, idiomaAtual } from './lib/i18n.js';
 import { PALETA, temaAtual, aoMudarTema } from './lib/tema.js';
 import { iniciarSessao, aoMudarSessao, usuarioAtual, sessaoPronta, emRecuperacao, sair } from './lib/sessao.js';
 import { rotaAtual, aoMudarRota, ir } from './lib/rotas.js';
@@ -41,7 +41,7 @@ function destinos(c) {
     ...(c.organizador ? [{ id: 'organizador', icone: 'campaign', rotulo: t('nav.organizador') }] : []),
     // Planos: no computador fica à vista no topo (ao lado do idioma); no celular, aqui no "Mais"
     { id: 'planos', icone: 'workspace_premium', rotulo: t('v7.planos.titulo'), soCelular: true },
-    { id: 'manual', icone: 'menu_book', rotulo: t('nav.manual'), externo: () => window.open(MANUAL + (c.organizador ? 'gestor/manual-gestor.html' : 'participante/manual-participante.html'), '_blank', 'noopener') }
+    { id: 'manual', icone: 'menu_book', rotulo: t('nav.manual'), externo: () => window.open(noIdioma(MANUAL + (c.organizador ? 'gestor/manual-gestor.html' : 'participante/manual-participante.html'), idiomaAtual()), '_blank', 'noopener') }
   ];
 }
 

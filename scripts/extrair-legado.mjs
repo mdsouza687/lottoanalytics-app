@@ -162,6 +162,10 @@ function comDivisao(s) {
     (m, p, esp, ex) => { n++; return '(amb.divisao()||(' + p + '+' + esp + ex + '))'; });
   s = s.replace(/'<p>'\+t\(info\.faixas_ativas===false\?'termos\.p_8_sem_faixas'[^\n]*\+'<\/p>'/g, m => { n++; return '(amb.divisao()||(' + m + '))'; });
   if (n !== 4) throw new Error('trechos da divisão do prêmio: ' + n + ' de 4');
+  // visual do app novo no documento aberto (amb.estilizar)
+  const abrir = 'doc.open(); doc.write(html); doc.close();';
+  if (s.split(abrir).length !== 2) throw new Error('abertura do documento não encontrada');
+  s = s.replace(abrir, abrir + ' if(amb.estilizar) amb.estilizar(doc);');
   return s;
 }
 const corpoFinal = comDivisao(corpo);
