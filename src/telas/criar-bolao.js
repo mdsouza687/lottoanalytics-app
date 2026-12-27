@@ -312,7 +312,7 @@ class LaCriarBolao extends LitElement {
             ${this._campo(t('boloes.hora_limite_pagamento'), html`<input type="time" .value=${live(f.hora)} @input=${ins('hora')}>`)}
           </div>
           <details class="aviso-prazo">
-            <summary><m3e-icon name="notifications_active"></m3e-icon>${puro(t('boloes.avisos_devedores'))}</summary>
+            <summary><m3e-icon name="notifications_active"></m3e-icon>${puro(t('boloes.avisos_devedores')).replace(/\(.*\)/, h => h.replace(/ /g, '\u00A0'))}</summary>
             <p class="meta">${t('boloes.title_editar_aviso')}</p>
             ${this._campo(semParenteses(t('boloes.titulo_aviso_prompt')), html`<input maxlength="80" .value=${live(f.avisoTitulo)} @input=${ins('avisoTitulo')}>`)}
             ${this._campo(semParenteses(t('boloes.mensagem_aviso_prompt')), html`<textarea class="cresce" rows="3" maxlength="300" .value=${live(f.avisoCorpo)} @input=${ins('avisoCorpo')}></textarea>`)}
