@@ -515,7 +515,7 @@ Object.assign(V7['it-IT'], {
 Object.assign(V7['pt-BR'], {
   'v7.land.nav_planos': 'Planos', 'v7.land.plataforma': 'PLATAFORMA COMPLETA', 'v7.land.h1_a': 'Gestão de bolões e análises de', 'v7.land.h1_b': 'loterias da Caixa',
   'v7.land.sub': 'Crie e organize seus jogos, administre bolões, acompanhe os resultados e use estatísticas para jogar com mais estratégia.',
-  'v7.land.proximo': 'Próximo concurso: {n}', 'v7.land.sorteio_dia': 'Sorteio: {dia}', 'v7.land.stat_premios': 'Prêmios já recebidos',
+  'geral.trevo': 'TREVO', 'geral.mes_titlecase': 'Mês', 'geral.time_titlecase': 'Time', 'v7.trilha.resultado': 'Resultado', 'v7.land.proximo': 'Próximo concurso: {n}', 'v7.land.sorteio_dia': 'Sorteio: {dia}', 'v7.land.stat_premios': 'Prêmios já recebidos',
   'v7.land.card_titulo_ini': 'Bem-vindo ao LottoAnalytics', 'v7.land.card_sub_ini': 'Entre na sua conta ou comece agora, de graça.',
   'v7.land.card_sub': 'Gerencie seus bolões, jogos e resultados.', 'v7.land.card_titulo_criar': 'Criar conta gratuita', 'v7.land.ou': 'ou',
   'v7.land.video': 'Assistir ao vídeo: visão geral',
@@ -527,7 +527,7 @@ Object.assign(V7['pt-BR'], {
 Object.assign(V7['en-US'], {
   'v7.land.nav_planos': 'Plans', 'v7.land.plataforma': 'COMPLETE PLATFORM', 'v7.land.h1_a': 'Pool management and analysis of', 'v7.land.h1_b': 'Caixa lotteries',
   'v7.land.sub': 'Create and organize your games, manage pools, follow the results and use statistics to play with more strategy.',
-  'v7.land.proximo': 'Next draw: {n}', 'v7.land.sorteio_dia': 'Draw: {dia}', 'v7.land.stat_premios': 'Prizes already received',
+  'geral.trevo': 'CLOVER', 'geral.mes_titlecase': 'Month', 'geral.time_titlecase': 'Team', 'v7.trilha.resultado': 'Result', 'v7.land.proximo': 'Next draw: {n}', 'v7.land.sorteio_dia': 'Draw: {dia}', 'v7.land.stat_premios': 'Prizes already received',
   'v7.land.card_titulo_ini': 'Welcome to LottoAnalytics', 'v7.land.card_sub_ini': 'Sign in to your account or start now, for free.',
   'v7.land.card_sub': 'Manage your pools, games and results.', 'v7.land.card_titulo_criar': 'Create a free account', 'v7.land.ou': 'or',
   'v7.land.video': 'Watch the overview video',
@@ -539,7 +539,7 @@ Object.assign(V7['en-US'], {
 Object.assign(V7['es-ES'], {
   'v7.land.nav_planos': 'Planes', 'v7.land.plataforma': 'PLATAFORMA COMPLETA', 'v7.land.h1_a': 'Gestión de grupos y análisis de las', 'v7.land.h1_b': 'loterías de la Caixa',
   'v7.land.sub': 'Crea y organiza tus juegos, administra grupos, sigue los resultados y usa estadísticas para jugar con más estrategia.',
-  'v7.land.proximo': 'Próximo sorteo: {n}', 'v7.land.sorteio_dia': 'Sorteo: {dia}', 'v7.land.stat_premios': 'Premios ya recibidos',
+  'geral.trevo': 'TRÉBOL', 'geral.mes_titlecase': 'Mes', 'geral.time_titlecase': 'Equipo', 'v7.trilha.resultado': 'Resultado', 'v7.land.proximo': 'Próximo sorteo: {n}', 'v7.land.sorteio_dia': 'Sorteo: {dia}', 'v7.land.stat_premios': 'Premios ya recibidos',
   'v7.land.card_titulo_ini': 'Bienvenido a LottoAnalytics', 'v7.land.card_sub_ini': 'Entra en tu cuenta o empieza ahora, gratis.',
   'v7.land.card_sub': 'Gestiona tus grupos, juegos y resultados.', 'v7.land.card_titulo_criar': 'Crear cuenta gratuita', 'v7.land.ou': 'o',
   'v7.land.video': 'Ver el vídeo: visión general',
@@ -551,7 +551,7 @@ Object.assign(V7['es-ES'], {
 Object.assign(V7['it-IT'], {
   'v7.land.nav_planos': 'Piani', 'v7.land.plataforma': 'PIATTAFORMA COMPLETA', 'v7.land.h1_a': 'Gestione dei gruppi e analisi delle', 'v7.land.h1_b': 'lotterie della Caixa',
   'v7.land.sub': 'Crea e organizza le tue giocate, gestisci i gruppi, segui i risultati e usa le statistiche per giocare con più strategia.',
-  'v7.land.proximo': 'Prossimo concorso: {n}', 'v7.land.sorteio_dia': 'Estrazione: {dia}', 'v7.land.stat_premios': 'Premi già ricevuti',
+  'geral.trevo': 'QUADRIFOGLIO', 'geral.mes_titlecase': 'Mese', 'geral.time_titlecase': 'Squadra', 'v7.trilha.resultado': 'Risultato', 'v7.land.proximo': 'Prossimo concorso: {n}', 'v7.land.sorteio_dia': 'Estrazione: {dia}', 'v7.land.stat_premios': 'Premi già ricevuti',
   'v7.land.card_titulo_ini': 'Benvenuto su LottoAnalytics', 'v7.land.card_sub_ini': 'Accedi al tuo account o inizia ora, gratis.',
   'v7.land.card_sub': 'Gestisci i tuoi gruppi, le giocate e i risultati.', 'v7.land.card_titulo_criar': 'Crea un account gratuito', 'v7.land.ou': 'oppure',
   'v7.land.video': 'Guarda il video: panoramica',

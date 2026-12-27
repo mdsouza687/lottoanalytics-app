@@ -12,7 +12,7 @@ const QUADROS = [ // quadro, valores dentro dele, menor letra (px) antes de pass
   ['.rd-conta', 'dd', 14],
   ['.pt-sum', '.pt-val', 12],
 ];
-const VALORES = '.bl-saldo, .pp-valor, .parte-estimada > b, .rd-valor, .linhas.lado dd';
+const VALORES = '.bl-saldo, .pp-valor, .parte-estimada > b, .rd-valor, .linhas.lado dd, .land-numeros b, .land-premio';
 const CAMPOS = '.cx-caixa > select, .cx-caixa > input:not([type=date]):not([type=time]), m3e-form-field select, m3e-form-field input:not([type=checkbox]):not([type=radio]):not([type=file]):not([type=date]):not([type=time]):not([type=range]):not([type=password])';
 const ROTULOS = 'm3e-form-field > label[slot=label], .topo-titulo'; // rótulo do campo e nome da tela na barra do celular
 const MENOR_CAMPO = 11;

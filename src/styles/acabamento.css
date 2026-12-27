@@ -236,9 +236,11 @@ la-jogos-bolao { display: flex; flex-direction: column; gap: 16px; }
   .trilha-cel .como-fazer { height: 34px; padding: 0 12px 0 8px; border-radius: 17px; border-color: rgb(255 255 255 / .3); background: rgb(255 255 255 / .12); color: #fff; font: 600 13px/18px var(--la-fonte); }
   .trilha-cel .como-fazer::after { content: ''; position: absolute; inset: -6px; }
   .trilha-cel .como-fazer m3e-icon { color: #F0C25A; font-size: 18px; --m3e-icon-size: 18px; }
+  /* espaço do botão de vídeo no título: a largura do botão em cada idioma mais 8 de folga (27/12/2026: em espanhol o nome da tela encostava nele) */
+  :root { --vao-video: 124px; } :root:lang(en) { --vao-video: 116px; } :root:lang(es) { --vao-video: 143px; } :root:lang(it) { --vao-video: 130px; }
   .app:has(.trilha-cel .como-fazer) .principal > :not(.trilha-cel) > div > :is(.la-cab, .bl-cab, header):first-child h1 { padding-right: 0; text-wrap: wrap; }
-  .app:has(.trilha-cel .como-fazer) .principal > :not(.trilha-cel) > div > :is(.la-cab, .bl-cab, header):first-child h1::before { content: ''; float: right; width: 116px; height: 26px; }
-  .app[data-raiz]:not([data-secao='inicio']) .principal .la-cab p, .app[data-raiz]:not([data-secao='inicio']) .principal .tela > header p { margin: 0; padding-right: 128px; min-height: 40px; }
+  .app:has(.trilha-cel .como-fazer) .principal > :not(.trilha-cel) > div > :is(.la-cab, .bl-cab, header):first-child h1::before { content: ''; float: right; width: var(--vao-video); height: 26px; }
+  .app[data-raiz]:not([data-secao='inicio']) .principal .la-cab p, .app[data-raiz]:not([data-secao='inicio']) .principal .tela > header p { margin: 0; padding-right: var(--vao-video); min-height: 40px; }
 
   /* cabeçalho do bolão */
   .bl-cab { gap: 12px; }
@@ -339,6 +341,11 @@ la-jogos-bolao { display: flex; flex-direction: column; gap: 16px; }
 .ru-ponto { height: 44px; } .ru-pausa { width: 44px; height: 44px; } .ru-pontos { margin: -8px 0; }
 .link-porque { display: inline-flex; align-items: center; min-height: 44px; }
 .ini-xsep { font-size: 12px !important; letter-spacing: .02em !important; }
+/* resultado com trevos ou bola extra: as bolas encolhem por igual até caberem ao lado do rótulo, em qualquer idioma e largura, sem passar do cartão */
+.ini .la-bolas.com-extra .ini-xgrupo { display: contents; }
+.ini .la-bolas.com-extra .ini-xsep { flex: none; white-space: nowrap; }
+.ini .la-bolas.com-extra .la-bola { flex: 0 1 auto; min-width: 0; height: auto; aspect-ratio: 1; }
+@container (max-width: 400px) { :root:lang(it) .ini .la-bolas.com-extra .ini-xsep.trevo { font-size: 10px !important; letter-spacing: 0 !important; } }
 .pt-corpo dt, .pt-det dt, .pt-linha dl dt { font-size: 12px; line-height: 17px; }
 m3e-form-field:has(:disabled) > label { color: var(--la-texto-secundario) !important; opacity: 1 !important; }
 .ml-avatar { color: #13203B !important; }
