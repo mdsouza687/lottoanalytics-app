@@ -1,5 +1,6 @@
 import { LitElement, html } from 'lit';
 import { t, moeda, idiomaAtual } from '../lib/i18n.js';
+import { diaMes } from '../lib/datas.js';
 import { sb } from '../lib/supabase.js';
 import { ir } from '../lib/rotas.js';
 import { aviso, confirmar, pedirTexto } from '../lib/avisos.js';
@@ -76,7 +77,7 @@ class LaPalpitesRecebidos extends LitElement {
     } catch (e) { this._erro = e.message; }
   }
 
-  _secaoRotulo(s) { const m = String(s.semana || '').match(/^(\d{4})-(\d{2})-(\d{2})$/); return t('palpite.secao_' + s.idx) + (m ? ' · ' + t('palpite.semana_de', { d: m[3] + '/' + m[2] }) : ''); }
+  _secaoRotulo(s) { const m = String(s.semana || '').match(/^(\d{4})-(\d{2})-(\d{2})$/); return t('palpite.secao_' + s.idx) + (m ? ' · ' + t('palpite.semana_de', { d: diaMes(m[3], m[2]) }) : ''); }
 
   async _analisar(id, acao) {
     let motivo = null;

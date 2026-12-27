@@ -1,6 +1,7 @@
 import { LitElement, html } from 'lit';
 import { live } from 'lit/directives/live.js';
 import { t, moeda } from '../lib/i18n.js';
+import { diaMes } from '../lib/datas.js';
 import { sb, rpc } from '../lib/supabase.js';
 import { ir } from '../lib/rotas.js';
 import { aviso, confirmar } from '../lib/avisos.js';
@@ -347,7 +348,7 @@ class LaAdicionarJogos extends LitElement {
     } catch (e) { this.usoErro = true; this.uso = null; }
     this._att();
   }
-  _secaoRotulo(s) { const m = String(s.semana || '').match(/^(\d{4})-(\d{2})-(\d{2})$/); return t('palpite.secao_' + s.idx) + (m ? ' · ' + t('palpite.semana_de', { d: m[3] + '/' + m[2] }) : ''); }
+  _secaoRotulo(s) { const m = String(s.semana || '').match(/^(\d{4})-(\d{2})-(\d{2})$/); return t('palpite.secao_' + s.idx) + (m ? ' · ' + t('palpite.semana_de', { d: diaMes(m[3], m[2]) }) : ''); }
   _limiteMsg(s, limite) { return t('palpite.limite_atingido_msg', { secao: this._secaoRotulo(s), limite: moeda(limite), usado: moeda(s.usado), novo: moeda(s.novo) }); }
   _excedeu() { const u = this.uso; return !!(u && u.limite != null && (u.secoes || []).some(x => Number(x.novo) > 0 && Number(x.usado) + Number(x.novo) > Number(u.limite))); }
 

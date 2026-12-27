@@ -3,6 +3,8 @@
 import { idiomaAtual } from './i18n.js';
 
 export const dataTela = s => s == null ? '' : idiomaAtual() === 'en-US' ? String(s).replace(/(^|\D)(\d{1,2})\/(\d{1,2})(?=\/\d{4}(?!\d))/g, '$1$3/$2') : String(s);
+/** Dia e mês, sem o ano ("14/12"): em inglês (EUA) o mês vem antes. */
+export const diaMes = (d, m) => idiomaAtual() === 'en-US' ? m + '/' + d : d + '/' + m;
 /** Período "início a fim". Em inglês o "a" não quer dizer nada, então vai um traço. */
 export const periodoTela = (ini, fim) => dataTela(ini) + (/^en/.test(idiomaAtual()) ? ' – ' : ' a ') + dataTela(fim);
 /** Data na ordem do aparelho, igual à do campo de calendário ao lado (quem escolhe a ordem desse campo é o aparelho, não o app). */

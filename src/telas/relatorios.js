@@ -1,6 +1,6 @@
 import { LitElement, html } from 'lit';
 import { t, moeda, idiomaAtual, traduzirMemoria } from '../lib/i18n.js';
-import { dataTela } from '../lib/datas.js';
+import { dataTela, diaMes } from '../lib/datas.js';
 import { rpc } from '../lib/supabase.js';
 import { aviso } from '../lib/avisos.js';
 import { nomeLoteria } from '../lib/loterias.js';
@@ -13,7 +13,7 @@ import { tr } from '../lib/texto.js';
 // sua cota, % , valor da cota, taxa de administração, memória de cálculo, jogos, histórico de rodadas e
 // "Confirmar recebimento" com assinatura); pagamentos confirmados; resultados sem prêmio recolhidos.
 let filtro = 'ativos';
-const dataCurta = iso => { const d = new Date(iso), h = new Date(); const dd = String(d.getDate()).padStart(2, '0') + '/' + String(d.getMonth() + 1).padStart(2, '0'); return d.getFullYear() === h.getFullYear() ? dd : dd + '/' + String(d.getFullYear()).slice(-2); };
+const dataCurta = iso => { const d = new Date(iso), h = new Date(); const dd = diaMes(String(d.getDate()).padStart(2, '0'), String(d.getMonth() + 1).padStart(2, '0')); return d.getFullYear() === h.getFullYear() ? dd : dd + '/' + String(d.getFullYear()).slice(-2); };
 const dataHora = iso => { const d = new Date(iso), l = idiomaAtual(); return d.toLocaleDateString(l) + ' ' + d.toLocaleTimeString(l, { hour: '2-digit', minute: '2-digit' }); };
 
 let ipCache = null;
