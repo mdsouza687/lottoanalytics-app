@@ -720,7 +720,8 @@ m3e-theme { --card: var(--md-sys-color-surface-container-low); --bg2: var(--md-s
 .jogo-vigente-dot { --g: #00FFD4; --gc: #baffef; --gr: 0, 255, 212; /* turquesa nos dois temas (pedido do usuário, 10/12) */ position: absolute; bottom: 8px; right: 14px; width: 7px; height: 7px; border-radius: 50%; background: var(--g);
   box-shadow: 0 0 4px 1px var(--gc), 0 0 10px 4px rgba(var(--gr), .9), 0 0 18px 8px rgba(var(--gr), .5); animation: jogoVigentePulse 1.8s ease-in-out infinite; }
 @keyframes jogoVigentePulse { 0%, 100% { opacity: 1; } 50% { opacity: .75; box-shadow: 0 0 3px 1px var(--gc), 0 0 6px 2px rgba(var(--gr), .7), 0 0 12px 5px rgba(var(--gr), .35); } }
-@media (prefers-reduced-motion: reduce) { .jogo-vigente-dot { animation: none; } }
+/* Com os efeitos de animação do Windows desligados o sinal continua pulsando: só clareia e escurece, sem movimento (27/12/2026) */
+@media (prefers-reduced-motion: reduce) { .jogo-vigente-dot { animation: jogoVigentePulse 1.8s ease-in-out infinite !important; } }
 /* Aviso fixo de envio com porcentagem (_toastProgresso do celular) */
 .aviso-progresso { position: fixed; left: 50%; bottom: calc(96px + env(safe-area-inset-bottom, 0px)); transform: translateX(-50%); z-index: 9999; min-width: 240px; max-width: calc(90 * var(--la-vw, 1vw));
   display: flex; flex-direction: column; gap: 6px; padding: 12px 16px; border-radius: 14px; background: var(--md-sys-color-inverse-surface); color: var(--md-sys-color-inverse-on-surface); font-size: 14px; box-shadow: 0 4px 16px rgba(0,0,0,.25); }
