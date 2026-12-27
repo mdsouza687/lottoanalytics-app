@@ -168,7 +168,21 @@ function comDivisao(s) {
   s = s.replace(abrir, abrir + ' if(amb.estilizar) amb.estilizar(doc);');
   return s;
 }
-const corpoFinal = comDivisao(corpo);
+// Correções feitas só no app novo (o app antigo não recebe mais mudanças): [trecho copiado, trecho corrigido].
+const CORRECOES = [
+  ["bolaExtraMax:25, bolaExtraNome:'Mega Ball'", "bolaExtraMax:24, bolaExtraNome:'Mega Ball'"], // Mega Millions: a Mega Ball vai de 1 a 24 desde abril/2025
+  ["(L === 'powerball' ? 26 : 25)", "(L === 'powerball' ? 26 : 24)", 'analises'],
+  ['if(!jogo||!jogo.length||!filtros) return 50;', 'if(!jogo||!jogo.length||!filtros||!filtros.freq) return 50;', 'jogos'], // modo IA com menos de 5 sorteios na base: nota neutra, em vez de erro
+];
+function corrigir(s) {
+  for (const [de, para, so] of CORRECOES) {
+    if (so && so !== PRESET) continue;
+    if (s.split(de).length !== 2) throw new Error('trecho a corrigir não encontrado: ' + de);
+    s = s.replace(de, para);
+  }
+  return s;
+}
+const corpoFinal = corrigir(comDivisao(corpo));
 new Function('amb', corpoFinal); // falha aqui (na extração) se o código copiado tiver erro de sintaxe
 const saida = `// GERADO por scripts/extrair-legado.mjs ${PRESET} a partir do app ativo — NÃO editar à mão.
 // ${incluidas.size} funções e ${varsIncl.size} constantes copiadas. O app novo fornece: ${[...DO_APP_NOVO].join(', ')}.

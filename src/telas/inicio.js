@@ -3,6 +3,7 @@ import { avisarSalvosPremiados } from '../lib/salvos-premiados.js';
 import { t, idiomaAtual, traduzirValor, moeda } from '../lib/i18n.js';
 import { rpc } from '../lib/supabase.js';
 import { ir } from '../lib/rotas.js';
+import { cartaoLoterias } from '../componentes/loterias-inicio.js';
 import { aviso, confirmar } from '../lib/avisos.js';
 import { conta, aoMudarConta, carregarConta } from '../lib/conta.js';
 import { resolverConviteLink, aceitarConviteLink, recusarConviteLink, responderBolao } from '../lib/convites.js';
@@ -224,6 +225,7 @@ class LaInicio extends LitElement {
         </header>
 
         ${this._convitesHtml()}
+        ${cartaoLoterias()}
 
         <div class="la-duas">${this._ultimo()}${this._premios()}</div>
         ${this._avisosHtml()}

@@ -160,8 +160,12 @@ class LaGerarJogos extends LitElement {
         else {
           const rk = L._calcularScoreRankingPWA(l, filtros, excluidos, topN);
           if (!rk || rk.topDez.length < numDez) { this.erro = sem(t('organizador.topn_deve_ser_maior', { numDez })); return; }
-          jogos = L._topCombosPWA(rk.topDez, qty, numDez, fixos, filtros);
-          if (jogos) jogos = jogos.filter(j => !sorteados.has(j.slice(0, numDez).join(',')));
+          const inedito = j => !sorteados.has(j.slice(0, numDez).join(','));
+          jogos = (L._topCombosPWA(rk.topDez, qty, numDez, fixos, filtros) || []).filter(inedito);
+          if (jogos.length < qty) { // alguma combinação já foi sorteada: completa com as próximas da mesma lista
+            const ja = new Set(jogos.map(String));
+            for (const j of L._topCombosPWA(rk.topDez, qty + 20, numDez, fixos, filtros) || []) if (jogos.length < qty && inedito(j) && !ja.has(String(j))) { ja.add(String(j)); jogos.push(j); }
+          }
         }
         if (jogos && !jogos.length) jogos = null;
       } else if (this.modo === 'ia') { const h = this._histDaBase(L); jogos = h.length ? L._gerarComIAPWA(l, numDez, fixos, excluidos, qty, h, sorteados) : null; }

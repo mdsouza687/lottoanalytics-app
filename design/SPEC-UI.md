@@ -227,3 +227,10 @@ Tudo existe em computador (1440), celular (390) e tema escuro; as telas com menu
 3. **Licenças e marcas:** conferir uso do logo da Mega Millions (uso justo), Powerball e Caixa, e a origem do logo da +Milionária.
 4. Estados de erro de **campo de formulário** ainda não têm quadro próprio (a nota de erro e o campo com erro existem como componentes).
 5. A tela de **Administração** foi desenhada pelas regras conhecidas (nível, status, acesso por período, aprovação de PRO); os rótulos reais podem mudar na implementação.
+
+## Cartão Loterias da Página Inicial (aprovado em 27/12/2026)
+
+- Fica logo depois dos convites e antes do Último resultado: um ícone por loteria (9 da Caixa, Powerball e Mega Millions), com o selo "?" dourado no canto.
+- Tocar no ícone abre a janela da loteria com três abas: Como jogar, Preços e Prêmios. Só a janela é baixada na hora do toque (`src/componentes/guia-loteria.js`).
+- Conteúdo em `src/lib/guia-loterias.js`: preços da Caixa e das loterias americanas conferidos em 27/12/2026; as chances são calculadas, não digitadas. Quando a Caixa mudar um preço, atualizar ali.
+- Ícones por linha conforme a largura do cartão: 11, 6 + 5 ou 4 + 4 + 3. Tabelas da janela se ajustam à largura (`src/styles/guia.css`).

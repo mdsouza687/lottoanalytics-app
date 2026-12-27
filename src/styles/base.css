@@ -5,6 +5,8 @@ body {
   font-family: var(--font); font-size: 15px; line-height: 22px;
   -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility;
 }
+/* Com uma janela aberta no computador, o componente guarda o lugar da barra de rolagem: a faixa acompanha o escurecimento da página (antes ficava clara). */
+html[style*="scrollbar-gutter"] { background: color-mix(in srgb, var(--la-fundo-pagina) 68%, #000); }
 m3e-theme { display: block; min-height: 100dvh; background: var(--md-sys-color-surface); color: var(--md-sys-color-on-surface); }
 ::selection { background: var(--md-sys-color-primary-container); color: var(--md-sys-color-on-primary-container); }
 :focus-visible { outline: 2px solid var(--md-sys-color-primary); outline-offset: 2px; border-radius: 6px; }
