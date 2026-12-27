@@ -7,40 +7,69 @@ import { puro } from '../lib/texto.js';
 import { nomeLoteria } from '../lib/loterias.js';
 import { regras } from '../lib/jogos.js';
 
-// Avisar participantes (renderAvisarParticipantesOrganizador do app ativo): junta o que ainda não foi avisado — rodadas
-// com jogos novos (jogos_avisados_em vazio), bilhetes novos (notificado_em vazio) e quem enviou os jogos vindos de
+// Avisar participantes (renderAvisarParticipantesOrganizador do app ativo): junta o que ainda não foi avisado —
+// jogos novos (avisado_em vazio), bilhetes novos (notificado_em vazio) e quem enviou os jogos vindos de
 // palpite —, sugere a mensagem, manda o push para o bolão e marca tudo como avisado. Abaixo, "Enviar pelo WhatsApp"
 // (todos ou só quem não pagou), que abre o wa.me com a mensagem pronta para cada um.
 const sem = s => puro(String(s || '').replace(/<[^>]+>/g, '')).trim();
 
+// O celular descarta a notificação com mais de 4 KB e ninguém recebe: a lista para antes disso e o resto vira "e mais N".
+const LIMITE_AVISO = 3500;
+const inteiro = s => s.split(' ').join(String.fromCharCode(160)); // espaço que não quebra: o trecho não se divide no fim da linha
+const peso = s => new TextEncoder().encode(JSON.stringify(s)).length;
+// O servidor devolve no máximo 1.000 linhas por vez; um bolão grande pode ter mais do que isso por avisar.
+async function todas(consulta) {
+  const linhas = [];
+  for (;;) {
+    const { data, error } = await consulta().range(linhas.length, linhas.length + 999);
+    if (error) return { error };
+    linhas.push(...data);
+    if (data.length < 1000) return { data: linhas };
+  }
+}
 // Lista dos jogos novos para o aviso (pedido de 15/12/2026: o aviso traz loterias, concursos e os jogos):
 // "Mega-Sena — concurso 3097" e, embaixo, cada jogo; a mesma aposta em vários concursos (teimosinha) aparece uma vez,
 // com todos os concursos. Trevos, mês da sorte e time do coração entram junto (também premiam).
-function listaJogos(jogos, L) {
+function listaJogos(jogos, L, antes) {
   const dois = n => String(n).padStart(2, '0');
-  const porLot = {};
+  const porLot = {}, vezes = {};
   for (const j of jogos) {
     const e = j.extras || {};
-    let txt = (j.numeros || []).slice().sort((a, b) => a - b).map(dois).join(' ');
+    // Super Sete: a ordem das colunas é o próprio jogo, não pode ordenar
+    let txt = j.loteria === 'supersete' ? (e.ssCols || (j.numeros || []).map(n => [n])).map(c => c.join(',')).join(' ')
+      : (j.numeros || []).slice().sort((a, b) => a - b).map(dois).join(' ');
     if (j.trevos && j.trevos.length) txt += ' + ' + t('jogo.trevo_abrev') + ' ' + j.trevos.map(dois).join(' ');
     if (e.mes != null && L && L.MESES_PWA) txt += ' + ' + (L.MESES_PWA[e.mes - 1] || e.mes);
     if (e.time != null && L && L.LA_TIMEMANIA_TIMES) txt += ' + ' + (L.LA_TIMEMANIA_TIMES[e.time] || e.time);
     if (e.extra != null) txt += ' + ' + dois(e.extra);
     const lot = (porLot[j.loteria] = porLot[j.loteria] || {});
-    (lot[txt] = lot[txt] || new Set()).add(Number(j.concurso_ref));
+    // a mesma aposta duas vezes no mesmo concurso são dois jogos: aparece duas vezes
+    const rep = j.loteria + '|' + j.concurso_ref + '|' + txt, chave = txt + '|' + (vezes[rep] = (vezes[rep] || 0) + 1);
+    (lot[chave] = lot[chave] || new Set()).add(Number(j.concurso_ref));
   }
-  const linhas = [];
+  const linhas = []; // [texto, quantos jogos a linha traz]
   for (const [l, apostas] of Object.entries(porLot)) {
     // agrupa por conjunto de concursos: "concurso 3097" ou "concursos 3097, 3098 e 3099"
     const porConc = {};
-    for (const [txt, cs] of Object.entries(apostas)) { const k = [...cs].sort((a, b) => a - b).join(','); (porConc[k] = porConc[k] || []).push(txt); }
+    for (const [txt, cs] of Object.entries(apostas)) { const k = [...cs].sort((a, b) => a - b).join(','); (porConc[k] = porConc[k] || []).push(txt.split('|')[0]); }
     for (const [k, lista] of Object.entries(porConc)) {
       const cs = k.split(',');
-      linhas.push('', nomeLoteria(l) + ' — ' + (cs.length > 1 ? t('v7.aviso.concursos', { lista: juntarNomes(cs) }) : t('v7.aviso.concurso', { n: cs[0] })));
-      lista.forEach((txt, i) => linhas.push((i + 1) + ') ' + txt));
+      linhas.push(['', 0], [nomeLoteria(l) + ' — ' + (cs.length > 1 ? t('v7.aviso.concursos', { lista: juntarNomes(cs) }) : t('v7.aviso.concurso', { n: cs[0] })) + (lista.length > 1 ? ' (' + inteiro(t('v7.aviso.n_jogos', { n: lista.length })) + ')' : ''), 0], ...emColunas(lista));
     }
   }
-  return linhas.join('\n').trim();
+  let total = peso(antes) + 120, n = 0; // 120: a linha "e mais N"
+  while (n < linhas.length && (total += peso(linhas[n][0])) <= LIMITE_AVISO) n++;
+  const resto = linhas.slice(n).reduce((a, x) => a + x[1], 0);
+  while (resto && n && !linhas[n - 1][1]) n--; // não deixa um título sem nenhum jogo embaixo
+  return linhas.slice(0, n).map(x => x[0]).concat(resto ? ['', t('v7.aviso.mais', { n: resto })] : []).join('\n').trim();
+}
+// Duas colunas (pedido de 27/12/2026), só para apostas curtas e do mesmo tamanho; as longas, ou com mês, time e trevos,
+// seguem uma por linha. Cada jogo fica inteiro: em tela estreita, um vai para baixo do outro.
+function emColunas(lista) {
+  if (lista.length < 4 || lista.some(x => x.length !== lista[0].length || x.length > 23)) return lista.map((x, i) => [(i + 1) + ') ' + x, 1]);
+  const linhas = [];
+  for (let i = 0; i < lista.length; i += 2) { const par = lista.slice(i, i + 2); linhas.push([par.map(inteiro).join('    '), par.length]); }
+  return linhas;
 }
 function juntarNomes(n) { const e = t('organizador.aviso_e'); return n.length < 2 ? (n[0] || '') : n.slice(0, -1).join(', ') + e + n[n.length - 1]; }
 // Autores dos palpites vinculados DEPOIS do último aviso que tocam algum concurso pendente (_avisoAutoresPalpite).
@@ -74,13 +103,14 @@ class LaAvisarParticipantes extends LitElement {
   async _carregar() {
     const id = this.bolaoId;
     const L = await regras().catch(() => null);
-    const [rJ, rB, rP, rU, rNome, rA] = await Promise.all([
-      sb.from('bolao_concursos').select('id,loteria,concurso_ref').eq('bolao_id', id).is('jogos_avisados_em', null),
-      sb.from('bolao_bilhetes').select('id').eq('bolao_id', id).is('notificado_em', null),
+    const [rJ, rB, rP, rU, rNome] = await Promise.all([
+      // só o que ainda não foi avisado (27/12/2026): cada jogo guarda em avisado_em quando entrou em um aviso; a Aposta espelho
+      // também é jogo do bolão. A marca da rodada não serve: ela volta a ficar vazia a cada jogo novo e trazia os antigos junto
+      todas(() => sb.from('jogos').select('id,loteria,concurso_ref,numeros,trevos,extras').eq('bolao_id', id).eq('status', 'ativo').is('deleted_at', null).is('avisado_em', null).order('created_at').order('id')),
+      todas(() => sb.from('bolao_bilhetes').select('id').eq('bolao_id', id).is('notificado_em', null).order('id')),
       sb.from('palpites').select('autor_nome,loteria,concursos,analisado_em').eq('bolao_id', id).eq('status', 'vinculado'),
-      sb.from('bolao_concursos').select('jogos_avisados_em').eq('bolao_id', id).not('jogos_avisados_em', 'is', null).order('jogos_avisados_em', { ascending: false }).limit(1),
-      sb.from('boloes').select('nome').eq('id', id).maybeSingle(),
-      sb.from('bolao_bilhetes').select('jogo_ids').eq('bolao_id', id).not('notificado_em', 'is', null).not('jogo_ids', 'is', null)
+      sb.from('jogos').select('avisado_em').eq('bolao_id', id).not('avisado_em', 'is', null).order('avisado_em', { ascending: false }).limit(1),
+      sb.from('boloes').select('nome').eq('id', id).maybeSingle()
     ]);
     this.nome = rNome.data && rNome.data.nome;
     if (rJ.error || rB.error) { this.d = { falha: sem(t('organizador.erro_carregar_pendencias', { msg: (rJ.error || rB.error).message })) }; this._att(); return; }
@@ -89,40 +119,31 @@ class LaAvisarParticipantes extends LitElement {
     if (!this.d.nada) {
       const partes = [];
       if (jN.length) {
-        const por = {}; jN.forEach(j => { (por[j.loteria] = por[j.loteria] || []).push(j.concurso_ref); });
-        Object.keys(por).forEach(l => partes.push(nomeLoteria(l) + ' (#' + por[l].join(', #') + ')'));
+        const por = {}; jN.forEach(j => { (por[j.loteria] = por[j.loteria] || new Set()).add(j.concurso_ref); });
+        Object.keys(por).forEach(l => partes.push(nomeLoteria(l) + ' (#' + [...por[l]].sort((a, b) => a - b).join(', #') + ')'));
       }
-      const autores = jN.length && rP && !rP.error ? autoresPalpite(jN, rP.data, rU && !rU.error && rU.data && rU.data[0] ? rU.data[0].jogos_avisados_em : null) : [];
+      const autores = jN.length && rP && !rP.error ? autoresPalpite(jN, rP.data, rU && !rU.error && rU.data && rU.data[0] ? rU.data[0].avisado_em : null) : [];
       if (autores.length) partes.push(t('organizador.aviso_jogos_de_palpite', { nomes: juntarNomes(autores) }));
       if (bN.length) partes.push(bN.length + ' ' + (bN.length > 1 ? t('organizador.bilhetes_novos') : t('organizador.bilhete_novo')));
       this.titulo = '🔔 ' + t('boloes.aviso_organizador');
       this.corpo = sem(t('organizador.corpo_aviso_sugerido', { lista: partes.join(', ') }));
-      // jogos novos de cada loteria/concurso, com os números
-      if (jN.length) {
-        const ors = jN.map(j => `and(loteria.eq.${j.loteria},concurso_ref.eq.${j.concurso_ref})`).join(',');
-        const rJogos = await sb.from('jogos').select('id,loteria,concurso_ref,numeros,trevos,extras').eq('bolao_id', id).eq('status', 'ativo').is('deleted_at', null).order('created_at').order('id').or(ors); // com a Aposta espelho: também é jogo do bolão
-        // jogo cujo bilhete já foi avisado antes não é novidade: a lista acompanha a contagem de bilhetes novos
-        const jaAvisados = new Set(); (rA.error ? [] : rA.data || []).forEach(b => (b.jogo_ids || []).forEach(x => jaAvisados.add(x)));
-        const novos = (rJogos.error ? [] : rJogos.data || []).filter(j => !jaAvisados.has(j.id));
-        const det = novos.length ? listaJogos(novos, L) : '';
-        if (det) this.corpo += '\n\n' + t('v7.aviso.jogos_adicionados') + '\n' + det;
-      }
+      // os jogos novos, com os números
+      if (jN.length) { const abre = this.corpo + '\n\n' + t('v7.aviso.jogos_adicionados') + '\n'; this.corpo = abre + listaJogos(jN, L, this.titulo + abre); }
       this.waCorpo = this.corpo;
     }
     this._att();
   }
 
   async _enviar() {
+    if (this.enviando) return;
     const titulo = this.titulo.trim(), corpo = this.corpo.trim();
     this.erro = '';
     if (!titulo || !corpo) { this.erro = sem(t('boloes.preencha_titulo_mensagem')); this._att(); return; }
     this.enviando = true; this._att();
     try {
-      const { error } = await sb.rpc('rpc_admin_enviar_push', { p_modo: 'bolao', p_bolao_id: this.bolaoId, p_participante_user_id: null, p_titulo: titulo, p_corpo: corpo });
+      // o servidor envia e marca de uma vez: se o envio falhar nada fica marcado, e o que saiu não volta no próximo aviso
+      const { error } = await sb.rpc('rpc_avisar_novidades', { p_bolao_id: this.bolaoId, p_titulo: titulo, p_corpo: corpo, p_jogos: this.d.jogosIds, p_bilhetes: this.d.bilhetesIds });
       if (error) throw error;
-      const agora = new Date().toISOString();
-      if (this.d.jogosIds.length) await sb.from('bolao_concursos').update({ jogos_avisados_em: agora }).in('id', this.d.jogosIds);
-      if (this.d.bilhetesIds.length) await sb.from('bolao_bilhetes').update({ notificado_em: agora }).in('id', this.d.bilhetesIds);
       aviso('✓ ' + sem(t('organizador.aviso_enviado')));
       ir('/organizador/bolao/' + this.bolaoId);
     } catch (e) { this.erro = sem(t('geral.erro_enviar', { msg: e.message })); }

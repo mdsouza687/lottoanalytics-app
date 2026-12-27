@@ -392,10 +392,10 @@ Object.assign(V7['en-US'], { 'boloes.title_convidar_app': 'Invite on WhatsApp (l
 Object.assign(V7['es-ES'], { 'boloes.title_convidar_app': 'Invitar por WhatsApp (enlace para instalar la app)', 'boloes.title_ja_instalou': 'Ya instaló la app — toca para reenviar la invitación' });
 Object.assign(V7['it-IT'], { 'boloes.title_convidar_app': 'Invita su WhatsApp (link per installare l\'app)', 'boloes.title_ja_instalou': 'Ha già installato l\'app — tocca per inviare di nuovo l\'invito' });
 // Aviso aos participantes com os jogos adicionados (loteria, concursos e números) — 15/12/2026
-Object.assign(V7['pt-BR'], { 'v7.aviso.jogos_adicionados': 'Jogos adicionados:', 'v7.aviso.concurso': 'concurso {n}', 'v7.aviso.concursos': 'concursos {lista}' });
-Object.assign(V7['en-US'], { 'v7.aviso.jogos_adicionados': 'Games added:', 'v7.aviso.concurso': 'draw {n}', 'v7.aviso.concursos': 'draws {lista}' });
-Object.assign(V7['es-ES'], { 'v7.aviso.jogos_adicionados': 'Juegos agregados:', 'v7.aviso.concurso': 'sorteo {n}', 'v7.aviso.concursos': 'sorteos {lista}' });
-Object.assign(V7['it-IT'], { 'v7.aviso.jogos_adicionados': 'Giocate aggiunte:', 'v7.aviso.concurso': 'concorso {n}', 'v7.aviso.concursos': 'concorsi {lista}' });
+Object.assign(V7['pt-BR'], { 'v7.aviso.jogos_adicionados': 'Jogos adicionados:', 'v7.aviso.n_jogos': '{n} jogos', 'v7.aviso.mais': '… e mais {n}. Veja a lista completa no app.', 'v7.aviso.concurso': 'concurso {n}', 'v7.aviso.concursos': 'concursos {lista}' });
+Object.assign(V7['en-US'], { 'v7.aviso.jogos_adicionados': 'Games added:', 'v7.aviso.n_jogos': '{n} games', 'v7.aviso.mais': '… and {n} more. See the full list in the app.', 'v7.aviso.concurso': 'draw {n}', 'v7.aviso.concursos': 'draws {lista}' });
+Object.assign(V7['es-ES'], { 'v7.aviso.jogos_adicionados': 'Juegos agregados:', 'v7.aviso.n_jogos': '{n} juegos', 'v7.aviso.mais': '… y {n} más. Mira la lista completa en la app.', 'v7.aviso.concurso': 'sorteo {n}', 'v7.aviso.concursos': 'sorteos {lista}' });
+Object.assign(V7['it-IT'], { 'v7.aviso.jogos_adicionados': 'Giocate aggiunte:', 'v7.aviso.n_jogos': '{n} giocate', 'v7.aviso.mais': '… e altre {n}. La lista completa è nella app.', 'v7.aviso.concurso': 'concorso {n}', 'v7.aviso.concursos': 'concorsi {lista}' });
 // Compliance na exclusão de jogos (15/12/2026): motivo obrigatório com 2+ participantes, aviso a todos e registro auditável
 Object.assign(V7['pt-BR'], {
   'v7.exc.titulo': 'Excluir jogo do bolão', 'v7.exc.titulo_rodada': 'Excluir toda a rodada', 'v7.exc.titulo_bilhete': 'Excluir bilhete',
