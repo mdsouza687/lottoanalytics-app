@@ -54,9 +54,10 @@ m3e-dialog.guia { --m3e-dialog-max-width: min(560px, 100% - 28px); --m3e-dialog-
 /* a tabela se ajusta à largura da janela, não à do aparelho: vale para qualquer idioma */
 @container guia (max-width: 400px) { .guia-tab { font-size: 14px; } .guia-tab.grade { font-size: 13px; } .guia-tab.grade th[rowspan] { width: 44px; } .guia-tab.grade td + td, .guia-tab.grade th + th, .guia-tab.grade tr + tr th:first-child { padding-left: 4px; } }
 @container guia (max-width: 300px) { .guia-tab.tres { font-size: 13px; } .guia-tab.tres th { font-size: 12px; } .guia-tab.tres td + td, .guia-tab.tres th + th { padding-left: 7px; } .guia-tab.grade { font-size: 12px; } .guia-tab.grade th { font-size: 12px; } .guia-tab.grade th[rowspan] { width: 32px; } .guia-tab.grade td:first-child { padding-right: 0; } }
-@container guia (max-width: 264px) {
-  .guia-tab.grade { font-size: 11px; } .guia-tab.grade th { font-size: 11px; } .guia-tab.grade th[rowspan] { width: 18px; } .guia-tab.grade td + td, .guia-tab.grade th + th { padding-left: 2px; } .guia-tab.premio td + td { white-space: normal; } .guia-tab.premio th { font-size: 12px; } .guia-tab.premio td + td, .guia-tab.premio th + th { padding-left: 6px; } .guia-tab.premio td small { font-size: 12px; }
+@container guia (max-width: 280px) {
+  .guia-tab.premio td + td { white-space: normal; } .guia-tab.premio th { font-size: 12px; } .guia-tab.premio td + td, .guia-tab.premio th + th { padding-left: 6px; } .guia-tab.premio td small { font-size: 12px; }
   .guia-tab.tres, .guia-tab.tres thead, .guia-tab.tres tbody { display: block; } .guia-tab.tres tr { display: grid; grid-template-columns: auto minmax(0, 1fr); } .guia-tab.tres { font-size: 14px; }
   .guia-tab.tres tr > :nth-child(1) { grid-row: 1 / span 2; display: flex; align-items: center; } .guia-tab.tres tr > :nth-child(2) { grid-column: 2; border-bottom: 0; padding-bottom: 0; }
   .guia-tab.tres tr > :nth-child(3) { grid-column: 2; padding-top: 0; font-size: 13px; font-weight: 400; color: var(--la-texto-secundario); }
 }
+@container guia (max-width: 264px) { .guia-tab.grade { font-size: 11px; } .guia-tab.grade th { font-size: 11px; } .guia-tab.grade th[rowspan] { width: 18px; } .guia-tab.grade td + td, .guia-tab.grade th + th { padding-left: 2px; } }
