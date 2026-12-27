@@ -5,11 +5,12 @@ import { ir } from '../lib/rotas.js';
 import { aviso } from '../lib/avisos.js';
 import { puro } from '../lib/texto.js';
 import { meusBoloesOrganizador } from './organizador.js';
+import { abrirGrupoWhatsapp } from '../lib/whatsapp.js';
 
 // Enviar mensagem (renderEnviarMensagem do app ativo, igual ao Desktop): para um bolão, só os pendentes de pagamento de
 // um bolão (texto de cobrança com o prazo), um participante ou todos. Bolão escolhido → título "{bolão} informa"; senão
 // "📣 Aviso do organizador"; corpo padrão assinado com o nome do organizador. Envia por push (rpc_admin_enviar_push) ou
-// abre o WhatsApp com título + mensagem para cada destinatário (rpc_admin_listar_whatsapp_mensagem).
+// abre o WhatsApp com título + mensagem para cada destinatário (rpc_admin_listar_whatsapp_mensagem) ou, uma vez só, para um grupo.
 const sem = s => puro(String(s || '').replace(/<[^>]+>/g, '')).trim();
 function numeroWhats(raw) {
   const s = String(raw || '').trim(), d = s.replace(/\D/g, '');
@@ -111,9 +112,16 @@ class LaEnviarMensagem extends LitElement {
     this.ocupado = false; this._att();
   }
 
+  // Para um grupo (pedido de 27/12/2026). Não aparece na cobrança de pendentes, que exporia as pessoas, nem para um participante só.
+  _grupo() {
+    const x = this._params(); if (!x) return;
+    this.msg = null; this.waDest = null; this._att();
+    abrirGrupoWhatsapp(x.titulo + '\n\n' + x.corpo);
+  }
+
   render() {
     if (!this.pronto) return html`<div class="centro"><m3e-loading-indicator aria-label=${t('geral.carregando_pontos')}></m3e-loading-indicator></div>`;
-    const comBolao = this.modo === 'bolao' || this.modo === 'bolao_pendentes';
+    const comBolao = this.modo === 'bolao' || this.modo === 'bolao_pendentes', comGrupo = this.modo === 'bolao' || this.modo === 'todos';
     return html`
       <div class="tela mensagem" style="max-width:720px">
         <header class="cabeca">
@@ -139,8 +147,11 @@ class LaEnviarMensagem extends LitElement {
             <textarea class="cresce" rows="8" .value=${this.corpo} @input=${e => { this.corpo = e.target.value; }}></textarea></m3e-form-field>
           ${this.msg ? html`<div class=${this.msg[0] === 'ok' ? 'entrar-aviso ok' : 'erro'} role="alert"><span>${this.msg[1]}</span></div>` : ''}
           <button type="button" class="la-btn ouro" ?disabled=${this.ocupado} @click=${() => this._enviar()}><m3e-icon name="send"></m3e-icon>${sem(t('geral.enviar'))}</button>
-          <button type="button" class="la-btn" ?disabled=${this.ocupado} @click=${() => this._whats()}><m3e-icon name="chat"></m3e-icon>${sem(t('whats.abrir'))}</button>
-          <p class="meta">${sem(t('whats.desc'))}</p>
+          <div class="par-whats">
+            <button type="button" class="la-btn" ?disabled=${this.ocupado} @click=${() => this._whats()}><m3e-icon name="chat"></m3e-icon>${sem(t('whats.abrir'))}</button>
+            ${comGrupo ? html`<button type="button" class="la-btn" ?disabled=${this.ocupado} @click=${() => this._grupo()}><m3e-icon name="groups"></m3e-icon>${sem(t('v7.whats.grupo'))}</button>` : ''}
+          </div>
+          <p class="meta">${sem(t(comGrupo ? 'v7.whats.desc' : 'whats.desc'))}</p>
           ${this.waDest ? html`<p class="rotulo-campo">${sem(t('whats.um_por_um', { n: this.waDest.length }))}</p>
             <ul class="lista-whats">${this.waDest.map(p => html`<li><span>${p.nome || p.whatsapp}</span>
               <button type="button" class="la-btn" @click=${() => abrirWhats(p.whatsapp, this.waMsg)}><m3e-icon name="chat"></m3e-icon>${sem(t('whats.abrir_conversa'))}</button></li>`)}</ul>` : ''}

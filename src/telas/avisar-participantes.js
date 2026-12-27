@@ -6,11 +6,12 @@ import { aviso } from '../lib/avisos.js';
 import { puro } from '../lib/texto.js';
 import { nomeLoteria } from '../lib/loterias.js';
 import { regras } from '../lib/jogos.js';
+import { abrirGrupoWhatsapp } from '../lib/whatsapp.js';
 
 // Avisar participantes (renderAvisarParticipantesOrganizador do app ativo): junta o que ainda não foi avisado —
 // jogos novos (avisado_em vazio), bilhetes novos (notificado_em vazio) e quem enviou os jogos vindos de
 // palpite —, sugere a mensagem, manda o push para o bolão e marca tudo como avisado. Abaixo, "Enviar pelo WhatsApp"
-// (todos ou só quem não pagou), que abre o wa.me com a mensagem pronta para cada um.
+// (todos ou só quem não pagou), que abre o wa.me com a mensagem pronta para cada um, ou uma vez só, para um grupo.
 const sem = s => puro(String(s || '').replace(/<[^>]+>/g, '')).trim();
 
 // O celular descarta a notificação com mais de 4 KB e ninguém recebe: a lista para antes disso e o resto vira "e mais N".
@@ -129,7 +130,8 @@ class LaAvisarParticipantes extends LitElement {
       this.corpo = sem(t('organizador.corpo_aviso_sugerido', { lista: partes.join(', ') }));
       // os jogos novos, com os números
       if (jN.length) { const abre = this.corpo + '\n\n' + t('v7.aviso.jogos_adicionados') + '\n'; this.corpo = abre + listaJogos(jN, L, this.titulo + abre); }
-      this.waCorpo = this.corpo;
+      // no WhatsApp não há título: a mensagem começa com o nome do bolão, como em Enviar mensagem
+      this.waCorpo = (this.nome ? sem(t('boloes.bolao_informa', { nome: this.nome })) + '\n\n' : '') + this.corpo;
     }
     this._att();
   }
@@ -165,8 +167,15 @@ class LaAvisarParticipantes extends LitElement {
     this.waCarregando = false; this._att();
   }
 
+  // Para um grupo (pedido de 27/12/2026). Só quando a mensagem é para todos: a cobrança de quem não pagou exporia as pessoas.
+  _grupo() {
+    const msg = this.waCorpo.trim();
+    if (!msg) { aviso(sem(t('whats.escreva'))); return; }
+    abrirGrupoWhatsapp(msg);
+  }
+
   render() {
-    const d = this.d;
+    const d = this.d, comGrupo = this.waModo === 'bolao';
     const cab = html`<header class="cabeca">
       <m3e-icon-button aria-label=${t('geral.voltar')} @click=${() => ir('/organizador/bolao/' + this.bolaoId)}><m3e-icon name="arrow_back"></m3e-icon></m3e-icon-button>
       <div class="cabeca-txt"><h1>${sem(t('organizador.avisar_participantes_titulo'))}</h1>${this.nome ? html`<p class="meta">${this.nome}</p>` : ''}</div></header>`;
@@ -187,13 +196,16 @@ class LaAvisarParticipantes extends LitElement {
         </section>
         <section class="painel">
           <h2><m3e-icon name="chat"></m3e-icon>${sem(t('whats.titulo'))}</h2>
-          <p class="meta">${sem(t('whats.desc'))}</p>
+          <p class="meta">${sem(t(comGrupo ? 'v7.whats.desc' : 'whats.desc'))}</p>
           <m3e-form-field variant="outlined"><label slot="label">${sem(t('whats.para'))}</label>
-            <select .value=${this.waModo} @change=${e => { this.waModo = e.target.value; }}>
+            <select .value=${this.waModo} @change=${e => { this.waModo = e.target.value; this._att(); }}>
               <option value="bolao">${sem(t('whats.todos'))}</option><option value="bolao_pendentes">${sem(t('whats.pendentes'))}</option></select></m3e-form-field>
           <m3e-form-field variant="outlined"><label slot="label">${sem(t('boloes.mensagem'))}</label>
             <textarea class="cresce" rows="4" .value=${this.waCorpo} @input=${e => { this.waCorpo = e.target.value; }}></textarea></m3e-form-field>
-          <button type="button" class="la-btn" ?disabled=${this.waCarregando} @click=${() => this._whats()}><m3e-icon name="chat"></m3e-icon>${sem(t('whats.abrir'))}</button>
+          <div class="par-whats">
+            <button type="button" class="la-btn" ?disabled=${this.waCarregando} @click=${() => this._whats()}><m3e-icon name="chat"></m3e-icon>${sem(t('whats.abrir'))}</button>
+            ${comGrupo ? html`<button type="button" class="la-btn" @click=${() => this._grupo()}><m3e-icon name="groups"></m3e-icon>${sem(t('v7.whats.grupo'))}</button>` : ''}
+          </div>
           ${this.waCarregando ? html`<m3e-loading-indicator></m3e-loading-indicator>` : ''}
           ${this.waErro ? html`<div class="erro" role="alert"><span>${this.waErro}</span></div>` : ''}
           ${this.waDest ? html`<p class="rotulo-campo">${sem(t('whats.um_por_um', { n: this.waDest.length }))}</p>

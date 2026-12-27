@@ -21,3 +21,6 @@ export function prepararWhatsapp() {
     cancelar() { try { if (aba && !aba.closed) aba.close(); } catch (e) { /* ok */ } },
   };
 }
+
+/** Mensagem para um grupo: sem número, o WhatsApp mostra a lista e a pessoa escolhe o grupo (o link não aceita um grupo já marcado). */
+export const abrirGrupoWhatsapp = msg => window.open('https://wa.me/?text=' + encodeURIComponent(msg), '_blank', 'noopener');

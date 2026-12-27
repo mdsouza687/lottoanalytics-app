@@ -503,6 +503,8 @@ la-painel-inicio .p-desvio-item .bola { box-shadow: 0 0 14px color-mix(in srgb, 
 .bil-foto { display: block; width: 100%; max-height: 70vh; object-fit: contain; border-radius: 12px; border: 1px solid var(--la-borda-padrao); background: var(--la-fundo-superficie-2); cursor: pointer; }
 /* Avisar participantes */
 .avisar .painel h2 { display: flex; gap: 8px; align-items: center; margin: 0; font-size: 16px; }
+/* WhatsApp um por um e para um grupo: lado a lado e iguais; sem espaço, um embaixo do outro */
+.par-whats { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 230px), 1fr)); gap: 10px; }
 .lista-whats { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; }
 .lista-whats li { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 8px 0; border-top: 1px solid var(--md-sys-color-outline-variant); font-weight: 600; font-size: 14px; }
 .lista-whats li span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }

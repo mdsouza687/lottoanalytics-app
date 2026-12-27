@@ -758,3 +758,9 @@ Object.assign(V7['pt-BR'], { 'v7.guia.dica': 'Toque para ver como funciona', 'v7
 Object.assign(V7['en-US'], { 'v7.guia.dica': 'Tap to see how it works', 'v7.guia.abrir': '{nome}: how it works' });
 Object.assign(V7['es-ES'], { 'v7.guia.dica': 'Toca para ver cómo funciona', 'v7.guia.abrir': '{nome}: cómo funciona' });
 Object.assign(V7['it-IT'], { 'v7.guia.dica': 'Tocca per vedere come funziona', 'v7.guia.abrir': '{nome}: come funziona' });
+
+// Mensagem para um grupo do WhatsApp (27/12/2026). Em espanhol e italiano, "grupo"/"gruppo" já é o bolão: por isso o nome do WhatsApp vai junto.
+Object.assign(V7['pt-BR'], { 'v7.whats.grupo': 'Enviar para um grupo', 'v7.whats.desc': 'Abre o WhatsApp com a mensagem pronta, para cada participante ou para um grupo que você escolhe na lista. Falta só tocar em enviar.' });
+Object.assign(V7['en-US'], { 'v7.whats.grupo': 'Send to a group', 'v7.whats.desc': 'Opens WhatsApp with the message ready, for each participant or for a group you choose from the list. You only need to tap send.' });
+Object.assign(V7['es-ES'], { 'v7.whats.grupo': 'Enviar a un grupo de WhatsApp', 'v7.whats.desc': 'Abre WhatsApp con el mensaje listo, para cada participante o para un grupo de WhatsApp que eliges en la lista. Solo falta tocar en enviar.' });
+Object.assign(V7['it-IT'], { 'v7.whats.grupo': 'Invia a un gruppo WhatsApp', 'v7.whats.desc': "Apre WhatsApp con il messaggio pronto, per ogni partecipante o per un gruppo WhatsApp che scegli dall'elenco. Basta toccare invia." });
