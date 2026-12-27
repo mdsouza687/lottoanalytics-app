@@ -1,7 +1,8 @@
 import { logoLoteria } from '../lib/jogos.js';
 import { puro } from '../lib/texto.js';
 import { LitElement, html } from 'lit';
-import { t, idiomaAtual } from '../lib/i18n.js';
+import { t, idiomaAtual, traduzirValor } from '../lib/i18n.js';
+import { dataTela } from '../lib/datas.js';
 import { sb } from '../lib/supabase.js';
 import { aviso, confirmar, pedirMotivo } from '../lib/avisos.js';
 import { nomeLoteria } from '../lib/loterias.js';
@@ -105,7 +106,7 @@ export function jogoHtml(j, i) {
       ${ds ? html`<div class="jogo-acertos">${t('resultado.primeiro_sorteio')} — ${t('jogo.acertos_label')} ${pilulaAcertos(conta(ds.d1), 'jogo.numero_um', 'jogo.numero_varios')}</div>
         <div class="jogo-acertos">${t('resultado.segundo_sorteio')} — ${t('jogo.acertos_label')} ${pilulaAcertos(conta(ds.d2), 'jogo.numero_um', 'jogo.numero_varios')}</div>`
         : acertos != null ? html`<div class="jogo-acertos">${t('jogo.acertos_label')} ${pilulaAcertos(acertos, 'jogo.numero_um', 'jogo.numero_varios')}${adicionais}</div>` : ''}
-      ${j.premiado ? html`<div class="jogo-premio">${j.dataSorteio ? html`<span class="meta">${j.dataSorteio}</span>` : ''}<b><m3e-icon name="trophy"></m3e-icon>${brl(j.valor)}</b></div>` : ''}
+      ${j.premiado ? html`<div class="jogo-premio">${j.dataSorteio ? html`<span class="meta">${dataTela(j.dataSorteio)}</span>` : ''}<b><m3e-icon name="trophy"></m3e-icon>${brl(j.valor)}</b></div>` : ''}
       ${aguarda ? html`<span class="la-selo alerta" title=${t('v7.jogo.aguardando_bilhete_tt')}><m3e-icon name="hourglass_top"></m3e-icon>${t('v7.jogo.aguardando_bilhete')}</span>` : ''}
       ${vinculadoEm(j.vinculadoEm)}
       </div>
@@ -245,7 +246,7 @@ class LaJogosBolao extends LitElement {
         ${partes.map(p => html`
           <div class="parte-estimada"><m3e-icon name="trophy" aria-hidden="true"></m3e-icon><span class="pe2-rot">${rotuloSeGanhar(l, this._prox && this._prox[l] ? this._prox[l].proxData : null)}</span>
             <b class="num">${brl(p.valor)}</b>
-            <span class="pe2-txt">${p.f ? t('v7.cota.parte_estimada', { pct: this.info.pct_cota, estimativa: est, minhas: p.f.minhas, total: p.f.total }) : t('boloes.sua_parte_estimada', { pct: this.info.pct_cota, estimativa: est })}</span></div>`)}
+            <span class="pe2-txt">${p.f ? t('v7.cota.parte_estimada', { pct: this.info.pct_cota, estimativa: traduzirValor(est), minhas: p.f.minhas, total: p.f.total }) : t('boloes.sua_parte_estimada', { pct: this.info.pct_cota, estimativa: traduzirValor(est) })}</span></div>`)}
         <div class="bloco-cab"><h2>${logoLoteria(l) ? html`<span class="la-chip-lot g"><img src=${logoLoteria(l)} alt=${nomeLoteria(l)}></span>` : html`<m3e-icon name="casino"></m3e-icon>${nomeLoteria(l)}`}</h2><span class="bloco-qtd" title=${t('organizador.jogos_vinculados_agora_titulo')} aria-label=${jogos.length + ' · ' + t('organizador.jogos_vinculados_agora_titulo')}>${jogos.length}</span>
           <div class="la-abas" role="tablist">
             <button type="button" role="tab" aria-selected=${filtro === 'todos'} class=${filtro === 'todos' ? 'on' : ''} @click=${() => { this._filtro = { ...this._filtro, [l]: 'todos' }; }}>${t('geral.todos')}</button>
@@ -313,7 +314,7 @@ class LaJogosBolao extends LitElement {
         ${mesTime(f.loteria, e, null)}</div>
       <span class="la-selo ouro"><m3e-icon name="sync"></m3e-icon>${t(americana ? 'jogo.multidraw' : 'jogo.teimosinha')} (${f.concursos.length})</span>
       <div class="teim-grade">${conc.map(c => html`<span><b>${c}</b>${sit(f.porConcurso[c])}</span>`)}</div>
-      ${conc.filter(c => f.porConcurso[c].premiado).map(c => { const j = f.porConcurso[c]; return html`<div class="teim-premio"><span class="meta">${c}${j.dataSorteio ? ' · ' + j.dataSorteio : ''}</span><b><m3e-icon name="trophy"></m3e-icon>${brl(j.valor)}</b></div>`; })}
+      ${conc.filter(c => f.porConcurso[c].premiado).map(c => { const j = f.porConcurso[c]; return html`<div class="teim-premio"><span class="meta">${c}${j.dataSorteio ? ' · ' + dataTela(j.dataSorteio) : ''}</span><b><m3e-icon name="trophy"></m3e-icon>${brl(j.valor)}</b></div>`; })}
       ${vinculadoEm(conc.map(c => f.porConcurso[c].vinculadoEm).filter(Boolean).sort()[0])}
     </div>`;
   }

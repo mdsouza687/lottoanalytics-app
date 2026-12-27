@@ -234,3 +234,13 @@ Tudo existe em computador (1440), celular (390) e tema escuro; as telas com menu
 - Tocar no ícone abre a janela da loteria com três abas: Como jogar, Preços e Prêmios. Só a janela é baixada na hora do toque (`src/componentes/guia-loteria.js`).
 - Conteúdo em `src/lib/guia-loterias.js`: preços da Caixa e das loterias americanas conferidos em 27/12/2026; as chances são calculadas, não digitadas. Quando a Caixa mudar um preço, atualizar ali.
 - Ícones por linha conforme a largura do cartão: 11, 6 + 5 ou 4 + 4 + 3. Tabelas da janela se ajustam à largura (`src/styles/guia.css`).
+
+## Acertos aprovados em 27/12/2026 (ainda na versão 7.0.0)
+
+- **Sinal de jogo vigente:** à direita do cartão, na altura do logo, nunca colado nele. No celular estreito o logo encolhe (todos do mesmo tamanho) e deixa livre o lugar do sinal.
+- **Botões iguais em todos os navegadores:** `:where(button) { align-items: normal; }` em `componentes.css`. O programa do Windows usa um Chromium mais antigo, que encolhe o conteúdo dos botões; toda conferência visual precisa incluir o motor do Electron, não só o Edge.
+- **Título em Bolões:** "Prêmio Estimado - Resultados" (`v7.pe.titulo`), só nessa tela.
+- **Barra Imprimir/Fechar** de volantes, lista e conferência: a mesma dos documentos (`src/lib/estilo-documentos.js`). A folha impressa não muda.
+- **Datas e números:** só na exibição, no formato do idioma (`src/lib/datas.js` e `traduzirValor` em `src/lib/i18n.js`). O que é gravado ou comparado continua no formato original.
+- **Bases de sorteios:** `src/lib/base-sorteios.js`. A lista completa fica no servidor; o aparelho guarda uma cópia e busca só os 10 últimos concursos e os novos.
+- **Locais premiados:** lista com linhas separadoras, sem moldura em cada item.

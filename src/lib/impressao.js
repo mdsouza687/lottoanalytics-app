@@ -11,6 +11,7 @@
 import { t, idiomaAtual } from './i18n.js';
 import { sb } from './supabase.js';
 import { aviso, confirmar, alertar } from './avisos.js';
+import { estilizarBarra } from './estilo-documentos.js';
 
 let L = null;
 async function carregar() {
@@ -18,7 +19,8 @@ async function carregar() {
   const { instalarImpressao } = await import('../legado/impressao.js');
   L = instalarImpressao({
     t, sb, toast: m => aviso(String(m).replace(/<[^>]+>/g, '')), laConfirm: confirmar, laAlerta: alertar, _idiomaAtual: idiomaAtual,
-    SUPABASE_CONFIG: { url: import.meta.env.VITE_SUPABASE_URL, key: import.meta.env.VITE_SUPABASE_KEY }, versao: __VERSAO__
+    SUPABASE_CONFIG: { url: import.meta.env.VITE_SUPABASE_URL, key: import.meta.env.VITE_SUPABASE_KEY }, versao: __VERSAO__,
+    estilizar: estilizarBarra // barra Imprimir/Fechar com o visual dos documentos
   });
   return L;
 }

@@ -108,7 +108,9 @@ m3e-button[variant='filled'] { --m3e-filled-button-container-color: var(--acao);
 .pe-card:not(.pe-atualizar) { min-height: 116px; }
 .pe-prox span { display: block; white-space: nowrap; }
 .vh { position: absolute !important; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
-.pe-topo .la-chip-lot { height: 24px; border-radius: 5px; }
+/* Logo do mesmo tamanho em todos os cartões; no celular estreito encolhe e deixa livre o lugar do sinal de jogo vigente (15px). */
+.pe-topo .la-chip-lot { width: min(128px, 100% - 15px); height: auto; border-radius: 5px; }
+.pe-topo .la-chip-lot img { width: 100%; height: auto; }
 
 /* ---------- início ---------- */
 .ini-ver { align-self: flex-start; gap: 4px; margin-top: auto; }

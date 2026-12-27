@@ -1,6 +1,6 @@
 import { LitElement, html } from 'lit';
 import { SITE } from '../lib/site.js';
-import { t } from '../lib/i18n.js';
+import { t, idiomaAtual } from '../lib/i18n.js';
 import { sb } from '../lib/supabase.js';
 import { ir } from '../lib/rotas.js';
 import { puro } from '../lib/texto.js';
@@ -19,7 +19,7 @@ import { regras } from '../lib/jogos.js';
 const sem = s => puro(String(s || '').replace(/<[^>]+>/g, '').replace(/[\p{Extended_Pictographic}️]/gu, '')).trim();
 const TRIAL_DIAS = 10; // AG_TRIAL_DIAS do Desktop
 const TETO_MIN = 1000, TETO_MAX = 50000;
-const fmtDH = iso => new Date(iso).toLocaleString(undefined, { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' });
+const fmtDH = iso => new Date(iso).toLocaleString(idiomaAtual(), { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' });
 // Número para o wa.me (igual nos dois apps): brasileiro ganha o 55; EUA (1 + 10 dígitos) ou com "+" fica como está.
 function waNumero(raw) {
   const s = String(raw || '').trim(), d = s.replace(/\D/g, '');
@@ -127,9 +127,9 @@ class LaAdmin extends LitElement {
   _status(p) {
     if (p.assinatura) return ['info', t('v7.fx.assinatura')];
     if (p.permanente) return ['ok', t('v7.fx.permanente')];
-    if (p.acesso_expira_em) { const e = new Date(p.acesso_expira_em); return Date.now() < e ? ['ok', t('v7.fx.ativo_ate', { data: e.toLocaleDateString() })] : ['erro', t('v7.fx.expirado_em', { data: e.toLocaleDateString() })]; }
+    if (p.acesso_expira_em) { const e = new Date(p.acesso_expira_em); return Date.now() < e ? ['ok', t('v7.fx.ativo_ate', { data: e.toLocaleDateString(idiomaAtual()) })] : ['erro', t('v7.fx.expirado_em', { data: e.toLocaleDateString(idiomaAtual()) })]; }
     const fim = new Date(new Date(p.trial_inicio).getTime() + TRIAL_DIAS * 864e5);
-    return Date.now() <= fim ? ['warn', t('v7.fx.trial_ate', { data: fim.toLocaleDateString() })] : ['erro', t('v7.fx.trial_expirado')];
+    return Date.now() <= fim ? ['warn', t('v7.fx.trial_ate', { data: fim.toLocaleDateString(idiomaAtual()) })] : ['erro', t('v7.fx.trial_expirado')];
   }
 
   _nivelDe(p) {
@@ -145,7 +145,7 @@ class LaAdmin extends LitElement {
     const nivel = this._nivelDe(p);
     const rotNivel = { participante: 'v7.fx.participante', organizador: 'v7.fx.organizador', gestor: 'v7.fx.gestor', admin: 'v7.fx.administrador_software' };
     const selo = { ok: 'ok', erro: 'erro', warn: 'alerta', info: 'ouro' }[cls] || '';
-    const ate = p.permanente ? t('v7.ad.sem_limite') : p.acesso_expira_em ? new Date(p.acesso_expira_em).toLocaleDateString() : '—';
+    const ate = p.permanente ? t('v7.ad.sem_limite') : p.acesso_expira_em ? new Date(p.acesso_expira_em).toLocaleDateString(idiomaAtual()) : '—';
     return html`<details class="adm-usr">
       <summary><span class="adm-usr-txt"><b>${p.nome_completo || '—'}${p.super_admin ? html` <m3e-icon name="settings"></m3e-icon>` : p.is_admin ? html` <m3e-icon name="shield"></m3e-icon>` : ''}</b><small class="la-linha-sub">${p.email}</small></span>
         <span class="adm-col"><span class="la-selo">${sem(t(rotNivel[nivel]))}</span></span>
@@ -191,7 +191,7 @@ class LaAdmin extends LitElement {
           ${ult ? html`<span class="la-selo ${atrasado ? 'erro' : 'ok'}">${mins < 2 ? sem(t('v7.fx.agora_mesmo')) : sem(t('v7.fx.ha_n_min', { n: mins }))}</span>` : ''}</div>
         <p class="la-linha-sub" style="white-space:normal">${sem(t('v7.fx.roda_sozinho_desc'))} ${ult ? '' : sem(t('v7.fx.nenhuma_execucao'))}</p>
         ${d.cron.length ? html`<table class="res-tabela"><thead><tr><th>${sem(t('v7.fx.quando'))}</th><th>${sem(t('v7.fx.status'))}</th><th>${sem(t('v7.fx.resumo'))}</th></tr></thead>
-          <tbody>${d.cron.map(e => html`<tr><td>${new Date(e.executado_em).toLocaleString()}</td><td><span class="la-selo ${e.sucesso ? 'ok' : 'erro'}">${sem(t(e.sucesso ? 'v7.fx.cron_ok' : 'v7.fx.cron_falhou'))}</span></td><td>${sem(t('v7.fx.concursos_verificados', { n: e.pendentes_processados }))}</td></tr>`)}</tbody></table>` : ''}
+          <tbody>${d.cron.map(e => html`<tr><td>${new Date(e.executado_em).toLocaleString(idiomaAtual())}</td><td><span class="la-selo ${e.sucesso ? 'ok' : 'erro'}">${sem(t(e.sucesso ? 'v7.fx.cron_ok' : 'v7.fx.cron_falhou'))}</span></td><td>${sem(t('v7.fx.concursos_verificados', { n: e.pendentes_processados }))}</td></tr>`)}</tbody></table>` : ''}
       </section>
 
       <section class="la-cartao"><div class="la-secao-cab"><h2>${sem(t('v7.fx.limite_geracao_jogos'))}</h2></div>
@@ -203,7 +203,7 @@ class LaAdmin extends LitElement {
 
       <section class="la-cartao"><div class="la-secao-cab"><h2>${sem(t('v7.fx.solicitacoes_nova_senha', { n: pend.length }))}</h2></div>
         <p class="la-linha-sub" style="white-space:normal">${sem(t('v7.fx.smtp_bloqueado_desc'))}</p>
-        ${recentes.length ? recentes.map(s => html`<div class="adm-solic"><div class="adm-solic-txt"><b>${s.email}</b><small class="la-linha-sub">${s.whatsapp || '—'} · ${new Date(s.criado_em).toLocaleString()}</small>${stSolic(s)}</div>
+        ${recentes.length ? recentes.map(s => html`<div class="adm-solic"><div class="adm-solic-txt"><b>${s.email}</b><small class="la-linha-sub">${s.whatsapp || '—'} · ${new Date(s.criado_em).toLocaleString(idiomaAtual())}</small>${stSolic(s)}</div>
           <div class="adm-botoes">${s.token_usado_em ? '' : html`<button type="button" class="la-btn ouro" ?disabled=${this.ocupado} @click=${() => this._gerarLink(s)}><m3e-icon name="link"></m3e-icon>${sem(t(s.atendido_em ? 'v7.fx.gerar_novo_link' : 'v7.fx.gerar_link_troca'))}</button>`}
             <button type="button" class="la-btn perigo" @click=${() => this._excluirSolic(s.id)}><m3e-icon name="delete"></m3e-icon>${sem(t('v7.fx.excluir_solicitacao'))}</button></div></div>`)
           : html`<p class="la-linha-sub">${sem(t('v7.fx.nenhuma_solicitacao_pendente'))}</p>`}

@@ -102,9 +102,10 @@ export function traduzirMemoria(s) {
   return m ? tr(m[1], m[2], m[3], m[4], m[5]) : s;
 }
 
-// Valores das loterias dos EUA chegam prontos em português ("US$ 126 Milhões", "Cash US$ 53 Milhões"): traduz a palavra.
+// Valores que chegam prontos em português ("US$ 20,9 Milhões", "R$ 16.000.000,00"): traduz a palavra e, em inglês, troca os
+// separadores (16,000,000.00). Só para mostrar, e uma vez só: o texto já em inglês não pode passar de novo por aqui.
 const VALOR_TR = {
-  en: [[/(\d),(\d)/g, '$1.$2'], [/milh(ões|ão)/gi, 'Million'], [/bilh(ões|ão)/gi, 'Billion']],
+  en: [[/\d{1,3}(?:\.\d{3})+(?:,\d+)?|\d+,\d+/g, n => n.replace(/[.,]/g, c => (c === '.' ? ',' : '.'))], [/milh(ões|ão)/gi, 'Million'], [/bilh(ões|ão)/gi, 'Billion']],
   es: [[/milhões/gi, 'Millones'], [/milhão/gi, 'Millón'], [/bilhões/gi, 'Mil Millones'], [/bilhão/gi, 'Mil Millones']],
   it: [[/milhões/gi, 'Milioni'], [/milhão/gi, 'Milione'], [/bilhões/gi, 'Miliardi'], [/bilhão/gi, 'Miliardo']],
 };

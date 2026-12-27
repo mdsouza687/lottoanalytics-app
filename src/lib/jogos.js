@@ -1,9 +1,10 @@
 // Regras de jogos do app ativo (configuração das loterias, custo, validação, teimosinha, concurso vigente, aviso de
 // aposta acima do mínimo, motor de geração) — copiadas por `scripts/extrair-legado.mjs jogos` para src/legado/jogos.js
 // e carregadas sob demanda. As telas do app novo chamam estas funções; as regras ficam idênticas às do ativo.
-import { t, idiomaAtual } from './i18n.js';
+import { t, idiomaAtual, traduzirValor } from './i18n.js';
 import { sb } from './supabase.js';
 import { aviso, confirmar, alertar } from './avisos.js';
+import { todosOsSorteios } from './base-sorteios.js';
 import { LOTERIA_DO_SORTEIO, SORTEIOS_ESPECIAIS, CONCURSOS_ESPECIAIS, CONCURSOS_ESPECIAIS_DATA, proximoEspecialConhecido } from './especiais.js';
 
 let L = null;
@@ -13,8 +14,14 @@ export async function regras() {
   const { instalarJogos } = await import('../legado/jogos.js');
   L = instalarJogos({
     t, sb, toast: m => aviso(String(m).replace(/<[^>]+>/g, '')), laConfirm: confirmar, laAlerta: alertar, _idiomaAtual: idiomaAtual,
-    SUPABASE_CONFIG: { url: import.meta.env.VITE_SUPABASE_URL, key: import.meta.env.VITE_SUPABASE_KEY }, versao: __VERSAO__
+    SUPABASE_CONFIG: { url: import.meta.env.VITE_SUPABASE_URL, key: import.meta.env.VITE_SUPABASE_KEY }, versao: __VERSAO__,
+    todosOsSorteios: loteria => todosOsSorteios(loteria, L)
   });
+  // Valores que estas funções devolvem prontos ("R$ 1.234,56"): em inglês saem com os separadores do idioma; nos outros, iguais.
+  const { _fmtBRL, _bMoney, _bMoneyLot } = L;
+  L._fmtBRL = v => traduzirValor(_fmtBRL(v));
+  L._bMoney = v => traduzirValor(_bMoney(v));
+  L._bMoneyLot = (l, v) => { const s = _bMoneyLot(l, v); return s.startsWith('US$') ? s : traduzirValor(s); };
   return L;
 }
 /** Regras já carregadas (use depois de `await regras()`). */
@@ -26,11 +33,14 @@ export function rotuloBaseEspecial(loteria) {
   const s = SORTEIOS_ESPECIAIS.find(x => x.loteria === loteria);
   return s && CONCURSOS_ESPECIAIS[loteria] ? '⭐ ' + t('boloes.sorteio_' + s.valor) : null;
 }
-/** Histórico da base escolhida. 'especial' = só os resultados dos sorteios especiais da loteria (todo o histórico, filtrado
- *  pelos números das edições especiais); as demais bases seguem como antes (últimos N / histórica). */
+/** Histórico da base escolhida, sempre da lista completa guardada no aparelho (base-sorteios.js). 'especial' = só os sorteios
+ *  especiais já realizados da loteria (Mega da Virada, Quina de São João etc.); as demais = os últimos N ou todos. */
 export async function historicoDaBase(loteria, base) {
   const LL = L || await regras();
-  if (base === 'especial') { const esp = CONCURSOS_ESPECIAIS[loteria]; const todos = await LL._historicoBuscarLotePWA(loteria, 3000); return esp ? todos.filter(h => esp.has(parseInt(h.concurso, 10))) : []; }
+  if (base === 'especial') {
+    const esp = CONCURSOS_ESPECIAIS[loteria];
+    return esp ? (await LL._historicoBuscarLotePWA(loteria, 3000)).filter(h => esp.has(h.concurso)) : [];
+  }
   return LL._historicoBuscarLotePWA(loteria, base === 'historica' || base === '0' ? 3000 : parseInt(base, 10) || 12);
 }
 

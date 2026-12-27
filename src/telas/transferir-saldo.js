@@ -1,5 +1,5 @@
 import { LitElement, html } from 'lit';
-import { t } from '../lib/i18n.js';
+import { t, traduzirValor } from '../lib/i18n.js';
 import { sb } from '../lib/supabase.js';
 import { ir } from '../lib/rotas.js';
 import { aviso, confirmar } from '../lib/avisos.js';
@@ -54,7 +54,7 @@ class LaTransferirSaldo extends LitElement {
   async _transferir() {
     if (!this.sim || !this.sim.ok) return;
     const valor = parseMoedaBRL(this.valor), nomeDest = (this.lista.find(b => b.id === this.destino) || {}).nome || '';
-    const v = valor.toFixed(2).replace('.', ',');
+    const v = traduzirValor(valor.toFixed(2).replace('.', ','));
     if (!(await confirmar(sem(t('boloes.ts_confirmar', { valor: v, destino: nomeDest })), sem(t('boloes.ts_transferir'))))) return;
     this.ocupado = true; this._att();
     try {

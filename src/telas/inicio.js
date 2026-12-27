@@ -1,6 +1,7 @@
 import { LitElement, html } from 'lit';
 import { avisarSalvosPremiados } from '../lib/salvos-premiados.js';
 import { t, idiomaAtual, traduzirValor, moeda } from '../lib/i18n.js';
+import { dataTela } from '../lib/datas.js';
 import { rpc } from '../lib/supabase.js';
 import { ir } from '../lib/rotas.js';
 import { cartaoLoterias } from '../componentes/loterias-inicio.js';
@@ -26,7 +27,7 @@ import '../componentes/resultado-dia.js';
 // Saíram daqui (continuam no app): o menu do avatar (agora no Perfil, pelo menu lateral), o tema (Perfil) e os
 // cartões de Previsão, Desvio e Histórico (estão em Análises).
 const pad2 = n => String(n).padStart(2, '0');
-const dataBR = iso => { if (!iso) return ''; const [a, m, d] = String(iso).split('-'); return d && m ? `${d}/${m}/${a}` : iso; };
+const dataBR = iso => { if (!iso) return ''; const [a, m, d] = String(iso).split('-'); return d && m ? dataTela(`${d}/${m}/${a}`) : iso; };
 
 class LaInicio extends LitElement {
   static properties = { _convites: { state: true }, _brilho: { state: true }, _v: { state: true },

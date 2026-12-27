@@ -4,13 +4,17 @@
 //    conferidos (todos ou só os premiados), com acertos e prêmio.
 // Abre no mesmo visualizador dos documentos do celular (#doc-print-overlay com a barra Imprimir/Fechar), que no app do
 // Windows vira PDF (lib/impressao.js) e no celular instalado funciona sem janela nova.
-import { t } from './i18n.js';
+import { t, idiomaAtual } from './i18n.js';
+import { dataTela } from './datas.js';
+import { estilizarBarra } from './estilo-documentos.js';
 import { R, corLoteria, corTextoLoteria } from './jogos.js';
 
 const pad = n => String(n).padStart(2, '0');
 const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 // Textos do Desktop sem emoji (padrão da v7: ícones, não emojis) e sem HTML.
 const tx = (k, p) => esc(String(t(k, p) || '').replace(/<[^>]+>/g, '').replace(/[\p{Extended_Pictographic}️]/gu, '').trim());
+// o mesmo ícone do botão Imprimir dos documentos e dos volantes
+const IMPRESSORA = '<svg viewBox="0 0 24 24" width="16" height="16" style="stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;vertical-align:middle;flex-shrink:0"><path d="M6 9V3h12v6"/><rect x="4" y="9" width="16" height="8" rx="2"/><path d="M6 14h12v7H6z"/></svg>';
 const ESP_COR = '#7c3aed', FIXO_COR = '#1d4ed8', TREVO_COR = '#0fae8a', EXTRA_COR = '#00BCD4';
 
 const CSS = `*{box-sizing:border-box;-webkit-print-color-adjust:exact;print-color-adjust:exact;margin:0;padding:0}
@@ -40,7 +44,7 @@ body{font-family:'Plus Jakarta Sans','Segoe UI',Arial,sans-serif;background:#fff
 
 function abrir(titulo, corpo, cor) {
   const barra = `<div id="print-bar" style="position:fixed;top:0;left:0;right:0;background:#1a1f2e;color:#fff;padding:10px 16px;display:flex;align-items:center;gap:12px;z-index:9999;font-family:Segoe UI,Arial,sans-serif">
-    <button onclick="window.print()" style="border:none;border-radius:11px;padding:9px 20px;background:#16a34a;color:#fff;font-size:14px;font-weight:700;cursor:pointer">${tx('geral.imprimir')}</button>
+    <button onclick="window.print()" style="border:none;border-radius:11px;padding:9px 20px;background:#16a34a;color:#fff;font-size:14px;font-weight:700;cursor:pointer">${IMPRESSORA} ${tx('geral.imprimir')}</button>
     <button onclick="window.close()" style="margin-left:auto;border:1px solid #444;border-radius:11px;padding:9px 16px;background:transparent;color:#fff;font-size:13px;font-weight:600;cursor:pointer">${tx('geral.fechar')}</button></div><div id="print-spacer" style="height:52px"></div>`;
   const html = `<!DOCTYPE html><html><head><meta charset="utf-8"><title>${esc(titulo)}</title><style>:root{--cor:${cor}}${CSS}</style></head><body>${barra}${corpo}</body></html>`;
   const antigo = document.getElementById('doc-print-overlay'); if (antigo) antigo.remove();
@@ -48,14 +52,14 @@ function abrir(titulo, corpo, cor) {
   overlay.style.cssText = 'position:fixed;inset:0;z-index:99999;background:#fff;';
   const frame = document.createElement('iframe'); frame.style.cssText = 'border:0;width:100%;height:100%;display:block;';
   overlay.appendChild(frame); document.body.appendChild(overlay);
-  const doc = frame.contentWindow.document; doc.open(); doc.write(html); doc.close();
+  const doc = frame.contentWindow.document; doc.open(); doc.write(html); doc.close(); estilizarBarra(doc);
   frame.contentWindow.close = () => overlay.remove();
   return frame;
 }
 
 function cabecalho(titulo, subtitulo) {
   return `<div class="pg-hdr"><div><div class="pg-hdr-title">${esc(titulo)}</div><div class="pg-hdr-sub">${subtitulo}</div></div>
-    <div class="pg-hdr-right"><div class="pg-hdr-app">Lotto Analytics</div><div class="pg-hdr-date">${esc(new Date().toLocaleString())}</div></div></div>`;
+    <div class="pg-hdr-right"><div class="pg-hdr-app">Lotto Analytics</div><div class="pg-hdr-date">${esc(new Date().toLocaleString(idiomaAtual()))}</div></div></div>`;
 }
 
 // buildPrintRow do Desktop. j = { numeros, trevos, extras:{extra,mes,time}, espelho }.
@@ -98,7 +102,7 @@ export function imprimirConferencia(l, res, lista, totalTxt, soPremiados) {
   const L = R(), nome = L.loterianome(l).toUpperCase(), sorteadas = new Set(res.dezenas.map(n => parseInt(n, 10)));
   const premiados = lista.filter(x => x.valorNum > 0), imp = soPremiados ? premiados : lista;
   const titulo = String(t('v7.fx.titulo_x_conferencia', { nome })).replace(/<[^>]+>/g, '');
-  const sub = tx('v7.fx.subtitulo_conferencia', { concurso: '#' + res.concurso, data: res.data || '', n: lista.length, premiados: premiados.length, s: premiados.length !== 1 ? 's' : '' }) + (soPremiados ? tx('v7.fx.dot_exibindo_so_premiados') : '');
+  const sub = tx('v7.fx.subtitulo_conferencia', { concurso: '#' + res.concurso, data: dataTela(res.data), n: lista.length, premiados: premiados.length, s: premiados.length !== 1 ? 's' : '' }) + (soPremiados ? tx('v7.fx.dot_exibindo_so_premiados') : '');
   const c = corLoteria(l), ct = corTextoLoteria(l);
   let bolas = res.dezenas.map(n => `<span class="ball" style="background:${c};color:${ct}">${l === 'supersete' ? n : pad(parseInt(n, 10))}</span>`).join('');
   if (res.bolaExtra != null) bolas += `<span class="ball-sep">+</span><span class="ball" style="background:${EXTRA_COR}">${pad(res.bolaExtra)}</span>`;

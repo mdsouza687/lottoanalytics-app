@@ -1,6 +1,6 @@
 import { LitElement, html } from 'lit';
 import { dividir } from '../lib/premio-regra.js';
-import { t, idiomaAtual } from '../lib/i18n.js';
+import { t, idiomaAtual, traduzirValor } from '../lib/i18n.js';
 import { sb } from '../lib/supabase.js';
 import { ir } from '../lib/rotas.js';
 import { aviso, confirmar } from '../lib/avisos.js';
@@ -14,7 +14,7 @@ import { parseMoedaBRL, valorCampo } from './criar-bolao.js';
 // (liga/desliga, De/Até, seletor Manual/Automático por faixa — Faixa 1 grava ao tocar, Faixa 2 ao salvar, Faixa 3 sem
 // seletor), as reservas e PIX pendentes por participante e o histórico. Fórmulas copiadas do ativo (lib/jogos.js).
 const sem = s => puro(String(s || '').replace(/<[^>]+>/g, '')).trim();
-const fmt2 = v => Number(v || 0).toFixed(2).replace('.', ',');
+const fmt2 = v => traduzirValor(Number(v || 0).toFixed(2).replace('.', ','));
 const dataHora = s => new Date(s).toLocaleString(idiomaAtual(), { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' });
 
 class LaPremioSaldo extends LitElement {
@@ -87,7 +87,7 @@ class LaPremioSaldo extends LitElement {
     try {
       const { data: dist, error } = await sb.rpc('rpc_creditar_premio_saldo', { p_bolao_id: this.bolaoId, p_valor: valor, p_rodada: rot || null });
       if (error) throw error;
-      aviso('✓ ' + sem(t('boloes.creditando_saldo', { valor: valor.toFixed(2) })));
+      aviso('✓ ' + sem(t('boloes.creditando_saldo', { valor: fmt2(valor) })));
       // Um aviso por participante com conta (cada um recebe valores diferentes em cada destino). Falha aqui não desfaz o crédito.
       try {
         await Promise.allSettled((dist || []).filter(d => d.participante_user_id).map(d => sb.rpc('rpc_admin_enviar_push', {
@@ -158,7 +158,7 @@ class LaPremioSaldo extends LitElement {
     if (error) { this.faixasMsg = error.message; this._att(); return; }
     aviso('✓ ' + sem(t('v7.pr.salvo')));
     const linhas = [t('v7.pr.notif_corpo', { nome: this.c.nome })];
-    if (this.c.creditoAuto) linhas.push(t('v7.pr.notif_credito', { pct: L._fmtPctPWA(pct) }));
+    if (this.c.creditoAuto) linhas.push(t('v7.pr.notif_credito', { pct: traduzirValor(L._fmtPctPWA(pct)) }));
     if (e.reservaAuto) linhas.push(t('v7.pr.notif_reserva'));
     linhas.push(t('v7.pr.notif_pix'));
     sb.rpc('rpc_admin_enviar_push', { p_modo: 'bolao', p_bolao_id: this.bolaoId, p_participante_user_id: null, p_titulo: t('v7.pr.notif_titulo'), p_corpo: linhas.join('\n') })
@@ -174,7 +174,7 @@ class LaPremioSaldo extends LitElement {
         ${this._seletor(sem(t('organizador.faixa_modo_credito')), c.creditoAuto, sem(t('geral.desligado')), sem(t('geral.automatico')), a => this._creditoAuto(a))}
         ${c.creditoAuto ? html`<span class="rotulo-campo">${sem(t('organizador.faixa1_pct_label'))}</span>
           <m3e-form-field variant="outlined"><input type="text" inputmode="decimal" .value=${e.f1pct} @input=${ev => { e.f1pct = ev.target.value; }}><span slot="suffix">%</span></m3e-form-field>
-          <p class="meta">${sem(t('v7.pr.credito_ajuda', { pct: L._fmtPctPWA(c.f1Pct) }))}</p>` : ''}</div>
+          <p class="meta">${sem(t('v7.pr.credito_ajuda', { pct: traduzirValor(L._fmtPctPWA(c.f1Pct)) }))}</p>` : ''}</div>
       <div class="ps-faixa"><h3>${sem(t('v7.pr.reserva_h'))}</h3>
         ${this._seletor(sem(t('organizador.faixa_modo_reserva')), e.reservaAuto, sem(t('geral.desligada')), sem(t('geral.automatica')), a => { e.reservaAuto = a; this._att(); })}
         ${e.reservaAuto ? html`<p class="meta">${sem(t('v7.pr.reserva_ajuda', { cota: fmt2(c.precoCota) }))}</p>` : ''}</div>
@@ -190,7 +190,7 @@ class LaPremioSaldo extends LitElement {
     const itens = data || [];
     if (!itens.length) { aviso(sem(t('organizador.nenhuma_reserva_pendente'))); return; }
     const total = itens.reduce((a, i) => a + Number(i.valor_aplicado || 0), 0);
-    aviso('✓ ' + sem(t('organizador.reservas_aplicadas_resumo', { n: itens.length, valor: total.toLocaleString('pt-BR', { minimumFractionDigits: 2 }) })));
+    aviso('✓ ' + sem(t('organizador.reservas_aplicadas_resumo', { n: itens.length, valor: traduzirValor(total.toLocaleString('pt-BR', { minimumFractionDigits: 2 })) })));
     this._carregar();
   }
 
@@ -212,13 +212,13 @@ class LaPremioSaldo extends LitElement {
     const linha = (titulo, seletor, de, ateRot, ate) => html`<div class="ps-faixa"><h3>${titulo}</h3>${seletor || ''}
       <div class="ij-linha"><div><span class="rotulo-campo">${sem(t('geral.de'))}</span>${de}</div><div><span class="rotulo-campo">${ateRot}</span>${ate}</div></div></div>`;
     const exemplos = L._calcExemplosFaixasPWA(L._faixa1PorCotaEstimada(c.f1Pct, c.precoCota), c.f2Teto, c.precoCota, c.reservaAuto);
-    const brl = v => Number(v).toLocaleString('pt-BR', { minimumFractionDigits: 2 });
+    const brl = v => traduzirValor(Number(v).toLocaleString('pt-BR', { minimumFractionDigits: 2 }));
     return html`
       <p class="meta">${sem(t('organizador.faixas_ajuda'))}</p>
       ${linha(sem(t('organizador.faixa1_titulo_curto')), this._seletor(sem(t('organizador.faixa_modo_credito')), c.creditoAuto, sem(t('geral.desligado')), sem(t('geral.automatico')), a => this._creditoAuto(a)),
         moeda(e.f1de, v => { e.f1de = v; }), sem(t('organizador.faixa1_pct_label')),
         html`<m3e-form-field variant="outlined"><input type="text" inputmode="decimal" .value=${e.f1pct} @input=${ev => { e.f1pct = ev.target.value; }}><span slot="suffix">%</span></m3e-form-field>`)}
-      ${c.f1Res ? html`<p class="meta">${sem(t('organizador.faixa1_pct_dica', { creditado: L._bMoney(c.f1Res.creditado), teto: L._bMoney(c.f1Res.teto_total), pct: L._fmtPctPWA(c.f1Pct) }))}</p>` : ''}
+      ${c.f1Res ? html`<p class="meta">${sem(t('organizador.faixa1_pct_dica', { creditado: L._bMoney(c.f1Res.creditado), teto: L._bMoney(c.f1Res.teto_total), pct: traduzirValor(L._fmtPctPWA(c.f1Pct)) }))}</p>` : ''}
       ${linha(sem(t('organizador.faixa2_titulo_curto')), this._seletor(sem(t('organizador.faixa_modo_reserva')), e.reservaAuto, sem(t('geral.desligada')), sem(t('geral.automatica')), a => { e.reservaAuto = a; this._att(); }),
         f2de ? moeda(f2de, null, true) : html`<m3e-form-field variant="outlined" class="travado"><input type="text" disabled .value=${sem(t('organizador.faixa2_de_apos_f1'))}></m3e-form-field>`,
         sem(t('geral.ate')), moeda(e.f2ate, v => { e.f2ate = v; this._att(); }))}
@@ -226,7 +226,7 @@ class LaPremioSaldo extends LitElement {
       <p class="meta">${sem(t('organizador.de_automatico'))}</p>
       <button type="button" class="la-btn texto" @click=${() => { this.exemplo = !this.exemplo; this._att(); }}>${sem(t(this.exemplo ? 'organizador.faixas_ler_menos' : 'organizador.faixas_ver_exemplo'))}</button>
       ${this.exemplo ? html`<div class="ps-exemplo">
-        <p class="meta">${sem(t('organizador.faixas_exemplo_titulo_dinamico', { pct: L._fmtPctPWA(c.f1Pct), faixa1: brl(L._faixa1PorCotaEstimada(c.f1Pct, c.precoCota)), faixa2: brl(c.f2Teto), cota: brl(c.precoCota) }))}</p>
+        <p class="meta">${sem(t('organizador.faixas_exemplo_titulo_dinamico', { pct: traduzirValor(L._fmtPctPWA(c.f1Pct)), faixa1: brl(L._faixa1PorCotaEstimada(c.f1Pct, c.precoCota)), faixa2: brl(c.f2Teto), cota: brl(c.precoCota) }))}</p>
         ${exemplos.map(x => html`<b>${sem(x.titulo)}</b><p class="ps-notif">${x.notif}</p>`)}
         <p class="meta">${sem(t('organizador.faixas_exemplo_rodape'))}</p></div>` : ''}
       ${this.faixasMsg ? html`<div class="erro" role="alert"><span>${this.faixasMsg}</span></div>` : ''}

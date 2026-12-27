@@ -1,5 +1,5 @@
 import { LitElement, html } from 'lit';
-import { t, idiomaAtual } from '../lib/i18n.js';
+import { t, idiomaAtual, traduzirValor } from '../lib/i18n.js';
 import { rpc } from '../lib/supabase.js';
 import { ir } from '../lib/rotas.js';
 import { confirmar } from '../lib/avisos.js';
@@ -14,7 +14,7 @@ const ICONE = { confirmacao_pagamento: 'verified', resultado_sem_premio: 'descri
   novo_bolao: 'celebration', comprovante_enviado: 'receipt_long', bolao_ativado_automatico: 'smart_toy', novo_organizador_teste: 'star',
   credito_avulso: 'payments', saldo_transferido: 'sync_alt', saldo_a_devolver: 'logout', solicitacao_senha: 'lock_open', loterica_inexistente: 'location_on',
   palpite_recebido: 'casino', palpite_analisado: 'casino', jogo_excluido: 'delete', bilhete_excluido: 'receipt_long', convite_aceito: 'check_circle' };
-const n2 = x => Number(x || 0).toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+const n2 = x => traduzirValor(Number(x || 0).toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }));
 
 export function tituloAviso(tipo, p) {
   p = p || {};

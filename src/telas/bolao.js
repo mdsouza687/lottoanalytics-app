@@ -3,6 +3,7 @@ import { LitElement, html } from 'lit';
 import { SITE, noIdioma } from '../lib/site.js';
 import { unsafeHTML } from 'lit/directives/unsafe-html.js';
 import { t, moeda, idiomaAtual } from '../lib/i18n.js';
+import { dataTela } from '../lib/datas.js';
 import { sb, rpc } from '../lib/supabase.js';
 import { ir } from '../lib/rotas.js';
 import { aviso, confirmar } from '../lib/avisos.js';
@@ -386,7 +387,7 @@ class LaBolao extends LitElement {
     const { info, ativado, souOrg, nPalpitesPend, precisaCpf } = this._ctx;
     const pago = info.status_pag === 'pago';
     const logo = info.modalidade !== 'multi' && info.loteria ? logoLoteria(info.loteria) : '';
-    const periodo = info.semana_inicio && info.semana_fim ? info.semana_inicio + ' – ' + info.semana_fim : '';
+    const periodo = info.semana_inicio && info.semana_fim ? dataTela(info.semana_inicio) + ' – ' + dataTela(info.semana_fim) : '';
     const aba = (id, txt) => html`<button type="button" role="tab" aria-selected=${this._aba === id} class=${this._aba === id ? 'on' : ''} @click=${() => { this._aba = id; }}>${txt}</button>`;
     return html`
       <div class="bl">

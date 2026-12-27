@@ -2,7 +2,7 @@ import { LitElement, html } from 'lit';
 import { t } from '../lib/i18n.js';
 import { ir } from '../lib/rotas.js';
 import { puro } from '../lib/texto.js';
-import { regras, R, estiloLot } from '../lib/jogos.js';
+import { regras, R, estiloLot, historicoDaBase } from '../lib/jogos.js';
 import { CONCURSOS_ESPECIAIS, SORTEIOS_ESPECIAIS } from '../lib/especiais.js';
 
 // Ferramentas do Desktop 6.2.1 sobre o histórico (painel "Ferramentas" do gerador): Estatísticas (abrirEstatisticas),
@@ -40,16 +40,15 @@ class LaFerramentas extends LitElement {
   async _carregar() {
     const L = await regras(), esp = CONCURSOS_ESPECIAIS[this.loteria];
     if (this.periodo === 'especial' && !esp) this.periodo = '48';
-    const qtd = this.periodo === 'historica' || this.periodo === 'especial' ? 3000 : parseInt(this.periodo, 10) || 48;
+    const qtd = this.periodo === 'historica' ? 3000 : parseInt(this.periodo, 10) || 48;
     this.hist = null; this._v++;
     try {
       // Busca 2 a mais para compensar os especiais que saem do período comum.
-      const h = await L._historicoBuscarLotePWA(this.loteria, esp && /^\d+$/.test(this.periodo) ? qtd + 2 : qtd);
-      this.hist = !esp ? h : this.periodo === 'especial' ? h.filter(x => esp.has(Number(x.concurso)))
-        : h.filter(x => !esp.has(Number(x.concurso))).slice(0, qtd);
+      const h = this.periodo === 'especial' ? await historicoDaBase(this.loteria, 'especial') : await L._historicoBuscarLotePWA(this.loteria, esp && /^\d+$/.test(this.periodo) ? qtd + 2 : qtd);
+      this.hist = !esp || this.periodo === 'especial' ? h : h.filter(x => !esp.has(Number(x.concurso))).slice(0, this.periodo === 'historica' ? undefined : qtd);
     } catch (e) { this.hist = []; }
     this.histEsp = null;
-    if (esp && this.periodo !== 'especial' && this.aba === 'padroes') { try { this.histEsp = (await L._historicoBuscarLotePWA(this.loteria, 3000)).filter(x => esp.has(Number(x.concurso))); } catch (e) { this.histEsp = []; } }
+    if (esp && this.periodo !== 'especial' && this.aba === 'padroes') { try { this.histEsp = await historicoDaBase(this.loteria, 'especial'); } catch (e) { this.histEsp = []; } }
     this._v++;
   }
 

@@ -1,5 +1,6 @@
 import { LitElement, html } from 'lit';
 import { t, idiomaAtual } from '../lib/i18n.js';
+import { dataTela } from '../lib/datas.js';
 import { sb } from '../lib/supabase.js';
 import { ir } from '../lib/rotas.js';
 import { puro } from '../lib/texto.js';
@@ -97,7 +98,7 @@ class LaConferir extends LitElement {
         <button type="button" class="la-btn ouro" @click=${() => ir('/gerar')}><m3e-icon name="casino"></m3e-icon>${sem(t('organizador.gerar_jogos_titulo'))}</button></section>` : html`
       <section class="la-cartao">
         <div class="la-secao-cab"><span class="conf-oficial">${logo ? html`<span class="la-chip-lot"><img src=${logo} alt=${L.loterianome(l)} height="20"></span>` : ''}<h2>${sem(t('v7.conf.resultado_oficial'))}</h2></span>
-          <span class="la-linha-sub">${sem(t('v7.conf.concurso_data', { n: res.concurso, data: res.data || '' }))}</span></div>
+          <span class="la-linha-sub">${sem(t('v7.conf.concurso_data', { n: res.concurso, data: dataTela(res.data) }))}</span></div>
         <div class="la-bolas">${res.dezenas.map(n => html`<span class="la-bola">${l === 'supersete' ? n : pad2(parseInt(n, 10))}</span>`)}
           ${res.bolaExtra != null ? html`<span class="la-bola extra">${pad2(res.bolaExtra)}</span>` : ''}
           ${res.trevos && res.trevos.length ? res.trevos.map(tv => html`<span class="la-bola trevo" title=${t('jogo.trevo_abrev')}>${tv}</span>`) : ''}

@@ -1,5 +1,6 @@
 import { LitElement, html } from 'lit';
 import { t } from '../lib/i18n.js';
+import { dataTela } from '../lib/datas.js';
 import { sb } from '../lib/supabase.js';
 import { ir } from '../lib/rotas.js';
 import { aviso } from '../lib/avisos.js';
@@ -400,7 +401,7 @@ class LaGerarJogos extends LitElement {
               ${Object.keys(L.LOTERIA_CFG_PWA).map(l => html`<option value=${l} ?selected=${l === this.loteria}>${L.loterianome(l)}</option>`)}</select>`)}
             ${campo(sem(t('organizador.qtd_jogos')), html`<input type="number" min="1" max=${this.limite} inputmode="numeric" .value=${this.qty} @input=${e => { this.qty = e.target.value; this._att(); }}>`)}
           </div>
-          <p class="meta">${this.concurso ? sem(t('organizador.concurso_vigente_info', { n: this.concurso, data: this.concursoData || '—' })) : sem(t('organizador.calculando_concurso'))}</p>
+          <p class="meta">${this.concurso ? sem(t('organizador.concurso_vigente_info', { n: this.concurso, data: dataTela(this.concursoData) || '—' })) : sem(t('organizador.calculando_concurso'))}</p>
           <div class="ij-linha">
             ${campo(sem(t('organizador.base_historica')), html`<select .value=${this.base} @change=${e => { this.base = e.target.value; }}>
               ${[...BASES, ...(rotuloBaseEspecial(this.loteria) ? ['especial'] : [])].map(v => html`<option value=${v} ?selected=${v === this.base}>${sem(v === 'especial' ? rotuloBaseEspecial(this.loteria) : v === 'historica' ? t('organizador.base_historica_opcao') : t('organizador.base_ultimos_n', { n: v }))}</option>`)}</select>`)}

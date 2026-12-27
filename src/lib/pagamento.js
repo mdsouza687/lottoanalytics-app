@@ -3,11 +3,11 @@
 // pede à função validar-comprovante-pix a leitura do valor e trata cada resposta (pago, repetido, incompleto,
 // outra quantidade de cotas → pergunta se ajusta, valor que não confere, não lido → organizador confere).
 import { sb, rpc } from './supabase.js';
-import { t } from './i18n.js';
+import { t, traduzirValor } from './i18n.js';
 import { aviso, confirmar, alertar } from './avisos.js';
 import { enviarComProgresso } from './upload.js';
 
-const fmt = x => Number(x || 0).toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+const fmt = x => traduzirValor(Number(x || 0).toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }));
 
 function reduzirImagem(file, maxLado) {
   return new Promise((resolve, reject) => {

@@ -1,5 +1,6 @@
 import { html } from 'lit';
 import { t, moeda } from '../lib/i18n.js';
+import { dataTela, periodoTela } from '../lib/datas.js';
 import { semanasFixas, indiceSemana, dataContabil } from '../lib/semanas.js';
 
 // "Prêmios da Semana" e "Gastos Diários (Semanal)" da aba Financeiro, com as regras do app ativo
@@ -10,7 +11,7 @@ export function premiosDaSemana(rodadas, jogos, modalidade, ini, fim) {
   let linhas;
   if (modalidade === 'mensal' && ini) {
     const sems = semanasFixas(ini, 4);
-    const por = sems.map(s => ({ label: s.inicio + ' a ' + s.fim, custo: 0, premio: 0 }));
+    const por = sems.map(s => ({ label: periodoTela(s.inicio, s.fim), custo: 0, premio: 0 }));
     const fora = { label: t('boloes.sem_data_definida'), custo: 0, premio: 0 };
     let temFora = false;
     rodadas.forEach(r => {
@@ -20,7 +21,7 @@ export function premiosDaSemana(rodadas, jogos, modalidade, ini, fim) {
     });
     linhas = temFora ? por.concat([fora]) : por;
   } else {
-    const tot = { label: ini && fim ? ini + ' a ' + fim : t('boloes.sem_data_definida'), custo: 0, premio: 0 };
+    const tot = { label: ini && fim ? periodoTela(ini, fim) : t('boloes.sem_data_definida'), custo: 0, premio: 0 };
     rodadas.forEach(r => { tot.custo += Number(r.custo || 0); soma(tot, r); });
     linhas = [tot];
   }
@@ -46,7 +47,7 @@ export function gastosDiarios(rodadas, modalidade, ini) {
   ordem.sort((a, b) => chave(b).localeCompare(chave(a)));
   return html`
     <details class="painel"><summary class="resumo-det"><m3e-icon name="calendar_month"></m3e-icon>${t('boloes.gastos_diarios_semanal')}${ordem.length ? ` (${ordem.length})` : ''}</summary>
-      ${ordem.length ? ordem.map(d => html`<div class="semana-linha"><span><span class="tag neutra">${por[d].semana + 1}ª</span> ${d}</span><b class="num ok">${moeda(por[d].total)}</b></div>`)
+      ${ordem.length ? ordem.map(d => html`<div class="semana-linha"><span><span class="tag neutra">${por[d].semana + 1}ª</span> ${dataTela(d)}</span><b class="num ok">${moeda(por[d].total)}</b></div>`)
         : html`<p class="meta">${t('boloes.nenhum_gasto')}</p>`}
     </details>`;
 }

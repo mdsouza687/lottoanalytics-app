@@ -1,5 +1,5 @@
 import { LitElement, html } from 'lit';
-import { t } from '../lib/i18n.js';
+import { t, idiomaAtual } from '../lib/i18n.js';
 import { sb } from '../lib/supabase.js';
 import { ir } from '../lib/rotas.js';
 import { aviso } from '../lib/avisos.js';
@@ -49,7 +49,7 @@ class LaEnviarMensagem extends LitElement {
     let quando = t('boloes.mg_pendentes_defina_prazo'), aposHora = t('boloes.mg_pendentes_hora_prazo');
     if (prazoIso) {
       const dt = new Date(prazoIso), hh = String(dt.getHours()).padStart(2, '0');
-      quando = t('boloes.mg_pendentes_quando', { data: dt.toLocaleDateString('pt-BR'), hora: hh + ':' + String(dt.getMinutes()).padStart(2, '0') });
+      quando = t('boloes.mg_pendentes_quando', { data: dt.toLocaleDateString(idiomaAtual(), { day: '2-digit', month: '2-digit', year: 'numeric' }), hora: hh + ':' + String(dt.getMinutes()).padStart(2, '0') });
       aposHora = hh + 'h';
     }
     return t('boloes.mg_pendentes_corpo', { nome, quando, hora: aposHora, org: this.meuNome || t('boloes.organizacao') });

@@ -1,5 +1,9 @@
 /* Componentes do Figma (spec seção 4), compartilhados pelas telas refeitas. Cores só pelos tokens (tokens.css). */
 
+/* De fábrica, o navegador interno do programa do Windows (Chromium 126) e o Safari encolhem o conteúdo dos botões; Chrome e Edge
+   atuais, não. Aqui todos ficam iguais: sem isto, o sinal de jogo vigente colava no logo e a seta do cartão do bolão ia para o meio. */
+:where(button) { align-items: normal; }
+
 /* Cabeçalho da página: título + subtítulo de uma linha; ações no canto (computador) ou abaixo (celular) */
 .la-cab { display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
 .la-cab h1 { margin: 0; font: 700 28px/36px var(--la-fonte); color: var(--la-texto-principal); letter-spacing: 0; }
@@ -237,7 +241,7 @@
 /* prêmios estimados: no máximo 4 colunas (valores grandes não quebram) e botão Atualizar baixo */
 @container (min-width: 1040px) { .premios-est .pe-grade { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
 .pe-card.pe-atualizar { min-height: 52px; padding: 10px 20px; flex-direction: row; justify-content: center; gap: 12px; box-shadow: none; border: 1px solid var(--la-borda-padrao); }
-.pe-card.pe-atualizar b { font: 600 14px/20px var(--la-fonte); }
+.pe-card.pe-atualizar b { font: 600 14px/20px var(--la-fonte); white-space: nowrap; }
 .pe-card b.num { font-size: 18px; }
 @container (max-width: 700px) { .pe-card b.num { font-size: 17px; } }
 
@@ -338,7 +342,7 @@
 .lo-mapa-cartao .mp-mapa { border-radius: var(--la-raio-medio); overflow: hidden; }
 
 /* ---- Locais premiados ---- */
-.loc-card { display: flex; flex-direction: column; gap: 2px; padding: 12px 0; border-top: 1px solid var(--la-borda-padrao); }
+.loc-card { display: flex; flex-direction: column; gap: 2px; padding: 12px 0; margin: 0; border: 0; border-top: 1px solid var(--la-borda-padrao); border-radius: 0; }
 .loc-card b { font: 600 16px/24px var(--la-fonte); color: var(--la-texto-principal); }
 .loc-card .meta, .loc-card small { font: 400 14px/20px var(--la-fonte); color: var(--la-texto-secundario); }
 .loc-premio { font: 700 14px/20px var(--la-fonte); color: var(--la-estado-sucesso); }

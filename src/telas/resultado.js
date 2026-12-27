@@ -1,5 +1,6 @@
 import { LitElement, html } from 'lit';
 import { t, idiomaAtual, traduzirFaixa, traduzirValor } from '../lib/i18n.js';
+import { dataTela } from '../lib/datas.js';
 import { sb } from '../lib/supabase.js';
 import { ir } from '../lib/rotas.js';
 import { puro } from '../lib/texto.js';
@@ -101,7 +102,7 @@ class LaResultado extends LitElement {
     if (!this.d || !L) return html`<div class="res"><div class="la-esqueleto" style="height:48px;width:60%"></div><div class="la-esqueleto" style="height:200px"></div></div>`;
     const { dados: dd, premio, nav } = this.d, isUs = !!L.LOTERIA_AMERICANA[l], r = isUs ? null : L._normalizarResultadoBr(dd);
     const atual = !nav || nav.atual, nada = '—';
-    const concurso = isUs ? dd.concurso : r.concurso, data = isUs ? dd.data : r.data, dez = (isUs ? dd.dezenas : r.dezenas) || [];
+    const concurso = isUs ? dd.concurso : r.concurso, data = dataTela(isUs ? dd.data : r.data), dez = (isUs ? dd.dezenas : r.dezenas) || [];
     const dez2 = !isUs && r.dezenas2 && r.dezenas2.length ? r.dezenas2 : null;
     const moedaLot = v => isUs ? 'US$ ' + Number(v || 0).toLocaleString(idiomaAtual()) : L._fmtBRL(v); // separador do idioma do app, como no exemplo aprovado
     // ── Valores e Ganhadores: padrão único aprovado em 09/12 (mesmas linhas, colunas e letra nas 11 loterias) ──
@@ -125,7 +126,7 @@ class LaResultado extends LitElement {
       <div class="res-chips">${g.online ? html`<span class="la-selo ouro">${sem(t('resultado.aposta_online'))} · ${g.online}</span>` : ''}${g.ufs.map(([uf, n]) => html`<span class="la-selo">${uf} · ${n}</span>`)}</div>
       ${g.linhas.length <= 8 ? html`<dl class="linhas">${g.linhas.map(x => this._linha(x.online ? sem(t('resultado.aposta_online_det')) : x.mun + '/' + x.uf, sem(t('resultado.n_ganhador', { n: x.n }))))}</dl>`
         : html`<p class="meta">${sem(t('resultado.ganhadores_total', { n: g.total, m: g.lugares }))}</p>`}</div>`; };
-    const proxTxt = !isUs && r.proximoConcurso != null ? sem(t('resultado.proximo_concurso')) + ' ' + r.proximoConcurso + (r.dataProximoConcurso ? ' · ' + r.dataProximoConcurso : '') : '';
+    const proxTxt = !isUs && r.proximoConcurso != null ? sem(t('resultado.proximo_concurso')) + ' ' + r.proximoConcurso + (r.dataProximoConcurso ? ' · ' + dataTela(r.dataProximoConcurso) : '') : '';
     const acumulou = isUs ? (blocos[0] && blocos[0].linhas[0] && blocos[0].linhas[0].g === 0) : r.acumulado;
     return html`
       <div class="res ${this.carregando ? 'carregando' : ''}" aria-busy=${this.carregando ? 'true' : 'false'} style=${estiloLot(l)}>
@@ -143,7 +144,7 @@ class LaResultado extends LitElement {
         <div class="la-duas res-colunas">
           <div class="res-col">
             <section class="la-cartao">
-              ${titulo(sem(t('v7.res.dezenas')), (isUs ? L._LOCAL_US[l] : r.local) ? sem(t('resultado.realizado_em')) + ': ' + (isUs ? L._LOCAL_US[l] : r.local) : '')}
+              ${titulo(sem(t('v7.res.dezenas')), (isUs ? L._LOCAL_US[l] : r.local) ? sem(t('resultado.realizado_em')) + ': ' + (isUs ? L._LOCAL_US[l] : String(idiomaAtual()).startsWith('pt') ? r.local : r.local.replace(' em ', ', ')) : '')}
               ${dez2 ? html`<p class="rotulo-campo">${sem(t('resultado.primeiro_sorteio'))}</p>` : ''}${this._bolas(dez)}
               ${dez2 ? html`<p class="rotulo-campo">${sem(t('resultado.segundo_sorteio'))}</p>${this._bolas(dez2)}` : ''}
               ${!isUs && r.trevos && r.trevos.length ? html`<p class="rotulo-campo">${sem(t('resultado.trevo'))}</p><div class="la-bolas">${r.trevos.map(n => html`<span class="la-bola trevo">${n}</span>`)}</div>` : ''}
@@ -158,11 +159,11 @@ class LaResultado extends LitElement {
               ${titulo(sem(t('v7.res.ganh_faixa')))}
               ${!isUs && dd.provisorio ? html`<p class="aviso-txt">${sem(t('resultado.provisorio'))}</p>` : ''}
               ${blocos.length ? html`
-                <div class="res-resumo"><span>${sem(t('v7.res.total'))} <b>${totalG.toLocaleString('pt-BR')}</b> ${sem(t('v7.res.ganhadores_min'))}</span><span>${sem(t('v7.res.pago'))} <b>${moedaLot(totalP)}</b></span></div>
+                <div class="res-resumo"><span>${sem(t('v7.res.total'))} <b>${traduzirValor(totalG.toLocaleString('pt-BR'))}</b> ${sem(t('v7.res.ganhadores_min'))}</span><span>${sem(t('v7.res.pago'))} <b>${moedaLot(totalP)}</b></span></div>
                 <table class="res-tabela"><colgroup><col class="c1"><col class="c2"><col class="c3"></colgroup>
                   <thead><tr><th>${sem(t('v7.res.col_faixa'))}</th><th>${sem(t('v7.res.col_ganhadores'))}</th><th>${sem(t('v7.res.col_premio'))}</th></tr></thead>
                   <tbody>${blocos.map(b => html`${b.titulo ? html`<tr class="grupo"><td colspan="3">${b.titulo}</td></tr>` : ''}${b.linhas.map(x => html`<tr>
-                    <td>${x.d}</td><td class=${x.g ? '' : 'zero'}>${x.g.toLocaleString('pt-BR')}</td>
+                    <td>${x.d}</td><td class=${x.g ? '' : 'zero'}>${traduzirValor(x.g.toLocaleString('pt-BR'))}</td>
                     <td>${x.jackpot && x.g ? sem(t('resultado.jackpot_maiusc')) : x.jackpot || (!x.g && !x.v) || (!isUs && !x.g) ? html`<span class="res-acum">${sem(t('resultado.acumulou'))}</span>` : moedaLot(x.v)}</td></tr>`)}`)}</tbody>
                 </table>` : html`<p class="la-linha-sub">${sem(t('resultado.faixas_indisponiveis'))}</p>`}
               ${isUs ? '' : (r.faixas2 && r.faixas2.length && Array.isArray(r.locais)

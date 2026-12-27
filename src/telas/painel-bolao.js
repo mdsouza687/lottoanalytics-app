@@ -1,6 +1,6 @@
 import { resumoDinheiro } from '../componentes/resumo-dinheiro.js';
 import { LitElement, html } from 'lit';
-import { t, moeda } from '../lib/i18n.js';
+import { t, moeda, traduzirValor } from '../lib/i18n.js';
 import { sb } from '../lib/supabase.js';
 import { ir } from '../lib/rotas.js';
 import { aviso } from '../lib/avisos.js';
@@ -81,7 +81,7 @@ class LaPainelBolao extends LitElement {
     const itens = data || [];
     if (!itens.length) { aviso(t('organizador.nenhuma_reserva_pendente')); return; }
     const total = itens.reduce((a, i) => a + Number(i.valor_aplicado || 0), 0);
-    aviso(puro(t('organizador.reservas_aplicadas_resumo', { n: itens.length, valor: total.toLocaleString('pt-BR', { minimumFractionDigits: 2 }) })));
+    aviso(puro(t('organizador.reservas_aplicadas_resumo', { n: itens.length, valor: traduzirValor(total.toLocaleString('pt-BR', { minimumFractionDigits: 2 })) })));
     this._carregar();
   }
 

@@ -189,7 +189,7 @@ class LaPremiosEstimados extends LitElement {
     const [primeiro, ...resto] = this._itens;
     const inicio = this.modo === 'inicio';
     return html`<section class="premios-est ${inicio ? 'pe-inicio' : ''}">
-      ${inicio ? '' : html`<h2>${sem(t('geral.premio_estimado')).replace(/:$/, '')}</h2>`}
+      ${inicio ? '' : html`<h2>${sem(t('v7.pe.titulo'))}</h2>`}
       <div class="pe-grade">
         ${inicio ? '' : html`<button type="button" class="pe-card pe-atualizar" ?disabled=${this._atualizando} @click=${() => this._atualizar()}>
           <m3e-icon name="sync" class=${this._atualizando ? 'girando' : ''}></m3e-icon><b>${sem(t('v7.pe.atualizar'))}</b><small class="meta">${sem(t('v7.pe.atualizar_sub'))}</small>

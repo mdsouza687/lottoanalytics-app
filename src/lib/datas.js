@@ -1,0 +1,12 @@
+// Datas que já chegam prontas em dia/mês/ano (resultado da Caixa, período do bolão): só para MOSTRAR na ordem do idioma.
+// Em inglês (EUA) vira mês/dia/ano; nos outros quatro idiomas fica como está. Nunca usar no que é gravado nem comparado.
+import { idiomaAtual } from './i18n.js';
+
+export const dataTela = s => s == null ? '' : idiomaAtual() === 'en-US' ? String(s).replace(/(^|\D)(\d{1,2})\/(\d{1,2})(?=\/\d{4}(?!\d))/g, '$1$3/$2') : String(s);
+/** Período "início a fim". Em inglês o "a" não quer dizer nada, então vai um traço. */
+export const periodoTela = (ini, fim) => dataTela(ini) + (/^en/.test(idiomaAtual()) ? ' – ' : ' a ') + dataTela(fim);
+/** Data na ordem do aparelho, igual à do campo de calendário ao lado (quem escolhe a ordem desse campo é o aparelho, não o app). */
+export const dataAparelho = s => {
+  const m = /^(\d{1,2})\/(\d{1,2})\/(\d{4})$/.exec(s || '');
+  return m ? new Date(+m[3], m[2] - 1, +m[1]).toLocaleDateString(undefined, { day: '2-digit', month: '2-digit', year: 'numeric', calendar: 'gregory' }) : s || '';
+};

@@ -1,6 +1,7 @@
 import { LitElement, html } from 'lit';
 import { live } from 'lit/directives/live.js';
 import { t, idiomaAtual } from '../lib/i18n.js';
+import { dataTela, dataAparelho } from '../lib/datas.js';
 import { sb } from '../lib/supabase.js';
 import { ir } from '../lib/rotas.js';
 import { aviso, confirmar } from '../lib/avisos.js';
@@ -295,14 +296,14 @@ class LaCriarBolao extends LitElement {
               ${['unico', 'semanal', 'mensal'].map(m => html`<option value=${m} ?selected=${f.modalidade === m}>${t('organizador.modalidade_' + m)}</option>`)}</select>`)}
           </div>
           ${f.sorteio !== 'normal' && f.esp ? html`<div class="faixa ${f.esp.especial ? 'ok' : 'warn'}"><m3e-icon name="${f.esp.especial ? 'stars' : 'info'}"></m3e-icon>
-            <span>${nomeLoteria(f.esp.loteria)}${f.esp.concurso ? ' · ' + t('dash.concurso_num', { n: f.esp.concurso }) : ''}${f.esp.data ? ' · ' + f.esp.data : ''}${f.esp.premio ? ' · ' + t('dash.premio_estimado') + ': ' + moeda(f.esp.premio) : ''}
+            <span>${nomeLoteria(f.esp.loteria)}${f.esp.concurso ? ' · ' + t('dash.concurso_num', { n: f.esp.concurso }) : ''}${f.esp.data ? ' · ' + dataTela(f.esp.data) : ''}${f.esp.premio ? ' · ' + t('dash.premio_estimado') + ': ' + moeda(f.esp.premio) : ''}
             ${f.esp.especial ? '' : html`<br><small>${t('v7.bolao.especial_nao_cadastrado', { nome: t('boloes.sorteio_' + f.sorteio) })}</small>`}</span></div>` : ''}
           <h3 class="cb-tit">${t('an.periodo')}</h3>
           <div class="linha-periodo">
             ${this._campo(t(f.fimEsp ? 'boloes.data_inicio_periodo' : f.modalidade === 'mensal' ? 'boloes.data_inicio_bolao' : 'boloes.data_inicio_semana'),
               html`<input type="date" .value=${live(f.inicio)} @input=${e => this._mudarInicio(e.target.value || inicioSemanaAtual())}>`)}
             ${this._campo(t(f.fimEsp ? 'boloes.data_fim_periodo' : f.modalidade === 'mensal' ? 'boloes.data_fim_bolao' : 'boloes.data_fim_semana'),
-              html`<input readonly tabindex="-1" .value=${live(f.fimEsp || (f.inicio ? br(fimPeriodo(f.inicio, f.modalidade)) : ''))}>`, 'somente-leitura')}
+              html`<input readonly tabindex="-1" .value=${live(dataAparelho(f.fimEsp || (f.inicio ? br(fimPeriodo(f.inicio, f.modalidade)) : '')))}>`, 'somente-leitura')}
             <button type="button" class="cb-recalc" title=${t('boloes.title_recalcular')} @click=${() => this._mudarInicio(inicioSemanaAtual())}><m3e-icon name="restart_alt"></m3e-icon><span>${t('boloes.title_recalcular').split(' — ')[0]}</span></button>
           </div>
           <h3 class="cb-tit">${t('boloes.th_pagamento')}</h3>

@@ -156,13 +156,17 @@ ${P.janela ? '  // Todas as funções ficam também na janela: os documentos ger
 `;
 // Documentos: nos bolões com a regra 2 o trecho da divisão do prêmio vem do app novo (amb.divisao()).
 function comDivisao(s) {
+  if (PRESET === 'impressao') return comEstilo(s);
   if (PRESET !== 'documentos') return s;
   let n = 0;
   s = s.replace(/('<p>'\+t\(info\.faixas_ativas===false\?'termos\.p_divisao_dos_premios_sem_faixas'[^\n]*?\+'<\/p>')\+(\s*)(\(info\.faixas_ativas===false\?'':_exemploFaixasHtmlEstatico\([^\n]*?info\.faixa1_percentual\)\))/g,
     (m, p, esp, ex) => { n++; return '(amb.divisao()||(' + p + '+' + esp + ex + '))'; });
   s = s.replace(/'<p>'\+t\(info\.faixas_ativas===false\?'termos\.p_8_sem_faixas'[^\n]*\+'<\/p>'/g, m => { n++; return '(amb.divisao()||(' + m + '))'; });
   if (n !== 4) throw new Error('trechos da divisão do prêmio: ' + n + ' de 4');
-  // visual do app novo no documento aberto (amb.estilizar)
+  return comEstilo(s);
+}
+// visual do app novo no documento aberto (amb.estilizar)
+function comEstilo(s) {
   const abrir = 'doc.open(); doc.write(html); doc.close();';
   if (s.split(abrir).length !== 2) throw new Error('abertura do documento não encontrada');
   s = s.replace(abrir, abrir + ' if(amb.estilizar) amb.estilizar(doc);');
@@ -173,6 +177,8 @@ const CORRECOES = [
   ["bolaExtraMax:25, bolaExtraNome:'Mega Ball'", "bolaExtraMax:24, bolaExtraNome:'Mega Ball'"], // Mega Millions: a Mega Ball vai de 1 a 24 desde abril/2025
   ["(L === 'powerball' ? 26 : 25)", "(L === 'powerball' ? 26 : 24)", 'analises'],
   ['if(!jogo||!jogo.length||!filtros) return 50;', 'if(!jogo||!jogo.length||!filtros||!filtros.freq) return 50;', 'jogos'], // modo IA com menos de 5 sorteios na base: nota neutra, em vez de erro
+  // bases de sorteios: saem da lista completa guardada no aparelho (src/lib/base-sorteios.js); 3.000 = "Histórica", todos os concursos
+  ["function _historicoBuscarLotePWA(loteria, qtd){\r\n", "function _historicoBuscarLotePWA(loteria, qtd){\r\n  var todos=await amb.todosOsSorteios(loteria); if(todos) return todos.slice(0, qtd>=3000 ? todos.length : qtd);\r\n", 'jogos'],
 ];
 function corrigir(s) {
   for (const [de, para, so] of CORRECOES) {

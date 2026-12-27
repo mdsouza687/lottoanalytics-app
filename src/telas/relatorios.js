@@ -1,5 +1,6 @@
 import { LitElement, html } from 'lit';
 import { t, moeda, idiomaAtual, traduzirMemoria } from '../lib/i18n.js';
+import { dataTela } from '../lib/datas.js';
 import { rpc } from '../lib/supabase.js';
 import { aviso } from '../lib/avisos.js';
 import { nomeLoteria } from '../lib/loterias.js';
@@ -55,7 +56,7 @@ class LaRelatorios extends LitElement {
           ${(c.jogos || []).length ? html`<details><summary class="resumo-det"><m3e-icon name="casino"></m3e-icon>${t('historico.jogos')} (${c.jogos.length})</summary>
             <la-jogos-bolao .jogos=${c.jogos} .bilhetes=${[]} .info=${{}}></la-jogos-bolao></details>` : ''}
           ${(c.historicoRodadas || []).length ? html`<details><summary class="resumo-det">${t('relatorios.historico_rodadas')} (${c.historicoRodadas.length})</summary>
-            <dl class="linhas num">${c.historicoRodadas.map(h => html`<dt>${t('historico.loteria_conc', { nome: nomeLoteria(h.loteria), n: h.concurso })}</dt><dd>${moeda(h.custo)}${h.dataSorteio ? ' · ' + h.dataSorteio : ''}</dd>`)}</dl></details>` : ''}
+            <dl class="linhas num">${c.historicoRodadas.map(h => html`<dt>${t('historico.loteria_conc', { nome: nomeLoteria(h.loteria), n: h.concurso })}</dt><dd>${moeda(h.custo)}${h.dataSorteio ? ' · ' + dataTela(h.dataSorteio) : ''}</dd>`)}</dl></details>` : ''}
           ${r.recebimento_confirmado_em
             ? html`<p class="ok"><m3e-icon name="verified"></m3e-icon> ${t('relatorios.recebimento_confirmado_em', { data: dataHora(r.recebimento_confirmado_em) })}</p>`
             : html`<button type="button" class="la-btn ouro" @click=${() => this._confirmarRecebimento(r)}><m3e-icon name="check_circle"></m3e-icon>${t('relatorios.confirmar_recebimento_titulo')}</button>`}
