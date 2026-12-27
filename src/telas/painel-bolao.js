@@ -1,3 +1,4 @@
+import { resumoDinheiro } from '../componentes/resumo-dinheiro.js';
 import { LitElement, html } from 'lit';
 import { t, moeda } from '../lib/i18n.js';
 import { sb } from '../lib/supabase.js';
@@ -115,22 +116,24 @@ class LaPainelBolao extends LitElement {
       <div class="org">
         ${(nomeNaTrilha(this.bolaoId, b.nome), '')}
         <header class="la-cartao bl-cab">
-          <div class="bl-titulo"><span class="la-icone-q"><m3e-icon name=${iconeBolao(b.icone)}></m3e-icon></span><h1>${b.nome}</h1>
-            <span class="la-selo ${b.ativado_em ? 'ok' : 'alerta'}">${t(b.ativado_em ? 'organizador.status_ativado' : 'organizador.status_nao_ativado')}</span></div>
-          ${b.modalidade === 'multi' ? html`<div class="bl-chips"><span class="la-selo ouro"><m3e-icon name="layers"></m3e-icon>${t('boloes.multi_loteria')}</span></div>`
-            : b.loteria && logoLoteria(b.loteria) ? html`<div class="bl-chips"><span class="la-chip-lot" style=${estiloLot(b.loteria)}><img src=${logoLoteria(b.loteria)} alt=${nomeLoteria(b.loteria)} height="20"></span></div>` : ''}
+          <div class="bl-titulo"><span class="la-icone-q"><m3e-icon name=${iconeBolao(b.icone)}></m3e-icon></span><h1>${b.nome}</h1></div>
+          <div class="bl-chips"><span class="la-selo ${b.ativado_em ? 'ok' : 'alerta'}">${t(b.ativado_em ? 'organizador.status_ativado' : 'organizador.status_nao_ativado')}</span>${b.modalidade === 'multi' ? html`<span class="la-selo ouro"><m3e-icon name="layers"></m3e-icon>${t('boloes.multi_loteria')}</span>`
+            : b.loteria && logoLoteria(b.loteria) ? html`<span class="la-chip-lot" style=${estiloLot(b.loteria)}><img src=${logoLoteria(b.loteria)} alt=${nomeLoteria(b.loteria)} height="20"></span>` : ''}</div>
           <div class="adm-botoes"><button type="button" class="la-btn" @click=${() => ir('/organizador/bolao/' + id + '/editar')}><m3e-icon name="edit"></m3e-icon>${t('organizador.editar_bolao_titulo')}</button></div>
         </header>
-        <div class="conf-indic org-kpis">
-          <div class="la-cartao"><small>${t('boloes.arrecadacao_total_maiusc')}</small><b class="org-ouro">${moeda(d.arrec)}</b></div>
-          <div class="la-cartao"><small>${t('boloes.custo_apostas_maiusc')}</small><b>${moeda(d.custo)}</b></div>
-          <div class="la-cartao"><small>${t(d.saldo >= 0 ? 'boloes.saldo_disponivel_maiusc' : 'geral.deficit')}</small><b class=${d.saldo >= 0 ? 'ok' : 'erro-txt'}>${moeda(d.saldo)}</b></div>
-          <div class="la-cartao"><small>${t('boloes.participantes')}</small><b>${d.ativos} · ${t('organizador.n_pagos', { n: d.pagos })}</b></div>
-        </div>
+        ${resumoDinheiro({ arrec: d.arrec, custo: d.custo, saldo: d.saldo, fmt: moeda,
+          extra: html`<div><dt><m3e-icon name="groups" aria-hidden="true"></m3e-icon>${t('boloes.participantes')}</dt><dd>${d.ativos} · ${t('organizador.n_pagos', { n: d.pagos })}</dd></div>` })}
         ${naoPagos > 0 ? html`<div class="faixa warn"><m3e-icon name="info"></m3e-icon><span>${t('v7.org.nao_pagaram', { n: naoPagos })}</span></div>` : ''}
-        <div class="la-atalhos tres">${acoes.map(([ic, txt, acao, sub]) => html`<button type="button" class="la-atalho" @click=${acao}>
-          <span class="la-atalho-topo"><span class="la-icone-q"><m3e-icon name=${ic}></m3e-icon></span>${ic === 'mail' && d.palpites > 0 ? html`<span class="la-selo alerta">${t('v7.org.novos', { n: d.palpites })}</span>` : ''}</span>
-          <b>${puro(txt.replace(/\s*\(\d+\)$/, ''))}</b>${sub ? html`<small class="la-linha-sub">${t(sub)}</small>` : ''}</button>`)}</div>
+        <div class="pn-grupos">${[
+          [t('boloes.participantes'), ['groups', 'notifications_active', 'campaign']],
+          [t('boloes.aba_jogos'), ['auto_awesome', 'edit_note', 'mail', 'receipt_long']],
+          [t('boloes.aba_financeiro'), ['trophy', 'sync_alt', 'published_with_changes']]
+        ].map(([titulo, icones]) => html`<section class="la-cartao pn-grupo"><h2>${titulo}</h2>
+          ${icones.map(q => acoes.find(a => a[0] === q)).filter(Boolean).map(([ic, txt, acao, sub]) => html`<button type="button" class="pn-acao" @click=${acao}>
+            <span class="la-icone-q"><m3e-icon name=${ic}></m3e-icon></span>
+            <span class="pn-txt"><b>${puro(txt.replace(/\s*\(\d+\)$/, ''))}</b>${sub ? html`<small>${t(sub)}</small>` : ''}</span>
+            ${ic === 'mail' && d.palpites > 0 ? html`<span class="la-selo alerta">${t('v7.org.novos', { n: d.palpites })}</span>` : ''}
+            <m3e-icon name="chevron_right" class="pn-seta" aria-hidden="true"></m3e-icon></button>`)}</section>`)}</div>
         <section class="la-cartao"><div class="la-secao-cab"><h2>${t('v7.org.documentos')}</h2></div>
           <div>${docs.map(([ic, txt, acao]) => html`<button type="button" class="la-linha" @click=${acao}><span class="la-icone-q"><m3e-icon name=${ic}></m3e-icon></span>
             <span class="la-linha-txt"><span class="la-linha-tit">${puro(txt)}</span></span><m3e-icon name="chevron_right" aria-hidden="true"></m3e-icon></button>`)}</div></section>

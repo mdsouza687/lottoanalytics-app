@@ -1,3 +1,4 @@
+import { resumoDinheiro } from '../componentes/resumo-dinheiro.js';
 import { LitElement, html } from 'lit';
 import { live } from 'lit/directives/live.js';
 import { t, idiomaAtual } from '../lib/i18n.js';
@@ -344,10 +345,10 @@ class LaParticipantesBolao extends LitElement {
       <summary class="pt-sum">
         <span class="pt-nome"><span class="pt-av">${iniciais}</span><b>${p.nome}${p.is_admin ? html` <m3e-icon name="star" title=${t('boloes.administrador')}></m3e-icon>` : ''}</b>
           ${semDoc(p) ? html`<span class="la-selo alerta">${rotuloSemDoc(p)}</span>` : ''}${(p.status || 'ativo') === 'inativo' ? html`<span class="la-selo">${t('organizador.status_inativo')}</span>` : ''}</span>
-        <span class="pt-col pt-num">${Number(p.cotas || 1)}</span>
-        <span class="pt-col pt-num">${m(Number(p.valor_cota || 0))}</span>
-        <span class="pt-col"><span class="la-selo ${pago ? 'ok' : 'alerta'}">${pago ? puro(t('boloes.check_pago')).replace(/^✓\s*/, '') : t('geral.pendente')}</span></span>
-        <span class="pt-col pt-num ${saldo < 0 ? 'neg' : ''}">${saldo < 0 ? '−' : ''}${m(saldo)}</span>
+        <span class="pt-col pt-num"><small class="pt-rot">${t('boloes.th_cotas')}</small><b class="pt-val">${Number(p.cotas || 1)}</b></span>
+        <span class="pt-col pt-num"><small class="pt-rot">${t('v7.pb.col_valor')}</small><b class="pt-val">${m(Number(p.valor_cota || 0))}</b></span>
+        <span class="pt-col pt-pag"><span class="la-selo ${pago ? 'ok' : 'alerta'}">${pago ? puro(t('boloes.check_pago')).replace(/^✓\s*/, '') : t('geral.pendente')}</span></span>
+        <span class="pt-col pt-num ${saldo < 0 ? 'neg' : ''}"><small class="pt-rot">${t('boloes.th_meu_saldo')}</small><b class="pt-val">${saldo < 0 ? '−' : ''}${m(saldo)}</b></span>
         <m3e-icon name="expand_more" class="adm-seta"></m3e-icon></summary>
       ${this._cartao(p)}
     </details>`;
@@ -371,11 +372,8 @@ class LaParticipantesBolao extends LitElement {
     return html`
       <div class="pb form-bolao">
         ${cab}
-        ${F ? html`<div class="conf-indic pb-kpis">
-          <div class="la-cartao"><small>${t('boloes.arrecadacao_total_maiusc')}</small><b>${m(arrec)}</b></div>
-          <div class="la-cartao"><small>${t('boloes.custo_apostas_maiusc')}</small><b>${m(custo)}</b></div>
-          <div class="la-cartao"><small>${t('boloes.saldo_disponivel_maiusc')}</small><b class=${saldoGeral >= 0 ? 'ok' : ''}>${m(Math.max(0, saldoGeral))}</b></div>
-          <div class="la-cartao"><small>${t('geral.deficit')}</small><b class=${saldoGeral < 0 ? 'neg' : ''}>${m(Math.max(0, -saldoGeral))}</b></div></div>` : ''}
+        ${F ? resumoDinheiro({ arrec, custo, saldo: saldoGeral, fmt: m,
+          extra: html`<div><dt><m3e-icon name="info" aria-hidden="true"></m3e-icon>${t(saldoGeral < 0 ? 'boloes.saldo_disponivel_maiusc' : 'geral.deficit')}</dt><dd>${m(0)}</dd></div>` }) : ''}
         ${semCpf.length ? html`<div class="faixa warn"><m3e-icon name="info"></m3e-icon><span>${t('v7.org.sem_cpf_aviso', { n: semCpf.length, nomes: semCpf.slice(0, 3).map(p => p.nome).join(', ') })}</span></div>` : ''}
 
         <div class="botoes-linha pb-acoes">

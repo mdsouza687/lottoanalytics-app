@@ -1,3 +1,4 @@
+import { resumoDinheiro } from '../componentes/resumo-dinheiro.js';
 import { LitElement, html } from 'lit';
 import { SITE, noIdioma } from '../lib/site.js';
 import { unsafeHTML } from 'lit/directives/unsafe-html.js';
@@ -99,13 +100,7 @@ class LaBolao extends LitElement {
   _geral() {
     const { info } = this._ctx, saldo = Number(info.saldo_disponivel || 0);
     return html`
-      <section class="la-cartao"><h2>${t('boloes.info_gerais_bolao')}</h2>
-        <dl class="linhas num">
-          ${this._linha(t('boloes.arrecadacao_total_maiusc'), moeda(info.arrecadacao_total))}
-          ${this._linha(t('boloes.custo_apostas_maiusc'), '− ' + moeda(info.custo_apostas), 'fraco')}
-          ${this._linha(saldo >= 0 ? t('boloes.saldo_disponivel_maiusc') : t('geral.deficit'), moeda(Math.abs(saldo)), saldo >= 0 ? 'destaque' : 'perigo')}
-        </dl>
-      </section>`;
+      ${resumoDinheiro({ arrec: Number(info.arrecadacao_total || 0), custo: Number(info.custo_apostas || 0), saldo, fmt: moeda, titulo: t('boloes.info_gerais_bolao') })}`;
   }
 
   _suaCota() {
@@ -114,11 +109,11 @@ class LaBolao extends LitElement {
       ? (info.cota_inicio === info.cota_fim ? t('boloes.no_n', { n: info.cota_inicio }) : t('boloes.no_a', { ini: info.cota_inicio, fim: info.cota_fim })) : '';
     return html`
       <section class="la-cartao"><h2>${t('boloes.sua_cota')}${numCota ? html` <span class="la-selo">${numCota}</span>` : ''}</h2>
-        <dl class="linhas num">
-          ${this._linha(t('boloes.th_cotas'), info.cotas)}
-          ${this._linha(t('boloes.th_valor_barra_cota'), moeda(info.valor_cota))}
-          ${info.valor_ganho > 0 ? this._linha(t('boloes.valor_ganho'), moeda(info.valor_ganho), 'ok') : ''}
-          ${info.pct_cota != null ? html`<dt title=${t('boloes.title_pct_bolao')}>${t('boloes.pct_bolao')}</dt><dd title=${t('boloes.title_pct_bolao')}><b>${info.pct_cota}%</b></dd>` : ''}
+        <dl class="linhas num lado">
+          <div>${this._linha(t('boloes.th_cotas'), info.cotas)}</div>
+          <div>${this._linha(t('boloes.th_valor_barra_cota'), moeda(info.valor_cota))}</div>
+          ${info.valor_ganho > 0 ? html`<div>${this._linha(t('boloes.valor_ganho'), moeda(info.valor_ganho), 'ok')}</div>` : ''}
+          ${info.pct_cota != null ? html`<div><dt title=${t('boloes.title_pct_bolao')}>${t('boloes.pct_bolao')}</dt><dd title=${t('boloes.title_pct_bolao')}><b>${info.pct_cota}%</b></dd></div>` : ''}
         </dl>
       </section>`;
   }

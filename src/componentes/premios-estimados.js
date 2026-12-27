@@ -151,7 +151,7 @@ class LaPremiosEstimados extends LitElement {
     const b = this._base && this._base[l];
     if (!b || !b.ultNum) return '';
     const dia = b.proxData ? b.proxData.toLocaleDateString(idiomaAtual(), { weekday: 'long' }) : '';
-    return html`<small class="meta pe-prox">${sem(t('resultado.concurso_n', { n: Number(b.ultNum) + 1 }))}${dia ? ' · ' + dia : ''}</small>`;
+    return html`<small class="meta pe-prox"><span>${sem(t('resultado.concurso_n', { n: Number(b.ultNum) + 1 }))}</span>${dia ? html`<span>${dia}</span>` : ''}</small>`;
   }
 
   // Cartão durante a janela do sorteio, enquanto o resultado de hoje não chega
@@ -167,7 +167,7 @@ class LaPremiosEstimados extends LitElement {
       </button>`; }
     return html`<button type="button" class="pe-card" style=${estiloLot(l)} title=${sem(t('geral.ver_resultado_ultimo'))} @click=${() => ir('/resultado/' + l)}>
       ${this._topo(l, nome, vigente)}
-      <small class="meta">${sem(t('geral.premio_estimado')).replace(/:$/, '')}</small>
+      <small class=${this.modo === 'inicio' ? 'meta' : 'vh'}>${sem(t('geral.premio_estimado')).replace(/:$/, '')}</small>
       <b class="num">${traduzirValor((p && p.estimativa) || '—')}</b>
       ${p && p.cash ? html`<small class="meta">Cash ${traduzirValor(p.cash)}</small>` : ''}
       ${this._proximo(l)}

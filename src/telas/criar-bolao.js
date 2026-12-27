@@ -262,7 +262,7 @@ class LaCriarBolao extends LitElement {
   // Campos de data e hora levam o rótulo sempre no alto: vazios, o navegador mostra "dd/mm/aaaa" e o rótulo ficaria por cima.
   _campo(rotulo, conteudo, cls = '', aviso = '') { // aviso: texto sempre visível abaixo do campo
     const dataHora = conteudo && conteudo.strings && /type="(date|time)"/.test(conteudo.strings.join(''));
-    return html`<m3e-form-field variant="outlined" class=${cls} float-label=${dataHora ? 'always' : 'auto'} hide-subscript=${aviso ? 'never' : 'auto'}><label slot="label">${rotulo}</label>${conteudo}${aviso ? html`<span slot="hint">${aviso}</span>` : ''}</m3e-form-field>`;
+    return html`<label class="cx ${cls} ${dataHora ? 'dh' : ''}"><span class="cx-rot">${rotulo}</span><span class="cx-caixa">${conteudo}</span>${aviso ? html`<small class="cx-dica">${aviso}</small>` : ''}</label>`;
   }
 
   render() {
@@ -286,6 +286,7 @@ class LaCriarBolao extends LitElement {
                 <m3e-icon name=${iconeBolao(k)}></m3e-icon></button>`)}
             </div>
           </div>
+          <h3 class="cb-tit">${t('organizador.selecione_loteria')}</h3>
           <div class="ij-linha">
             ${this._campo(t('boloes.tipo_sorteio'), html`<select @change=${e => this._escolherSorteio(e.target.value)}>
               <option value="normal" ?selected=${f.sorteio === 'normal'}>${t('boloes.sorteio_normal')}</option>
@@ -296,14 +297,15 @@ class LaCriarBolao extends LitElement {
           ${f.sorteio !== 'normal' && f.esp ? html`<div class="faixa ${f.esp.especial ? 'ok' : 'warn'}"><m3e-icon name="${f.esp.especial ? 'stars' : 'info'}"></m3e-icon>
             <span>${nomeLoteria(f.esp.loteria)}${f.esp.concurso ? ' · ' + t('dash.concurso_num', { n: f.esp.concurso }) : ''}${f.esp.data ? ' · ' + f.esp.data : ''}${f.esp.premio ? ' · ' + t('dash.premio_estimado') + ': ' + moeda(f.esp.premio) : ''}
             ${f.esp.especial ? '' : html`<br><small>${t('v7.bolao.especial_nao_cadastrado', { nome: t('boloes.sorteio_' + f.sorteio) })}</small>`}</span></div>` : ''}
+          <h3 class="cb-tit">${t('an.periodo')}</h3>
           <div class="linha-periodo">
             ${this._campo(t(f.fimEsp ? 'boloes.data_inicio_periodo' : f.modalidade === 'mensal' ? 'boloes.data_inicio_bolao' : 'boloes.data_inicio_semana'),
               html`<input type="date" .value=${live(f.inicio)} @input=${e => this._mudarInicio(e.target.value || inicioSemanaAtual())}>`)}
             ${this._campo(t(f.fimEsp ? 'boloes.data_fim_periodo' : f.modalidade === 'mensal' ? 'boloes.data_fim_bolao' : 'boloes.data_fim_semana'),
               html`<input readonly tabindex="-1" .value=${live(f.fimEsp || (f.inicio ? br(fimPeriodo(f.inicio, f.modalidade)) : ''))}>`, 'somente-leitura')}
-            <m3e-icon-button aria-label=${t('boloes.title_recalcular')} title=${t('boloes.title_recalcular')} @click=${() => this._mudarInicio(inicioSemanaAtual())}>
-              <m3e-icon name="restart_alt"></m3e-icon></m3e-icon-button>
+            <button type="button" class="cb-recalc" title=${t('boloes.title_recalcular')} @click=${() => this._mudarInicio(inicioSemanaAtual())}><m3e-icon name="restart_alt"></m3e-icon><span>${t('boloes.title_recalcular').split(' — ')[0]}</span></button>
           </div>
+          <h3 class="cb-tit">${t('boloes.th_pagamento')}</h3>
           <div class="ij-linha">
             ${this._campo(t('boloes.data_limite_pagamento'), html`<input type="date" .value=${live(f.data)} @input=${ins('data')}>`)}
             ${this._campo(t('boloes.hora_limite_pagamento'), html`<input type="time" .value=${live(f.hora)} @input=${ins('hora')}>`)}
@@ -320,7 +322,7 @@ class LaCriarBolao extends LitElement {
 
         <section class="la-cartao">
           <div class="la-secao-cab"><h2>${t('organizador.cobranca_organizacao')}</h2></div>
-          ${this._campo(t('organizador.cobranca_organizacao'), html`<select @change=${ins('tipoOrg')}>
+          ${this._campo('', html`<select aria-label=${t('organizador.cobranca_organizacao')} @change=${ins('tipoOrg')}>
             ${['nenhuma', 'cotas', 'percentual', 'fixo'].map(v => html`<option value=${v} ?selected=${f.tipoOrg === v}>${t('organizador.tipo_org_' + v)}</option>`)}</select>`)}
           ${f.tipoOrg === 'cotas' ? this._campo(t('organizador.quantas_cotas_admin'), html`<input type="number" min="1" .value=${live(f.adminCotas)} @input=${ins('adminCotas')}>`) : ''}
           ${f.tipoOrg === 'percentual' ? this._campo(t('organizador.percentual_do_premio'), html`<input type="number" min="0" max="100" .value=${live(f.percentual)} @input=${ins('percentual')}>`) : ''}

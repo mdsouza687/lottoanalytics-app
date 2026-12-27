@@ -11,6 +11,7 @@ import { videoComoFazer, abrirVideo, aoMudarComoFazer } from './lib/videos.js';
 import './styles/telas.css';
 import './styles/shell.css'; // menu lateral, trilho, barras (Figma, 16/12/2026)
 import './styles/componentes.css'; // componentes do Figma (spec seção 4)
+import './styles/acabamento.css'; // visual aprovado em 26/12/2026; sempre o último, porque completa os anteriores
 import './componentes/seletor-idioma.js';
 // As demais telas são baixadas quando aparecem (lib/telas-sob-demanda.js — auditoria de 15/12/2026).
 import { precarregar } from './lib/telas-sob-demanda.js';
@@ -201,14 +202,18 @@ class LaApp extends LitElement {
       </nav>`;
   }
 
+  // Celular: o caminho até aqui (sem a tela atual, que é o título logo abaixo), na barra de cima
+  _trilhaTopo(et) {
+    return html`<nav class="trilha trilha-topo" aria-label=${t('crumb.aria')}><ol>${et.slice(0, -1).map((e, i) => html`<li>${i ? html`<m3e-icon name="chevron_right" aria-hidden="true"></m3e-icon>` : ''}<a href=${e.hash}
+      @click=${ev => { ev.preventDefault(); irParaEtapa(e.hash); }}>${e.rot}</a></li>`)}</ol></nav>`;
+  }
+
   _comoFazer(secao) {
     const url = videoComoFazer(secao);
     if (!url) return '';
     const txt = t('cf.botao');
     return html`<button class="como-fazer" type="button" aria-label=${txt} title=${txt} @click=${() => abrirVideo(url)}>
-      <m3e-icon name="play_arrow" aria-hidden="true"></m3e-icon>
-      <svg class="como-fazer-arco" viewBox="0 0 64 64" aria-hidden="true" focusable="false"><defs><path id="cf-arco" d="M 6.5 32 A 25.5 25.5 0 0 0 57.5 32"/></defs>
-        <text text-anchor="middle"><textPath href="#cf-arco" startOffset="50%">${txt}</textPath></text></svg>
+      <m3e-icon name="play_arrow" filled aria-hidden="true"></m3e-icon><span>${txt}</span>
     </button>`;
   }
 
@@ -228,13 +233,14 @@ class LaApp extends LitElement {
       const anterior = et.length > 1 ? et[et.length - 2] : null;
       const naBarra = NA_BARRA.map(id => lista.find(d => d.id === id)).filter(Boolean);
       const noMais = lista.filter(d => !NA_BARRA.includes(d.id));
-      const maisAtivo = !NA_BARRA.includes(secao);
+      const onde = secao === 'bolao' ? 'boloes' : secao; // dentro de um bolão, a aba acesa é Bolões
+      const maisAtivo = !NA_BARRA.includes(onde);
       const raiz = RAIZ.includes(secao) && this._rota.partes.length <= 1;
       conteudo = html`
       <div class="app" ?data-raiz=${raiz} data-secao=${secao}>
         <nav class="menu-lateral" aria-label=${t('v7.nav.principal')}>
           ${this._marca()}
-          ${lista.filter(d => !d.soCelular).map(d => this._item(d, secao))}
+          ${lista.filter(d => !d.soCelular).map(d => this._item(d, onde))}
           <span class="ml-espaco"></span>
           ${this._usuario(c, secao)}
         </nav>
@@ -243,14 +249,15 @@ class LaApp extends LitElement {
             ${raiz || !anterior
               ? html`<img class="topo-logo" src="./icons/icon-192.png" alt="" width="36" height="36">`
               : html`<button type="button" class="topo-voltar" aria-label=${t('geral.voltar')} @click=${() => irParaEtapa(anterior.hash)}><m3e-icon name="arrow_back" aria-hidden="true"></m3e-icon></button>`}
+            ${raiz || !anterior ? '' : this._trilhaTopo(et)}
             <span class="topo-titulo">${secao === 'inicio' ? t('v7.nav.inicio') : secao === 'boloes' && this._rota.partes.length <= 1 ? t('boloes.meus_boloes') : (atual && atual.rot) || ''}</span>
           </div>
           <div class="topo-trilha">${secao === 'inicio' ? html`<span class="topo-inicio">${t('v7.nav.inicio')}</span>` : this._trilha(secao)}</div>
           <div class="topo-acoes">${raiz ? html`<span class="topo-video">${this._comoFazer(secao)}</span>` : ''}${this._sino(c)}${this._planos(secao)}<la-seletor-idioma class="topo-idioma"></la-seletor-idioma></div>
         </header>
-        <main class="principal">${secao === 'inicio' ? '' : html`<div class="trilha-cel">${this._trilha(secao)}</div>`}${this._tela()}</main>
+        <main class="principal">${secao === 'inicio' ? '' : html`<div class="trilha-cel">${this._comoFazer(secao)}</div>`}${this._tela()}</main>
         <nav class="barra-inferior" aria-label=${t('v7.nav.principal')}>
-          ${naBarra.map(d => this._aba(d, secao === d.id, () => this._abrir(d)))}
+          ${naBarra.map(d => this._aba(d, onde === d.id, () => this._abrir(d)))}
           ${this._aba({ icone: 'menu', rotulo: t('v7.nav.mais') }, maisAtivo || this._mais, () => { this._mais = !this._mais; })}
         </nav>
         ${this._mais ? html`<div class="mais-fundo" @click=${() => { this._mais = false; }}></div>

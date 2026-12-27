@@ -157,25 +157,25 @@ class LaInicio extends LitElement {
     if (espera.aguardando) {
       const n = AMERICANA[l] ? (b && b.ultNum ? b.ultNum + 1 : h.c + 1) : ((b && b.proxNum) || h.c + 1);
       return html`<div style=${estiloLot(l)}>
-        <div class="la-secao-cab"><h2>${t('v7.ini.ultimo')}</h2>
-          <button type="button" class="la-link" @click=${() => ir('/resultado/' + l)}>${puro(t('geral.ver_resultado_ultimo'))}</button></div>
+        <div class="la-secao-cab"><h2>${t('v7.ini.ultimo')}</h2></div>
         <div class="ini-info">${this._chip(l)}
           <span class="la-linha-sub">${t('dash.concurso_num', { n }) + ' · ' + dataBR(espera.dataSorteio)}</span></div>
         <div class="ini-aguardando" role="status"><span class="ini-aguardando-pontos" aria-hidden="true"><i></i><i></i><i></i></span><b>${t('v7.ini.aguardando')}</b></div>
+        <button type="button" class="la-link ini-ver" @click=${() => ir('/resultado/' + l)}>${puro(t('geral.ver_resultado_ultimo'))}</button>
       </div>`;
     }
     return html`<div style=${estiloLot(l)}>
-      <div class="la-secao-cab"><h2>${t('v7.ini.ultimo')}</h2>
-        <button type="button" class="la-link" @click=${() => ir('/resultado/' + l)}>${puro(t('geral.ver_resultado_ultimo'))}</button></div>
+      <div class="la-secao-cab"><h2>${t('v7.ini.ultimo')}</h2></div>
       <div class="ini-info">${this._chip(l)}
         <span class="la-linha-sub">${t('dash.concurso_num', { n: h.c }) + (h.d ? ' · ' + dataBR(h.d) : '')}</span></div>
       ${h.n2 && h.n2.length ? this._duplaSorteios(h) : html`<div class="la-bolas ${(h.t && h.t.length) || h.x != null ? 'com-extra' : ''}">${this._bolasSorteio(l, h)}</div>`}
       <div class="ini-selos">
         ${b && b.acumulou ? html`<span class="la-selo alerta"><m3e-icon name="local_fire_department"></m3e-icon>${puro(t('dash.acumulou'))}</span>` : ''}
-        ${premio ? html`<span class="la-selo">${t('dash.premio_estimado')}: ${premio}</span>` : ''}
+        ${premio ? html`<span class="ini-dado"><small>${t('dash.premio_estimado')}</small><b>${premio}</b></span>` : ''}
+        ${AMERICANA[l] && b && b.cash ? html`<span class="ini-dado"><small>${t('dash.cash_value')}</small><b>${traduzirValor(String(b.cash))}</b></span>` : ''}
         ${AMERICANA[l] && h.mu ? html`<span class="la-selo">${t('resultado.mult_label', { x: h.mu })}</span>` : ''}
-        ${AMERICANA[l] && b && b.cash ? html`<span class="la-selo">${t('dash.cash_value')}: ${traduzirValor(String(b.cash))}</span>` : ''}
       </div>
+      <button type="button" class="la-link ini-ver" @click=${() => ir('/resultado/' + l)}>${puro(t('geral.ver_resultado_ultimo'))}</button>
     </div>`;
   }
 

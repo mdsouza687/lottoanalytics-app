@@ -9,10 +9,12 @@
 const QUADROS = [ // quadro, valores dentro dele, menor letra (px) antes de passar a um cartão por linha
   ['.conf-indic', '.la-cartao > b', 18],
   ['.pe-grade', '.pe-card b.num', 0],
+  ['.rd-conta', 'dd', 14],
+  ['.pt-sum', '.pt-val', 12],
 ];
-const VALORES = '.bl-saldo, .pp-valor, .parte-estimada > b';
-const CAMPOS = 'm3e-form-field select, m3e-form-field input:not([type=checkbox]):not([type=radio]):not([type=file]):not([type=date]):not([type=time]):not([type=range]):not([type=password])';
-const ROTULOS = 'm3e-form-field > label[slot=label]';
+const VALORES = '.bl-saldo, .pp-valor, .parte-estimada > b, .rd-valor, .linhas.lado dd';
+const CAMPOS = '.cx-caixa > select, .cx-caixa > input:not([type=date]):not([type=time]), m3e-form-field select, m3e-form-field input:not([type=checkbox]):not([type=radio]):not([type=file]):not([type=date]):not([type=time]):not([type=range]):not([type=password])';
+const ROTULOS = 'm3e-form-field > label[slot=label], .topo-titulo'; // rótulo do campo e nome da tela na barra do celular
 const MENOR_CAMPO = 11;
 
 const feitos = new WeakMap(); // elemento → texto e largura já ajustados
@@ -29,6 +31,9 @@ function menorRazao(itens, parte = 1) {
   return itens.reduce((m, e) => { const n = larguraTexto(e); return n ? Math.min(m, (larguraLivre(e.parentElement) * parte - 1) / n) : m; }, 1);
 }
 
+// Cabe de fato? Meio ponto de folga: numa caixa que acompanha o conteúdo, texto e caixa têm a mesma largura.
+function cabe(itens, parte = 1) { return itens.every(e => larguraTexto(e) <= larguraLivre(e.parentElement) * parte + .5); }
+
 function ajustarValores(quadro, itens, minimo) {
   const larg = Math.round(quadro.getBoundingClientRect().width);
   if (!larg || !itens.length) return;
@@ -37,11 +42,20 @@ function ajustarValores(quadro, itens, minimo) {
   feitos.set(quadro, marca);
   itens.forEach(e => e.style.removeProperty('font-size'));
   quadro.classList.remove('uma-coluna');
-  let r = menorRazao(itens);
-  if (r >= 1) return;
+  if (cabe(itens)) return;
   const normal = parseFloat(getComputedStyle(itens[0]).fontSize);
-  if (minimo && normal * r < minimo) { quadro.classList.add('uma-coluna'); r = menorRazao(itens, .64); }
-  if (r < 1) { const px = (Math.floor(normal * r * 10) / 10) + 'px'; itens.forEach(e => e.style.setProperty('font-size', px)); }
+  // No Windows a largura de cada algarismo é arredondada para pontos inteiros: diminuir a letra nem sempre estreita na mesma
+  // proporção. Por isso confere a medida de novo e só para quando o valor cabe de fato.
+  const encaixar = parte => {
+    itens.forEach(e => e.style.removeProperty('font-size'));
+    let px = Math.min(normal, Math.floor(normal * menorRazao(itens, parte) * 10) / 10);
+    for (let k = 0; k < 24; k++, px = Math.round((px - .5) * 10) / 10) {
+      if (px < normal) itens.forEach(e => e.style.setProperty('font-size', px + 'px'));
+      if (px <= 10 || cabe(itens, parte)) break;
+    }
+    return px;
+  };
+  if (encaixar(1) < minimo) { quadro.classList.add('uma-coluna'); encaixar(.64); }
 }
 
 // Quanto o texto passa da caixa. Numa lista de opções o navegador não informa isso: mede a opção escolhida, com espaço para a seta.
@@ -101,6 +115,6 @@ export function iniciarAjuste() {
   document.addEventListener('change', () => setTimeout(ajustarTudo, 0));
   document.addEventListener('focusout', () => setTimeout(ajustarTudo, 0));
   if (document.fonts && document.fonts.addEventListener) document.fonts.addEventListener('loadingdone', () => { // a letra do app chegou: mede de novo
-    document.querySelectorAll(QUADROS.map(q => q[0]).join(',') + ',' + VALORES + ',' + CAMPOS + ',textarea.cresce').forEach(e => feitos.delete(e)); ajustarTudo(); });
+    document.querySelectorAll(QUADROS.map(q => q[0]).join(',') + ',' + VALORES + ',' + CAMPOS + ',' + ROTULOS + ',textarea.cresce').forEach(e => feitos.delete(e)); ajustarTudo(); });
   ajustarTudo();
 }

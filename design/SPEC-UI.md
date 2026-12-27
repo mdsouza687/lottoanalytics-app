@@ -213,6 +213,14 @@ Tudo existe em computador (1440), celular (390) e tema escuro; as telas com menu
 3. Logos reais das 11 loterias e o PNG do projeto como logo do app; fundo teal da +Milionária aprovado.
 4. Tablet: menu recolhido em trilho de ícones (definido e desenhado).
 
+**Decidido em 26/12/2026 (acabamento visual, versão 7.0.0):** aprovado pelo usuário a partir da proposta com antes e depois. Fica em `src/styles/acabamento.css`, que completa os tokens do Figma (`tokens.css` continua gerado) e é carregado por último em `src/app-shell.js`:
+- **Celular:** faixa azul única com a barra do topo e o título da tela; a trilha fica na barra, ao lado da seta de voltar; o vídeo tem o nome escrito (Visão geral) ao lado do título.
+- **Botão principal:** dourado com texto azul-escuro; fundo decorativo mais suave e nunca atrás de texto.
+- **Página Inicial:** atalhos em um quadro só, com ícone e nome.
+- **Painel do bolão:** ações em três grupos (Participantes, Jogos e Financeiro). **Dinheiro:** `src/componentes/resumo-dinheiro.js` mostra o saldo em destaque e a conta embaixo, igual no bolão, no painel e em Participantes.
+- **Criar e editar bolão:** campos com o nome em cima, em grupos (Loteria, Período e Pagamento).
+- O ajuste automático de valores e jogos (`src/lib/caber.js`) continua valendo e agora também ajusta o nome da tela na barra do celular.
+
 **Pendências (não bloqueiam a implementação):**
 1. **Contraste do escuro** (seção 2.2): 4 itens do Figma ficam abaixo do mínimo AA. Decidir se corrige (primeiro no Figma) ou aceita.
 2. **Dados dos mockups** ("12.480+ bolões", "20+ anos", "R$ 389,78") só podem aparecer com número real; senão ficam de fora.

@@ -65,15 +65,15 @@ class LaBoloes extends LitElement {
     const ativo = b.ativado_em;
     return html`
       <button type="button" class="la-cartao bol-card ${b.encerrado ? 'encerrado' : ''}" @click=${() => ir((b.so_organizo ? '/organizador/bolao/' : '/bolao/') + b.bolao_id)}>
-        <span class="bol-titulo"><span class="bol-nome"><span class="la-icone-q"><m3e-icon name=${iconeBolao(b.icone)}></m3e-icon></span><b>${b.nome}</b></span>
-          ${!ativo ? html`<span class="la-selo alerta">${t('boloes.aguardando_ativacao')}</span>`
+        <span class="bol-titulo"><span class="bol-nome"><span class="la-icone-q"><m3e-icon name=${iconeBolao(b.icone)}></m3e-icon></span><b>${b.nome}</b></span></span>
+        <span class="bol-chips">${!ativo ? html`<span class="la-selo alerta">${t('boloes.aguardando_ativacao')}</span>`
             : b.so_organizo ? html`<span class="la-selo ok">${t('organizador.status_ativado')}</span>`
-            : html`<span class="la-selo ${b.convite_status === 'aceito' ? 'ok' : ''}">${situacao.startsWith('boloes.') ? b.convite_status : situacao}</span>`}</span>
-        <span class="bol-chips">${loteria}${b.organizo ? html`<span class="la-selo ouro"><m3e-icon name="campaign"></m3e-icon>${t('perfil.organizador')}</span>` : ''}</span>
+            : html`<span class="la-selo ${b.convite_status === 'aceito' ? 'ok' : ''}">${situacao.startsWith('boloes.') ? b.convite_status : situacao}</span>`}${loteria}${b.organizo ? html`<span class="la-selo ouro"><m3e-icon name="campaign"></m3e-icon>${t('perfil.organizador')}</span>` : ''}</span>
         <span class="bol-dados">
           ${!b.multi_loteria && b.concurso ? html`<span><small>${t('v7.bol.concurso')}</small><b>${b.concurso}</b></span>` : ''}
           ${b.so_organizo ? html`<span><small>${t('boloes.participantes')}</small><b>${b.participantes}</b></span>` : ''}
           ${this._cota(b) ? html`<span><small>${t('v7.bol.sua_participacao')}</small><b>${this._cota(b)}</b></span>` : ''}
+          <m3e-icon name="chevron_right" class="bol-seta" aria-hidden="true"></m3e-icon>
         </span>
       </button>`;
   }
