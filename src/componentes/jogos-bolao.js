@@ -3,7 +3,7 @@ import { puro } from '../lib/texto.js';
 import { LitElement, html } from 'lit';
 import { t, idiomaAtual, traduzirValor } from '../lib/i18n.js';
 import { dataTela } from '../lib/datas.js';
-import { sb } from '../lib/supabase.js';
+import { sb, rpc } from '../lib/supabase.js';
 import { aviso, confirmar, pedirMotivo } from '../lib/avisos.js';
 import { nomeLoteria, ordemVolante } from '../lib/loterias.js';
 import { estiloLot, R, regras } from '../lib/jogos.js';
@@ -51,6 +51,21 @@ function rotuloSeGanhar(l, prox) {
   let alvo = hoje;
   if (!dias.includes(hoje)) for (let i = 1; i <= 7; i++) { const d = (hoje + i) % 7; if (dias.includes(d)) { alvo = d; break; } }
   return t('boloes.se_ganhar_na_dia', { nome: nomeLoteria(l), dia: t('geral.dia_semana_' + alvo) });
+}
+
+// A quais jogos o quadro "Se ganhar na…" se refere (pedido de 28/12/2026): "1 jogo individual", "Bolão da Caixa: 9 jogos, cota 1 de 5".
+// Só aparece quando há cota da Caixa: sem ela, o quadro é um só por loteria. Conta os do concurso vigente mais próximo (na teimosinha, o
+// mesmo jogo tem uma linha por concurso).
+const MAX_QUADROS = 8; // acima disso, os bolões da Caixa de cota igual ficam num quadro só ("12 bolões da Caixa: 60 jogos, cota 1 de 4")
+function rotuloJogos(lista, f, bilheteDe) {
+  const conc = j => parseInt(j.concurso, 10) || 0, prox = lista.reduce((m, j) => Math.min(m, conc(j)), Infinity), vale = lista.filter(j => conc(j) === prox);
+  const num = v => v.toLocaleString(idiomaAtual()), n = vale.length;
+  if (!f) return t(n === 1 ? 'v7.cota.q_individual' : 'v7.cota.q_individuais', { n: num(n) });
+  const jogos = t(n === 1 ? 'v7.cota.q_jogo' : 'v7.cota.q_jogos', { n: num(n) });
+  const cota = t(f.minhas === 1 ? 'v7.cota.q_cota' : 'v7.cota.q_cotas', { jogos, minhas: f.minhas, total: f.total });
+  const bilhetes = new Set(vale.map(bilheteDe));
+  if (bilhetes.has(undefined)) return cota; // jogo sem o bilhete dele guardado: não dá para dizer quantos bolões são
+  return t(bilhetes.size === 1 ? 'v7.cota.q_bolao' : 'v7.cota.q_boloes', { n: num(bilhetes.size), cota });
 }
 
 const brl = v => Number(v || 0).toLocaleString(idiomaAtual(), { style: 'currency', currency: 'BRL' });
@@ -123,7 +138,7 @@ function vinculadoEm(iso) {
 
 
 class LaJogosBolao extends LitElement {
-  static properties = { org: { type: Boolean }, bolaoId: { attribute: 'bolao-id' }, jogos: { attribute: false }, bilhetes: { attribute: false }, info: { attribute: false }, _excluidos: { state: true }, _premios: { state: true }, _prox: { state: true }, _filtro: { state: true } };
+  static properties = { org: { type: Boolean }, bolaoId: { attribute: 'bolao-id' }, jogos: { attribute: false }, bilhetes: { attribute: false }, info: { attribute: false }, _excluidos: { state: true }, _premios: { state: true }, _prox: { state: true }, _filtro: { state: true }, _cotas: { state: true } };
   createRenderRoot() { return this; }
   constructor() { super(); this._filtro = {}; }
   connectedCallback() {
@@ -235,17 +250,24 @@ class LaJogosBolao extends LitElement {
 
   _bloco(l, jogos) {
     const est = this._premios && this._premios[l];
-    // Uma estimativa por tipo de jogo vigente: os inteiros (prêmio cheio) e cada cota de bolão da Caixa (ex.: 1/39 do prêmio).
-    const vivos = jogos.filter(j => j.status === 'vigente'), tipos = new Map();
-    (vivos.length ? vivos : jogos).forEach(j => { const f = fracaoCotas(j); tipos.set(f ? f.minhas + '/' + f.total : '', f); });
-    const partes = est ? [...tipos.values()].sort((a, b) => (a ? a.minhas / a.total : 2) < (b ? b.minhas / b.total : 2) ? 1 : -1).map(f => ({ f, valor: parteEstimada(est, this.info, f) })).filter(p => p.valor != null) : [];
+    // Uma estimativa para os jogos individuais vigentes (prêmio cheio) e uma para cada bolão da Caixa, isto é, cada bilhete em cota
+    // (ex.: 1/39 do prêmio). Até 28/12/2026 era uma por fração, e dois bolões de cota igual pareciam um só.
+    const vivos = jogos.filter(j => j.status === 'vigente'), emCota = vivos.filter(fracaoCotas), grupos = new Map();
+    const bilheteDe = j => (this._cotas || {})[j.id], separar = new Set(emCota.map(bilheteDe)).size <= MAX_QUADROS;
+    (vivos.length ? vivos : jogos).forEach(j => {
+      const f = fracaoCotas(j), k = f ? f.minhas + '/' + f.total + (vivos.length && separar ? '|' + (bilheteDe(j) || '') : '') : '';
+      if (!grupos.has(k)) grupos.set(k, { f, lista: [] }); grupos.get(k).lista.push(j);
+    });
+    const parte = f => f ? f.minhas / f.total : 2, pronto = !emCota.length || !this.bolaoId || this._cotas; // espera saber os bilhetes, para os quadros não mudarem na frente da pessoa
+    const partes = est && pronto ? [...grupos.values()].sort((a, b) => parte(b.f) - parte(a.f)).map(({ f, lista }) => ({ f, valor: parteEstimada(est, this.info, f),
+      jogos: emCota.length ? rotuloJogos(lista, f, bilheteDe) : '' })).filter(p => p.valor != null) : [];
     const filtro = this._filtro[l] || 'todos';
     const mostrar = filtro === 'premiados' ? jogos.filter(j => j.premiado) : jogos;
     return html`
       <section class="la-cartao bloco-loteria" style=${estiloLot(l)}>
         ${partes.map(p => html`
           <div class="parte-estimada"><m3e-icon name="trophy" aria-hidden="true"></m3e-icon><span class="pe2-rot">${rotuloSeGanhar(l, this._prox && this._prox[l] ? this._prox[l].proxData : null)}</span>
-            <b class="num">${brl(p.valor)}</b>
+            <b class="num">${brl(p.valor)}</b>${p.jogos ? html`<span class="pe2-jogos">${p.jogos}</span>` : ''}
             <span class="pe2-txt">${p.f ? t('v7.cota.parte_estimada', { pct: this.info.pct_cota, estimativa: traduzirValor(est), minhas: p.f.minhas, total: p.f.total }) : t('boloes.sua_parte_estimada', { pct: this.info.pct_cota, estimativa: traduzirValor(est) })}</span></div>`)}
         <div class="bloco-cab"><h2>${logoLoteria(l) ? html`<span class="la-chip-lot g"><img src=${logoLoteria(l)} alt=${nomeLoteria(l)}></span>` : html`<m3e-icon name="casino"></m3e-icon>${nomeLoteria(l)}`}</h2><span class="bloco-qtd" title=${t('organizador.jogos_vinculados_agora_titulo')} aria-label=${jogos.length + ' · ' + t('organizador.jogos_vinculados_agora_titulo')}>${jogos.length}</span>
           <div class="la-abas" role="tablist">
@@ -325,7 +347,14 @@ class LaJogosBolao extends LitElement {
     const r = await sb.rpc('rpc_jogos_excluidos', { p_bolao_id: this.bolaoId }).then(x => x, () => null);
     this._excluidos = (r && !r.error && r.data) || [];
   }
-  updated(m) { if (m.has('jogos') && this._excluidos === null) this._carregarExcluidos(); }
+  updated(m) { if (m.has('jogos') && this._excluidos === null) this._carregarExcluidos(); if (m.has('jogos')) this._carregarCotas(); }
+  // Quais jogos em cota vieram no mesmo bilhete (cada bilhete é um bolão da Caixa). Só pergunta quando há cota; sem resposta, junta por fração.
+  async _carregarCotas() {
+    if (!this.bolaoId || !(this.jogos || []).some(j => j.status === 'vigente' && fracaoCotas(j))) return;
+    const mapa = {}, bilhetes = await rpc('rpc_cotas_por_bilhete', { p_bolao_id: this.bolaoId }, 8000).catch(() => []);
+    (bilhetes || []).forEach(b => (b.jogo_ids || []).forEach(id => { mapa[id] = b.bilhete_id; }));
+    this._cotas = mapa;
+  }
   _secaoExcluidos() {
     const lista = this._excluidos || [];
     if (!lista.length) return '';

@@ -133,6 +133,7 @@ m3e-button[variant='filled'] { --m3e-filled-button-container-color: var(--acao);
 .parte-estimada > m3e-icon { grid-row: 2; font-size: 24px; --m3e-icon-size: 24px; color: var(--la-marca-dourado); }
 .parte-estimada .pe2-rot { grid-column: 1 / -1; font: 500 13px/18px var(--la-fonte); }
 .parte-estimada > b { font: 800 24px/32px var(--la-fonte); justify-self: start; }
+.parte-estimada .pe2-jogos { grid-column: 1 / -1; margin-top: 2px; font: 700 14px/20px var(--la-fonte); }
 .parte-estimada .pe2-txt { grid-column: 1 / -1; margin-top: 6px; font: 400 12.5px/17px var(--la-fonte); color: var(--la-texto-secundario); }
 .bloco-loteria { gap: 14px; }
 .bloco-loteria h2 .la-chip-lot.g { height: 32px; border-radius: 7px; }
