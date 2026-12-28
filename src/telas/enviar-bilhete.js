@@ -6,6 +6,7 @@ import { ir } from '../lib/rotas.js';
 import { aviso, confirmar, pedirMotivo } from '../lib/avisos.js';
 import { puro } from '../lib/texto.js';
 import { regras, R, concursoVigente, concursoDoBolao, jogosDoBolaoPorChave } from '../lib/jogos.js';
+import { ordemVolante, ordemGravada } from '../lib/loterias.js';
 import { fracaoCotas } from '../lib/premio-jogo.js';
 import { meusBoloesOrganizador } from './organizador.js';
 import { enviarComProgresso } from '../lib/upload.js';
@@ -21,7 +22,7 @@ const sem = s => puro(String(s || '').replace(/<[^>]+>/g, '')).trim();
 let carrinho = null; // { bolaoId, grupos: [{ loteria, concurso, teimAtiva, teimTipo, teimN, jogos:[{texto,numeros}], mes, time, timeLido, trevos, confianca, textoOriginal, verTexto, caminho, fotoUrl }] }
 
 // Dezenas escritas como no bilhete e na lista de jogos, conforme a loteria: 03 08 11 (Super Sete: um algarismo por coluna).
-const textoDezenas = (loteria, numeros) => (numeros || []).map(n => loteria === 'supersete' ? n : String(n).padStart(2, '0')).join(' ');
+const textoDezenas = (loteria, numeros) => ordemVolante(loteria, numeros).map(n => loteria === 'supersete' ? n : String(n).padStart(2, '0')).join(' ');
 // Dezenas digitadas ou coladas com qualquer separador (03 08 11 · 3,8,11 · 03-08-11 · uma por linha) ou sem nenhum, porque o teclado
 // numérico do iPhone não tem espaço: 030811. Antes, o que vinha depois de um traço se perdia sem aviso.
 const lerDezenas = (loteria, texto) => (String(texto || '').match(loteria === 'supersete' ? /\d/g : /\d{1,2}/g) || []).map(Number);
@@ -186,7 +187,7 @@ class LaEnviarBilhete extends LitElement {
       const teimStr = qtd > 1 ? concursos.map(String) : null;
       let custo = 0;
       for (let j = 0; j < g.jogos.length; j++) {
-        const numeros = g.jogos[j].numeros;
+        const numeros = ordemGravada(loteria, g.jogos[j].numeros);
         const val = cfg.superSete
           ? (numeros.length === 7 && numeros.every(d => d >= 0 && d <= 9) ? { ok: true } : { ok: false, msg: t('organizador.supersete_coluna_invalida', { n: j + 1 }) })
           : L._validarDezenasPWA(numeros, cfg);
@@ -214,6 +215,8 @@ class LaEnviarBilhete extends LitElement {
       const { data: { user } } = await sb.auth.getUser();
       if (!user) { aviso(sem(t('geral.sessao_expirada'))); return; }
       const existentes = await jogosDoBolaoPorChave(bolaoId, coleta.itens); // inclui a Aposta espelho
+      // o servidor compara o jogo pela ordem gravada, e as Lotomanias que entraram por bilhete até 27/12/2026 têm o 00 no fim: vai a ordem do jogo que já está no bolão
+      coleta.itens.forEach(it => { const e = existentes[K(it)]; if (e) it.numeros = e.numeros; });
       const comBilhete = new Set(); // jogos deste bolão que já têm bilhete guardado
       { const rb = await sb.from('bolao_bilhetes').select('jogo_ids').eq('bolao_id', bolaoId).not('jogo_ids', 'is', null); if (rb.error) throw rb.error; (rb.data || []).forEach(b => (b.jogo_ids || []).forEach(x => comBilhete.add(x))); }
       // custo por concurso; bilhete de bolão da Caixa (cota) entra só com a minha fração do preço, como na tela e na exclusão

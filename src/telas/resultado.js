@@ -5,6 +5,7 @@ import { sb } from '../lib/supabase.js';
 import { ir } from '../lib/rotas.js';
 import { puro } from '../lib/texto.js';
 import { regras, R, estiloLot, logoLoteria } from '../lib/jogos.js';
+import { ordemVolante } from '../lib/loterias.js';
 import { calcPremioJogo, resultadoParaPremio } from '../lib/premio-jogo.js';
 
 // Resultado de uma loteria (_abrirResultadoLoteria / _resultadoLoteriaHtml / _resNavegar do app ativo): último concurso
@@ -90,7 +91,7 @@ class LaResultado extends LitElement {
     } catch (e) { /* aviso opcional */ }
   }
 
-  _bolas(arr) { const l = this.loteria; return html`<div class="la-bolas">${arr.map(n => html`<span class="la-bola">${l === 'supersete' ? n : pad2(n)}</span>`)}</div>`; }
+  _bolas(arr) { const l = this.loteria; return html`<div class="la-bolas">${ordemVolante(l, arr).map(n => html`<span class="la-bola">${l === 'supersete' ? n : pad2(n)}</span>`)}</div>`; }
 
   _linha(k, v) { return html`<dt>${k}</dt><dd>${String(v).replace(/(R\$|US\$)\s/g, '$1 ')}</dd>`; }
 

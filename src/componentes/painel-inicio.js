@@ -1,7 +1,7 @@
 import { LitElement, html } from 'lit';
 import { t, idiomaAtual, moeda, traduzirValor } from '../lib/i18n.js';
 import { ir } from '../lib/rotas.js';
-import { nomeLoteria } from '../lib/loterias.js';
+import { nomeLoteria, ordemVolante } from '../lib/loterias.js';
 import { rico, puro } from '../lib/texto.js';
 import { regras, R, corLoteria, estiloLot } from '../lib/jogos.js';
 import { historico, desvioPausas, previsao, rotuloNumero } from '../lib/painel.js';
@@ -49,7 +49,7 @@ class LaPainelInicio extends LitElement {
 
   _bolas(l, nums, extra) {
     if (l === 'supersete') return html`${nums.map((d, i) => html`<span class="ss-col"><small>${i + 1}</small><span class="bola lot">${d}</span></span>`)}`;
-    return html`${nums.map(n => html`<span class="bola lot">${pad2(n)}</span>`)}${extra || ''}`;
+    return html`${ordemVolante(l, nums).map(n => html`<span class="bola lot">${pad2(n)}</span>`)}${extra || ''}`;
   }
   _extrasJogo(l, j) {
     const cfg = R().LOTERIA_CFG_PWA[l], ex = j.extras || {};

@@ -94,9 +94,10 @@ class LaFerramentas extends LitElement {
     const faixas = L._getPadraoFaixasPWA(l);
     if (!faixas) return cards;
     const quad = ['megasena', 'timemania'].includes(l), modo = L._getPadraoModoPWA(l);
-    const nomes = faixas.map((f, i) => quad ? 'Q' + (i + 1) : 'F' + (i + 1) + ' (' + pad2(f.min) + '–' + pad2(f.max) + ')');
+    // Lotomania: faixas do volante, de 01–25 a 76–00 (o 00 é o último número e conta como 100)
+    const nomes = faixas.map((f, i) => quad ? 'Q' + (i + 1) : 'F' + (i + 1) + ' (' + pad2(f.min) + '–' + pad2(f.max % 100) + ')');
     const cont = {}, mediaFx = faixas.map(() => 0);
-    hist.forEach(({ dezenas }) => { const c = faixas.map(f => dezenas.filter(n => n >= f.min && n <= f.max).length); faixas.forEach((_, i) => { mediaFx[i] += c[i]; }); const k = modo === 'spread' ? (c.filter(x => x > 0).length + '-' + Math.max(...c)) : c.join('-'); cont[k] = (cont[k] || 0) + 1; });
+    hist.forEach(({ dezenas }) => { const c = faixas.map(f => dezenas.filter(n => (n || 100) >= f.min && (n || 100) <= f.max).length); faixas.forEach((_, i) => { mediaFx[i] += c[i]; }); const k = modo === 'spread' ? (c.filter(x => x > 0).length + '-' + Math.max(...c)) : c.join('-'); cont[k] = (cont[k] || 0) + 1; });
     const ord = Object.entries(cont).sort((a, b) => b[1] - a[1]), maxP = (ord[0] || [0, 1])[1] || 1;
     const cab = modo === 'spread' ? t('v7.fx.padrao_dispersao') : (quad ? t('v7.fx.padrao_q1q4') : t('v7.fx.padrao_n_faixas', { n: faixas.length }));
     return html`${cards}

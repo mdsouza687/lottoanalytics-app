@@ -179,6 +179,30 @@ const CORRECOES = [
   ['if(!jogo||!jogo.length||!filtros) return 50;', 'if(!jogo||!jogo.length||!filtros||!filtros.freq) return 50;', 'jogos'], // modo IA com menos de 5 sorteios na base: nota neutra, em vez de erro
   // bases de sorteios: saem da lista completa guardada no aparelho (src/lib/base-sorteios.js); 3.000 = "Histórica", todos os concursos
   ["function _historicoBuscarLotePWA(loteria, qtd){\r\n", "function _historicoBuscarLotePWA(loteria, qtd){\r\n  var todos=await amb.todosOsSorteios(loteria); if(todos) return todos.slice(0, qtd>=3000 ? todos.length : qtd);\r\n", 'jogos'],
+  // Lotomania (27/12/2026): no volante da Caixa os números vão de 01 a 00 e o 00 é o último. O app o guarda como 0 e o tratava como o primeiro.
+  // Volante impresso: a 1ª casa é o 01; começar do 00 marcava todo número uma casa adiante (00 → 01, 05 → 06, 99 → 00).
+  ["var n=d.start;\r\n      jg.rows.forEach(function(cy){\r\n        jg.cols.forEach(function(cx){\r\n          html+=_volanteMarcaDivPWA(cx,cy,w,h,'#000',marcados.has(n));",
+    "var n=d.start||1;\r\n      jg.rows.forEach(function(cy){\r\n        jg.cols.forEach(function(cx){\r\n          html+=_volanteMarcaDivPWA(cx,cy,w,h,'#000',marcados.has(n%100));", 'impressao'],
+  // Faixas dos padrões: 01–25, 26–50, 51–75 e 76–00, como nas linhas do volante (o 00 conta como 100).
+  ['var q=cfg.universe/4, st=cfg.start;', 'var q=cfg.universe/4, st=cfg.start||1;', 'jogos'],
+  ['return jogo.filter(function(n){ return n>=f.min&&n<=f.max; }).length;', 'return jogo.filter(function(n){ n=n||100; return n>=f.min&&n<=f.max; }).length;', 'jogos'],
+  // Bilhete × jogo cadastrado: o bilhete traz o 00 no fim e o jogo criado no app, no começo. É o mesmo jogo nas duas ordens.
+  ["+(numeros||[]).join(',')+", "+(loteria==='lotomania'?(numeros||[]).slice().sort(function(a,b){return a-b;}):(numeros||[])).join(',')+", 'jogos'],
+  // Documentos e relatório: jogos na ordem do volante.
+  ['(j.numeros||[]).map(function(n){ return bolinhaLoteria(n,j.loteria,sorteadas?', 'amb.ordemVolante(j.loteria,j.numeros).map(function(n){ return bolinhaLoteria(n,j.loteria,sorteadas?', 'documentos'],
+  ['(fam.numeros||[]).map(function(n){ return bolinhaLoteria(n,loteria,false); })', 'amb.ordemVolante(loteria,fam.numeros).map(function(n){ return bolinhaLoteria(n,loteria,false); })', 'documentos'],
+  ['(j.numeros||[]).map(function(n){ return bolinhaLoteria(n,loteria, sorteadas ?', 'amb.ordemVolante(loteria,j.numeros).map(function(n){ return bolinhaLoteria(n,loteria, sorteadas ?', 'documentos'],
+  ["_dossNums(j).map(function (n) { return String(n).padStart(2, '0'); })", "amb.ordemVolante(j.loteria,_dossNums(j)).map(function (n) { return String(n).padStart(2, '0'); })", 'documentos'],
+  // Análises: o 00 entra como 100 (faixa, média por posição, ordem e gráficos saem certos) e aparece como 00; na soma continua valendo 0.
+  ['lotomania:     { k: 20, u: 100, s: 0 }', 'lotomania:     { k: 20, u: 100, s: 1 }', 'analises'],
+  ['var lista = (r.data || []).map(anNorm);', "var lista = (r.data || []).map(anNorm);\r\n  if (l === 'lotomania') lista.forEach(function (h) { h.n = h.n.map(function (n) { return n || 100; }); });", 'analises'],
+  ["String(n).padStart(2, '0'); }", "String(cfg && cfg.u === 100 ? n % 100 : n).padStart(2, '0'); }", 'analises'],
+  [".length };\r\n  return { soma: s.n.reduce(function (a, b) { return a + b; }, 0)", ".length };\r\n  return { soma: s.n.reduce(function (a, b) { return a + (cfg.u === 100 ? b % 100 : b); }, 0)", 'analises'],
+  ['s.add(cfg.superSete ? c * 10 + n : n);', 's.add(cfg.superSete ? c * 10 + n : cfg.universe === 100 ? n % 100 : n);', 'analises'],
+  ["(od.series[p][i] == null ? '—' : od.series[p][i])", "(od.series[p][i] == null ? '—' : od.series[p][i] === 100 ? '00' : od.series[p][i])", 'analises'],
+  ["' + Math.max.apply(null, vs) + '</span></div>'", "' + (Math.max.apply(null, vs) === 100 ? '00' : Math.max.apply(null, vs)) + '</span></div>'", 'analises'],
+  ["{ min: uni[0], max: uni[uni.length - 1], step: 15, id: 'an-i3',", "{ min: uni[0], max: uni[uni.length - 1], topo: cfg.u === 100 ? '00' : '', step: 15, id: 'an-i3',", 'analises'],
+  ["' + Math.round(mx - (mx - mn) * f) + '</text>'; });\r\n  series.forEach(", "' + (o.topo && !f ? o.topo : Math.round(mx - (mx - mn) * f)) + '</text>'; });\r\n  series.forEach(", 'analises'],
 ];
 function corrigir(s) {
   for (const [de, para, so] of CORRECOES) {

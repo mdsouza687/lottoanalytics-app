@@ -5,7 +5,7 @@ import { diaMes } from '../lib/datas.js';
 import { sb, rpc } from '../lib/supabase.js';
 import { ir } from '../lib/rotas.js';
 import { aviso, confirmar } from '../lib/avisos.js';
-import { nomeLoteria } from '../lib/loterias.js';
+import { nomeLoteria, ordemVolante } from '../lib/loterias.js';
 import { puro } from '../lib/texto.js';
 import { regras, R, gerarSurpresinha, concursoVigente, estiloLot, MOTORES, QTDS_SURPRESINHA, garantirAguardaBilhete, concursoDoBolao } from '../lib/jogos.js';
 
@@ -219,7 +219,7 @@ class LaAdicionarJogos extends LitElement {
     const cfg = this.cfg;
     if (cfg.superSete) return html`<span class="bolas ss">${r.ssCols.map((c, i) => html`<span class="ss-col"><small>${i + 1}</small>${c.map(d => html`<span class="bola lot">${d}</span>`)}</span>`)}</span>`;
     const L = R(), ex = this._extras(esp), mes = esp ? this.espMes : this.mes, time = esp ? this.espTime : this.time;
-    return html`<span class="bolas">${r.numeros.map(n => html`<span class="bola lot">${pad2(n)}</span>`)}
+    return html`<span class="bolas">${ordemVolante(this.loteria, r.numeros).map(n => html`<span class="bola lot">${pad2(n)}</span>`)}
       ${ex.length && cfg.hasTrevo ? html`<span class="meta">${t('jogo.trevo_abrev')}</span>${ex.map(n => html`<span class="bola trevo">${n}</span>`)}` : ''}
       ${ex.length && cfg.americano ? html`<span class="meta">+</span>${ex.map(n => html`<span class="bola extra">${pad2(n)}</span>`)}` : ''}
       ${cfg.temMes && mes ? html`<span class="tag neutra">${L.MESES_PWA[Number(mes) - 1]}</span>` : ''}

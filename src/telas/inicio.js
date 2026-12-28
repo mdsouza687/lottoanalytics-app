@@ -9,7 +9,7 @@ import { aviso, confirmar } from '../lib/avisos.js';
 import { conta, aoMudarConta, carregarConta } from '../lib/conta.js';
 import { resolverConviteLink, aceitarConviteLink, recusarConviteLink, responderBolao } from '../lib/convites.js';
 import { temNovidadePremios } from '../lib/premiados.js';
-import { nomeLoteria } from '../lib/loterias.js';
+import { nomeLoteria, ordemVolante } from '../lib/loterias.js';
 import { puro, rico } from '../lib/texto.js';
 import { regras, R, estiloLot, logoLoteria } from '../lib/jogos.js';
 import { historico } from '../lib/painel.js';
@@ -137,7 +137,7 @@ class LaInicio extends LitElement {
 
   _bolasSorteio(l, h) {
     const cfg = R().LOTERIA_CFG_PWA[l] || {};
-    const nums = l === 'supersete' ? h.n.map(d => String(d)) : h.n.map(pad2);
+    const nums = l === 'supersete' ? h.n.map(d => String(d)) : ordemVolante(l, h.n).map(pad2);
     return html`${nums.map(n => html`<span class="la-bola">${n}</span>`)}
       ${h.t && h.t.length ? html`<span class="ini-xgrupo"><span class="ini-xsep trevo">${puro(t('resultado.trevo'))}</span>${h.t.map(n => html`<span class="la-bola trevo" title=${t('jogo.trevo_abrev')}>${n}</span>`)}</span>` : ''}
       ${h.x != null ? html`<span class="ini-xgrupo"><span class="ini-xsep extra">${l === 'megamillions' ? 'MEGA BALL' : 'POWERBALL'}</span><span class="la-bola extra">${pad2(h.x)}</span></span>` : ''}

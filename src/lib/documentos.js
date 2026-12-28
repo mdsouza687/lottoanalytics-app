@@ -6,6 +6,7 @@ import { sb } from './supabase.js';
 import { aviso, fecharAviso, confirmar, alertar } from './avisos.js';
 import { carregarRegra, htmlDivisao } from './premio-regra.js';
 import { estilizarDocumento } from './estilo-documentos.js';
+import { ordemVolante } from './loterias.js';
 
 let geradores = null, regra = null; // regra de divisão do bolão do documento aberto
 async function carregar() {
@@ -16,7 +17,8 @@ async function carregar() {
     SUPABASE_CONFIG: { url: import.meta.env.VITE_SUPABASE_URL, key: import.meta.env.VITE_SUPABASE_KEY }, versao: __VERSAO__,
     // chamado quando o documento aparece: o "Carregando…" e o "Gerando dossiê…" não ficam por cima do texto
     estilizar: doc => { estilizarDocumento(doc); fecharAviso(t('geral.carregando_pontos')); fecharAviso(t('boloes.gerando_dossie')); },
-    divisao: () => (regra && regra.regra >= 2 ? htmlDivisao(regra) : '')
+    divisao: () => (regra && regra.regra >= 2 ? htmlDivisao(regra) : ''),
+    ordemVolante // Lotomania: o 00 por último, como no volante
   });
   return geradores;
 }

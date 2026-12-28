@@ -8,6 +8,7 @@ import { t, idiomaAtual } from './i18n.js';
 import { dataTela } from './datas.js';
 import { estilizarBarra } from './estilo-documentos.js';
 import { R, corLoteria, corTextoLoteria } from './jogos.js';
+import { ordemVolante } from './loterias.js';
 
 const pad = n => String(n).padStart(2, '0');
 const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -66,7 +67,7 @@ function cabecalho(titulo, subtitulo) {
 function linha(l, j, idx, { fixos, sorteadas, res, valor, rotulo, cor } = {}) {
   const L = R(), cBase = cor || corLoteria(l), cTxt = cor ? '#fff' : corTextoLoteria(l), ex = j.extras || {};
   const bola = (n, miss, fx) => `<span class="ball${miss ? ' miss' : ''}${fx ? ' fixo' : ''}" style="${miss ? '' : 'background:' + (fx ? FIXO_COR : cBase) + ';color:' + (fx ? '#fff' : cTxt)}">${l === 'supersete' ? n : pad(n)}</span>`;
-  const nums = (j.numeros || []).map(Number);
+  const nums = ordemVolante(l, j.numeros).map(Number);
   let b = nums.map(n => bola(n, sorteadas && !sorteadas.has(n), fixos && fixos.has(n) && !cor)).join('');
   if (ex.extra != null) b += `<span class="ball-sep">+</span><span class="ball${res && Number(res.bolaExtra) !== Number(ex.extra) ? ' miss' : ''}" style="background:${EXTRA_COR}">${pad(ex.extra)}</span>`;
   if (j.trevos && j.trevos.length) { const st = new Set(((res && res.trevos) || []).map(Number)); b += `<span class="ball-sep">${tx('geral.trevo')}</span>` + j.trevos.map(v => `<span class="ball${res && !st.has(Number(v)) ? ' miss' : ''}" style="background:${TREVO_COR}">${pad(v)}</span>`).join(''); }
@@ -89,7 +90,7 @@ export function imprimirListaJogos(l, jogos, { fixos = [], excluidos = [], concu
   if (fx.size || excluidos.length) {
     h += '<div class="fixos-legend">';
     if (fx.size) h += `<span class="ball fixo" style="background:${FIXO_COR}">01</span><span>${tx('v7.fx.legenda_numero_fixo')}</span><span class="ball" style="background:${corLoteria(l)};color:${corTextoLoteria(l)};margin-left:10px">02</span><span>${tx('v7.fx.legenda_numero_aleatorio')}</span>`;
-    if (excluidos.length) h += `<span style="margin-left:12px;color:#b91c1c;font-weight:700">${tx('v7.fx.excluidos_dois_pontos_lista', { lista: [...excluidos].map(Number).sort((a, b) => a - b).map(pad).join(', ') })}</span>`;
+    if (excluidos.length) h += `<span style="margin-left:12px;color:#b91c1c;font-weight:700">${tx('v7.fx.excluidos_dois_pontos_lista', { lista: ordemVolante(l, [...excluidos].map(Number).sort((a, b) => a - b)).map(pad).join(', ') })}</span>`;
     h += '</div>';
   }
   h += jogos.map((j, i) => linha(l, j, i, { fixos: fx, rotulo: j.espelho ? tx('v7.fx.principal_maiusc') : '' })).join('');
@@ -104,7 +105,7 @@ export function imprimirConferencia(l, res, lista, totalTxt, soPremiados) {
   const titulo = String(t('v7.fx.titulo_x_conferencia', { nome })).replace(/<[^>]+>/g, '');
   const sub = tx('v7.fx.subtitulo_conferencia', { concurso: '#' + res.concurso, data: dataTela(res.data), n: lista.length, premiados: premiados.length, s: premiados.length !== 1 ? 's' : '' }) + (soPremiados ? tx('v7.fx.dot_exibindo_so_premiados') : '');
   const c = corLoteria(l), ct = corTextoLoteria(l);
-  let bolas = res.dezenas.map(n => `<span class="ball" style="background:${c};color:${ct}">${l === 'supersete' ? n : pad(parseInt(n, 10))}</span>`).join('');
+  let bolas = ordemVolante(l, res.dezenas).map(n => `<span class="ball" style="background:${c};color:${ct}">${l === 'supersete' ? n : pad(parseInt(n, 10))}</span>`).join('');
   if (res.bolaExtra != null) bolas += `<span class="ball-sep">+</span><span class="ball" style="background:${EXTRA_COR}">${pad(res.bolaExtra)}</span>`;
   if (res.trevos && res.trevos.length) bolas += `<span class="ball-sep">${tx('geral.trevo')}</span>` + res.trevos.map(v => `<span class="ball" style="background:${TREVO_COR}">${pad(v)}</span>`).join('');
   if (res.dezenas2 && res.dezenas2.length) bolas += `<span class="ball-sep">${tx('v7.fx.print_2_sorteio_ball_sep')}</span>` + res.dezenas2.map(n => `<span class="ball" style="background:${c};color:${ct}">${pad(parseInt(n, 10))}</span>`).join('');

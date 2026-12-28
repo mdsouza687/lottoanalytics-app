@@ -4,7 +4,7 @@ import { sb } from '../lib/supabase.js';
 import { ir } from '../lib/rotas.js';
 import { aviso } from '../lib/avisos.js';
 import { puro } from '../lib/texto.js';
-import { nomeLoteria } from '../lib/loterias.js';
+import { nomeLoteria, ordemVolante } from '../lib/loterias.js';
 import { regras } from '../lib/jogos.js';
 import { abrirGrupoWhatsapp } from '../lib/whatsapp.js';
 
@@ -38,7 +38,7 @@ function listaJogos(jogos, L, antes) {
     const e = j.extras || {};
     // Super Sete: a ordem das colunas é o próprio jogo, não pode ordenar
     let txt = j.loteria === 'supersete' ? (e.ssCols || (j.numeros || []).map(n => [n])).map(c => c.join(',')).join(' ')
-      : (j.numeros || []).slice().sort((a, b) => a - b).map(dois).join(' ');
+      : ordemVolante(j.loteria, (j.numeros || []).slice().sort((a, b) => a - b)).map(dois).join(' ');
     if (j.trevos && j.trevos.length) txt += ' + ' + t('jogo.trevo_abrev') + ' ' + j.trevos.map(dois).join(' ');
     if (e.mes != null && L && L.MESES_PWA) txt += ' + ' + (L.MESES_PWA[e.mes - 1] || e.mes);
     if (e.time != null && L && L.LA_TIMEMANIA_TIMES) txt += ' + ' + (L.LA_TIMEMANIA_TIMES[e.time] || e.time);

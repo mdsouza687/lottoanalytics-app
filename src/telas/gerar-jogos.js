@@ -6,6 +6,7 @@ import { ir } from '../lib/rotas.js';
 import { aviso } from '../lib/avisos.js';
 import { puro } from '../lib/texto.js';
 import { regras, R, estiloLot, garantirAguardaBilhete, concursoDoBolao, rotuloBaseEspecial, historicoDaBase } from '../lib/jogos.js';
+import { ordemVolante } from '../lib/loterias.js';
 import { imprimirVolantes } from '../lib/impressao.js';
 import { imprimirListaJogos } from '../lib/folha-jogos.js';
 import { meusBoloesOrganizador } from './organizador.js';
@@ -300,7 +301,7 @@ class LaGerarJogos extends LitElement {
     const f = this._lista('fixo').length, e = this._lista('excluido').length;
     return html`<p class="rotulo-campo">${sem(t('v7.gj.volante_titulo'))}</p>
       <p class="meta">${sem(t('v7.gj.volante_dica'))}</p>
-      <div class="gj-volante">${nums.map(n => html`<button type="button" class="gj-num ${this.marcas[n] || ''}" @click=${() => this._marcar(n)}
+      <div class="gj-volante">${ordemVolante(this.loteria, nums).map(n => html`<button type="button" class="gj-num ${this.marcas[n] || ''}" @click=${() => this._marcar(n)}
         aria-label=${n + ' ' + (this.marcas[n] ? sem(t('v7.gj.' + this.marcas[n])) : '')}>${pad2(n)}</button>`)}</div>
       <p class="meta gj-legenda"><span class="gj-num fixo">01</span> ${sem(t('v7.gj.fixo'))} (${f}) · <span class="gj-num excluido">02</span> ${sem(t('v7.gj.excluido'))} (${e})
         ${f || e ? html` · <a href="#" @click=${ev => { ev.preventDefault(); this.marcas = {}; this._att(); }}>${sem(t('geral.limpar'))}</a>` : ''}</p>
@@ -350,8 +351,8 @@ class LaGerarJogos extends LitElement {
       const kp = String(i), ke = i + '-e';
       linhas.push(html`<li class=${this._marcado(P, kp) ? '' : 'gj-off'}><input type="checkbox" class="gj-chk" .checked=${this._marcado(P, kp)} aria-label=${String(i + 1)} @change=${e => this._alternar(P, kp, e.target.checked)}><span class="meta gj-i">${i + 1}.</span>
         <span class="bolas">${j._ssCols ? j._ssCols.map((c, ci) => html`<span class="ss-col"><small>${ci + 1}</small>${c.map(d => html`<span class="bola lot">${d}</span>`)}</span>`)
-          : Array.from(j).map(n => html`<span class="bola lot">${pad2(n)}</span>`)}${comp(it)}</span>
-        ${it.espelho ? html`<span class="bolas gj-esp ${this._marcado(P, ke) ? '' : 'gj-off'}"><input type="checkbox" class="gj-chk" .checked=${this._marcado(P, ke)} @change=${e => this._alternar(P, ke, e.target.checked)}><m3e-icon name="flip"></m3e-icon>${it.espelho.numeros.map(n => html`<span class="bola lot">${pad2(n)}</span>`)}${comp(it.espelho)}</span>` : ''}
+          : ordemVolante(P.loteria, j).map(n => html`<span class="bola lot">${pad2(n)}</span>`)}${comp(it)}</span>
+        ${it.espelho ? html`<span class="bolas gj-esp ${this._marcado(P, ke) ? '' : 'gj-off'}"><input type="checkbox" class="gj-chk" .checked=${this._marcado(P, ke)} @change=${e => this._alternar(P, ke, e.target.checked)}><m3e-icon name="flip"></m3e-icon>${ordemVolante(P.loteria, it.espelho.numeros).map(n => html`<span class="bola lot">${pad2(n)}</span>`)}${comp(it.espelho)}</span>` : ''}
         ${P.filtros ? html`<span class="gj-score"><m3e-icon name="star"></m3e-icon>${L._calcScoreJogoPWA(j, P.filtros, P.loteria)}</span>` : ''}</li>`);
     }
     return html`<section class="la-cartao gj-previa" style=${estiloLot(P.loteria)}>

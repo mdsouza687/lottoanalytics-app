@@ -5,6 +5,7 @@ import { ir } from '../lib/rotas.js';
 import { aviso, confirmar, pedirTexto } from '../lib/avisos.js';
 import { puro } from '../lib/texto.js';
 import { regras, R, concursoVigente, estiloLot, concursoDoBolao } from '../lib/jogos.js';
+import { ordemVolante } from '../lib/loterias.js';
 import { meusBoloesOrganizador } from './organizador.js';
 
 // Jogos salvos (renderJogosSalvosPWA do app ativo, igual ao Desktop): jogos guardados sem bolão (destino 'salvo'),
@@ -84,7 +85,7 @@ class LaJogosSalvos extends LitElement {
     const mes = l === 'diasorte' && ex.mes ? (L.MESES_PWA[Number(ex.mes) - 1] || ex.mes) : null;
     return html`<div class="bolas">${ex.ssCols && ex.ssCols.length
       ? ex.ssCols.map((c, i) => html`<span class="ss-col"><small>${i + 1}</small>${(c || []).map(d => html`<span class="bola lot">${d}</span>`)}</span>`)
-      : (j.numeros || []).map(b)}
+      : ordemVolante(l, j.numeros).map(b)}
       ${j.trevos && j.trevos.length ? html`<span class="meta">${t('jogo.trevo_abrev')}</span>${j.trevos.map(n => html`<span class="bola trevo">${n}</span>`)}` : ''}
       ${time || mes ? html`<span class="tag neutra">${time || mes}</span>` : ''}</div>`;
   }

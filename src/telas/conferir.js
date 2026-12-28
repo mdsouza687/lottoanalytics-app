@@ -5,6 +5,7 @@ import { sb } from '../lib/supabase.js';
 import { ir } from '../lib/rotas.js';
 import { puro } from '../lib/texto.js';
 import { regras, R, estiloLot, logoLoteria } from '../lib/jogos.js';
+import { ordemVolante } from '../lib/loterias.js';
 import { ultimosGerados } from '../lib/jogos-gerados.js';
 import { imprimirConferencia } from '../lib/folha-jogos.js';
 import { calcPremioJogo } from '../lib/premio-jogo.js';
@@ -63,7 +64,7 @@ class LaConferir extends LitElement {
   }
 
   _bolas(nums, sorteadas, ehEspelho) {
-    return nums.map(n => html`<span class="la-bola ${sorteadas.has(n) ? 'acerto' : ''} ${ehEspelho ? 'espelho' : ''}">${this.loteria === 'supersete' ? n : pad2(n)}</span>`);
+    return ordemVolante(this.loteria, nums).map(n => html`<span class="la-bola ${sorteadas.has(n) ? 'acerto' : ''} ${ehEspelho ? 'espelho' : ''}">${this.loteria === 'supersete' ? n : pad2(n)}</span>`);
   }
 
   // bola extra, trevos, mês e time do jogo, marcados quando bateram
@@ -99,7 +100,7 @@ class LaConferir extends LitElement {
       <section class="la-cartao">
         <div class="la-secao-cab"><span class="conf-oficial">${logo ? html`<span class="la-chip-lot"><img src=${logo} alt=${L.loterianome(l)} height="20"></span>` : ''}<h2>${sem(t('v7.conf.resultado_oficial'))}</h2></span>
           <span class="la-linha-sub">${sem(t('v7.conf.concurso_data', { n: res.concurso, data: dataTela(res.data) }))}</span></div>
-        <div class="la-bolas">${res.dezenas.map(n => html`<span class="la-bola">${l === 'supersete' ? n : pad2(parseInt(n, 10))}</span>`)}
+        <div class="la-bolas">${ordemVolante(l, res.dezenas).map(n => html`<span class="la-bola">${l === 'supersete' ? n : pad2(parseInt(n, 10))}</span>`)}
           ${res.bolaExtra != null ? html`<span class="la-bola extra">${pad2(res.bolaExtra)}</span>` : ''}
           ${res.trevos && res.trevos.length ? res.trevos.map(tv => html`<span class="la-bola trevo" title=${t('jogo.trevo_abrev')}>${tv}</span>`) : ''}
           ${res.mes ? html`<span class="la-selo ouro">${res.mes}</span>` : ''}${res.time ? html`<span class="la-selo ouro">${res.time}</span>` : ''}</div>

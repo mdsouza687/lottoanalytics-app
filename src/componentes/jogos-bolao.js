@@ -5,7 +5,7 @@ import { t, idiomaAtual, traduzirValor } from '../lib/i18n.js';
 import { dataTela } from '../lib/datas.js';
 import { sb } from '../lib/supabase.js';
 import { aviso, confirmar, pedirMotivo } from '../lib/avisos.js';
-import { nomeLoteria } from '../lib/loterias.js';
+import { nomeLoteria, ordemVolante } from '../lib/loterias.js';
 import { estiloLot, R, regras } from '../lib/jogos.js';
 import { base } from '../telas/agenda.js';
 import { fracaoCotas } from '../lib/premio-jogo.js';
@@ -96,7 +96,7 @@ export function jogoHtml(j, i) {
     <div class="jogo ${situacao[0]}">
       <span class="jogo-n">${i + 1}.</span>
       ${ds ? html`<div class="jogo-dupla"><small class="meta">${t('resultado.primeiro_sorteio')}</small>${linhaDupla(ds.d1)}<small class="meta">${t('resultado.segundo_sorteio')}</small>${linhaDupla(ds.d2)}</div>`
-        : html`<div class="bolas">${(j.numeros || []).map(n => bola(n, sorteadas && sorteadas.has(Number(n))))}
+        : html`<div class="bolas">${ordemVolante(j.loteria, j.numeros).map(n => bola(n, sorteadas && sorteadas.has(Number(n))))}
         ${j.trevos && j.trevos.length ? html`<span class="meta">${t('jogo.trevo_abrev')}</span>${j.trevos.map(n => bola(n, trevosS && trevosS.has(Number(n)), 'trevo'))}` : ''}
         ${extras.extra != null ? html`<span class="meta">+</span>${bola(extras.extra, extraBateu, 'extra')}` : ''}
         ${mesTime(j.loteria, extras, j)}
@@ -150,7 +150,7 @@ class LaJogosBolao extends LitElement {
   // ao saldo; o bilhete some junto quando não sobra nenhum jogo dele no bolão (rpc_excluir_jogos_bolao).
   _resumo(jogos) {
     const dois = n => String(n).padStart(2, '0'), por = {};
-    for (const j of jogos) { const k = nomeLoteria(j.loteria) + ' — ' + t('v7.aviso.concurso', { n: j.concurso }); (por[k] = por[k] || []).push((j.numeros || []).slice().sort((a, b) => a - b).map(dois).join(' ') + (j.trevos && j.trevos.length ? ' + ' + t('jogo.trevo_abrev') + ' ' + j.trevos.map(dois).join(' ') : '')); }
+    for (const j of jogos) { const k = nomeLoteria(j.loteria) + ' — ' + t('v7.aviso.concurso', { n: j.concurso }); (por[k] = por[k] || []).push(ordemVolante(j.loteria, (j.numeros || []).slice().sort((a, b) => a - b)).map(dois).join(' ') + (j.trevos && j.trevos.length ? ' + ' + t('jogo.trevo_abrev') + ' ' + j.trevos.map(dois).join(' ') : '')); }
     return Object.entries(por).map(([k, v]) => k + '\n' + v.map((x, i) => (i + 1) + ') ' + x).join('\n')).join('\n\n');
   }
   async _excluirComMotivo(jogos, modo) {
@@ -308,7 +308,7 @@ class LaJogosBolao extends LitElement {
     const americana = f.loteria === 'powerball' || f.loteria === 'megamillions';
     const vig = conc.map(c => f.porConcurso[c]).filter(j => j.status === 'vigente' && j.id);
     return html`<div class="jogo teim-familia ${this.org && vig.length ? 'jogo-com-lixeira' : ''}">${this._lixeira(vig)}
-      <div class="bolas"><span class="jogo-n">${idx + 1}.</span>${(f.numeros || []).map(x => bola(x, false))}
+      <div class="bolas"><span class="jogo-n">${idx + 1}.</span>${ordemVolante(f.loteria, f.numeros).map(x => bola(x, false))}
         ${f.trevos && f.trevos.length ? html`<span class="meta">${t('jogo.trevo_abrev')}</span>${f.trevos.map(x => bola(x, false, 'trevo'))}` : ''}
         ${e.extra != null ? html`<span class="meta">+</span>${bola(e.extra, false, 'extra')}` : ''}
         ${mesTime(f.loteria, e, null)}</div>
@@ -337,7 +337,7 @@ class LaJogosBolao extends LitElement {
       <ul class="exc-lista">${lista.map(e => html`<li>
         <div class="exc-cab"><b>${e.tipo === 'bilhete' ? t('v7.exc.tipo_bilhete') : nomeLoteria(e.loteria) + ' — ' + t('v7.aviso.concurso', { n: e.concurso_ref })}</b>
           <span class="la-selo ${e.tipo === 'rodada' ? 'alerta' : 'erro'}">${t('v7.exc.tipo_' + e.tipo)}</span></div>
-        ${e.numeros && e.numeros.length ? html`<div class="exc-nums num">${e.numeros.slice().sort((a, b) => a - b).map(dois).join(' ')}${e.trevos && e.trevos.length ? ' + ' + t('jogo.trevo_abrev') + ' ' + e.trevos.map(dois).join(' ') : ''}</div>` : ''}
+        ${e.numeros && e.numeros.length ? html`<div class="exc-nums num">${ordemVolante(e.loteria, e.numeros.slice().sort((a, b) => a - b)).map(dois).join(' ')}${e.trevos && e.trevos.length ? ' + ' + t('jogo.trevo_abrev') + ' ' + e.trevos.map(dois).join(' ') : ''}</div>` : ''}
         <div class="exc-motivo"><m3e-icon name="chat"></m3e-icon><span>${e.motivo || t('v7.exc.sem_motivo')}</span></div>
         <small class="meta">${quando(e.excluido_em)} · ${e.excluido_por_nome || ''}${Number(e.custo_devolvido) > 0 ? ' · ' + t('v7.exc.devolvido', { valor: brl(e.custo_devolvido) }) : ''}${e.participantes_avisados ? ' · ' + t('v7.exc.avisados', { n: e.participantes_avisados }) : ''}</small>
         ${e.bilhete_url ? html`<a class="exc-bilhete" href=${e.bilhete_url} target="_blank" rel="noopener"><m3e-icon name="receipt_long"></m3e-icon>${t('v7.exc.ver_bilhete')}</a>` : ''}

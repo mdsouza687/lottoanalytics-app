@@ -5,7 +5,7 @@ import { sb } from '../lib/supabase.js';
 import { ir } from '../lib/rotas.js';
 import { aviso, confirmar, pedirTexto } from '../lib/avisos.js';
 import { puro } from '../lib/texto.js';
-import { iconeBolao, nomeLoteria } from '../lib/loterias.js';
+import { iconeBolao, nomeLoteria, ordemVolante } from '../lib/loterias.js';
 import { regras, R } from '../lib/jogos.js';
 import { meusBoloesOrganizador, contarPalpitesPendentes } from './organizador.js';
 
@@ -44,9 +44,9 @@ function bolas(item, l) {
   return html`
     <div class="bolas">${ex.ssCols
       ? ex.ssCols.map((c, i) => html`<span class="ss-col"><small>${i + 1}</small>${(c || []).map(d => html`<span class="bola">${d}</span>`)}</span>`)
-      : (item.numeros || []).map(b)}${comp(item)}
+      : ordemVolante(l, item.numeros).map(b)}${comp(item)}
     </div>
-    ${item.espelho && item.espelho.numeros ? html`<div class="bolas"><m3e-icon name="flip"></m3e-icon>${item.espelho.numeros.map(b)}${comp(item.espelho)}</div>` : ''}`;
+    ${item.espelho && item.espelho.numeros ? html`<div class="bolas"><m3e-icon name="flip"></m3e-icon>${ordemVolante(l, item.espelho.numeros).map(b)}${comp(item.espelho)}</div>` : ''}`;
 }
 
 class LaPalpitesRecebidos extends LitElement {
