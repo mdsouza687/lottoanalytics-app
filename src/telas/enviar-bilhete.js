@@ -1,6 +1,6 @@
 import { LitElement, html } from 'lit';
 import { live } from 'lit/directives/live.js';
-import { t, idiomaAtual } from '../lib/i18n.js';
+import { t, idiomaAtual, moeda } from '../lib/i18n.js';
 import { sb } from '../lib/supabase.js';
 import { ir } from '../lib/rotas.js';
 import { aviso, confirmar, pedirMotivo } from '../lib/avisos.js';
@@ -122,7 +122,9 @@ class LaEnviarBilhete extends LitElement {
       mes: ex.mes ? String(ex.mes) : '', time: timeIdx != null ? String(timeIdx) : '', timeLido: ex.time && timeIdx == null ? ex.time : '',
       trevos: (ex.trevos || []).join(', '), confianca: ocr.confianca, textoOriginal: ocr.textoOriginal || '', verTexto: false, caminho, fotoUrl, semJogos: !(ocr.jogos && ocr.jogos.length),
       // Bolão da Caixa ("COTA 25/25"): o bilhete é de 1 cota de um bolão maior, então o prêmio de cada jogo é uma fração do prêmio cheio.
-      cotasAtiva: !!ocr.cotas, cotasMinhas: ocr.cotas ? String(ocr.cotas.minhas || 1) : '1', cotasTotal: ocr.cotas && ocr.cotas.total ? String(ocr.cotas.total) : ''
+      cotasAtiva: !!ocr.cotas, cotasMinhas: ocr.cotas ? String(ocr.cotas.minhas || 1) : '1', cotasTotal: ocr.cotas && ocr.cotas.total ? String(ocr.cotas.total) : '',
+      // o que está impresso, para o organizador comparar: a cota é o que entra no custo do bolão; a tarifa da lotérica, não
+      valores: ocr.cotas ? [['v7.cota.valor', ocr.cotas.valorCota], ['v7.cota.tarifa', ocr.cotas.tarifa], ['v7.cota.pago', ocr.valorTotal]].filter(([, v]) => v != null) : []
     });
   }
 
@@ -361,7 +363,9 @@ class LaEnviarBilhete extends LitElement {
       ${g.cotasAtiva ? html`<div class="ij-linha">
         ${campo(t('v7.cota.minhas'), html`<input type="number" inputmode="numeric" min="1" .value=${live(g.cotasMinhas)} @input=${e => { g.cotasMinhas = e.target.value; this._att(); }}>`)}
         ${campo(t('v7.cota.total'), html`<input type="number" inputmode="numeric" min="2" .value=${live(g.cotasTotal)} @input=${e => { g.cotasTotal = e.target.value; this._att(); }}>`)}</div>
-        <p class="meta">${(parseInt(g.cotasMinhas, 10) >= 1 && parseInt(g.cotasTotal, 10) > 1) ? t('v7.cota.explica', { minhas: parseInt(g.cotasMinhas, 10), total: parseInt(g.cotasTotal, 10) }) : t('v7.cota.invalidas')}</p>` : ''}
+        <p class="meta">${(parseInt(g.cotasMinhas, 10) >= 1 && parseInt(g.cotasTotal, 10) > 1) ? t('v7.cota.explica', { minhas: parseInt(g.cotasMinhas, 10), total: parseInt(g.cotasTotal, 10) }) : t('v7.cota.invalidas')}</p>
+        ${g.valores.length ? html`<dl class="linhas num">${g.valores.map(([rotulo, v]) => html`<dt>${t(rotulo)}</dt><dd>${moeda(v)}</dd>`)}</dl>` : ''}
+        ${g.valores.some(([rotulo, v]) => rotulo === 'v7.cota.tarifa' && v > 0) ? html`<p class="meta">${t('v7.cota.sem_tarifa')}</p>` : ''}` : ''}
       ${!g.semJogos ? '' : /\.pdf(\?|$)/i.test(g.fotoUrl)
         ? html`<button type="button" class="la-btn" @click=${() => window.open(g.fotoUrl, '_blank', 'noopener')}><m3e-icon name="description"></m3e-icon>${sem(t('boloes.abrir_pdf'))}</button>`
         : html`<img class="bil-foto" src=${g.fotoUrl} alt="" title=${sem(t('boloes.ver_tamanho_real'))} @click=${() => window.open(g.fotoUrl, '_blank', 'noopener')}>`}

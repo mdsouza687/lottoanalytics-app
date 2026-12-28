@@ -20,6 +20,7 @@ const MENOR_CAMPO = 11;
 const feitos = new WeakMap(); // elemento → texto e largura já ajustados
 const vigiados = new WeakSet();
 let vigia = null;
+let vigiaNomes = null; // nomes dos campos: mudam de tamanho sozinhos quando o campo termina de montar, recebe um valor ou fica vazio
 
 function larguraTexto(e) { const r = document.createRange(); r.selectNodeContents(e); return r.getBoundingClientRect().width; }
 // Largura livre dentro da caixa, na mesma escala do texto medido (o app aplica zoom em telas muito largas).
@@ -72,7 +73,8 @@ function normalizar(e) { e.style.removeProperty('font-size'); e.style.removeProp
 
 function ajustarCampo(e) {
   if ((e === document.activeElement && e.tagName !== 'SELECT') || !e.clientWidth) return;
-  const texto = textoDe(e), marca = e.clientWidth + '|' + texto;
+  // O nome tem uma altura dentro do campo vazio e outra na borda: sem ela, trocar de lugar não seria notado
+  const texto = textoDe(e), marca = e.clientWidth + '|' + texto + (e.tagName === 'LABEL' ? '|' + e.clientHeight : '');
   if (feitos.get(e) === marca) return;
   feitos.set(e, marca);
   normalizar(e);
@@ -92,18 +94,21 @@ function crescer(e) {
   e.style.height = e.scrollHeight + 'px';
 }
 
-function vigiar(e) { if (vigia && !vigiados.has(e)) { vigiados.add(e); vigia.observe(e); } }
+function vigiar(e, quem = vigia) { if (quem && !vigiados.has(e)) { vigiados.add(e); quem.observe(e); } }
 
 /** Ajusta tudo o que está na tela. O que não mudou de texto nem de largura é pulado. */
 export function ajustarTudo() {
   for (const [sel, dentro, minimo] of QUADROS) document.querySelectorAll(sel).forEach(q => { vigiar(q); ajustarValores(q, [...q.querySelectorAll(dentro)], minimo); });
   document.querySelectorAll(VALORES).forEach(e => { if (e.parentElement) vigiar(e.parentElement); ajustarValores(e, [e], 0); });
-  document.querySelectorAll(CAMPOS + ', ' + ROTULOS).forEach(ajustarCampo);
+  document.querySelectorAll(CAMPOS + ', ' + ROTULOS).forEach(e => { if (e.tagName === 'LABEL') vigiar(e, vigiaNomes); ajustarCampo(e); });
   document.querySelectorAll('textarea.cresce').forEach(e => { vigiar(e); crescer(e); });
 }
 
 export function iniciarAjuste() {
-  if (typeof ResizeObserver === 'function') vigia = new ResizeObserver(() => ajustarTudo());
+  if (typeof ResizeObserver === 'function') {
+    vigia = new ResizeObserver(() => ajustarTudo());
+    vigiaNomes = new ResizeObserver(nomes => nomes.forEach(n => ajustarCampo(n.target)));
+  }
   // roda logo depois de cada mudança de conteúdo, antes de a tela ser pintada: o valor nunca aparece estourado
   new MutationObserver(ajustarTudo).observe(document.body, { childList: true, characterData: true, subtree: true });
   window.addEventListener('resize', ajustarTudo);
