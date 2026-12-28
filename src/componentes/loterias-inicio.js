@@ -1,4 +1,4 @@
-// "Loterias" na Página Inicial (aprovado em 27/12/2026): o ícone de cada loteria com um "?" que abre a explicação dela
+// "Loterias" na Página Inicial (aprovado em 27/12/2026): o toque no ícone de cada loteria abre a explicação dela
 // (como jogar, preços e prêmios). A explicação fica em guia-loteria.js e só é carregada no primeiro toque.
 import { html } from 'lit';
 import { t } from '../lib/i18n.js';
@@ -31,5 +31,5 @@ const abrir = l => import('./guia-loteria.js').then(m => m.abrirGuia(l)).catch((
 export const cartaoLoterias = () => html`<section class="la-cartao ini-lots">
   <div class="la-secao-cab"><h2>${t('v7.land.nav_loterias')}</h2><span class="ini-lots-dica">${t('v7.guia.dica')}</span></div>
   <div class="lots">${ORDEM.map(l => html`<button type="button" class="lot" aria-haspopup="dialog" aria-label=${t('v7.guia.abrir', { nome: nomeLoteria(l) })} @click=${() => abrir(l)}>
-    <span class="lot-fig">${iconeLoteria(l)}<i class="lot-q" aria-hidden="true">?</i></span><span class="lot-nome">${nomeLoteria(l)}</span></button>`)}</div>
+    ${iconeLoteria(l)}<span class="lot-nome">${nomeLoteria(l)}</span></button>`)}</div>
 </section>`;

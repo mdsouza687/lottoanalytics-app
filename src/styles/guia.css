@@ -3,17 +3,15 @@
 .ini-lots-dica { font: 500 13px/18px var(--la-fonte); color: var(--la-texto-secundario); text-align: right; }
 /* sempre ".lots > .lot": a classe "lot" também existe nas bolinhas das dezenas (.bola.lot) */
 .lots { display: flex; flex-wrap: wrap; justify-content: center; row-gap: 8px; }
-.lots > .lot { flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; align-items: center; gap: 7px; padding: 10px 2px 6px; border: 0; border-radius: 16px; background: none; cursor: pointer; font: 600 13px/17px var(--la-fonte); color: var(--la-texto-principal); text-align: center; }
+.lots > .lot { flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; align-items: center; gap: 7px; padding: 8px 2px; border: 0; border-radius: 16px; background: none; cursor: pointer; font: 600 13px/17px var(--la-fonte); color: var(--la-texto-principal); text-align: center; }
 .lots > .lot:hover { background: color-mix(in srgb, var(--la-marca-dourado) 9%, transparent); }
 .lots > .lot:active .lot-ic { transform: scale(.95); }
 .lots > .lot:focus-visible { outline: 2px solid var(--la-marca-dourado); outline-offset: 1px; }
-.lot-fig { position: relative; display: block; }
 .lot-ic { display: grid; place-items: center; width: 56px; height: 56px; border-radius: 16px; overflow: hidden; box-sizing: border-box; box-shadow: 0 2px 6px rgb(18 31 59 / .18); transition: transform .12s; }
 .lot-ic svg { width: 100%; height: 100%; display: block; }
 .lot-ic.marca { background: #fff; border: 1px solid var(--la-borda-padrao); }
 .lot-ic.marca img { width: 88%; height: auto; display: block; }
 .lot-ic.powerball img { width: 86%; }
-.lot-q { position: absolute; top: -8px; right: -9px; width: 23px; height: 23px; border-radius: 50%; display: grid; place-items: center; background: var(--acao); color: var(--acao-txt); font: 800 14px/1 var(--la-fonte); box-shadow: 0 0 0 2.5px var(--la-fundo-superficie); }
 /* quantas por linha depende da largura do cartão: 11 no computador, 6 + 5 no meio, 4 + 4 + 3 no celular */
 @container lots (max-width: 959px) { .lots > .lot { flex: 0 0 16.66%; } }
 @container lots (max-width: 559px) { .lots > .lot { flex-basis: 25%; font-size: 12px; line-height: 15px; } .lot-ic { width: 54px; height: 54px; } }

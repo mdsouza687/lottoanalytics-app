@@ -1,4 +1,4 @@
-// Guia das loterias: o conteúdo do "?" de cada loteria na Página Inicial (aprovado em 27/12/2026).
+// Guia das loterias: a explicação de cada loteria na Página Inicial (aprovado em 27/12/2026).
 // Fontes, conferidas em 27/12/2026: loterias.caixa.gov.br (páginas de cada loteria, "Receba seu prêmio" e "Regras dos
 // Sorteios"), powerball.com e lottery.nd.gov (Mega Millions, regra de abril/2025). Mudou regra ou preço: ajustar aqui.
 // Os números ficam em DADOS, iguais para todos os idiomas; as frases, em TEXTOS. O inglês britânico sai do americano.
