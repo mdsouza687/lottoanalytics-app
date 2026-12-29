@@ -11,11 +11,12 @@ export function fecharAviso(msg) {
   if (a && a.textContent.trim() === msg) window.M3eSnackbar.dismiss();
 }
 
-/** Abre um diálogo de confirmação. Resolve true se a pessoa confirmar. */
-export function confirmar(mensagem, rotuloConfirmar, perigoso = false) {
+/** Abre um diálogo de confirmação. Resolve true se a pessoa confirmar. Opcionais: `titulo` e `cancelar` (o texto do outro botão, quando "Cancelar" não diz o que acontece). */
+export function confirmar(mensagem, rotuloConfirmar, perigoso = false, { titulo = '', cancelar = '' } = {}) {
   return new Promise(resolve => {
     const d = document.createElement('m3e-dialog');
     d.setAttribute('alert', '');
+    if (titulo) { const h = document.createElement('span'); h.slot = 'header'; h.textContent = titulo; d.appendChild(h); }
     const p = document.createElement('p');
     p.style.cssText = 'margin:0;font-size:15px;line-height:22px';
     p.textContent = mensagem;
@@ -31,7 +32,7 @@ export function confirmar(mensagem, rotuloConfirmar, perigoso = false) {
       b.appendChild(a);
       return b;
     };
-    acoes.append(btn(t('geral.cancelar'), 'nao', 'text'), btn(rotuloConfirmar, 'sim', perigoso ? 'tonal' : 'filled'));
+    acoes.append(btn(cancelar || t('geral.cancelar'), 'nao', 'text'), btn(rotuloConfirmar, 'sim', perigoso ? 'tonal' : 'filled'));
     d.append(p, acoes);
     (document.querySelector('m3e-theme') || document.body).appendChild(d);
     d.addEventListener('closed', () => { resolve(d.returnValue === 'sim'); d.remove(); });

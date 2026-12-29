@@ -8,6 +8,7 @@ import { cartaoLoterias } from '../componentes/loterias-inicio.js';
 import { aviso, confirmar } from '../lib/avisos.js';
 import { conta, aoMudarConta, carregarConta } from '../lib/conta.js';
 import { resolverConviteLink, aceitarConviteLink, recusarConviteLink, responderBolao } from '../lib/convites.js';
+import { faltaAssinar, cobrarAssinatura } from '../lib/falta-assinar.js';
 import { temNovidadePremios } from '../lib/premiados.js';
 import { nomeLoteria, ordemVolante } from '../lib/loterias.js';
 import { puro, rico } from '../lib/texto.js';
@@ -30,7 +31,7 @@ const pad2 = n => String(n).padStart(2, '0');
 const dataBR = iso => { if (!iso) return ''; const [a, m, d] = String(iso).split('-'); return d && m ? dataTela(`${d}/${m}/${a}`) : iso; };
 
 class LaInicio extends LitElement {
-  static properties = { _convites: { state: true }, _brilho: { state: true }, _v: { state: true },
+  static properties = { _convites: { state: true }, _falta: { state: true }, _brilho: { state: true }, _v: { state: true },
     _avisos: { state: true }, _dia: { state: true }, _base: { state: true }, _tic: { state: true }, _win: { state: true } };
   createRenderRoot() { return this; }
 
@@ -54,6 +55,8 @@ class LaInicio extends LitElement {
     if (link) itens.push({ link: true, nome: link.bolao_nome });
     (meus || []).filter(b => b.convite_status === 'pendente').forEach(b => itens.push({ pid: b.participante_id, bid: b.bolao_id, nome: b.nome }));
     this._convites = itens;
+    this._falta = (meus || []).filter(faltaAssinar);
+    if (this._falta.length) cobrarAssinatura(this._falta); // toda vez que a Página Inicial abre, até a pessoa assinar
     // Em segundo plano, sem travar a tela (como no app ativo)
     temNovidadePremios(meus || []).then(v => { this._brilho = v; }).catch(() => {});
     rpc('rpc_participante_minhas_notificacoes').then(l => { this._avisos = l || []; }).catch(() => { this._avisos = 'erro'; });
@@ -103,8 +106,8 @@ class LaInicio extends LitElement {
 
   async _aceitar(it) {
     try {
-      if (it.link) await aceitarConviteLink(); else await responderBolao(it.pid, true);
-      ir('/boloes'); // aceitou: o bolão passa a aparecer em Meus Bolões
+      const id = it.link ? await aceitarConviteLink() : (await responderBolao(it.pid, true), it.bid);
+      ir(id ? '/bolao/' + id : '/boloes'); // aceitou: o bolão abre e já pede a assinatura
     } catch (e) { aviso(t('boloes.nao_aceitou_convite', { msg: e.message }) + ' ' + t('boloes.peca_link_novo')); this._carregar(); }
   }
 
@@ -115,6 +118,19 @@ class LaInicio extends LitElement {
       aviso(t('boloes.convite_recusado_toast'));
     } catch (e) { aviso(t('boloes.erro_recusar_convite', { msg: e.message })); }
     this._carregar();
+  }
+
+  _faltaHtml() {
+    const l = this._falta || [];
+    if (!l.length) return '';
+    return html`
+      <section class="la-cartao ini-convites" aria-label=${t('v7.as.titulo')}>
+        <div class="la-secao-cab"><h2>${t('v7.as.titulo')}</h2></div>
+        ${l.map(b => html`
+          <div class="ini-convite"><span class="la-icone-q"><m3e-icon name="edit"></m3e-icon></span><b class="la-linha-tit">${b.nome}</b>
+            <div class="ini-convite-botoes"><button type="button" class="la-btn ouro" @click=${() => ir('/bolao/' + b.bolao_id)}>${t('v7.as.agora')}</button></div>
+          </div>`)}
+      </section>`;
   }
 
   _convitesHtml() {
@@ -226,6 +242,7 @@ class LaInicio extends LitElement {
         </header>
 
         ${this._convitesHtml()}
+        ${this._faltaHtml()}
         ${cartaoLoterias()}
 
         <div class="la-duas">${this._ultimo()}${this._premios()}</div>

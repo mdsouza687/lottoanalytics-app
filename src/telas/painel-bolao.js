@@ -10,6 +10,7 @@ import { regras, R, estiloLot, logoLoteria } from '../lib/jogos.js';
 import { abrirDocumentoOrganizador } from '../lib/documentos.js';
 import { meusBoloesOrganizador } from './organizador.js';
 import { nomeNaTrilha } from '../lib/trilha.js';
+import { faixasAssinatura } from '../lib/falta-assinar.js';
 
 // Painel do bolão do organizador (renderDashboardBolao do app ativo): resumo — arrecadação, custo das apostas (dólar
 // convertido), saldo ou déficit, participantes e quantos pagaram — e os mesmos 15 atalhos, na mesma ordem. Atualiza
@@ -29,7 +30,7 @@ class LaPainelBolao extends LitElement {
       await regras();
       const [b, part, conc, palp] = await Promise.all([
         sb.from('boloes').select('nome,icone,loteria,modalidade,ativado_em,arrecadacao_total,premio_creditado,tipo_organizacao,palpites_ativos').eq('id', this.bolaoId).maybeSingle(),
-        sb.from('bolao_participantes').select('id,status,status_pag,cotas').eq('bolao_id', this.bolaoId).is('deleted_at', null),
+        sb.from('bolao_participantes').select('id,nome,status,status_pag,cotas,participante_user_id,termos_aceitos_em').eq('bolao_id', this.bolaoId).is('deleted_at', null),
         sb.from('bolao_concursos').select('custo,loteria').eq('bolao_id', this.bolaoId),
         sb.from('palpites').select('id', { count: 'exact', head: true }).eq('bolao_id', this.bolaoId).eq('status', 'pendente')
       ]);
@@ -39,7 +40,7 @@ class LaPainelBolao extends LitElement {
       const custo = rodadas.reduce((a, c) => a + L._custoEmReaisPWA(c.loteria, c.custo, taxa), 0);
       const arrec = Number(b.data.arrecadacao_total || 0);
       const ativos = (part.data || []).filter(p => p.status !== 'inativo');
-      this._d = { bolao: b.data, custo, arrec, saldo: arrec - custo, ativos: ativos.length, pagos: ativos.filter(p => p.status_pag === 'pago').length, palpites: (palp && palp.count) || 0 };
+      this._d = { bolao: b.data, custo, arrec, saldo: arrec - custo, lista: ativos, ativos: ativos.length, pagos: ativos.filter(p => p.status_pag === 'pago').length, palpites: (palp && palp.count) || 0 };
       this._erro = '';
     } catch (e) { this._erro = e.message; }
   }
@@ -123,6 +124,7 @@ class LaPainelBolao extends LitElement {
         </header>
         ${resumoDinheiro({ arrec: d.arrec, custo: d.custo, saldo: d.saldo, fmt: moeda,
           extra: html`<div><dt><m3e-icon name="groups" aria-hidden="true"></m3e-icon>${t('boloes.participantes')}</dt><dd>${d.ativos} · ${t('organizador.n_pagos', { n: d.pagos })}</dd></div>` })}
+        ${faixasAssinatura(d.lista, !!b.ativado_em, () => this._carregar())}
         ${naoPagos > 0 ? html`<div class="faixa warn"><m3e-icon name="info"></m3e-icon><span>${t('v7.org.nao_pagaram', { n: naoPagos })}</span></div>` : ''}
         <div class="pn-grupos">${[
           [t('boloes.participantes'), ['groups', 'notifications_active', 'campaign']],

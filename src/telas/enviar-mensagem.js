@@ -10,7 +10,7 @@ import { nomesCurtos } from '../lib/sem-app.js';
 
 // Enviar mensagem (renderEnviarMensagem do app ativo, igual ao Desktop): para um bolão, só os pendentes de pagamento de
 // um bolão (texto de cobrança com o prazo), um participante ou todos. Bolão escolhido → título "{bolão} informa"; senão
-// "📣 Aviso do organizador"; corpo padrão assinado com o nome do organizador. Envia por push (rpc_admin_enviar_push) ou
+// "📣 Aviso do organizador"; corpo padrão assinado com o nome do organizador. Envia por push e guarda em Avisos (rpc_enviar_mensagem) ou
 // abre o WhatsApp com título + mensagem para cada destinatário (rpc_admin_listar_whatsapp_mensagem) ou, uma vez só, para um grupo.
 const sem = s => puro(String(s || '').replace(/<[^>]+>/g, '')).trim();
 function numeroWhats(raw) {
@@ -44,7 +44,7 @@ class LaEnviarMensagem extends LitElement {
     this.pronto = true; this._att(); this._alcance();
   }
 
-  // Quem a mensagem não alcança: sem conta ligada ou com as notificações desligadas. Antes aparecia só "Mensagem enviada" (28/12/2026).
+  // Quem a mensagem não alcança (sem conta ligada) e quem só vai ver em Avisos (notificações desligadas). Antes aparecia só "Mensagem enviada".
   async _alcance() {
     const vez = this._vez = (this._vez || 0) + 1, comBolao = this.modo === 'bolao' || this.modo === 'bolao_pendentes';
     this.fora = [];
@@ -53,8 +53,8 @@ class LaEnviarMensagem extends LitElement {
   }
   _foraHtml() {
     const l = this.fora; if (!l.length) return '';
-    const nomes = nomesCurtos(l.map(p => p.nome + ' (' + t(p.motivo === 'sem_conta' ? 'v7.msg.sem_conta' : 'v7.msg.sem_push') + ')'), 4);
-    return html`<div class="faixa warn"><m3e-icon name="info"></m3e-icon><span>${t(l.length === 1 ? 'v7.msg.fora' : 'v7.msg.fora_n', { nomes })}</span></div>`;
+    const frase = (motivo, chave) => { const n = l.filter(p => p.motivo === motivo).map(p => p.nome); return n.length ? html`<span>${t(n.length === 1 ? chave : chave + '_n', { nomes: nomesCurtos(n) })}</span>` : ''; };
+    return html`<div class="faixa warn"><m3e-icon name="info"></m3e-icon><div class="msg-fora">${frase('sem_conta', 'v7.msg.fora')}${frase('sem_push', 'v7.msg.so_avisos')}</div></div>`;
   }
 
   _voltar() { ir(this.bolaoId ? '/organizador/bolao/' + this.bolaoId : '/organizador'); }
@@ -105,7 +105,7 @@ class LaEnviarMensagem extends LitElement {
     const x = this._params(); if (!x) return;
     this.msg = null; this.ocupado = true; this._att();
     try {
-      const { error } = await sb.rpc('rpc_admin_enviar_push', { ...x.p, p_titulo: x.titulo, p_corpo: x.corpo });
+      const { error } = await sb.rpc('rpc_enviar_mensagem', { ...x.p, p_titulo: x.titulo, p_corpo: x.corpo });
       if (error) throw error;
       this.msg = ['ok', sem(t('boloes.mensagem_enviada_curta'))];
     } catch (e) { this.msg = ['erro', sem(t('geral.erro_enviar', { msg: e.message }))]; }
@@ -140,7 +140,7 @@ class LaEnviarMensagem extends LitElement {
       <div class="tela mensagem" style="max-width:720px">
         <header class="cabeca">
           <m3e-icon-button aria-label=${t('geral.voltar')} @click=${() => this._voltar()}><m3e-icon name="arrow_back"></m3e-icon></m3e-icon-button>
-          <div class="cabeca-txt"><h1>${sem(t('boloes.enviar_mensagem'))}</h1><p class="meta">${sem(t('boloes.chega_quem_ativou_push'))}</p></div>
+          <div class="cabeca-txt"><h1>${sem(t('boloes.enviar_mensagem'))}</h1><p class="meta">${t('v7.msg.sub')}</p></div>
         </header>
         <section class="painel">
           <m3e-form-field variant="outlined"><label slot="label">${sem(t('boloes.enviar_para'))}</label>

@@ -46,6 +46,14 @@ m3e-button[variant='filled'] { --m3e-filled-button-container-color: var(--acao);
 /* ---------- avisos dentro da página ---------- */
 .faixa.warn { border: 1px solid color-mix(in srgb, var(--acao) 45%, transparent); }
 .faixa m3e-icon { align-self: flex-start; }
+/* com botão: no computador, tudo na mesma linha; no celular, o botão desce e o texto usa a largura toda (29/12/2026) */
+.faixa:has(> .la-btn) > m3e-icon { align-self: center; }
+@media (max-width: 839px) {
+  .faixa:has(> .la-btn) { flex-wrap: wrap; }
+  .faixa:has(> .la-btn) > m3e-icon { align-self: flex-start; }
+  .faixa:has(> .la-btn) > span { flex: 1 1 calc(100% - 30px); }
+  .faixa > .la-btn { margin-left: 30px; }
+}
 
 /* ---------- selos ---------- */
 .la-selo { font-weight: 600; }
@@ -286,7 +294,7 @@ la-jogos-bolao { display: flex; flex-direction: column; gap: 16px; }
   .pt-rot { display: block; }
   .pt-sum { grid-template-columns: 40px minmax(0, calc((100% - 56px) / 2)) minmax(0, 1fr) 24px; gap: 10px 8px; padding: 14px 0; }
   .pt-sum .pt-nome { grid-column: 1 / 4; grid-row: 1; display: block; position: relative; min-height: 32px; box-sizing: border-box; padding: 5px 86px 0 42px; }
-  .pt-nome .pt-av { position: absolute; left: 0; top: 0; } .pt-nome b { margin-right: 8px; } .pt-nome .la-selo { vertical-align: 1px; }
+  .pt-nome .pt-av { position: absolute; left: 0; top: 0; } .pt-nome b { margin-right: 8px; } .pt-nome .la-selo { vertical-align: 1px; margin-right: 6px; }
   .pt-sum .adm-seta { grid-column: 4; grid-row: 1; }
   .pt-sum .pt-col { grid-column: auto; grid-row: 2; display: flex; flex-direction: column; gap: 1px; font-size: 15px; }
   .pt-sum .adm-seta { align-self: start; margin-top: 6px; }
@@ -364,7 +372,17 @@ m3e-form-field:has(:disabled) > label { color: var(--la-texto-secundario) !impor
 :root[data-s='dark'] .cor-lot select { color: color-mix(in srgb, var(--cor-lot) 35%, #fff); }
 
 /* "Enviar em nome de": quem organiza escolhe de quem é o comprovante (28/12/2026) */
-.em-nome { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 0 12px; margin-top: 10px; }
+.em-nome { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 0 12px; margin-top: 16px; }
 .em-nome m3e-form-field { flex: 1 1 220px; min-width: 0; }
 .em-nome .pf-arquivo { align-self: flex-start; margin-top: 5px; } /* centralizado com o campo (56 px) */
 .em-nome .desligado { opacity: .5; pointer-events: none; }
+
+/* Mensagem do organizador em Avisos: duas linhas na lista, texto inteiro na janela (29/12/2026) */
+.av-txt { overflow-wrap: anywhere; }
+.av-corpo { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; margin: 2px 0; font: 400 13px/18px var(--la-fonte); color: var(--la-texto-suave); overflow-wrap: anywhere; }
+.av-mensagem { margin: 0; font: 400 15px/22px var(--la-fonte); white-space: pre-line; overflow-wrap: anywhere; }
+.msg-fora { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+
+/* Janelas: o fundo é desenhado por cima do pé assim que a animação termina, e os botões sumiam sem aceitar o toque
+   ("Salvar lista", "Importar lista"). Posicionado, o pé fica na frente (29/12/2026). */
+m3e-dialog [slot="actions"] { position: relative; }

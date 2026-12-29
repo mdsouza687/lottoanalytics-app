@@ -9,6 +9,7 @@ import { ICONE_BOLAO, iconeBolao } from '../lib/loterias.js';
 import { mascaraCpf, mascaraCnpj, mascaraPix, mascaraTelefone, cpfValido, cnpjValido } from '../lib/formularios.js';
 import { puro } from '../lib/texto.js';
 import { botaoPorqueCpf, explicarCpf } from '../lib/cpf.js';
+import { nomesCurtos } from '../lib/sem-app.js';
 import { esquecerBoloesOrganizador, meusBoloesOrganizador } from './organizador.js';
 import { base } from './agenda.js';
 import { nomeLoteria } from '../lib/loterias.js';
@@ -221,12 +222,14 @@ class LaCriarBolao extends LitElement {
   // Ações do Editar (cópias de _ebAtivarBolao / _ebEncerrarBolao / _ebExcluirBolao).
   async _ativar() {
     this._erroAcao = '';
-    if (!(await confirmar(t('organizador.confirma_ativar_bolao'), t('organizador.ativar_bolao_titulo')))) return;
+    // Quem não assinou não consegue pagar: sai junto com quem não pagou, e os nomes aparecem antes de confirmar (29/12/2026)
+    const { data: fora } = await sb.from('bolao_participantes').select('nome').eq('bolao_id', this.bolaoId).is('deleted_at', null).neq('status_pag', 'pago').order('nome');
+    const saem = (fora || []).map(p => p.nome);
+    if (!(await confirmar(t('organizador.confirma_ativar_bolao') + (saem.length ? ' ' + t('v7.as.ativar_saem', { nomes: nomesCurtos(saem, 5) }) : ''), t('organizador.ativar_bolao_titulo')))) return;
     try {
-      const { count } = await sb.from('bolao_participantes').select('id', { count: 'exact', head: true }).eq('bolao_id', this.bolaoId).is('deleted_at', null).neq('status_pag', 'pago');
       const { error } = await sb.rpc('rpc_ativar_bolao', { p_bolao_id: this.bolaoId });
       if (error) throw error;
-      aviso(puro((count || 0) > 0 ? t('organizador.bolao_ativado_com_remocao', { n: count }) : t('organizador.bolao_ativado_toast')));
+      aviso(puro(saem.length ? t('organizador.bolao_ativado_com_remocao', { n: saem.length }) : t('organizador.bolao_ativado_toast')));
       ir('/organizador/bolao/' + this.bolaoId);
     } catch (e) { this._erroAcao = t('organizador.erro_ativar_bolao', { msg: e.message }); }
   }

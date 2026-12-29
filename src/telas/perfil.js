@@ -7,6 +7,7 @@ import { aviso } from '../lib/avisos.js';
 import { EMAIL_SUPORTE } from '../lib/site.js';
 import { podeInstalar, instalar, aoMudarInstalacao, rodandoInstalado } from '../lib/pwa.js';
 import { enviarComprovante } from '../lib/pagamento.js';
+import { faltaAssinar } from '../lib/falta-assinar.js';
 import { rico } from '../lib/texto.js';
 import { conta, carregarConta } from '../lib/conta.js';
 import '../componentes/seletor-tema.js';
@@ -77,16 +78,19 @@ class LaPerfil extends LitElement {
   _comprovantes() {
     const boloes = this._boloes || [];
     if (!boloes.length) return '';
-    const abertos = boloes.filter(b => !b.ativado_em && b.convite_status !== 'pendente'), lista = this._comps || [];
+    // sem a assinatura dos termos, o comprovante daquele bolão não entra (29/12/2026)
+    const abertos = boloes.filter(b => !b.ativado_em && b.convite_status !== 'pendente' && b.termos_aceitos_em), falta = boloes.filter(faltaAssinar), lista = this._comps || [];
     return html`
       <section class="la-cartao">
         <div class="la-secao-cab"><h2>${t('boloes.comprovantes_pix')}${lista.length ? ` (${lista.length})` : ''}</h2></div>
         <p class="la-linha-sub" style="white-space:normal">${t('boloes.envie_comprovante_qualquer_bolao')}</p>
+        ${falta.map(b => html`<div class="faixa warn"><m3e-icon name="edit"></m3e-icon><span>${b.nome}: ${t('v7.as.falta_curto')}</span>
+          <button type="button" class="la-btn ouro" @click=${() => ir('/bolao/' + b.bolao_id)}>${t('v7.as.agora')}</button></div>`)}
         ${abertos.length ? html`
           <m3e-form-field variant="outlined"><label slot="label" for="perfil-comp-bolao">${t('boloes.bolao_label')}</label>
             <select id="perfil-comp-bolao">${abertos.map(b => html`<option value="${b.participante_id}|${b.bolao_id}">${b.nome}</option>`)}</select></m3e-form-field>
           <label class="la-btn pf-arquivo"><m3e-icon name="attach_file"></m3e-icon>${t('boloes.enviar_comprovante')}<input type="file" accept="image/*,application/pdf" hidden @change=${e => this._enviarComp(e)}></label>`
-          : html`<p class="la-linha-sub" style="white-space:normal">${t('boloes.nenhum_bolao_aceita_comprovante')}</p>`}
+          : falta.length ? '' : html`<p class="la-linha-sub" style="white-space:normal">${t('boloes.nenhum_bolao_aceita_comprovante')}</p>`}
         ${lista.length ? html`<div>${lista.map(c => html`
             <button type="button" class="la-linha" @click=${() => window.open(c.foto_url, '_blank', 'noopener')}>
               ${/\.pdf(\?|$)/i.test(c.foto_url) ? html`<span class="la-icone-q"><m3e-icon name="description"></m3e-icon></span>` : html`<img class="mini-comp" src=${c.foto_url} alt="">`}

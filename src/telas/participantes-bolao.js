@@ -13,6 +13,7 @@ import { meusBoloesOrganizador } from './organizador.js';
 import { parseMoedaBRL, valorCampo as reais } from './criar-bolao.js';
 import { carregarListas, convidarParticipante } from './adicionar-participante.js';
 import { avisoSemApp } from '../lib/sem-app.js';
+import { semAssinar, faixasAssinatura } from '../lib/falta-assinar.js';
 import '../componentes/enviar-em-nome.js';
 import { regras } from '../lib/jogos.js';
 import { fracaoCotas } from '../lib/premio-jogo.js';
@@ -273,17 +274,18 @@ class LaParticipantesBolao extends LitElement {
 
   _cartao(p) {
     const pixTipos = { cpf: 'CPF', cnpj: 'CNPJ', telefone: t('geral.telefone'), email: t('geral.email'), aleatoria: t('geral.aleatoria') };
-    const nCots = Number(p.cotas || 1);
+    const nCots = Number(p.cotas || 1), trava = !p.termos_aceitos_em && p.status_pag !== 'pago'; // pagamento só depois da assinatura
     return html`<div class="part-cartao pt-corpo">
       <div class="part-grade">
         ${this._f(t('boloes.th_cotas'), html`<input type="number" min="1" .value=${live(String(nCots))} ?disabled=${this.ativado} @change=${e => this._cotas(p, e.target.value)}>`, this.ativado ? 'somente-leitura' : '')}
         ${this._f(t('boloes.th_valor_barra_cota'), html`<input inputmode="decimal" .value=${live(reais(p.valor_cota))} @change=${e => this._valorCota(p, e.target.value)}>`)}
         ${this._f(t('boloes.th_pagamento'), html`<select @change=${e => this._campo(p, 'status_pag', e.target.value)}>
-          <option value="pago" ?selected=${p.status_pag === 'pago'}>${puro(t('boloes.check_pago'))}</option>
+          <option value="pago" ?selected=${p.status_pag === 'pago'} ?disabled=${trava}>${puro(t('boloes.check_pago'))}</option>
           <option value="naopagou" ?selected=${p.status_pag !== 'pago'}>${t('geral.pendente')}</option></select>`)}
         ${this._f(t('organizador.status_participacao'), html`<select @change=${e => this._campo(p, 'status', e.target.value)}>
           ${['ativo', 'inativo'].map(v => html`<option value=${v} ?selected=${(p.status || 'ativo') === v}>${t('organizador.status_' + v)}</option>`)}</select>`)}
       </div>
+      ${trava ? html`<p class="meta">${t('v7.as.pago_depois')}</p>` : ''}
       ${this._finLinha(p)}
       <details class="part-dados">
         <summary>${t('v7.org.dados_participante')}${semDoc(p) ? html` <span class="la-selo alerta">${rotuloSemDoc(p)}</span>` : ''}</summary>
@@ -300,7 +302,7 @@ class LaParticipantesBolao extends LitElement {
       </details>
       <div class="botoes-linha">
         ${!p.participante_user_id && (p.status || 'ativo') !== 'inativo' ? html`<button type="button" class="la-btn" @click=${() => this._convidar(p)}><m3e-icon name="mail"></m3e-icon>${t('v7.org.convidar')}</button>` : ''}
-        ${p.participante_user_id ? html`<label class="botao-arquivo"><m3e-icon name="attach_file"></m3e-icon>${t('organizador.enviar_comprovante_em_nome')}
+        ${p.participante_user_id && p.termos_aceitos_em ? html`<label class="botao-arquivo"><m3e-icon name="attach_file"></m3e-icon>${t('organizador.enviar_comprovante_em_nome')}
           <input type="file" accept="image/*,application/pdf" hidden @change=${e => this._enviarComprovante(p, e.target.files[0])}></label>` : ''}
         <button type="button" class="la-btn texto perigo" @click=${() => this._remover(p)}><m3e-icon name="delete"></m3e-icon>${t('organizador.remover_participante')}</button>
       </div>
@@ -351,7 +353,7 @@ class LaParticipantesBolao extends LitElement {
     return html`<details class="pt-linha">
       <summary class="pt-sum">
         <span class="pt-nome"><span class="pt-av">${iniciais}</span><b>${p.nome}${p.is_admin ? html` <m3e-icon name="star" title=${t('boloes.administrador')}></m3e-icon>` : ''}</b>
-          ${semDoc(p) ? html`<span class="la-selo alerta">${rotuloSemDoc(p)}</span>` : ''}${(p.status || 'ativo') === 'inativo' ? html`<span class="la-selo">${t('organizador.status_inativo')}</span>` : ''}</span>
+          ${semDoc(p) ? html`<span class="la-selo alerta">${rotuloSemDoc(p)}</span>` : ''}${semAssinar(p) ? html`<span class="la-selo alerta">${t('v7.as.falta')}</span>` : ''}${(p.status || 'ativo') === 'inativo' ? html`<span class="la-selo">${t('organizador.status_inativo')}</span>` : ''}</span>
         <span class="pt-col pt-num"><small class="pt-rot">${t('boloes.th_cotas')}</small><b class="pt-val">${Number(p.cotas || 1)}</b></span>
         <span class="pt-col pt-num"><small class="pt-rot">${t('v7.pb.col_valor')}</small><b class="pt-val">${m(Number(p.valor_cota || 0))}</b></span>
         <span class="pt-col pt-pag"><span class="la-selo ${pago ? 'ok' : 'alerta'}">${pago ? puro(t('boloes.check_pago')).replace(/^✓\s*/, '') : t('geral.pendente')}</span></span>
@@ -383,6 +385,7 @@ class LaParticipantesBolao extends LitElement {
           extra: html`<div><dt><m3e-icon name="info" aria-hidden="true"></m3e-icon>${t(saldoGeral < 0 ? 'boloes.saldo_disponivel_maiusc' : 'geral.deficit')}</dt><dd>${m(0)}</dd></div>` }) : ''}
         ${semCpf.length ? html`<div class="faixa warn"><m3e-icon name="info"></m3e-icon><span>${t('v7.org.sem_cpf_aviso', { n: semCpf.length, nomes: semCpf.slice(0, 3).map(p => p.nome).join(', ') })}</span></div>` : ''}
         ${avisoSemApp(this.parts)}
+        ${faixasAssinatura(this.parts, this.ativado, () => this._carregar())}
 
         <div class="botoes-linha pb-acoes">
           <button type="button" class="la-btn ouro" @click=${() => ir('/bolao/' + this.bolaoId + '/adicionar-participante')}><m3e-icon name="person_add"></m3e-icon>${t('organizador.adicionar_participante_titulo')}</button>

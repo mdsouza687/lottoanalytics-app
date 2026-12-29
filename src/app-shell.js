@@ -19,6 +19,7 @@ import './telas/entrar.js';
 import './telas/inicio.js';
 import './telas/desbloqueio.js';
 import { precisaDesbloquear, aoMudarBiometria } from './lib/biometria.js';
+import { cobrarAssinatura } from './lib/falta-assinar.js';
 import './telas/em-breve.js';
 
 // Manual atual (no site do celular) até os manuais novos ficarem prontos.
@@ -76,6 +77,9 @@ class LaApp extends LitElement {
     window.addEventListener('la-trilha', () => this.requestUpdate()); // nome do bolão chegou
     aoMudarComoFazer(() => this.requestUpdate());
     aoMudarBiometria(redesenhar);
+    // voltou ao aplicativo depois de 1 minuto fora: para a pessoa, é abrir de novo
+    let saiu = 0;
+    document.addEventListener('visibilitychange', () => { if (document.hidden) saiu = Date.now(); else if (saiu && Date.now() - saiu > 60000 && this._aberto) cobrarAssinatura(); });
     iniciarSessao().catch(() => { this._v++; });
   }
 
@@ -187,7 +191,14 @@ class LaApp extends LitElement {
   }
 
   // a etapa atual da trilha sempre à vista (no celular a trilha rola de lado)
-  updated() { this.querySelectorAll('.trilha ol').forEach(ol => { ol.scrollLeft = ol.scrollWidth; }); } // são duas trilhas (barra do computador e celular): a etapa atual fica à vista nas duas
+  updated() {
+    this._rolarTrilhas();
+    // Falta assinar algum bolão: pergunta assim que o aplicativo abre, em qualquer tela (a Página Inicial e a do bolão já pedem sozinhas)
+    const [secao, , sub] = this._rota.partes, aberto = sessaoPronta() && !!usuarioAtual() && !emRecuperacao() && !precisaDesbloquear();
+    if (aberto && !this._aberto && (secao || 'inicio') !== 'inicio' && !(secao === 'bolao' && !sub)) cobrarAssinatura();
+    this._aberto = aberto;
+  }
+  _rolarTrilhas() { this.querySelectorAll('.trilha ol').forEach(ol => { ol.scrollLeft = ol.scrollWidth; }); } // são duas trilhas (barra do computador e celular): a etapa atual fica à vista nas duas
 
   // Trilha de navegação com as últimas 4 etapas, clicáveis (lib/trilha.js — como o breadcrumb do celular 6.2.1, que tinha 3).
   _trilha(secao) {

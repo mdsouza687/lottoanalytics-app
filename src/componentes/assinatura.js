@@ -3,9 +3,11 @@
 import { t } from '../lib/i18n.js';
 import { rpc } from '../lib/supabase.js';
 
-export async function pedirAssinatura(titulo, subtitulo) {
+/** `vale`: confere, depois de buscar a assinatura salva, se a tela que pediu ainda está aberta (sem isso o quadro abriria em outra tela). */
+export async function pedirAssinatura(titulo, subtitulo, vale = () => true) {
   let salva = null;
   try { salva = await rpc('rpc_participante_obter_assinatura'); } catch (e) {}
+  if (!vale()) return null;
   return new Promise(resolve => {
     const d = document.createElement('m3e-dialog');
     d.className = 'dialogo-assinatura';

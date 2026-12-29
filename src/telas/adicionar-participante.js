@@ -12,10 +12,13 @@ import { mascaraCpf, cpfValido, emailValido } from '../lib/formularios.js';
 import { prepararWhatsapp } from '../lib/whatsapp.js';
 import { umaVez } from '../lib/uma-vez.js';
 import { avisoSemApp } from '../lib/sem-app.js';
+import { semAssinar, assinarMinhaParte } from '../lib/falta-assinar.js';
+import { usuarioAtual } from '../lib/sessao.js';
 
 // Adicionar participante a um bolão (renderVincularParticipanteBolao do app ativo, com _vpb*, _apbConvidar e
 // "Carregar lista" (_plCarregarLista/_plEscolheLista/_plConfirmaCarregar)): busca no cadastro geral do organizador,
-// escolhe a pessoa e define cotas, valor da cota e pagamento; ou cadastra alguém novo (nome, país + WhatsApp, e-mail);
+// escolhe a pessoa e define cotas e valor da cota (o pagamento só vem depois de a pessoa assinar os termos, 29/12/2026); ou
+// cadastra alguém novo (nome, país + WhatsApp, e-mail);
 // ou carrega uma lista salva inteira. Embaixo, quem já está no bolão, com o botão de convite para quem ainda não tem conta.
 const norm = s => String(s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/\s+/g, ' ').trim();
 const porNome = (a, b) => String(a.nome || '').localeCompare(String(b.nome || ''), 'pt-BR', { sensitivity: 'base' });
@@ -74,7 +77,7 @@ class LaAdicionarParticipante extends LitElement {
     super();
     this.modo = 'busca'; this.busca = ''; this.sel = null;
     this.novo = { nome: '', pais: 'BR', whatsapp: '', email: '', cpf: '' };
-    this.vinc = { cotas: '1', valor: '', status: 'naopagou', cpf: '' };
+    this.vinc = { cotas: '1', valor: '', cpf: '' };
     this.listasModal = null;
   }
   _att() { this._v = (this._v || 0) + 1; }
@@ -132,18 +135,22 @@ class LaAdicionarParticipante extends LitElement {
         this.sel.cpf = this.vinc.cpf;
       }
       const { data: novo, error } = await sb.rpc('rpc_add_participante_bolao_de_avulso', {
-        p_bolao_id: this.bolaoId, p_participante_avulso_id: this.sel.id, p_cotas: cotas, p_valor_cota: valor, p_status_pag: this.vinc.status
+        p_bolao_id: this.bolaoId, p_participante_avulso_id: this.sel.id, p_cotas: cotas, p_valor_cota: valor, p_status_pag: 'naopagou'
       });
       if (error) throw error;
       if (!novo.participante_user_id && (novo.whatsapp || novo.email)) {
         const { error: e2 } = await sb.rpc('rpc_criar_convite', { p_participante_id: novo.id, p_canal: 'link', p_telefone: null, p_whatsapp: novo.whatsapp || null, p_email: novo.email || null });
         if (e2) console.warn('[adicionar participante]', e2.message);
       }
-      this.sel = null; this.vinc = { cotas: '1', valor: '', status: 'naopagou', cpf: '' };
-      aviso(t(novo.participante_user_id ? 'v7.org.adicionado_convite' : 'v7.org.participante_adicionado'));
+      const souEu = novo.participante_user_id && novo.participante_user_id === (usuarioAtual() || {}).id;
+      this.sel = null; this.vinc = { cotas: '1', valor: '', cpf: '' };
+      aviso(t(novo.participante_user_id && !souEu ? 'v7.org.adicionado_convite' : 'v7.org.participante_adicionado'));
       await this._carregar();
+      if (souEu) await this._assinarMinha(novo); // quem organiza e participa assina na hora
     } catch (e) { this._erro = t('geral.erro_enviar', { msg: e.message }); this._att(); }
   }
+
+  async _assinarMinha(p) { if (await assinarMinhaParte(p)) await this._carregar(); }
 
   async _convidar(p) {
     try { await convidarParticipante(p); await this._carregar(); }
@@ -207,9 +214,7 @@ class LaAdicionarParticipante extends LitElement {
           ${this._campo(t('boloes.th_cotas'), html`<input type="number" min="1" .value=${live(v.cotas)} @input=${set('cotas')}>`)}
           ${this._campo(t('boloes.th_valor_barra_cota'), html`<input inputmode="decimal" placeholder="0,00" .value=${live(v.valor)} @input=${set('valor')} @change=${e => { v.valor = arrumarValor(e.target.value); this._att(); }}>`)}
         </div>
-        ${this._campo(t('boloes.th_pagamento'), html`<select @change=${set('status')}>
-          <option value="naopagou" ?selected=${v.status === 'naopagou'}>${t('geral.pendente')}</option>
-          <option value="pago" ?selected=${v.status === 'pago'}>${puro(t('boloes.check_pago'))}</option></select>`)}
+        <p class="meta">${t('v7.as.adicionar')}</p>
         <div class="botoes-linha">
           <button type="button" class="la-btn ouro" ?disabled=${this.ocupada} @click=${() => umaVez(this, () => this._vincular())}><m3e-icon name="check"></m3e-icon>${puro(t('organizador.confirmar_vinculo'))}</button>
           <button type="button" class="la-btn texto" @click=${() => { this.sel = null; this._erro = ''; this._att(); }}>${t('geral.cancelar')}</button>
@@ -248,7 +253,9 @@ class LaAdicionarParticipante extends LitElement {
           ${!this.participantes.length ? html`<p class="meta">${t('organizador.nenhum_participante_vinculado')}</p>` : html`
             <ul class="ij-lista">${this.participantes.map(p => html`<li>
               <span><b>${p.nome}</b><small class="meta">${p.whatsapp || p.email || '—'} · ${p.cotas} ${p.cotas === 1 ? t('boloes.cota_singular') : t('boloes.cotas_plural')}</small></span>
-              ${p.participante_user_id && p.convite_status === 'aceito' ? html`<span class="tag ok"><m3e-icon name="verified"></m3e-icon>${t('boloes.status_aceito')}</span>`
+              ${p.participante_user_id && p.participante_user_id === (usuarioAtual() || {}).id && semAssinar(p) ? html`<button type="button" class="la-btn ouro" @click=${() => this._assinarMinha(p)}><m3e-icon name="edit"></m3e-icon>${t('v7.as.agora')}</button>`
+                : p.participante_user_id && p.convite_status === 'aceito' && semAssinar(p) ? html`<span class="tag warn"><m3e-icon name="edit"></m3e-icon>${t('v7.as.falta')}</span>`
+                : p.participante_user_id && p.convite_status === 'aceito' ? html`<span class="tag ok"><m3e-icon name="verified"></m3e-icon>${t('boloes.status_aceito')}</span>`
                 : p.participante_user_id ? html`<span class="tag neutra"><m3e-icon name="mail"></m3e-icon>${t('v7.org.convite_enviado')}</span>`
                 : html`<button type="button" class="la-btn" @click=${() => this._convidar(p)}><m3e-icon name="mail"></m3e-icon>${t('v7.org.convidar')}</button>`}
             </li>`)}</ul>`}

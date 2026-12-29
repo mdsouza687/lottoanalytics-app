@@ -6,6 +6,7 @@ import { ir } from '../lib/rotas.js';
 import { nomeLoteria, iconeBolao } from '../lib/loterias.js';
 import { estiloLot, logoLoteria } from '../lib/jogos.js';
 import { conta, aoMudarConta } from '../lib/conta.js';
+import { faltaAssinar } from '../lib/falta-assinar.js';
 import '../componentes/premios-estimados.js';
 
 // Meus Bolões, com tudo o que a tela do app ativo tem (renderMeusBoloes / _bolaoCardHtml):
@@ -66,7 +67,8 @@ class LaBoloes extends LitElement {
     return html`
       <button type="button" class="la-cartao bol-card ${b.encerrado ? 'encerrado' : ''}" @click=${() => ir((b.so_organizo ? '/organizador/bolao/' : '/bolao/') + b.bolao_id)}>
         <span class="bol-titulo"><span class="bol-nome"><span class="la-icone-q"><m3e-icon name=${iconeBolao(b.icone)}></m3e-icon></span><b>${b.nome}</b></span></span>
-        <span class="bol-chips">${!ativo ? html`<span class="la-selo alerta">${t('boloes.aguardando_ativacao')}</span>`
+        <span class="bol-chips">${faltaAssinar(b) ? html`<span class="la-selo alerta"><m3e-icon name="edit"></m3e-icon>${t('v7.as.falta')}</span>`
+            : !ativo ? html`<span class="la-selo alerta">${t('boloes.aguardando_ativacao')}</span>`
             : b.so_organizo ? html`<span class="la-selo ok">${t('organizador.status_ativado')}</span>`
             : html`<span class="la-selo ${b.convite_status === 'aceito' ? 'ok' : ''}">${situacao.startsWith('boloes.') ? b.convite_status : situacao}</span>`}${loteria}${b.organizo ? html`<span class="la-selo ouro"><m3e-icon name="campaign"></m3e-icon>${t('perfil.organizador')}</span>` : ''}</span>
         <span class="bol-dados">

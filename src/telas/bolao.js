@@ -12,8 +12,8 @@ import { estiloLot, logoLoteria } from '../lib/jogos.js';
 import { dadosAoVivo } from '../lib/premiados.js';
 import '../componentes/jogos-bolao.js';
 import { premiosDaSemana, gastosDiarios } from '../componentes/semana-bolao.js';
-import { listarComprovantes, enviarComprovante, cotasMinimas, salvarCotas, aceitarTermos } from '../lib/pagamento.js';
-import { pedirAssinatura } from '../componentes/assinatura.js';
+import { listarComprovantes, enviarComprovante, cotasMinimas, salvarCotas } from '../lib/pagamento.js';
+import { assinarTermos, assinarMinhaParte } from '../lib/falta-assinar.js';
 import { mascaraCpf, cpfValido } from '../lib/formularios.js';
 import { PAISES, documentoValido, ultimosDoDocumento } from '../lib/paises.js';
 import '../componentes/mensagens-bolao.js';
@@ -38,11 +38,15 @@ class LaBolao extends LitElement {
   createRenderRoot() { return this; }
   constructor() { super(); this._aba = 'info'; }
 
-  updated(mudou) { if (mudou.has('bolaoId') && this.bolaoId) this._carregar(); }
+  updated(mudou) { if (mudou.has('bolaoId') && this.bolaoId) { this._fecharQuadro(); this._carregar(); } }
+  // Saiu da tela (ou trocou de bolão) com o quadro de assinatura aberto: ele fecha junto
+  disconnectedCallback() { super.disconnectedCallback(); this._fecharQuadro(); }
+  _fecharQuadro() { const d = this._assinando && document.querySelector('.dialogo-assinatura'); if (d) d.hide(); }
 
   async _carregar() {
     this._erro = ''; this._ctx = null; this._aba = 'info';
-    const id = this.bolaoId;
+    // Trocou de bolão no meio do caminho: a resposta atrasada do anterior não entra na tela nova (misturava os jogos dos dois).
+    const id = this.bolaoId, vez = this._vez = (this._vez || 0) + 1, vale = () => vez === this._vez;
     try {
       const uid = (await sb.auth.getUser()).data.user.id;
       const [status, proprios, confirmados, emDebito, palpAtivo] = await Promise.all([
@@ -53,32 +57,38 @@ class LaBolao extends LitElement {
         sb.rpc('rpc_palpites_uso', { p_bolao_id: id }).then(r => !(r && !r.error && r.data && r.data.ativo === false), () => true)
       ]);
       const info = status && status[0];
+      if (!vale()) return;
       if (!info) { this._erro = t('boloes.nao_carregou_dados'); return; }
       const souOrg = proprios.some(b => b.id === id);
-      const [faixas, aDevolver, palpitesPend, comprovantes, pessoas] = await Promise.all([
+      const [faixas, aDevolver, palpitesPend, comprovantes, pessoas, convite] = await Promise.all([
         opcional(rpc('rpc_bolao_faixas_ativas', { p_bolao_id: id })),
         souOrg ? opcional(rpc('rpc_organizador_listar_a_devolver', { p_bolao_id: id })) : null,
         souOrg ? sb.from('palpites').select('id', { count: 'exact', head: true }).eq('bolao_id', id).eq('status', 'pendente').then(r => r.count || 0, () => 0) : 0,
         listarComprovantes(info.bolao_participante_id).catch(() => []),
-        souOrg ? sb.from('bolao_participantes').select('id,nome,participante_user_id,status').eq('bolao_id', id).is('deleted_at', null).order('nome').then(r => r.data || [], () => []) : []
+        souOrg ? sb.from('bolao_participantes').select('id,nome,participante_user_id,status,termos_aceitos_em').eq('bolao_id', id).is('deleted_at', null).order('nome').then(r => r.data || [], () => []) : [],
+        info.termos_aceitos_em || souOrg ? 'aceito' : opcional(rpc('rpc_participante_meus_boloes')).then(l => ((l || []).find(b => b.bolao_id === id) || {}).convite_status)
       ]);
       // CPF pendente (10/12): a lista entra sem CPF, mas a pessoa só participa depois de informar o CPF
       const precisaCpf = !souOrg && info.bolao_participante_id ? await rpc('rpc_participante_precisa_cpf', { p_bolao_participante_id: info.bolao_participante_id }).catch(() => false) : false;
       // País do cadastro (para pedir o documento certo a quem não é brasileiro)
       const perfilPais = precisaCpf === true ? await rpc('rpc_participante_obter_perfil_pais').then(r => (Array.isArray(r) ? r[0] : r) || {}).catch(() => ({})) : {};
+      if (!vale()) return;
       info.faixas_ativas = faixas !== false;
       this._ctx = { info, souOrg, comprovantes, pessoas, confirmados: confirmados || [], emDebito: emDebito || [], aDevolver: aDevolver || [],
         palpAtivo, nPalpitesPend: palpitesPend, precisaCpf: precisaCpf === true, paisDoc: perfilPais.pais || 'BR', ativado: !!info.ativado_em, jogos: null, carregandoJogos: true };
+      // Falta assinar: o quadro já abre. Quem ainda não respondeu ao convite vê só o cartão (assinar vale como aceitar).
+      if (!info.termos_aceitos_em && precisaCpf !== true && convite !== 'pendente') this._pedirAssinatura();
       // Jogos "ao vivo" (conferidos com os resultados) chegam depois, sem travar a tela
       if (!info.ativado_em) {
         // A função de jogos ao vivo recusa bolão não ativado. Quem ORGANIZA precisa ver os jogos já vinculados antes de ativar
         // (12/12/2026): lê direto do banco (o organizador enxerga os jogos do próprio bolão) e mostra como vigentes, sem conferência.
-        if (souOrg) this._jogosSemAtivacao(id).then(jogos => { this._ctx = { ...this._ctx, jogos, bilhetes: [], carregandoJogos: false }; });
+        if (souOrg) this._jogosSemAtivacao(id).then(jogos => { if (vale()) this._ctx = { ...this._ctx, jogos, bilhetes: [], carregandoJogos: false }; });
         else this._ctx = { ...this._ctx, carregandoJogos: false };
         return;
       }
-      dadosAoVivo(id).then(d => { this._ctx = { ...this._ctx, jogos: d && d.jogos, bilhetes: (d && d.bilhetes) || [], rodadas: d && d.rodadas, carregandoJogos: false }; }, () => { this._ctx = { ...this._ctx, carregandoJogos: false }; });
+      dadosAoVivo(id).then(d => { if (vale()) this._ctx = { ...this._ctx, jogos: d && d.jogos, bilhetes: (d && d.bilhetes) || [], rodadas: d && d.rodadas, carregandoJogos: false }; }, () => { if (vale()) this._ctx = { ...this._ctx, carregandoJogos: false }; });
     } catch (e) {
+      if (!vale()) return;
       this._erro = t('boloes.erro_carregar_boloes', { msg: e.message === 'tempo' ? t('boloes.tempo_esgotado') : e.message });
     }
   }
@@ -92,8 +102,9 @@ class LaBolao extends LitElement {
       premiado: false, acertos: null, valor: 0, status: 'vigente', dataSorteio: null, dezenasSorteadas: null, vinculadoEm: j.created_at, isEspelho: !!j.is_espelho }));
   }
   async _recarregarJogos() {
-    if (this._ctx && this._ctx.souOrg && !this._ctx.ativado) { this._ctx = { ...this._ctx, jogos: await this._jogosSemAtivacao(this.bolaoId), bilhetes: [] }; return; }
-    try { const d = await dadosAoVivo(this.bolaoId); this._ctx = { ...this._ctx, jogos: d && d.jogos, bilhetes: (d && d.bilhetes) || [], rodadas: d && d.rodadas }; } catch (e) { /* mantém */ }
+    const id = this.bolaoId, vez = this._vez, vale = () => vez === this._vez && this._ctx;
+    if (this._ctx && this._ctx.souOrg && !this._ctx.ativado) { const jogos = await this._jogosSemAtivacao(id); if (vale()) this._ctx = { ...this._ctx, jogos, bilhetes: [] }; return; }
+    try { const d = await dadosAoVivo(id); if (vale()) this._ctx = { ...this._ctx, jogos: d && d.jogos, bilhetes: (d && d.bilhetes) || [], rodadas: d && d.rodadas }; } catch (e) { /* mantém */ }
   }
 
   // valor em dinheiro fica inteiro na mesma linha (o rótulo é que quebra)
@@ -305,18 +316,27 @@ class LaBolao extends LitElement {
       </section>`;
   }
 
-  // Assinatura dos termos: antes de assinar, o bolão só mostra esse cartão (como no ativo).
+  // Assinatura dos termos: obrigatória. Sem ela o bolão só mostra este cartão, antes ou depois da ativação (29/12/2026: o pedido
+  // sumia quando o bolão ativava, e a pessoa ficava dentro sem assinar). O texto fica ao lado, para ler antes. O Termo de
+  // Constituição não: ele traz a lista de participantes e só existe depois da ativação.
   _assinar() {
     return html`
       <section class="la-cartao"><h2><m3e-icon name="edit"></m3e-icon>${t('boloes.assinar_termos_titulo')}</h2>
-        <div class="faixa warn"><span>${t('boloes.ainda_nao_assinou')}</span></div>
-        <button type="button" class="la-btn ouro" @click=${async () => {
-          const png = await pedirAssinatura(t('boloes.assinar_termos_titulo'), t('boloes.assinar_termos_desc'));
-          if (!png) return;
-          try { await aceitarTermos(this._ctx.info.bolao_participante_id, png); this._carregar(); }
-          catch (e) { aviso(t('boloes.erro_assinar', { msg: e.message })); }
-        }}>${t('boloes.assinar_termos')}</button>
+        <div class="faixa warn"><m3e-icon name="info"></m3e-icon><span>${t('boloes.ainda_nao_assinou')} ${t('v7.as.obrigatoria')}</span></div>
+        <div class="botoes-linha">
+          <button type="button" class="la-btn ouro" @click=${() => this._pedirAssinatura()}><m3e-icon name="edit"></m3e-icon>${t('v7.as.agora')}</button>
+          <button type="button" class="la-btn" @click=${() => abrirDocumento('termos', this.bolaoId, this._ctx.info)}><m3e-icon name="menu_book"></m3e-icon>${t('boloes.termos_condicoes')}</button>
+        </div>
       </section>`;
+  }
+  async _pedirAssinatura() {
+    if (this._assinando) return;
+    this._assinando = true;
+    const { info, souOrg } = this._ctx, id = this.bolaoId, p = { id: info.bolao_participante_id, status_pag: info.status_pag };
+    const vale = () => this.isConnected && id === this.bolaoId;
+    const ok = await (souOrg ? assinarMinhaParte(p, vale) : assinarTermos(p.id, vale));
+    this._assinando = false;
+    if (ok && vale()) this._carregar();
   }
 
   async _devolvido(p) {
@@ -388,7 +408,7 @@ class LaBolao extends LitElement {
       <button type="button" class="la-btn" @click=${() => this._carregar()}>${t('geral.tentar_de_novo')}</button></div></div>`;
     if (!this._ctx) return html`<div class="bl"><div class="la-esqueleto" style="height:116px"></div><div class="la-esqueleto" style="height:260px"></div></div>`;
     const { info, ativado, souOrg, nPalpitesPend, precisaCpf } = this._ctx;
-    const pago = info.status_pag === 'pago';
+    const pago = info.status_pag === 'pago', falta = !info.termos_aceitos_em; // sem assinar, o bolão não abre: cotas, comprovante e jogos vêm depois
     const logo = info.modalidade !== 'multi' && info.loteria ? logoLoteria(info.loteria) : '';
     const periodo = info.semana_inicio && info.semana_fim ? dataTela(info.semana_inicio) + ' – ' + dataTela(info.semana_fim) : '';
     const aba = (id, txt) => html`<button type="button" role="tab" aria-selected=${this._aba === id} class=${this._aba === id ? 'on' : ''} @click=${() => { this._aba = id; }}>${txt}</button>`;
@@ -402,8 +422,8 @@ class LaBolao extends LitElement {
             : logo ? html`<span class="la-chip-lot" style=${estiloLot(info.loteria)}><img src=${logo} alt=${nomeLoteria(info.loteria)} height="20"></span>` : html`<span class="la-selo">${nomeLoteria(info.loteria)}</span>`}
             ${periodo ? html`<span class="la-linha-sub">${periodo}</span>` : ''}</div>
         </header>
-        ${!ativado ? html`<div class="faixa warn"><m3e-icon name="schedule"></m3e-icon><span>${t('boloes.aguardando_ativacao_desc')}</span></div>` : ''}
-        ${precisaCpf && !ativado ? this._cpfPendente() : !info.termos_aceitos_em && !ativado ? this._assinar() : html`
+        ${!ativado ? html`<div class="faixa warn"><m3e-icon name="schedule"></m3e-icon><span>${t(falta ? 'v7.as.ordem' : 'boloes.aguardando_ativacao_desc')}</span></div>` : ''}
+        ${precisaCpf && (!ativado || falta) ? this._cpfPendente() : falta ? this._assinar() : html`
         ${precisaCpf ? this._cpfPendente() : ''}
         ${this._cotas()}
         ${!pago && info.admin_pix ? html`<div class="faixa ok"><m3e-icon name="pix"></m3e-icon><span>${t('boloes.pague_cota_pix')}</span></div>
