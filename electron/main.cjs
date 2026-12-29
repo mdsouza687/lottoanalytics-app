@@ -5,6 +5,10 @@
 // recebe a versão nova pela atualização automática de sempre.
 const { app, BrowserWindow, Menu, shell, ipcMain, screen } = require('electron');
 
+// Localização (29/12/2026): sem isto o Electron pede a posição a um serviço do Google que exige chave paga e sempre falha,
+// e "Lotéricas próximas" nunca abria na posição da pessoa. Com isto usa a localização do próprio Windows.
+app.commandLine.appendSwitch('enable-features', 'WinrtGeolocationImplementation');
+
 // Login lembrado (pedido do usuário, 10/12/2026): o app do Windows não tem o gerenciador de senhas do navegador.
 // Guarda o último e-mail e, se a pessoa marcar "Lembrar senha neste computador", a senha CRIPTOGRAFADA pelo próprio
 // Windows (safeStorage/DPAPI: só abre na mesma conta do Windows). Arquivo em %APPDATA%/LottoAnalytics/login-lembrado.json.

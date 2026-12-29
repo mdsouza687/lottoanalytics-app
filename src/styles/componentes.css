@@ -338,6 +338,7 @@
 .lo-campo { flex: 1; min-width: 200px; font: 400 14px/20px var(--la-fonte); color: var(--la-texto-principal); background: var(--la-fundo-superficie); border: 1px solid var(--la-borda-forte); border-radius: var(--la-raio-medio); padding: 13px 14px; }
 .lo-campo:focus-visible { outline: 2px solid var(--la-marca-dourado); outline-offset: 1px; }
 .lo-acoes { display: flex; gap: 12px; flex-wrap: wrap; }
+.lo-sem-cep { margin: 0; font: 500 14px/20px var(--la-fonte); color: var(--la-estado-erro); }
 .lo-mapa-cartao { padding: 8px; }
 .lo-mapa-cartao .mp-mapa { border-radius: var(--la-raio-medio); overflow: hidden; }
 
