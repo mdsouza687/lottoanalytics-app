@@ -11,7 +11,9 @@ import { enviarComprovanteOrganizador } from '../lib/pagamento.js';
 import { botaoPorqueCpf, explicarCpf } from '../lib/cpf.js';
 import { meusBoloesOrganizador } from './organizador.js';
 import { parseMoedaBRL, valorCampo as reais } from './criar-bolao.js';
-import { carregarListas } from './adicionar-participante.js';
+import { carregarListas, convidarParticipante } from './adicionar-participante.js';
+import { avisoSemApp } from '../lib/sem-app.js';
+import '../componentes/enviar-em-nome.js';
 import { regras } from '../lib/jogos.js';
 import { fracaoCotas } from '../lib/premio-jogo.js';
 
@@ -131,7 +133,7 @@ class LaParticipantesBolao extends LitElement {
     const pct = ativoPago && F.cotasPagas > 0 ? 100 / F.cotasPagas : 0;
     const taxa = ativoPago ? F.rateio : 0;
     const m = v => 'R$ ' + Math.abs(v).toLocaleString(idiomaAtual(), { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-    const conv = p.convite_status === 'aceito' ? ['phone_iphone', 'ok', t('v7.fx.title_ja_instalou')] : this.ativado && !p.participante_user_id ? ['block', 'warn', t('v7.fx.title_convite_expirado')] : null;
+    const conv = p.convite_status === 'aceito' ? ['phone_iphone', 'ok', t('v7.fx.title_ja_instalou')] : null;
     return html`<dl class="part-fin">
       <div><dt>${t('v7.fx.th_contribuicao')}</dt><dd>${m(contrib)}</dd></div>
       <div title=${t('v7.fx.title_meu_saldo')}><dt>${t('boloes.th_meu_saldo')}</dt><dd class=${saldo < 0 ? 'neg' : 'pos'}>${saldo < 0 ? '−' : ''}${m(saldo)}</dd></div>
@@ -175,9 +177,13 @@ class LaParticipantesBolao extends LitElement {
     aviso(error ? t('organizador.erro_salvar_participante', { msg: error.message }) : puro(t('organizador.participante_removido')));
     this._carregar();
   }
+  async _convidar(p) {
+    try { await convidarParticipante(p); await this._carregar(); }
+    catch (e) { aviso(t('boloes.erro_gerar_convite')); console.warn('[convite]', e.message); }
+  }
   async _enviarComprovante(p, file) {
     if (!file) return;
-    try { await enviarComprovanteOrganizador(p.id, p.participante_user_id, this.bolaoId, file); }
+    try { await enviarComprovanteOrganizador(p.id, p.participante_user_id, this.bolaoId, file, p.nome); }
     catch (e) { aviso(t('boloes.erro_enviar_comprovante', { msg: e.message })); }
     this._carregar();
   }
@@ -293,7 +299,8 @@ class LaParticipantesBolao extends LitElement {
         </div>
       </details>
       <div class="botoes-linha">
-        ${!this.ativado && p.participante_user_id ? html`<label class="botao-arquivo"><m3e-icon name="attach_file"></m3e-icon>${t('organizador.enviar_comprovante_em_nome')}
+        ${!p.participante_user_id && (p.status || 'ativo') !== 'inativo' ? html`<button type="button" class="la-btn" @click=${() => this._convidar(p)}><m3e-icon name="mail"></m3e-icon>${t('v7.org.convidar')}</button>` : ''}
+        ${p.participante_user_id ? html`<label class="botao-arquivo"><m3e-icon name="attach_file"></m3e-icon>${t('organizador.enviar_comprovante_em_nome')}
           <input type="file" accept="image/*,application/pdf" hidden @change=${e => this._enviarComprovante(p, e.target.files[0])}></label>` : ''}
         <button type="button" class="la-btn texto perigo" @click=${() => this._remover(p)}><m3e-icon name="delete"></m3e-icon>${t('organizador.remover_participante')}</button>
       </div>
@@ -375,6 +382,7 @@ class LaParticipantesBolao extends LitElement {
         ${F ? resumoDinheiro({ arrec, custo, saldo: saldoGeral, fmt: m,
           extra: html`<div><dt><m3e-icon name="info" aria-hidden="true"></m3e-icon>${t(saldoGeral < 0 ? 'boloes.saldo_disponivel_maiusc' : 'geral.deficit')}</dt><dd>${m(0)}</dd></div>` }) : ''}
         ${semCpf.length ? html`<div class="faixa warn"><m3e-icon name="info"></m3e-icon><span>${t('v7.org.sem_cpf_aviso', { n: semCpf.length, nomes: semCpf.slice(0, 3).map(p => p.nome).join(', ') })}</span></div>` : ''}
+        ${avisoSemApp(this.parts)}
 
         <div class="botoes-linha pb-acoes">
           <button type="button" class="la-btn ouro" @click=${() => ir('/bolao/' + this.bolaoId + '/adicionar-participante')}><m3e-icon name="person_add"></m3e-icon>${t('organizador.adicionar_participante_titulo')}</button>
@@ -384,8 +392,9 @@ class LaParticipantesBolao extends LitElement {
           <button type="button" class="la-btn" @click=${() => ir('/organizador/listas')}><m3e-icon name="folder"></m3e-icon>${t('listas.btn_gerenciar')}</button>
         </div>
 
-        ${this.comps.length ? html`<section class="la-cartao">
+        ${this.comps.length || this.parts.some(p => p.participante_user_id) ? html`<section class="la-cartao">
           <div class="la-secao-cab"><h2>${t('boloes.comprovantes_pix')}</h2></div>
+          <la-enviar-em-nome bolao-id=${this.bolaoId} .pessoas=${this.parts} ?ativado=${this.ativado} @enviado=${() => this._carregar()}></la-enviar-em-nome>
           <ul class="ij-lista comp-lista">${this.comps.map(c => html`<li>
             ${/\.pdf(\?|$)/i.test(c.foto_url) ? html`<button type="button" class="comp-mini pdf" @click=${() => window.open(c.foto_url, '_blank', 'noopener')}><m3e-icon name="description"></m3e-icon></button>`
               : html`<img class="comp-mini" src=${c.foto_url} alt="" @click=${() => window.open(c.foto_url, '_blank', 'noopener')}>`}

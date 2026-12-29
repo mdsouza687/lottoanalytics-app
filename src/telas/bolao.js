@@ -20,6 +20,7 @@ import '../componentes/mensagens-bolao.js';
 import { abrirDocumento } from '../lib/documentos.js';
 import { videoDoc, abrirVideo } from '../lib/videos.js';
 import { nomeNaTrilha } from '../lib/trilha.js';
+import '../componentes/enviar-em-nome.js';
 
 // Detalhe do bolão (participante e organizador), com o conteúdo do app ativo (renderDetalheBolao /
 // _renderizarDetalheBolao) no padrão novo: cabeçalho com voltar, nome, loteria e situação; avisos; abas
@@ -54,18 +55,19 @@ class LaBolao extends LitElement {
       const info = status && status[0];
       if (!info) { this._erro = t('boloes.nao_carregou_dados'); return; }
       const souOrg = proprios.some(b => b.id === id);
-      const [faixas, aDevolver, palpitesPend, comprovantes] = await Promise.all([
+      const [faixas, aDevolver, palpitesPend, comprovantes, pessoas] = await Promise.all([
         opcional(rpc('rpc_bolao_faixas_ativas', { p_bolao_id: id })),
         souOrg ? opcional(rpc('rpc_organizador_listar_a_devolver', { p_bolao_id: id })) : null,
         souOrg ? sb.from('palpites').select('id', { count: 'exact', head: true }).eq('bolao_id', id).eq('status', 'pendente').then(r => r.count || 0, () => 0) : 0,
-        listarComprovantes(info.bolao_participante_id).catch(() => [])
+        listarComprovantes(info.bolao_participante_id).catch(() => []),
+        souOrg ? sb.from('bolao_participantes').select('id,nome,participante_user_id,status').eq('bolao_id', id).is('deleted_at', null).order('nome').then(r => r.data || [], () => []) : []
       ]);
       // CPF pendente (10/12): a lista entra sem CPF, mas a pessoa só participa depois de informar o CPF
       const precisaCpf = !souOrg && info.bolao_participante_id ? await rpc('rpc_participante_precisa_cpf', { p_bolao_participante_id: info.bolao_participante_id }).catch(() => false) : false;
       // País do cadastro (para pedir o documento certo a quem não é brasileiro)
       const perfilPais = precisaCpf === true ? await rpc('rpc_participante_obter_perfil_pais').then(r => (Array.isArray(r) ? r[0] : r) || {}).catch(() => ({})) : {};
       info.faixas_ativas = faixas !== false;
-      this._ctx = { info, souOrg, comprovantes, confirmados: confirmados || [], emDebito: emDebito || [], aDevolver: aDevolver || [],
+      this._ctx = { info, souOrg, comprovantes, pessoas, confirmados: confirmados || [], emDebito: emDebito || [], aDevolver: aDevolver || [],
         palpAtivo, nPalpitesPend: palpitesPend, precisaCpf: precisaCpf === true, paisDoc: perfilPais.pais || 'BR', ativado: !!info.ativado_em, jogos: null, carregandoJogos: true };
       // Jogos "ao vivo" (conferidos com os resultados) chegam depois, sem travar a tela
       if (!info.ativado_em) {
@@ -180,14 +182,15 @@ class LaBolao extends LitElement {
 
   // Comprovante do pagamento (_secaoComprovantePixHtml): miniaturas, botão de enviar ou o motivo do bloqueio.
   _comprovantes() {
-    const { info, comprovantes, ativado } = this._ctx;
+    const { info, comprovantes, ativado, souOrg, pessoas } = this._ctx;
     const prazoOk = !info.data_hora_encerramento || new Date(info.data_hora_encerramento) >= new Date();
-    const pode = !ativado && prazoOk;
-    const motivo = ativado ? t('boloes.bolao_ja_ativado_sem_comprovante') : !prazoOk ? t('boloes.prazo_pagamento_encerrado') : '';
-    if (!comprovantes.length && !pode && !motivo) return '';
+    const pode = !ativado && prazoOk, emNome = souOrg && pessoas.some(p => p.participante_user_id);
+    const motivo = emNome ? '' : ativado ? t('boloes.bolao_ja_ativado_sem_comprovante') : !prazoOk ? t('boloes.prazo_pagamento_encerrado') : '';
+    if (!comprovantes.length && !pode && !motivo && !emNome) return '';
     return html`
       <section class="la-cartao"><h2><m3e-icon name="receipt_long"></m3e-icon>${t('boloes.comprovante_pagamento')}</h2>
-        ${pode ? html`
+        ${emNome ? html`<la-enviar-em-nome bolao-id=${this.bolaoId} .pessoas=${pessoas} eu=${info.bolao_participante_id || ''} ?ativado=${ativado} @enviado=${() => this._carregar()}></la-enviar-em-nome>`
+          : pode ? html`
           <label class="la-btn pf-arquivo"><m3e-icon name="attach_file"></m3e-icon>${semHtml(t('boloes.enviar_comprovante_pix'))}
             <input type="file" accept="image/*,application/pdf" hidden @change=${async e => {
               const f = e.target.files && e.target.files[0]; if (!f) return;

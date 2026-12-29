@@ -5,7 +5,7 @@ import { sb } from '../lib/supabase.js';
 import { ir } from '../lib/rotas.js';
 import { aviso, pedirTexto } from '../lib/avisos.js';
 import { puro } from '../lib/texto.js';
-import { mascaraCpf, mascaraCnpj, cpfValido } from '../lib/formularios.js';
+import { mascaraCpf, mascaraCnpj, cpfValido, emailValido } from '../lib/formularios.js';
 import { botaoPorqueCpf, explicarCpf } from '../lib/cpf.js';
 import { whatsappPais } from './adicionar-participante.js';
 import { prepararWhatsapp } from '../lib/whatsapp.js';
@@ -80,8 +80,10 @@ class LaCadastroGeral extends LitElement {
     if (!nome) { this.erro = sem(t('boloes.nome_obrigatorio')); this._att(); return; }
     const estrangeiro = f.pais && f.pais !== 'BR'; // fora do Brasil o CPF é opcional: a pessoa informa o documento do país no próprio app
     if (estrangeiro ? (f.cpf.replace(/\D/g, '') && !cpfValido(f.cpf)) : !cpfValido(f.cpf)) { this.erro = sem(t('v7.doc.cpf_participante_obrigatorio')); this._att(); if (!f.cpf.replace(/D/g, '')) explicarCpf(); return; }
+    const email = f.email.trim();
+    if (email && !emailValido(email)) { this.erro = sem(t('auth.email_formato_invalido')); this._att(); return; }
     const end = this._endereco(), pix = f.pix.trim();
-    const dados = { nome, whatsapp: whatsappPais(f.whatsapp, f.pais) || null, email: f.email.trim() || null, cpf: f.cpf, pix: pix || null, pix_tipo: pix ? f.pixTipo : null };
+    const dados = { nome, whatsapp: whatsappPais(f.whatsapp, f.pais) || null, email: email || null, cpf: f.cpf, pix: pix || null, pix_tipo: pix ? f.pixTipo : null };
     if (end != null || !this.editando) dados.endereco = end; // ao editar sem mexer no endereço, mantém o que estava gravado
     try {
       if (this.editando) {

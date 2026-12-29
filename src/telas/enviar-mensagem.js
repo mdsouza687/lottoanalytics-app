@@ -1,11 +1,12 @@
 import { LitElement, html } from 'lit';
 import { t, idiomaAtual } from '../lib/i18n.js';
-import { sb } from '../lib/supabase.js';
+import { sb, rpc } from '../lib/supabase.js';
 import { ir } from '../lib/rotas.js';
 import { aviso } from '../lib/avisos.js';
 import { puro } from '../lib/texto.js';
 import { meusBoloesOrganizador } from './organizador.js';
 import { abrirGrupoWhatsapp } from '../lib/whatsapp.js';
+import { nomesCurtos } from '../lib/sem-app.js';
 
 // Enviar mensagem (renderEnviarMensagem do app ativo, igual ao Desktop): para um bolão, só os pendentes de pagamento de
 // um bolão (texto de cobrança com o prazo), um participante ou todos. Bolão escolhido → título "{bolão} informa"; senão
@@ -23,7 +24,7 @@ const abrirWhats = (num, msg) => window.open('https://wa.me/' + numeroWhats(num)
 class LaEnviarMensagem extends LitElement {
   static properties = { bolaoId: { type: String, attribute: 'bolao-id' }, _v: { state: true } };
   createRenderRoot() { return this; }
-  constructor() { super(); this._v = 0; this.pronto = false; this.modo = 'bolao'; this.boloes = []; this.prazos = {}; this.participantes = null; this.sel = ''; this.part = ''; this.titulo = ''; this.corpo = ''; this.msg = null; this.waDest = null; }
+  constructor() { super(); this._v = 0; this.pronto = false; this.modo = 'bolao'; this.boloes = []; this.prazos = {}; this.participantes = null; this.sel = ''; this.part = ''; this.titulo = ''; this.corpo = ''; this.msg = null; this.waDest = null; this.fora = []; }
   _att() { this._v++; }
 
   async connectedCallback() {
@@ -40,7 +41,20 @@ class LaEnviarMensagem extends LitElement {
     this.meuNome = (rn && rn.data && rn.data.admin_nome) || null;
     this.sel = this.bolaoId && lista.some(b => b.id === this.bolaoId) ? this.bolaoId : ((lista[0] || {}).id || '');
     this._textos();
-    this.pronto = true; this._att();
+    this.pronto = true; this._att(); this._alcance();
+  }
+
+  // Quem a mensagem não alcança: sem conta ligada ou com as notificações desligadas. Antes aparecia só "Mensagem enviada" (28/12/2026).
+  async _alcance() {
+    const vez = this._vez = (this._vez || 0) + 1, comBolao = this.modo === 'bolao' || this.modo === 'bolao_pendentes';
+    this.fora = [];
+    const l = await rpc('rpc_quem_nao_recebe', { p_modo: this.modo, p_bolao_id: comBolao ? this.sel || null : null, p_participante_user_id: this.modo === 'participante' ? this.part || null : null }, 8000).catch(() => []);
+    if (vez === this._vez) { this.fora = l || []; this._att(); }
+  }
+  _foraHtml() {
+    const l = this.fora; if (!l.length) return '';
+    const nomes = nomesCurtos(l.map(p => p.nome + ' (' + t(p.motivo === 'sem_conta' ? 'v7.msg.sem_conta' : 'v7.msg.sem_push') + ')'), 4);
+    return html`<div class="faixa warn"><m3e-icon name="info"></m3e-icon><span>${t(l.length === 1 ? 'v7.msg.fora' : 'v7.msg.fora_n', { nomes })}</span></div>`;
   }
 
   _voltar() { ir(this.bolaoId ? '/organizador/bolao/' + this.bolaoId : '/organizador'); }
@@ -75,7 +89,7 @@ class LaEnviarMensagem extends LitElement {
       if (error) { this.msg = ['erro', sem(t('boloes.erro_carregar_participantes', { msg: error.message }))]; this.participantes = []; }
       else { this.participantes = data || []; this.part = (this.participantes[0] || {}).participante_user_id || ''; }
     }
-    this._textos(); this._att();
+    this._textos(); this._att(); this._alcance();
   }
 
   _params() {
@@ -136,15 +150,16 @@ class LaEnviarMensagem extends LitElement {
               <option value="participante">${sem(t('boloes.um_participante_especifico'))}</option>
               <option value="todos">${sem(t('boloes.todos_participantes'))}</option></select></m3e-form-field>
           ${comBolao ? html`<m3e-form-field variant="outlined"><label slot="label">${sem(t('boloes.bolao_label'))}</label>
-            <select .value=${this.sel} @change=${e => { this.sel = e.target.value; this._textos(); this._att(); }}>
+            <select .value=${this.sel} @change=${e => { this.sel = e.target.value; this._textos(); this._att(); this._alcance(); }}>
               ${this.boloes.length ? this.boloes.map(b => html`<option value=${b.id} ?selected=${b.id === this.sel}>${b.nome}</option>`) : html`<option value="">${sem(t('boloes.nenhum_bolao_seu'))}</option>`}</select></m3e-form-field>` : ''}
           ${this.modo === 'participante' ? html`<m3e-form-field variant="outlined"><label slot="label">${sem(t('boloes.participante_label'))}</label>
-            <select .value=${this.part} @change=${e => { this.part = e.target.value; }}>
+            <select .value=${this.part} @change=${e => { this.part = e.target.value; this._alcance(); }}>
               ${(this.participantes || []).length ? this.participantes.map(p => html`<option value=${p.participante_user_id}>${p.nome}</option>`) : html`<option value="">${sem(t('boloes.nenhum_participante_vinculado_curto'))}</option>`}</select></m3e-form-field>` : ''}
           <m3e-form-field variant="outlined"><label slot="label">${sem(t('boloes.titulo'))}</label>
             <input .value=${this.titulo} @input=${e => { this.titulo = e.target.value; }}></m3e-form-field>
           <m3e-form-field variant="outlined"><label slot="label">${sem(t('boloes.mensagem'))}</label>
             <textarea class="cresce" rows="8" .value=${this.corpo} @input=${e => { this.corpo = e.target.value; }}></textarea></m3e-form-field>
+          ${this._foraHtml()}
           ${this.msg ? html`<div class=${this.msg[0] === 'ok' ? 'entrar-aviso ok' : 'erro'} role="alert"><span>${this.msg[1]}</span></div>` : ''}
           <button type="button" class="la-btn ouro" ?disabled=${this.ocupado} @click=${() => this._enviar()}><m3e-icon name="send"></m3e-icon>${sem(t('geral.enviar'))}</button>
           <div class="par-whats">

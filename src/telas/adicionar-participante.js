@@ -8,9 +8,10 @@ import { aviso, confirmar, alertar, pedirTexto } from '../lib/avisos.js';
 import { puro } from '../lib/texto.js';
 import { botaoPorqueCpf, explicarCpf } from '../lib/cpf.js';
 import { parseMoedaBRL, arrumarValor } from './criar-bolao.js';
-import { mascaraCpf, cpfValido } from '../lib/formularios.js';
+import { mascaraCpf, cpfValido, emailValido } from '../lib/formularios.js';
 import { prepararWhatsapp } from '../lib/whatsapp.js';
 import { umaVez } from '../lib/uma-vez.js';
+import { avisoSemApp } from '../lib/sem-app.js';
 
 // Adicionar participante a um bolão (renderVincularParticipanteBolao do app ativo, com _vpb*, _apbConvidar e
 // "Carregar lista" (_plCarregarLista/_plEscolheLista/_plConfirmaCarregar)): busca no cadastro geral do organizador,
@@ -105,10 +106,12 @@ class LaAdicionarParticipante extends LitElement {
     // CPF obrigatório para todo participante (isenção do ITCMD — pedido do usuário, 09/12).
     // CPF pode ficar para depois (10/12): a pessoa só participa depois de informar o CPF no app. Se digitado, precisa ser válido.
     if (this.novo.cpf.replace(/\D/g, '') && !cpfValido(this.novo.cpf)) { this._erro = t('v7.doc.cpf_invalido_ou_vazio'); return; }
+    const email = this.novo.email.trim();
+    if (email && !emailValido(email)) { this._erro = t('auth.email_formato_invalido'); return; } // sem isso o convite por e-mail nunca chega
     try {
       const { data: u } = await sb.auth.getUser();
       const uid = u && u.user && u.user.id;
-      const { data: novo, error } = await sb.from('participantes_avulsos').insert({ gestor_id: uid, nome, whatsapp: whatsappPais(this.novo.whatsapp, this.novo.pais) || null, email: this.novo.email.trim() || null, cpf: cpfValido(this.novo.cpf) ? this.novo.cpf : null }).select().single();
+      const { data: novo, error } = await sb.from('participantes_avulsos').insert({ gestor_id: uid, nome, whatsapp: whatsappPais(this.novo.whatsapp, this.novo.pais) || null, email: email || null, cpf: cpfValido(this.novo.cpf) ? this.novo.cpf : null }).select().single();
       if (error) throw error;
       this.modo = 'busca'; this.novo = { nome: '', pais: 'BR', whatsapp: '', email: '', cpf: '' };
       await this._carregar();
@@ -137,7 +140,7 @@ class LaAdicionarParticipante extends LitElement {
         if (e2) console.warn('[adicionar participante]', e2.message);
       }
       this.sel = null; this.vinc = { cotas: '1', valor: '', status: 'naopagou', cpf: '' };
-      aviso(t('v7.org.participante_adicionado'));
+      aviso(t(novo.participante_user_id ? 'v7.org.adicionado_convite' : 'v7.org.participante_adicionado'));
       await this._carregar();
     } catch (e) { this._erro = t('geral.erro_enviar', { msg: e.message }); this._att(); }
   }
@@ -241,10 +244,12 @@ class LaAdicionarParticipante extends LitElement {
 
         <section class="painel">
           <h2>${t('v7.org.no_bolao', { n: this.participantes.length })}</h2>
+          ${avisoSemApp(this.participantes)}
           ${!this.participantes.length ? html`<p class="meta">${t('organizador.nenhum_participante_vinculado')}</p>` : html`
             <ul class="ij-lista">${this.participantes.map(p => html`<li>
               <span><b>${p.nome}</b><small class="meta">${p.whatsapp || p.email || '—'} · ${p.cotas} ${p.cotas === 1 ? t('boloes.cota_singular') : t('boloes.cotas_plural')}</small></span>
-              ${p.participante_user_id ? html`<span class="tag ok"><m3e-icon name="verified"></m3e-icon>${t('boloes.status_aceito')}</span>`
+              ${p.participante_user_id && p.convite_status === 'aceito' ? html`<span class="tag ok"><m3e-icon name="verified"></m3e-icon>${t('boloes.status_aceito')}</span>`
+                : p.participante_user_id ? html`<span class="tag neutra"><m3e-icon name="mail"></m3e-icon>${t('v7.org.convite_enviado')}</span>`
                 : html`<button type="button" class="la-btn" @click=${() => this._convidar(p)}><m3e-icon name="mail"></m3e-icon>${t('v7.org.convidar')}</button>`}
             </li>`)}</ul>`}
         </section>

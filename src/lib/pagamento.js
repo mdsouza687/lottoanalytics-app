@@ -111,7 +111,7 @@ export async function aceitarTermos(bpId, png) {
 
 /** Organizador envia o comprovante de PIX em nome do participante (cópia de _orgEnviarComprovantePix): sem a conferência
  *  automática que roda quando o próprio participante envia; fica marcado como enviado pelo organizador. */
-export async function enviarComprovanteOrganizador(bpId, participanteUserId, bolaoId, file) {
+export async function enviarComprovanteOrganizador(bpId, participanteUserId, bolaoId, file, nome = '') {
   aviso(t('boloes.enviando_comprovante'));
   const pdf = file.type === 'application/pdf';
   const blob = pdf ? file : await reduzirImagem(file, 1600);
@@ -122,6 +122,6 @@ export async function enviarComprovanteOrganizador(bpId, participanteUserId, bol
   const url = sb.storage.from('comprovantes').getPublicUrl(caminho).data.publicUrl + '?v=' + Date.now();
   const { error } = await sb.from('bolao_comprovantes_pix').insert({ bolao_id: bolaoId, bolao_participante_id: bpId, participante_user_id: participanteUserId, foto_url: url, enviado_pelo_organizador: true });
   if (error) throw error;
-  aviso(t('boloes.comprovante_enviado_toast'));
+  aviso(nome ? t('v7.org.comp_em_nome', { nome }) : t('boloes.comprovante_enviado_toast'));
   return true;
 }
