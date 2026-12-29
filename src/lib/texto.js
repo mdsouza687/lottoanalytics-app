@@ -8,7 +8,7 @@ const EMOJI = {
   '🎉': 'celebration', '🏆': 'trophy', '✅': 'check_circle', '✔️': 'check', '✓': 'check', '⚠️': 'warning', '⚠': 'warning',
   '📄': 'description', '💰': 'payments', '💸': 'payments', '📅': 'calendar_month', '📍': 'location_on', '🔒': 'lock', '🔓': 'lock_open',
   '✉️': 'mail', '📩': 'mail', '📨': 'mail', '🎯': 'target', '🍀': 'eco', '⭐': 'star', '❌': 'close', '⏰': 'schedule', '🕒': 'schedule',
-  '📊': 'insights', '📈': 'trending_up', '🔔': 'notifications', '👤': 'person', '👥': 'groups', '🎲': 'casino', '🧾': 'receipt_long', '📎': 'attach_file'
+  '📊': 'insights', '📈': 'trending_up', '🔔': 'notifications', '👤': 'person', '👥': 'groups', '🎲': 'casino', '🧾': 'receipt_long', '📎': 'attach_file', '📥': 'savings'
 };
 const RE = new RegExp(Object.keys(EMOJI).map(e => e.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|'), 'g');
 const SVG = /<svg[\s\S]*?<\/svg>/g; // alguns textos trazem um ícone SVG embutido: o novo usa os ícones próprios

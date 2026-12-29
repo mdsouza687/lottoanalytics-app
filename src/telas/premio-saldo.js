@@ -161,7 +161,7 @@ class LaPremioSaldo extends LitElement {
     if (this.c.creditoAuto) linhas.push(t('v7.pr.notif_credito', { pct: traduzirValor(L._fmtPctPWA(pct)) }));
     if (e.reservaAuto) linhas.push(t('v7.pr.notif_reserva'));
     linhas.push(t('v7.pr.notif_pix'));
-    sb.rpc('rpc_admin_enviar_push', { p_modo: 'bolao', p_bolao_id: this.bolaoId, p_participante_user_id: null, p_titulo: t('v7.pr.notif_titulo'), p_corpo: linhas.join('\n') })
+    sb.rpc('rpc_enviar_mensagem', { p_modo: 'bolao', p_bolao_id: this.bolaoId, p_participante_user_id: null, p_titulo: t('v7.pr.notif_titulo'), p_corpo: linhas.join('\n') }) // notificação + guardada em Avisos (29/12/2026)
       .then(r => { if (r.error) console.warn('[notificar divisão]', r.error.message); });
     this._carregar();
   }
