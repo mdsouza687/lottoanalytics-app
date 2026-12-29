@@ -188,6 +188,8 @@ const CORRECOES = [
   ['return jogo.filter(function(n){ return n>=f.min&&n<=f.max; }).length;', 'return jogo.filter(function(n){ n=n||100; return n>=f.min&&n<=f.max; }).length;', 'jogos'],
   // Bilhete × jogo cadastrado: o bilhete traz o 00 no fim e o jogo criado no app, no começo. É o mesmo jogo nas duas ordens.
   ["+(numeros||[]).join(',')+", "+(loteria==='lotomania'?(numeros||[]).slice().sort(function(a,b){return a-b;}):(numeros||[])).join(',')+", 'jogos'],
+  // Documentos jurídicos: data da revisão (29/12/2026: assinar é obrigatório e vem antes das cotas e do pagamento).
+  ["LA_DOC_REVISAO='13/10/2026'", "LA_DOC_REVISAO='29/12/2026'", 'documentos'],
   // Documentos e relatório: jogos na ordem do volante.
   ['(j.numeros||[]).map(function(n){ return bolinhaLoteria(n,j.loteria,sorteadas?', 'amb.ordemVolante(j.loteria,j.numeros).map(function(n){ return bolinhaLoteria(n,j.loteria,sorteadas?', 'documentos'],
   ['(fam.numeros||[]).map(function(n){ return bolinhaLoteria(n,loteria,false); })', 'amb.ordemVolante(loteria,fam.numeros).map(function(n){ return bolinhaLoteria(n,loteria,false); })', 'documentos'],
