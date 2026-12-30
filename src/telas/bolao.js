@@ -95,10 +95,16 @@ class LaBolao extends LitElement {
 
   // Depois de apagar um jogo (lixeira do organizador): recarrega só os jogos, sem sair da aba Jogos.
   // Jogos de bolão ainda não ativado (só o organizador): direto do banco, como vigentes e sem conferência.
+  // Na ordem do vínculo (a do bilhete), como no bolão ativado: jogos do mesmo bilhete têm a mesma hora, e quem desempata é o registro de vínculos.
   async _jogosSemAtivacao(id) {
-    const r = await sb.from('jogos').select('id,loteria,concurso_ref,numeros,trevos,extras,is_espelho,created_at').eq('bolao_id', id).eq('status', 'ativo').is('deleted_at', null)
-      .order('created_at', { ascending: true }).then(x => x, () => null);
-    return ((r && r.data) || []).map(j => ({ id: j.id, loteria: j.loteria, concurso: String(j.concurso_ref), numeros: j.numeros, trevos: j.trevos || null, extras: j.extras || null,
+    const [r, v] = await Promise.all([
+      sb.from('jogos').select('id,loteria,concurso_ref,numeros,trevos,extras,is_espelho,created_at').eq('bolao_id', id).eq('status', 'ativo').is('deleted_at', null)
+        .order('created_at', { ascending: true }).order('id', { ascending: true }).then(x => x, () => null),
+      sb.from('auditoria').select('id,jogo_id').eq('bolao_id', id).eq('operacao', 'link').order('id', { ascending: false }).limit(1000).then(x => x, () => null)
+    ]);
+    const pos = new Map(); ((v && v.data) || []).forEach(l => { if (!pos.has(l.jogo_id)) pos.set(l.jogo_id, Number(l.id)); });
+    const emOrdem = ((r && r.data) || []).slice().sort((a, b) => (a.created_at < b.created_at ? -1 : a.created_at > b.created_at ? 1 : (pos.get(a.id) || 0) - (pos.get(b.id) || 0)));
+    return emOrdem.map(j => ({ id: j.id, loteria: j.loteria, concurso: String(j.concurso_ref), numeros: j.numeros, trevos: j.trevos || null, extras: j.extras || null,
       premiado: false, acertos: null, valor: 0, status: 'vigente', dataSorteio: null, dezenasSorteadas: null, vinculadoEm: j.created_at, isEspelho: !!j.is_espelho }));
   }
   async _recarregarJogos() {

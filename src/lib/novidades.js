@@ -5,6 +5,48 @@ import { t, idiomaAtual } from './i18n.js';
 import { aviso } from './avisos.js';
 
 const NOVIDADES = {
+  '7.0.1': {
+    'pt-BR': [
+      "O bilhete enviado já vem com o concurso, a Teimosinha e a Surpresinha preenchidos.",
+      "Os símbolos da Caixa mostram quais jogos são Teimosinha ou Surpresinha.",
+      "Os jogos ficam sempre na mesma ordem na lista, mesmo depois de avisar os participantes.",
+      "Tudo o que chega por notificação fica guardado em Avisos.",
+      "O mapa de lotéricas abre onde você está e busca por CEP, cidade ou bairro.",
+      "No Windows, o instalador fecha sozinho o aplicativo que estiver aberto.",
+    ],
+    'en-US': [
+      "The ticket you send comes with the draw, the repeat bet and the quick pick already filled in.",
+      "Caixa’s symbols show which games are repeat bets or quick picks.",
+      "Games always stay in the same order in the list, even after you notify the participants.",
+      "Everything that arrives as a notification is kept in Alerts.",
+      "The lottery shop map opens where you are and searches by ZIP code, city or neighborhood.",
+      "On Windows, the installer closes the app by itself if it is open.",
+    ],
+    'en-GB': [
+      "The ticket you send comes with the draw, the repeat bet and the quick pick already filled in.",
+      "Caixa’s symbols show which games are repeat bets or quick picks.",
+      "Games always stay in the same order in the list, even after you notify the participants.",
+      "Everything that arrives as a notification is kept in Alerts.",
+      "The lottery shop map opens where you are and searches by postcode, city or neighbourhood.",
+      "On Windows, the installer closes the app by itself if it is open.",
+    ],
+    'es-ES': [
+      "El boleto que envías ya viene con el concurso, la Teimosinha y la Sorpresa rellenados.",
+      "Los símbolos de la Caixa muestran qué juegos son Teimosinha o Sorpresa.",
+      "Los juegos quedan siempre en el mismo orden en la lista, incluso después de avisar a los participantes.",
+      "Todo lo que llega como notificación queda guardado en Avisos.",
+      "El mapa de loterías se abre donde estás y busca por CP, ciudad o barrio.",
+      "En Windows, el instalador cierra solo la app si está abierta.",
+    ],
+    'it-IT': [
+      "La schedina che invii arriva già con il concorso, la Teimosinha e la Giocata casuale compilati.",
+      "I simboli della Caixa mostrano quali giocate sono Teimosinha o Giocata casuale.",
+      "Le giocate restano sempre nello stesso ordine nell’elenco, anche dopo aver avvisato i partecipanti.",
+      "Tutto ciò che arriva come notifica resta salvato in Avvisi.",
+      "La mappa delle ricevitorie si apre dove ti trovi e cerca per CAP, città o quartiere.",
+      "Su Windows, il programma di installazione chiude da solo l’app se è aperta.",
+    ],
+  },
   '7.0.0': {
     'pt-BR': [
       "Documentos do bolão, Regras, ITCMD e manuais com o visual novo do aplicativo.",
