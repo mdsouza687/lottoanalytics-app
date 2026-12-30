@@ -498,7 +498,7 @@ la-painel-inicio .p-desvio-item .bola { box-shadow: 0 0 14px color-mix(in srgb, 
 .bil-item img, .bil-item .comp-pdf { width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: 12px; cursor: pointer; }
 .bil-excluir { position: absolute; top: 2px; right: 2px; --m3e-icon-button-container-color: rgba(0,0,0,.55); color: #fff; }
 .bil-grupo-cab { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
-.bil-jogo { display: flex; gap: 6px; align-items: center; } .bil-jogo m3e-form-field { flex: 1; }
+.bil-jogo { display: flex; gap: 6px; align-items: center; } .bil-jogo m3e-form-field, .bil-jogo .cx { flex: 1; } .bil-jogo .jogo-lado { width: 40px; }
 .bil-texto { white-space: pre-wrap; font-size: 11px; background: var(--md-sys-color-surface-container-high); padding: 8px; border-radius: 12px; max-height: 160px; overflow: auto; margin: 0; }
 .bil-foto { display: block; width: 100%; max-height: 70vh; object-fit: contain; border-radius: 12px; border: 1px solid var(--la-borda-padrao); background: var(--la-fundo-superficie-2); cursor: pointer; }
 /* Avisar participantes */
@@ -707,7 +707,6 @@ m3e-theme { --card: var(--md-sys-color-surface-container-low); --bg2: var(--md-s
 .jogos-finalizados { margin-top: 8px; }
 /* Aba Jogos: grupos por concurso e família teimosinha (como o celular 6.2.1) */
 .grupo-concurso { margin: 10px 0 4px; font-size: 12px; font-weight: 700; color: var(--md-sys-color-on-surface-variant); }
-.teim-familia { display: flex; flex-direction: column; align-items: stretch; gap: 6px; }
 .teim-grade { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px; }
 .teim-grade > span { display: flex; align-items: center; justify-content: center; gap: 4px; border: 1px solid var(--md-sys-color-outline-variant); border-radius: 8px; padding: 3px 2px; font-size: 12px; }
 .teim-grade m3e-icon { font-size: 15px; } .teim-grade .sit-premiado, .teim-premio m3e-icon { color: #b8860b; } .teim-grade .sit-finalizado { color: var(--erro); }
@@ -739,9 +738,7 @@ m3e-theme { --card: var(--md-sys-color-surface-container-low); --bg2: var(--md-s
 .pilula-acertos.extra { background: #00BCD4; color: #fff; }
 .jogo-dupla { display: flex; flex-direction: column; gap: 2px; flex: 1; min-width: 0; }
 /* Lixeira do organizador nos jogos */
-.jogo-com-lixeira { position: relative; } .jogo-com-lixeira > .jogo { padding-right: 44px; }
-.jogo-lixeira { position: absolute; top: 4px; right: 4px; color: var(--erro); --m3e-icon-button-small-container-size: 36px; }
-.teim-familia.jogo-com-lixeira { padding-right: 44px; }
+.jogo-lixeira { --m3e-icon-button-small-container-size: 36px; }
 .grupo-concurso { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
 .btn-excluir-rodada { color: var(--erro); --m3e-text-button-label-text-color: var(--erro); --m3e-text-button-icon-color: var(--erro); }
 .res-salvos-premio { display: flex; gap: 10px; align-items: center; margin-top: 10px; padding: 10px 14px; border-radius: 14px; background: var(--cor-lot, var(--md-sys-color-primary)); color: var(--cor-lot-txt, #fff); }

@@ -148,8 +148,8 @@ m3e-button[variant='filled'] { --m3e-filled-button-container-color: var(--acao);
 .legenda-jogos { gap: 6px 18px; font-size: 13px; }
 .grupo-concurso { font: 700 16px/24px var(--la-fonte); margin-top: 4px; }
 .lista-jogos { gap: 0; }
-.jogo, .jogo-com-lixeira { border-radius: 0; }
-.lista-jogos > :first-child, .lista-jogos > :first-child > .jogo { border-top: 0; }
+.jogo { border-radius: 0; }
+.lista-jogos > :first-child { border-top: 0; }
 .jogo-n { color: var(--la-texto-secundario); min-width: 22px; }
 .jogo .jogo-vinc, .jogo .jogo-acertos { flex-basis: auto; margin: 0; font-size: 13px; line-height: 20px; }
 .jg-excluir-rodada { align-self: flex-start; display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 12px; margin-left: -12px; border: 0; border-radius: 12px; background: none; cursor: pointer; color: var(--la-texto-secundario); font: 600 14px/20px var(--la-fonte); }
@@ -172,15 +172,45 @@ la-jogos-bolao { display: flex; flex-direction: column; gap: 16px; }
 .ini-xsep { font-size: 12px; } .ini-xsep.extra { color: #007D8F; } .ini-xsep.trevo { color: #0B7F64; }
 :root[data-s='dark'] .ini-xsep.extra { color: #7FE4F0; } :root[data-s='dark'] .ini-xsep.trevo { color: #7FE3B2; }
 
+/* Cada jogo (30/12/2026): nº, dezenas e, à direita, a lixeira com os símbolos de Surpresinha e Teimosinha embaixo. As dezenas têm em todas
+   as loterias o tamanho das da Lotomania, para sobrar essa coluna sem aumentar o cartão. */
+.jogo { --bola: 36px; container-type: inline-size; }
+.jogo .bolas, .bolas-grupo { gap: 4px; }
+/* As dezenas vão em uma linha só; quando não cabem (ou são 17 ou mais), vão de 10 em 10, para não sobrar uma sozinha embaixo.
+   --n = quantas dezenas o jogo tem; --fora = o que as outras colunas da linha ocupam. */
+.jogo .bolas { max-width: max(calc(var(--bola) * 10 + 36px), calc((100cqi - var(--fora) - var(--n) * (var(--bola) + 4px) + 5px) * 999)); }
+.bolas-grupo { display: inline-flex; align-items: center; } /* trevos e bola extra não se separam ao mudar de linha */
+.jogo .jogo-vinc, .jogo .jogo-acertos { white-space: nowrap; }
+.jogo .la-bola { width: var(--bola); height: var(--bola); font-size: 12.5px; border-width: 1.5px; }
+.jogo-lado { flex: none; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; width: 36px; }
+.jogo-simb { display: flex; justify-content: center; gap: 3px; color: var(--la-estado-info); }
+.jogo-simb > span { display: grid; }
+.simb { display: block; width: 16px; height: 16px; fill: currentColor; }
+.la-selo .simb { width: 15px; height: 15px; }
+.legenda-jogos .leg-simb { gap: 5px; } .leg-simb .simb { color: var(--la-estado-info); }
+.teim-dados { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; min-width: 0; }
+
+/* celular e telas médias: dezenas em cima, detalhes embaixo, lixeira e símbolos à direita */
+@media (max-width: 1179px) {
+  .jogo { --fora: 84px; display: grid; grid-template-columns: 28px minmax(0, 1fr) 36px; align-items: start; gap: 6px 10px; padding: 10px 0; }
+  .jogo > .jogo-n { grid-area: 1 / 1; line-height: var(--bola); }
+  .jogo > :is(.bolas, .jogo-dupla) { grid-area: 1 / 2; }
+  .jogo > .jogo-sit { grid-area: 2 / 1; min-height: 20px; }
+  .jogo > :is(.jogo-info, .teim-dados) { grid-area: 2 / 2; }
+  .jogo > .jogo-lado { grid-area: 1 / 3 / span 2; }
+  .jogo > .jogo-sit:has(~ .jogo-info > .jogo-acertos) .num { display: none; }
+}
+@media (min-width: 768px) { .rd-conta { grid-template-columns: repeat(auto-fit, minmax(min(100%, 160px), 1fr)); } }
 /* computador: cada jogo em uma linha */
-@media (min-width: 768px) {
-  .jogo { gap: 8px 16px; padding: 10px 0; }
+@media (min-width: 1180px) {
+  .jogo { --fora: 356px; flex-wrap: nowrap; gap: 8px 16px; padding: 8px 0; min-height: 56px; box-sizing: border-box; }
   .jogo > .bolas { flex: 0 1 auto; }
-  .jogo > .jogo-info { margin-left: auto; justify-content: flex-end; order: 4; }
-  .jogo > .jogo-sit { order: 5; min-width: 34px; }
-  .jogo-com-lixeira > .jogo { padding-right: 52px; }
-  .jogo-com-lixeira > .jogo-lixeira { position: absolute; right: 0; top: 50%; transform: translateY(-50%); }
-  .rd-conta { grid-template-columns: repeat(auto-fit, minmax(min(100%, 160px), 1fr)); }
+  .jogo > .jogo-dupla { flex: none; }
+  .jogo > .jogo-info { flex: 1 1 200px; min-width: 200px; justify-content: flex-end; }
+  .jogo > .jogo-sit { order: 1; min-width: 34px; }
+  .jogo > .jogo-lado { order: 2; }
+  .teim-familia > .teim-dados { flex: 1 1 200px; min-width: 200px; margin-right: 50px; justify-content: flex-end; }
+  .teim-familia .teim-grade { justify-content: flex-end; }
 }
 
 /* ---------- criar bolão: assuntos separados e nome do campo sempre visível, em cima ---------- */
@@ -281,14 +311,9 @@ la-jogos-bolao { display: flex; flex-direction: column; gap: 16px; }
 
   /* jogos: dezenas primeiro, detalhes em uma linha só */
   .bloco-loteria .bloco-cab { row-gap: 12px; }
-  .jogo:not(.teim-familia):not(:has(> .bolas > .la-bola:nth-of-type(7))) { column-gap: 8px; }
-  .jogo:not(.teim-familia):not(:has(> .bolas > .la-bola:nth-of-type(7))) > .jogo-n { flex: none; width: 22px; min-width: 0; }
-  .jogo:not(.teim-familia):not(:has(> .bolas > .la-bola:nth-of-type(7))) > .bolas { flex: 1 1 calc(100% - 72px); order: 0; }
-  .jogo-com-lixeira > .jogo:not(.teim-familia):not(:has(> .bolas > .la-bola:nth-of-type(7))) > .bolas { margin-right: 38px; }
-  .jogo:not(.teim-familia):not(:has(> .bolas > .la-bola:nth-of-type(7))) > .jogo-sit { order: 1; align-self: flex-start; min-height: 24px !important; margin: 0 !important; width: 22px; justify-content: center; }
-  .jogo:not(.teim-familia) > .jogo-info { order: 2; flex: 1 1 calc(100% - 40px); }
-  .jogo-info .jogo-vinc { font-size: 12px; }
-  .jogo:not(.teim-familia):not(:has(> .bolas > .la-bola:nth-of-type(7))) > .jogo-sit:has(~ .jogo-info > .jogo-acertos) .num { display: none; }
+  .jogo { --bola: clamp(23.5px, calc((100vw - 170px) / 8), 31px); grid-template-columns: 22px minmax(0, 1fr) 36px; gap: 5px 6px; }
+  .jogo .bolas { max-width: none; }
+  .jogo .jogo-vinc { font-size: 12px; }
 
   /* participantes */
   .pt-rot { display: block; }
@@ -320,6 +345,14 @@ la-jogos-bolao { display: flex; flex-direction: column; gap: 16px; }
   .cb .linha-periodo > .somente-leitura { grid-column: auto; grid-row: auto; }
   .cb .linha-periodo > .cb-recalc { grid-column: 1 / -1; justify-self: start; }
   .cx.dh .cx-caixa > input { padding: 0 8px 0 12px; }
+}
+/* Lotomania em celular estreito: 10 dezenas por linha só cabem na largura toda; o nº, os símbolos e a lixeira ficam na linha de cima */
+@media (max-width: 384px) {
+  .jogo:has(> .bolas > .la-bola:nth-child(30)) > .bolas { grid-area: 2 / 1 / 3 / -1; }
+  .jogo:has(> .bolas > .la-bola:nth-child(30)) > .jogo-sit { grid-area: 3 / 1; }
+  .jogo:has(> .bolas > .la-bola:nth-child(30)) > :is(.jogo-info, .teim-dados) { grid-area: 3 / 2 / 4 / -1; }
+  .jogo:has(> .bolas > .la-bola:nth-child(30)) > .jogo-n { align-self: center; }
+  .jogo:has(> .bolas > .la-bola:nth-child(30)) > .jogo-lado { grid-area: 1 / 2 / 2 / -1; flex-direction: row-reverse; justify-content: flex-start; gap: 4px; width: auto; }
 }
 @media (max-width: 359px) { .cb .ij-linha, .cb .linha-periodo { grid-template-columns: minmax(0, 1fr); } }
 

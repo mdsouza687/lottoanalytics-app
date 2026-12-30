@@ -8,6 +8,7 @@ import { puro } from '../lib/texto.js';
 import { regras, R, concursoVigente, concursoDoBolao, jogosDoBolaoPorChave } from '../lib/jogos.js';
 import { ordemVolante, ordemGravada } from '../lib/loterias.js';
 import { fracaoCotas } from '../lib/premio-jogo.js';
+import { simbolosJogo, legendaSimbolos } from '../lib/simbolos.js';
 import { meusBoloesOrganizador } from './organizador.js';
 import { enviarComProgresso } from '../lib/upload.js';
 
@@ -19,7 +20,7 @@ import { enviarComProgresso } from '../lib/upload.js';
 // arrecadou (trava de saldo). Regras copiadas do app ativo (lib/jogos.js → legado).
 const sem = s => puro(String(s || '').replace(/<[^>]+>/g, '')).trim();
 
-let carrinho = null; // { bolaoId, grupos: [{ loteria, concurso, teimAtiva, teimTipo, teimN, jogos:[{texto,numeros}], mes, time, timeLido, trevos, confianca, textoOriginal, verTexto, caminho, fotoUrl }] }
+let carrinho = null; // { bolaoId, grupos: [{ loteria, concurso, teimAtiva, teimTipo, teimN, jogos:[{texto,numeros,surpresinha}], mes, time, timeLido, trevos, confianca, textoOriginal, verTexto, caminho, fotoUrl }] }
 
 // Dezenas escritas como no bilhete e na lista de jogos, conforme a loteria: 03 08 11 (Super Sete: um algarismo por coluna).
 const textoDezenas = (loteria, numeros) => ordemVolante(loteria, numeros).map(n => loteria === 'supersete' ? n : String(n).padStart(2, '0')).join(' ');
@@ -117,8 +118,8 @@ class LaEnviarBilhete extends LitElement {
     carrinho.grupos.push({
       loteria: ocr.loteria && L.LOTERIA_CFG_PWA[ocr.loteria] ? ocr.loteria : lots[0],
       concurso: ocr.concurso ? String(ocr.concurso) : '',
-      teimAtiva: teim > 1, teimTipo: 'online', teimN: teim || 2,
-      jogos: (ocr.jogos || []).map(j => ({ texto: textoDezenas(ocr.loteria, j.numeros), numeros: (j.numeros || []).slice() })),
+      teimAtiva: teim > 1, teimTipo: ocr.teimosinhaTipo || 'online', teimN: teim || 2,
+      jogos: (ocr.jogos || []).map(j => ({ texto: textoDezenas(ocr.loteria, j.numeros), numeros: (j.numeros || []).slice(), surpresinha: !!j.surpresinha })),
       mes: ex.mes ? String(ex.mes) : '', time: timeIdx != null ? String(timeIdx) : '', timeLido: ex.time && timeIdx == null ? ex.time : '',
       trevos: (ex.trevos || []).join(', '), confianca: ocr.confianca, textoOriginal: ocr.textoOriginal || '', verTexto: false, caminho, fotoUrl, semJogos: !(ocr.jogos && ocr.jogos.length),
       // Bolão da Caixa ("COTA 25/25"): o bilhete é de 1 cota de um bolão maior, então o prêmio de cada jogo é uma fração do prêmio cheio.
@@ -166,9 +167,14 @@ class LaEnviarBilhete extends LitElement {
       if (!g.jogos.length) return falha(t('organizador.nenhum_jogo_reconhecido'));
       const chk = await L._concursoJaRealizadoPWA(loteria, ini);
       if (chk.realizado) {
-        const ok = await confirmar(sem(t('organizador.concurso_ja_realizado_confirm', { concurso: ini, loteria: L.loterianome(loteria), vigente: chk.vigente })), sem(t('organizador.repetir_para_vigente')));
+        // Teimosinha com parte dos concursos já sorteada: entram só os que faltam no bilhete. Empurrar todos para a frente punha no bolão
+        // um concurso que o bilhete não tem. Se todos já foram sorteados, a pergunta é outra: repetir o jogo só no concurso vigente.
+        const vig = Number(chk.vigente), fim = g.teimAtiva ? ini + (parseInt(g.teimN, 10) || 2) - 1 : ini, falta = vig > ini && vig <= fim, faixa = (a, b) => a === b ? String(a) : a + '–' + b;
+        const ok = falta ? await confirmar(t('v7.bil.teim_parte', { loteria: L.loterianome(loteria), concursos: faixa(ini, fim), sorteado: vig - 1, faltam: faixa(vig, fim) }), sem(t('geral.continuar')))
+          : await confirmar(sem(t('organizador.concurso_ja_realizado_confirm', { concurso: ini, loteria: L.loterianome(loteria), vigente: chk.vigente })), sem(t('organizador.repetir_para_vigente')));
         if (!ok) return falha(t('organizador.ajuste_concurso_bilhete'));
-        ini = chk.vigente; g.concurso = String(ini);
+        ini = vig; g.concurso = String(ini); g.teimN = falta ? fim - vig + 1 : 1;
+        if (g.teimN < 2) { g.teimAtiva = false; g.teimN = 2; }
       }
       const base = { mes: null, time: null, extra: null, ssCols: null, teimosinhaConcursos: null };
       if (g.cotasAtiva) {
@@ -195,6 +201,7 @@ class LaEnviarBilhete extends LitElement {
           : L._validarDezenasPWA(numeros, cfg);
         if (!val.ok) return falha(t('organizador.jogo_invalido_n', { n: j + 1 }) + ' ' + val.msg);
         const extras = Object.assign({}, base, { teimosinhaConcursos: teimStr, teimosinhaTipo: teimStr ? (g.teimTipo || 'online') : null, ssCols: cfg.superSete ? numeros.map(d => [d]) : null });
+        if (g.jogos[j].surpresinha) extras.surpresinha = true; // só informativo: não muda o custo nem a conferência
         custo += L._calcCustoJogoPWA(loteria, cfg.superSete ? 7 : numeros.length) * (base.cotas ? base.cotas.minhas / base.cotas.total : 1); // cota de bolão da Caixa: só a minha fração do preço
         concursos.forEach(c => itens.push({ loteria, numeros, trevos, extras, concurso_ref: c, _grupo: gi })); // _grupo: de qual bilhete veio
       }
@@ -244,13 +251,13 @@ class LaEnviarBilhete extends LitElement {
         await L._ijUpsertCustoRodada(bolaoId, rr.loteria, rr.concurso, custos[k] || 0, user.id);
       }
       // "Aguardando bilhete" sai de todo jogo atendido: do que já estava no bolão e do que voltou de Jogos Salvos (rodada excluída
-      // antes do bilhete), que o servidor reaproveita com a marca antiga. O mês, o time e a cota que valem são os do bilhete.
+      // antes do bilhete), que o servidor reaproveita com a marca antiga. O mês, o time, a cota, a teimosinha e a surpresinha que valem são os do bilhete.
       const linhas = {}; (data || []).forEach(r => { linhas[L._chaveJogoBilhete(r.loteria, r.concurso_ref, r.numeros, r.trevos)] = r; });
       for (const it of cobrados) {
         const ex = linhas[K(it)] || existentes[K(it)];
         if (ex && ex.extras && ex.extras.aguarda_bilhete) {
           const novo = Object.assign({}, ex.extras); delete novo.aguarda_bilhete;
-          for (const k of ['mes', 'time', 'cotas']) if (it.extras && it.extras[k] != null) novo[k] = it.extras[k];
+          for (const k of ['mes', 'time', 'cotas', 'teimosinhaConcursos', 'teimosinhaTipo', 'surpresinha']) if (it.extras && it.extras[k] != null) novo[k] = it.extras[k];
           const ru = await sb.from('jogos').update({ extras: novo }).eq('id', ex.id);
           if (ru.error) throw ru.error;
         }
@@ -334,6 +341,7 @@ class LaEnviarBilhete extends LitElement {
   _grupo(g, gi) {
     const L = R(), cfg = L.LOTERIA_CFG_PWA[g.loteria], n = carrinho.grupos.length;
     const campo = (rotulo, conteudo) => html`<m3e-form-field variant="outlined"><label slot="label">${rotulo}</label>${conteudo}</m3e-form-field>`;
+    const comExtras = j => ({ extras: { surpresinha: j.surpresinha, teimosinhaConcursos: g.teimAtiva ? [1, 2] : null } }); // o que o bilhete diz de cada jogo
     let ops = L._teimosinhaOpcoes(g.loteria, g.teimTipo || 'online').slice(); const atual = Number(g.teimN) || 0;
     if (atual > 1 && ops.indexOf(atual) < 0) { ops.push(atual); ops.sort((a, b) => a - b); } // mantém o nº lido do bilhete
     if (!ops.length) ops = [2];
@@ -370,9 +378,11 @@ class LaEnviarBilhete extends LitElement {
         ? html`<button type="button" class="la-btn" @click=${() => window.open(g.fotoUrl, '_blank', 'noopener')}><m3e-icon name="description"></m3e-icon>${sem(t('boloes.abrir_pdf'))}</button>`
         : html`<img class="bil-foto" src=${g.fotoUrl} alt="" title=${sem(t('boloes.ver_tamanho_real'))} @click=${() => window.open(g.fotoUrl, '_blank', 'noopener')}>`}
       <h2>${sem(t('organizador.jogos_reconhecidos_n', { n: g.jogos.length }))}</h2>
+      ${g.teimAtiva || g.jogos.some(j => j.surpresinha) ? html`<div class="legenda-jogos">${legendaSimbolos(g.jogos.map(comExtras))}</div>` : ''}
       ${!g.jogos.length ? html`<div class="vazio"><m3e-icon name="info"></m3e-icon><span>${sem(t('organizador.nenhum_jogo_reconhecido'))}</span></div>` : g.jogos.map((j, i) => html`<div class="bil-jogo">
         <m3e-form-field variant="outlined"><label slot="label">${i + 1}.</label><textarea class="cresce" rows="1" inputmode="numeric" .value=${live(j.texto)} @keydown=${e => { if (e.key === 'Enter') { e.preventDefault(); e.target.blur(); } }} @input=${e => { j.texto = e.target.value; j.numeros = lerDezenas(g.loteria, j.texto); }} @change=${() => { j.texto = textoDezenas(g.loteria, j.numeros); this._att(); /* ao sair, mostra o jogo como será gravado */ }}></textarea></m3e-form-field>
-        <m3e-icon-button aria-label=${t('geral.remover')} @click=${() => { g.jogos.splice(i, 1); this._att(); }}><m3e-icon name="close"></m3e-icon></m3e-icon-button></div>`)}
+        <div class="jogo-lado"><m3e-icon-button aria-label=${t('geral.remover')} @click=${() => { g.jogos.splice(i, 1); this._att(); }}><m3e-icon name="close"></m3e-icon></m3e-icon-button>
+          ${simbolosJogo(comExtras(j))}</div></div>`)}
       <button type="button" class="la-btn texto" @click=${() => { g.jogos.push({ texto: '', numeros: [] }); this._att(); }}><m3e-icon name="add"></m3e-icon>${sem(t('organizador.adicionar_jogo_manual'))}</button>
       ${cfg.hasTrevo ? campo(sem(t('organizador.trevos_placeholder', { min: cfg.trevosMin, max: cfg.trevosMax })), html`<input type="text" inputmode="numeric" .value=${live(g.trevos)} @input=${e => { g.trevos = e.target.value; }}>`) : ''}
     </section>`;
