@@ -606,6 +606,7 @@
  "organizador.enviar_aviso": "Enviar aviso",
  "organizador.aviso_enviado": "✓ Aviso enviado.",
  "organizador.erro_carregar_pendencias": "Erro ao carregar pendências: {msg}",
+ "organizador.meus_boloes_org": "Meus Bolões",
  "organizador.meus_boloes_titulo": "Meus Bolões (Organizador)",
  "organizador.nenhum_bolao_proprio": "Você ainda não organiza nenhum bolão.",
  "organizador.bolao_nao_e_seu": "Este bolão não é seu — você só pode ver o dashboard de bolões que você organiza.",

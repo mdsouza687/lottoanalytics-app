@@ -591,6 +591,7 @@
  "organizador.enviar_aviso": "Invia avviso",
  "organizador.aviso_enviado": "✓ Avviso inviato.",
  "organizador.erro_carregar_pendencias": "Errore nel caricamento delle voci in sospeso: {msg}",
+ "organizador.meus_boloes_org": "I miei gruppi",
  "organizador.meus_boloes_titulo": "I miei gruppi (Organizzatore)",
  "organizador.nenhum_bolao_proprio": "Non organizzi ancora nessun gruppo.",
  "organizador.bolao_nao_e_seu": "Questo gruppo non è tuo — puoi vedere solo il pannello dei gruppi che organizzi.",

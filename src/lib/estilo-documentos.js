@@ -23,6 +23,7 @@ td{border-color:#E4DFD2!important}
 [style*="#1a1f2e"]{background:#0F1D38!important}
 ${BOTOES}
 @media screen{body{margin:0!important;padding:0 12px 20px!important}#print-bar{position:sticky!important;margin:0 -12px}#print-spacer{height:14px!important}.la-rolagem{overflow-x:auto;max-width:100%}}
+@media screen and (max-width:480px){.la-rolagem th,.la-rolagem td{padding-left:3px!important;padding-right:3px!important}.la-rolagem td img[style*="max-height:30px"]{max-width:72px!important}}
 ${CELULAR}`;
 
 // Cinzas, dourado e verde claros demais para texto pequeno → tom mais escuro da mesma cor (contraste mínimo 4,5).

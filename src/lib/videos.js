@@ -4,11 +4,11 @@ import { t, idiomaAtual } from './i18n.js';
 
 // Copiado de LA_VIDEOS_DOC do app ativo (6.2.1).
 export const VIDEOS_DOC = {
-  'doc-termos': { 'pt-BR': 'https://youtu.be/J5aqIS5Imus', 'en-US': 'https://youtu.be/kU6evUXg3Hk', 'en-GB': 'https://youtu.be/1HfxVPiKd1k', 'es-ES': 'https://youtu.be/iD6jsJZZPNc', 'it-IT': 'https://youtu.be/YlH_QHdu0rA' },
-  'doc-termo': { 'pt-BR': 'https://youtu.be/4lPRr0WNiHc', 'en-US': 'https://youtu.be/ImxzzHRAXCc', 'en-GB': 'https://youtu.be/5qbA0d3niVY', 'es-ES': 'https://youtu.be/y-L84Q7gtIQ', 'it-IT': 'https://youtu.be/e-SlFyit9qs' },
-  'doc-dossie': { 'pt-BR': 'https://youtu.be/QC1lOmiWR60', 'en-US': 'https://youtu.be/Wp12GUgFjsE', 'es-ES': 'https://youtu.be/gYRlbkdUqg4', 'it-IT': 'https://youtu.be/BgFzxMNna1s', 'en-GB': 'https://youtu.be/8GZrjYSFxyE' },
-  'doc-regras': { 'pt-BR': 'https://youtu.be/WvONSJdx6WI', 'en-US': 'https://youtu.be/uuR-8x7pCWY', 'en-GB': 'https://youtu.be/d28IiqBNToQ', 'es-ES': 'https://youtu.be/uPAbJ5Dd7Q0', 'it-IT': 'https://youtu.be/XZ03feB0jxY' },
-  'doc-itcmd': { 'pt-BR': 'https://youtu.be/R8_zSr7266A', 'en-US': 'https://youtu.be/DLk6QhuZbok', 'en-GB': 'https://youtu.be/ZWfAjV_F9Xk', 'es-ES': 'https://youtu.be/gEd3E2nz61A', 'it-IT': 'https://youtu.be/51Xh4JGe8kw' }
+  'doc-termos': { 'pt-BR': 'https://youtu.be/C5AZy7ieeGo', 'en-US': 'https://youtu.be/hVvv1a15Hug', 'en-GB': 'https://youtu.be/XEJacxQPJbk', 'es-ES': 'https://youtu.be/-BOx4A3xsfo', 'it-IT': 'https://youtu.be/VjIX7hW9Amw' },
+  'doc-termo': { 'pt-BR': 'https://youtu.be/BeP8f0ymhzg', 'en-US': 'https://youtu.be/1XpAXl81MAc', 'en-GB': 'https://youtu.be/wQGgIgm8g9A', 'es-ES': 'https://youtu.be/mqjrAdaZZGA', 'it-IT': 'https://youtu.be/13SaOn6U9BA' },
+  'doc-dossie': { 'pt-BR': 'https://youtu.be/5tOub7xpcu8', 'en-US': 'https://youtu.be/JMi37ZojT-U', 'es-ES': 'https://youtu.be/2WyM1PPo6aY', 'it-IT': 'https://youtu.be/IYUbXSZvJ-0', 'en-GB': 'https://youtu.be/dhvRWTeyO38' },
+  'doc-regras': { 'pt-BR': 'https://youtu.be/lsyNjKXUCJE', 'en-US': 'https://youtu.be/1BaLhp1QsoA', 'en-GB': 'https://youtu.be/eTS9sfrOKLg', 'es-ES': 'https://youtu.be/FoXC3vS6iP4', 'it-IT': 'https://youtu.be/Q6SusIF3mps' },
+  'doc-itcmd': { 'pt-BR': 'https://youtu.be/d9JJJqQEQN0', 'en-US': 'https://youtu.be/fziFSem4mzw', 'en-GB': 'https://youtu.be/d1aDbsS984g', 'es-ES': 'https://youtu.be/8bZNNj_a3Ug', 'it-IT': 'https://youtu.be/6NNKPRqjdlE' }
 };
 
 /** URL do vídeo do documento no idioma atual (en-GB → en-US → pt-BR), ou null. */
@@ -63,7 +63,7 @@ export function abrirVideo(url) {
 // ── Botão "Como fazer" (LA_CF_TELAS + LA_VIDEO_GERAL do app ativo) ──────────────────────────────
 // Nas telas listadas, um botão redondo ▶ com o texto em arco abre o vídeo de visão geral do idioma.
 // Liga/desliga no Perfil (mesma chave do ativo: la_cf_off = '1' desliga).
-export const VIDEO_GERAL = { 'pt-BR': 'https://youtu.be/7E0uU8rmRaI', 'es-ES': 'https://youtu.be/LYF5kbAT7CM', 'en-GB': 'https://youtu.be/1jy7zMSP-Fo', 'en-US': 'https://youtu.be/_jn5B1dUx8s', 'it-IT': 'https://youtu.be/9hrwPgwz2ug' };
+export const VIDEO_GERAL = { 'pt-BR': 'https://youtu.be/QS54CkiH-yU', 'es-ES': 'https://youtu.be/rzgc2GbRRIs', 'en-GB': 'https://youtu.be/8v3wnvK-rAM', 'en-US': 'https://youtu.be/a9dAAj9EnFI', 'it-IT': 'https://youtu.be/bR1uHlbenoQ' };
 
 // Rotas do app novo que correspondem às telas de LA_CF_TELAS (participante). Telas do organizador entram aqui
 // quando forem portadas (painel, criar/editar bolão, participantes, jogos, bilhete, palpites, prêmio→saldo, transferir…).

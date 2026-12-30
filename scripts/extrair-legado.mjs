@@ -209,6 +209,14 @@ const CORRECOES = [
   ["? p[2] + '/' + p[1] + '/' + p[0] : (iso || '')", "? (_idiomaAtual() === 'en-US' ? p[1] + '/' + p[2] : p[2] + '/' + p[1]) + '/' + p[0] : (iso || '')", 'analises'],
   ["? p[2] + '/' + p[1] : (iso || '')", "? (_idiomaAtual() === 'en-US' ? p[1] + '/' + p[2] : p[2] + '/' + p[1]) : (iso || '')", 'analises'],
   ['d: esc(px.d) })', "d: esc(_idiomaAtual() === 'en-US' ? String(px.d).replace(/^(\\d+)\\/(\\d+)\\//, '$2/$1/') : px.d) })", 'analises'],
+  // Documentos em português (30/12/2026): porcentagem com vírgula e data do sorteio tirada do resultado oficial (a rodada nem sempre a tem gravada).
+  ["\n  var pct=function(cotas){ return totalCotas>0?((cotas/totalCotas)*100).toFixed(2):'0,00'; };", "\n  var pct=function(cotas){ return totalCotas>0?((cotas/totalCotas)*100).toFixed(2).replace('.',','):'0,00'; };", "documentos"],
+  ["   var pct=function(cotas){ return totalCotas>0?((cotas/totalCotas)*100).toFixed(2):'0,00'; };", "   var pct=function(cotas){ return totalCotas>0?((cotas/totalCotas)*100).toFixed(2).replace('.',','):'0,00'; };", "documentos"],
+  ["pctAdminL.toFixed(2)+'%", "pctAdminL.toFixed(2).replace('.',',')+'%", "documentos"],
+  ["pctAdminS.toFixed(2)+'%", "pctAdminS.toFixed(2).replace('.',',')+'%", "documentos"],
+  ["><td style=\"text-align:center\">'+pctCotaP.toFixed(2)+'%</td><td style=\"text-align:right\"", "><td style=\"text-align:center\">'+pctCotaP.toFixed(2).replace('.',',')+'%</td><td style=\"text-align:right\"", "documentos"],
+  ["><td style=\"text-align:center\">'+pctCotaP.toFixed(2)+'%</td><td style=\"text-align:right;", "><td style=\"text-align:center\">'+pctCotaP.toFixed(2).replace('.',',')+'%</td><td style=\"text-align:right;", "documentos"],
+  ["var sorteioFmt=r.data?esc(r.data):'—';", "var jogoDoSorteio=todosJogos.find(function(j){ return j.loteria===r.loteria&&j.concurso===r.concurso&&j.dataSorteio; }), dataDoSorteio=(jogoDoSorteio&&jogoDoSorteio.dataSorteio)||r.data, sorteioFmt=dataDoSorteio?esc(dataDoSorteio):'—';", "documentos"],
 ];
 function corrigir(s) {
   for (const [de, para, so] of CORRECOES) {

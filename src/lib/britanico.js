@@ -12,7 +12,7 @@ const REGRAS = [
   [/\bcolor(?![:\w-])/gi, 'colour'], [/\bcolors(?![:\w-])/gi, 'colours'], [/\bcolored\b/gi, 'coloured'], [/\bcolorful\b/gi, 'colourful'],
   [/\bfavorites?\b/gi, (m) => m.toLowerCase().endsWith('s') ? 'favourites' : 'favourite'],
   [/\bneighborhoods?\b/gi, (m) => m.toLowerCase().endsWith('s') ? 'neighbourhoods' : 'neighbourhood'],
-  [/\bgray\b/gi, 'grey'], [/\bcenter(s|ed)?\b/gi, 'centre$1'], [/\btrash\b/gi, 'bin'], [/\bcell ?phones?\b/gi, 'mobile phone'],
+  [/\bgray\b/gi, 'grey'], [/\bgrayed\b/gi, 'greyed'], [/\blabeled\b/gi, 'labelled'], [/\bcenter(s|ed)?\b/gi, 'centre$1'], [/\btrash\b/gi, 'bin'], [/\bcell ?phones?\b/gi, 'mobile phone'],
   [/\bcanceled\b/gi, 'cancelled'], [/\bcanceling\b/gi, 'cancelling'], [/\bprogram(s)?\b(?= (that|which) (runs|is installed))/gi, 'program$1'],
 ];
 export function paraBritanico(txt) {
