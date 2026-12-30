@@ -10,6 +10,7 @@ import { ordemVolante } from '../lib/loterias.js';
 import { imprimirVolantes } from '../lib/impressao.js';
 import { imprimirListaJogos } from '../lib/folha-jogos.js';
 import { meusBoloesOrganizador } from './organizador.js';
+import { opcoesBoloes } from '../componentes/abas-boloes.js';
 import { opcoesIa, selecionarNumerosIA } from '../lib/ia-numeros.js';
 import { guardarGerados } from '../lib/jogos-gerados.js';
 
@@ -367,7 +368,7 @@ class LaGerarJogos extends LitElement {
         ${this.boloes.length && !this.vinculado ? html`
           <m3e-form-field variant="outlined"><label slot="label">${sem(t('organizador.vincular_bolao_label'))}</label>
             <select .value=${this.destino} @change=${e => { this.destino = e.target.value; concursoDoBolao(this.destino, this.loteria).then(v => { this.concurso = v.num; this.concursoData = v.data; this._att(); }); }}><option value="">${sem(t('boloes.escolha_bolao'))}</option>
-              ${this.boloes.map(b => html`<option value=${b.id} ?selected=${b.id === this.destino}>${b.nome}</option>`)}</select></m3e-form-field>
+              ${opcoesBoloes(this.boloes, this.destino)}</select></m3e-form-field>
           <button type="button" class="la-btn ouro" ?disabled=${this.ocupado} @click=${() => this._vincular()}><m3e-icon name="link"></m3e-icon>${sem(t('organizador.vincular_ao_bolao'))}</button>` : ''}
         ${!this.vinculado ? html`<button type="button" class="la-btn" ?disabled=${this.ocupado} @click=${() => this._salvarConferencia()}><m3e-icon name="bookmark"></m3e-icon>${sem(t('organizador.salvar_conferencia_btn'))}</button>` : ''}
         <div class="gj-ferr">

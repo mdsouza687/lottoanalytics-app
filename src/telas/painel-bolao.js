@@ -26,7 +26,8 @@ class LaPainelBolao extends LitElement {
   async _carregar() {
     try {
       const meus = await meusBoloesOrganizador();
-      if (!meus.some(b => b.id === this.bolaoId)) { this._erro = t('organizador.bolao_nao_e_seu'); return; }
+      const meu = meus.find(b => b.id === this.bolaoId);
+      if (!meu) { this._erro = t('organizador.bolao_nao_e_seu'); return; }
       await regras();
       const [b, part, conc, palp] = await Promise.all([
         sb.from('boloes').select('nome,icone,loteria,modalidade,ativado_em,arrecadacao_total,premio_creditado,tipo_organizacao,palpites_ativos').eq('id', this.bolaoId).maybeSingle(),
@@ -40,7 +41,7 @@ class LaPainelBolao extends LitElement {
       const custo = rodadas.reduce((a, c) => a + L._custoEmReaisPWA(c.loteria, c.custo, taxa), 0);
       const arrec = Number(b.data.arrecadacao_total || 0);
       const ativos = (part.data || []).filter(p => p.status !== 'inativo');
-      this._d = { bolao: b.data, custo, arrec, saldo: arrec - custo, lista: ativos, ativos: ativos.length, pagos: ativos.filter(p => p.status_pag === 'pago').length, palpites: (palp && palp.count) || 0 };
+      this._d = { bolao: b.data, encerrado: meu.encerrado, custo, arrec, saldo: arrec - custo, lista: ativos, ativos: ativos.length, pagos: ativos.filter(p => p.status_pag === 'pago').length, palpites: (palp && palp.count) || 0 };
       this._erro = '';
     } catch (e) { this._erro = e.message; }
   }
@@ -127,7 +128,7 @@ class LaPainelBolao extends LitElement {
         ${faixasAssinatura(d.lista, !!b.ativado_em, () => this._carregar())}
         ${naoPagos > 0 ? html`<div class="faixa warn"><m3e-icon name="info"></m3e-icon><span>${t('v7.org.nao_pagaram', { n: naoPagos })}</span></div>` : ''}
         <div class="pn-grupos">${[
-          [t('boloes.participantes'), ['groups', 'notifications_active', 'campaign']],
+          [t('boloes.participantes'), ['groups', 'notifications_active', ...(d.encerrado ? [] : ['campaign'])]],
           [t('boloes.aba_jogos'), ['auto_awesome', 'edit_note', 'mail', 'receipt_long']],
           [t('boloes.aba_financeiro'), ['trophy', 'sync_alt', 'published_with_changes']]
         ].map(([titulo, icones]) => html`<section class="la-cartao pn-grupo"><h2>${titulo}</h2>

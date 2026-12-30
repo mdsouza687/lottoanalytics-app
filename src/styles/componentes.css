@@ -14,6 +14,8 @@
 .la-btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; padding: 12px 22px; box-sizing: border-box;
   border-radius: 14px; border: 1px solid var(--la-borda-padrao); background: var(--la-fundo-superficie); color: var(--la-texto-principal);
   font: 600 14px/20px var(--la-fonte); cursor: pointer; text-decoration: none; transition: background .15s, filter .15s; }
+/* ícone nunca encolhe: quando falta espaço, quem quebra a linha é o texto */
+m3e-icon { flex-shrink: 0; }
 .la-btn m3e-icon { font-size: 18px; --m3e-icon-size: 18px; }
 .la-btn:hover { background: var(--la-fundo-superficie-2); }
 .la-btn.ouro { background: var(--la-marca-dourado); border-color: transparent; color: var(--la-marca-sobre-dourado); }
@@ -618,6 +620,7 @@ m3e-theme { --card: var(--la-fundo-superficie); --bg2: var(--la-fundo-superficie
 .pf-visao b.pf-ouro { color: var(--la-marca-dourado); }
 .pf-visao small { font: 500 12px/16px var(--la-fonte); color: var(--la-texto-secundario); }
 .pf-cfg m3e-switch { flex: none; }
+.la-cartao > .pf-cfg:only-child { padding: 0; } /* sozinha no cartão (aba Informações do bolão): só a margem do cartão */
 .ag-sorteio .num { color: var(--la-marca-dourado); }
 
 /* ---- Bolão: abas em duas colunas (Figma) ---- */

@@ -7,6 +7,8 @@ import { nomeLoteria, iconeBolao } from '../lib/loterias.js';
 import { estiloLot, logoLoteria } from '../lib/jogos.js';
 import { conta, aoMudarConta } from '../lib/conta.js';
 import { faltaAssinar } from '../lib/falta-assinar.js';
+import { bolaoEncerrou } from '../lib/datas.js';
+import { abasBoloes, separar } from '../componentes/abas-boloes.js';
 import '../componentes/premios-estimados.js';
 
 // Meus Bolões, com tudo o que a tela do app ativo tem (renderMeusBoloes / _bolaoCardHtml):
@@ -16,8 +18,6 @@ import '../componentes/premios-estimados.js';
 // Vazios e erro com "Tentar de novo". Embaixo, os prêmios estimados (tocar abre o resultado), como no ativo.
 let filtro = 'ativos'; // lembrado enquanto o app está aberto, como no ativo
 
-// Fim do período, como em rpc_participante_meus_boloes: às 13h (Brasília) do último dia. Sem data de fim, o bolão continua ativo.
-const jaEncerrou = fim => { const m = /^(\d{2})\/(\d{2})\/(\d{4})$/.exec(fim || ''); return !!m && Date.UTC(+m[3], +m[2] - 1, +m[1], 16) <= Date.now(); };
 
 // Bolões que a pessoa organiza (24/12/2026): a lista do servidor só traz os bolões de que a conta participa, e quem criava um
 // bolão sem entrar nele não o encontrava aqui. A primeira e a última loteria dos jogos dizem se o bolão é Multi-Loteria.
@@ -34,7 +34,7 @@ async function boloesQueOrganizo() {
   return (data || []).map(b => {
     const um = b.primeira[0], outro = b.ultima[0];
     return { bolao_id: b.id, nome: b.nome, icone: b.icone, loteria: b.loteria || (um && um.loteria), concurso: b.concurso, ativado_em: b.ativado_em,
-      encerrado: jaEncerrou(b.semana_fim), multi_loteria: !!um && um.loteria !== outro.loteria, participantes: (b.participantes[0] || {}).count || 0, organizo: true, so_organizo: true };
+      encerrado: bolaoEncerrou(b.semana_fim), multi_loteria: !!um && um.loteria !== outro.loteria, participantes: (b.participantes[0] || {}).count || 0, organizo: true, so_organizo: true };
   });
 }
 
@@ -93,18 +93,14 @@ class LaBoloes extends LitElement {
       const pendentes = this._lista.filter(b => b.convite_status === 'pendente');
       // convites pendentes ficam na Página Inicial; sem a área do organizador liberada, só os bolões de que participa
       const lista = this._lista.filter(b => b.convite_status !== 'pendente' && (!b.so_organizo || c.organizador));
-      const ativos = lista.filter(b => !b.encerrado), inativos = lista.filter(b => b.encerrado);
-      const mostrar = filtro === 'inativos' ? inativos : ativos;
+      const mostrar = separar(lista)[filtro];
       corpo = html`
         ${pendentes.length ? html`
           <div class="bol-convite"><m3e-icon name="mail"></m3e-icon>
             <span>${pendentes.length === 1 ? t('boloes.convite_na_inicial_um') : t('boloes.convites_na_inicial', { n: pendentes.length })}</span>
             <button type="button" class="la-btn escuro" @click=${() => ir('/inicio')}>${t('v7.bol.ver')}</button></div>` : ''}
         ${!lista.length ? html`<div class="la-cartao la-vazio"><m3e-icon name="groups"></m3e-icon><span>${unsafeHTML(t('boloes.nenhum_bolao_ainda'))}</span></div>` : html`
-          <div class="la-abas" role="tablist">
-            <button type="button" role="tab" aria-selected=${filtro === 'ativos'} class=${filtro === 'ativos' ? 'on' : ''} @click=${() => { filtro = 'ativos'; this.requestUpdate(); }}>${t('boloes.ativos_n', { n: ativos.length })}</button>
-            <button type="button" role="tab" aria-selected=${filtro === 'inativos'} class=${filtro === 'inativos' ? 'on' : ''} @click=${() => { filtro = 'inativos'; this.requestUpdate(); }}>${t('boloes.inativos_n', { n: inativos.length })}</button>
-          </div>
+          ${abasBoloes(lista, filtro, id => { filtro = id; this.requestUpdate(); })}
           ${mostrar.length ? html`<div class="bol-lista">${mostrar.map(b => this._cartao(b))}</div>`
             : html`<div class="la-cartao la-vazio"><m3e-icon name="groups"></m3e-icon><span>${filtro === 'inativos' ? t('boloes.nenhum_inativo') : t('boloes.nenhum_ativo')}</span></div>`}`}`;
     }

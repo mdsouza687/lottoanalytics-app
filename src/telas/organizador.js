@@ -6,20 +6,23 @@ import { conta, aoMudarConta } from '../lib/conta.js';
 import { iconeBolao, nomeLoteria } from '../lib/loterias.js';
 import { estiloLot, logoLoteria } from '../lib/jogos.js';
 import { puro } from '../lib/texto.js';
+import { bolaoEncerrou } from '../lib/datas.js';
+import { abasBoloes, abaVazia, separar } from '../componentes/abas-boloes.js';
 
 // Área do organizador. Painel (renderOrganizadorHub do app ativo): os mesmos 8 atalhos, na mesma ordem, e o painel de
 // administração para admins. "Meus bolões" do organizador (renderMeusBoloesOrganizador): Criar bolão + a lista.
 
 /** Bolões do usuário como organizador (cópia de _meusBoloesOrganizador, com o mesmo cache de 30 s). */
-let cache = null;
+let cache = null, aberta = 'ativos'; // aba aberta nas listas do organizador (voltar do bolão não muda de aba)
 export async function meusBoloesOrganizador(forcar) {
   const { data } = await sb.auth.getUser();
   const uid = data && data.user && data.user.id;
   if (!uid) return [];
   if (!forcar && cache && cache.uid === uid && Date.now() - cache.t < 30000) return cache.lista.slice();
-  const r = await sb.from('boloes').select('id,nome,icone').eq('user_id', uid).is('deleted_at', null).order('nome');
+  const r = await sb.from('boloes').select('id,nome,icone,semana_fim').eq('user_id', uid).is('deleted_at', null).order('nome');
   if (r.error) throw r.error;
-  cache = { uid, t: Date.now(), lista: r.data || [] };
+  const { ativos, inativos } = separar((r.data || []).map(b => ({ ...b, encerrado: bolaoEncerrou(b.semana_fim) })));
+  cache = { uid, t: Date.now(), lista: [...ativos, ...inativos] };
   return cache.lista.slice();
 }
 export function esquecerBoloesOrganizador() { cache = null; }
@@ -95,7 +98,8 @@ class LaOrganizador extends LitElement {
         <section class="la-cartao">
           <div class="la-secao-cab"><h2>${puro(t('organizador.meus_boloes_titulo'))}</h2></div>
           ${!n ? html`<div class="la-vazio"><m3e-icon name="info"></m3e-icon><span>${t('organizador.nenhum_bolao_proprio')}</span></div>`
-            : html`<div>${this._lista.map(b => { const d = (this._det || {})[b.id]; const logo = d && d.modalidade !== 'multi' && d.loteria ? logoLoteria(d.loteria) : '';
+            : html`${abasBoloes(this._lista, aberta, id => { aberta = id; this.requestUpdate(); })}
+            ${!separar(this._lista)[aberta].length ? abaVazia(aberta) : html`<div>${separar(this._lista)[aberta].map(b => { const d = (this._det || {})[b.id]; const logo = d && d.modalidade !== 'multi' && d.loteria ? logoLoteria(d.loteria) : '';
               return html`<div class="org-bolao">
                 <div class="org-bolao-txt">
                   <b>${b.nome}</b>
@@ -107,7 +111,7 @@ class LaOrganizador extends LitElement {
                 </div>
                 ${d ? html`<span class="org-arrec">${t('v7.org.arrecadado')} <b>${moeda(d.arrecadacao_total || 0)}</b></span>` : ''}
                 <button type="button" class="la-btn" @click=${() => ir('/organizador/bolao/' + b.id)}><m3e-icon name="chevron_right"></m3e-icon>${t('v7.org.abrir_painel')}</button>
-              </div>`; })}</div>`}
+              </div>`; })}</div>`}`}
         </section>
         <section class="org-ferr">
           <div class="la-secao-cab"><h2>${t('v7.org.ferramentas')}</h2></div>
@@ -137,7 +141,8 @@ class LaOrganizadorBoloes extends LitElement {
         <header class="la-cab"><div><h1>${puro(t('organizador.meus_boloes_titulo'))}</h1></div>
           <div class="la-cab-acoes"><button type="button" class="la-btn ouro" @click=${() => ir('/organizador/criar-bolao')}><m3e-icon name="add"></m3e-icon>${puro(t('organizador.criar_bolao_titulo'))}</button></div></header>
         ${!this._lista.length ? html`<section class="la-cartao la-vazio"><m3e-icon name="info"></m3e-icon><span>${t('organizador.nenhum_bolao_proprio')}</span></section>` : html`
-          <section class="la-cartao">${this._lista.map(b => html`<button type="button" class="la-linha" @click=${() => ir('/organizador/bolao/' + b.id)}>
+          ${abasBoloes(this._lista, aberta, id => { aberta = id; this.requestUpdate(); })}
+          <section class="la-cartao">${!separar(this._lista)[aberta].length ? abaVazia(aberta) : separar(this._lista)[aberta].map(b => html`<button type="button" class="la-linha" @click=${() => ir('/organizador/bolao/' + b.id)}>
             <span class="la-icone-q"><m3e-icon name=${iconeBolao(b.icone)}></m3e-icon></span>
             <span class="la-linha-txt"><span class="la-linha-tit">${b.nome}</span></span>
             <m3e-icon name="chevron_right" aria-hidden="true"></m3e-icon></button>`)}</section>`}

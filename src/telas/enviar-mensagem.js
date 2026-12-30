@@ -5,6 +5,7 @@ import { ir } from '../lib/rotas.js';
 import { aviso } from '../lib/avisos.js';
 import { puro } from '../lib/texto.js';
 import { meusBoloesOrganizador } from './organizador.js';
+import { separar } from '../componentes/abas-boloes.js';
 import { abrirGrupoWhatsapp } from '../lib/whatsapp.js';
 import { nomesCurtos } from '../lib/sem-app.js';
 
@@ -36,10 +37,11 @@ class LaEnviarMensagem extends LitElement {
       sb.from('boloes').select('id,data_hora_encerramento').eq('user_id', uid).is('deleted_at', null),
       sb.from('boloes').select('admin_nome').eq('user_id', uid).is('deleted_at', null).not('admin_nome', 'is', null).order('created_at', { ascending: false }).limit(1).maybeSingle()
     ]);
-    this.boloes = lista;
+    this.boloes = separar(lista).ativos; // mensagem só para bolão ativo (pedido de 30/12/2026)
     ((rp && rp.data) || []).forEach(b => { this.prazos[b.id] = b.data_hora_encerramento; });
     this.meuNome = (rn && rn.data && rn.data.admin_nome) || null;
-    this.sel = this.bolaoId && lista.some(b => b.id === this.bolaoId) ? this.bolaoId : ((lista[0] || {}).id || '');
+    // aberta de dentro de um bolão que já encerrou: nenhum outro é escolhido no lugar dele
+    this.sel = this.bolaoId ? (this.boloes.some(b => b.id === this.bolaoId) ? this.bolaoId : '') : ((this.boloes[0] || {}).id || '');
     this._textos();
     this.pronto = true; this._att(); this._alcance();
   }
@@ -148,10 +150,10 @@ class LaEnviarMensagem extends LitElement {
               <option value="bolao">${sem(t('boloes.um_bolao_especifico'))}</option>
               <option value="bolao_pendentes">${sem(t('boloes.pendentes_pagamento_bolao'))}</option>
               <option value="participante">${sem(t('boloes.um_participante_especifico'))}</option>
-              <option value="todos">${sem(t('boloes.todos_participantes'))}</option></select></m3e-form-field>
+              <option value="todos">${t('v7.msg.todos')}</option></select></m3e-form-field>
           ${comBolao ? html`<m3e-form-field variant="outlined"><label slot="label">${sem(t('boloes.bolao_label'))}</label>
             <select .value=${this.sel} @change=${e => { this.sel = e.target.value; this._textos(); this._att(); this._alcance(); }}>
-              ${this.boloes.length ? this.boloes.map(b => html`<option value=${b.id} ?selected=${b.id === this.sel}>${b.nome}</option>`) : html`<option value="">${sem(t('boloes.nenhum_bolao_seu'))}</option>`}</select></m3e-form-field>` : ''}
+              ${this.boloes.length ? html`${this.sel ? '' : html`<option value="">${sem(t('boloes.escolha_bolao'))}</option>`}${this.boloes.map(b => html`<option value=${b.id} ?selected=${b.id === this.sel}>${b.nome}</option>`)}` : html`<option value="">${sem(t('boloes.nenhum_ativo'))}</option>`}</select></m3e-form-field>` : ''}
           ${this.modo === 'participante' ? html`<m3e-form-field variant="outlined"><label slot="label">${sem(t('boloes.participante_label'))}</label>
             <select .value=${this.part} @change=${e => { this.part = e.target.value; this._alcance(); }}>
               ${(this.participantes || []).length ? this.participantes.map(p => html`<option value=${p.participante_user_id}>${p.nome}</option>`) : html`<option value="">${sem(t('boloes.nenhum_participante_vinculado_curto'))}</option>`}</select></m3e-form-field>` : ''}

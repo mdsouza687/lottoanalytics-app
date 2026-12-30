@@ -5,6 +5,28 @@ import { t, idiomaAtual } from './i18n.js';
 import { aviso } from './avisos.js';
 
 const NOVIDADES = {
+  '7.0.2': {
+    'pt-BR': [
+      "Na área do Organizador, os bolões ativos e os inativos ficam separados.",
+      "As mensagens do organizador são só para os bolões ativos.",
+    ],
+    'en-US': [
+      "In the Organizer area, active and inactive pools are now separate.",
+      "The organizer’s messages are only for active pools.",
+    ],
+    'en-GB': [
+      "In the Organiser area, active and inactive syndicates are now separate.",
+      "The organiser’s messages are only for active syndicates.",
+    ],
+    'es-ES': [
+      "En el área del Organizador, los grupos activos y los inactivos quedan separados.",
+      "Los mensajes del organizador son solo para los grupos activos.",
+    ],
+    'it-IT': [
+      "Nell’area dell’Organizzatore, i gruppi attivi e quelli inattivi sono separati.",
+      "I messaggi dell’organizzatore sono solo per i gruppi attivi.",
+    ],
+  },
   '7.0.1': {
     'pt-BR': [
       "O bilhete enviado já vem com o concurso, a Teimosinha e a Surpresinha preenchidos.",

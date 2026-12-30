@@ -6,6 +6,8 @@ import { aviso, confirmar } from '../lib/avisos.js';
 import { puro } from '../lib/texto.js';
 import { regras, R } from '../lib/jogos.js';
 import { parseMoedaBRL } from './criar-bolao.js';
+import { bolaoEncerrou } from '../lib/datas.js';
+import { opcoesBoloes, separar } from '../componentes/abas-boloes.js';
 
 // Transferir saldo para outro bolão (renderTransferirSaldoBolao do app ativo): destino = bolões do organizador ainda não
 // ativados; o servidor simula (rpc_simular_transferencia_saldo: divisão proporcional às cotas, quanto cada um recebe e
@@ -24,9 +26,10 @@ class LaTransferirSaldo extends LitElement {
     const L = await regras(), id = this.bolaoId;
     try {
       const { data: { user } } = await sb.auth.getUser();
-      const rb = await sb.from('boloes').select('id,nome,ativado_em').eq('user_id', user && user.id).is('deleted_at', null).order('nome');
+      const rb = await sb.from('boloes').select('id,nome,ativado_em,semana_fim').eq('user_id', user && user.id).is('deleted_at', null).order('nome');
       const todos = (rb && rb.data) || [];
-      this.lista = todos.filter(b => b.id !== id && !b.ativado_em);
+      const { ativos, inativos } = separar(todos.filter(b => b.id !== id && !b.ativado_em).map(b => ({ ...b, encerrado: bolaoEncerrou(b.semana_fim) })));
+      this.lista = [...ativos, ...inativos];
       this.nome = (todos.find(b => b.id === id) || {}).nome || '';
       const vivo = await L._buscarDadosBolaoAoVivo(id), rr = await sb.from('boloes').select('arrecadacao_total').eq('id', id).maybeSingle();
       const custo = ((vivo && vivo.rodadas) || []).reduce((a, r) => a + Number(r.custo || 0), 0);
@@ -81,7 +84,7 @@ class LaTransferirSaldo extends LitElement {
           <dl class="linhas"><dt>${sem(t('boloes.ts_saldo_origem'))}</dt><dd>${m(this.saldo)}</dd></dl>
           <m3e-form-field variant="outlined"><label slot="label">${sem(t('boloes.ts_destino'))}</label>
             <select .value=${this.destino} @change=${e => { this.destino = e.target.value; this._limpar(); }}>
-              ${this.lista.length ? this.lista.map(b => html`<option value=${b.id} ?selected=${b.id === this.destino}>${b.nome}</option>`) : html`<option value="">${sem(t('boloes.ts_sem_destino'))}</option>`}</select></m3e-form-field>
+              ${this.lista.length ? opcoesBoloes(this.lista, this.destino) : html`<option value="">${sem(t('boloes.ts_sem_destino'))}</option>`}</select></m3e-form-field>
           <m3e-form-field variant="outlined"><label slot="label">${sem(t('boloes.ts_valor'))}</label><span slot="prefix">R$</span>
             <input type="text" inputmode="decimal" placeholder=${decimal(0, 2)} .value=${this.valor} @input=${e => { this.valor = e.target.value; this._limpar(); }}></m3e-form-field>
           <button type="button" class="la-btn" ?disabled=${this.ocupado} @click=${() => this._simular()}><m3e-icon name="calculate"></m3e-icon>${sem(t('boloes.ts_simular'))}</button>

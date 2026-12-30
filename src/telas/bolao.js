@@ -3,7 +3,7 @@ import { LitElement, html } from 'lit';
 import { SITE, noIdioma } from '../lib/site.js';
 import { unsafeHTML } from 'lit/directives/unsafe-html.js';
 import { t, moeda, decimal, idiomaAtual } from '../lib/i18n.js';
-import { dataTela } from '../lib/datas.js';
+import { dataTela, bolaoEncerrou } from '../lib/datas.js';
 import { sb, rpc } from '../lib/supabase.js';
 import { ir } from '../lib/rotas.js';
 import { aviso, confirmar } from '../lib/avisos.js';
@@ -20,6 +20,7 @@ import '../componentes/mensagens-bolao.js';
 import { abrirDocumento } from '../lib/documentos.js';
 import { videoDoc, abrirVideo } from '../lib/videos.js';
 import { nomeNaTrilha } from '../lib/trilha.js';
+import { conta } from '../lib/conta.js';
 import '../componentes/enviar-em-nome.js';
 
 // Detalhe do bolão (participante e organizador), com o conteúdo do app ativo (renderDetalheBolao /
@@ -60,13 +61,15 @@ class LaBolao extends LitElement {
       if (!vale()) return;
       if (!info) { this._erro = t('boloes.nao_carregou_dados'); return; }
       const souOrg = proprios.some(b => b.id === id);
-      const [faixas, aDevolver, palpitesPend, comprovantes, pessoas, convite] = await Promise.all([
+      const [faixas, aDevolver, palpitesPend, comprovantes, pessoas, convite, premioComum] = await Promise.all([
         opcional(rpc('rpc_bolao_faixas_ativas', { p_bolao_id: id })),
         souOrg ? opcional(rpc('rpc_organizador_listar_a_devolver', { p_bolao_id: id })) : null,
         souOrg ? sb.from('palpites').select('id', { count: 'exact', head: true }).eq('bolao_id', id).eq('status', 'pendente').then(r => r.count || 0, () => 0) : 0,
         listarComprovantes(info.bolao_participante_id).catch(() => []),
         souOrg ? sb.from('bolao_participantes').select('id,nome,participante_user_id,status,termos_aceitos_em').eq('bolao_id', id).is('deleted_at', null).order('nome').then(r => r.data || [], () => []) : [],
-        info.termos_aceitos_em || souOrg ? 'aceito' : opcional(rpc('rpc_participante_meus_boloes')).then(l => ((l || []).find(b => b.bolao_id === id) || {}).convite_status)
+        info.termos_aceitos_em || souOrg ? 'aceito' : opcional(rpc('rpc_participante_meus_boloes')).then(l => ((l || []).find(b => b.bolao_id === id) || {}).convite_status),
+        // Só o administrador do sistema, no bolão em que é o único participante, recebe resposta aqui (true/false); nos outros casos vem vazio
+        souOrg && (!conta().carregado || conta().superAdmin) ? opcional(rpc('rpc_premio_area_comum_ver', { p_bolao_id: id })) : null
       ]);
       // CPF pendente (10/12): a lista entra sem CPF, mas a pessoa só participa depois de informar o CPF
       const precisaCpf = !souOrg && info.bolao_participante_id ? await rpc('rpc_participante_precisa_cpf', { p_bolao_participante_id: info.bolao_participante_id }).catch(() => false) : false;
@@ -75,7 +78,7 @@ class LaBolao extends LitElement {
       if (!vale()) return;
       info.faixas_ativas = faixas !== false;
       this._ctx = { info, souOrg, comprovantes, pessoas, confirmados: confirmados || [], emDebito: emDebito || [], aDevolver: aDevolver || [],
-        palpAtivo, nPalpitesPend: palpitesPend, precisaCpf: precisaCpf === true, paisDoc: perfilPais.pais || 'BR', ativado: !!info.ativado_em, jogos: null, carregandoJogos: true };
+        palpAtivo, nPalpitesPend: palpitesPend, premioComum, precisaCpf: precisaCpf === true, paisDoc: perfilPais.pais || 'BR', ativado: !!info.ativado_em, jogos: null, carregandoJogos: true };
       // Falta assinar: o quadro já abre. Quem ainda não respondeu ao convite vê só o cartão (assinar vale como aceitar).
       if (!info.termos_aceitos_em && precisaCpf !== true && convite !== 'pendente') this._pedirAssinatura();
       // Jogos "ao vivo" (conferidos com os resultados) chegam depois, sem travar a tela
@@ -351,12 +354,32 @@ class LaBolao extends LitElement {
     catch (e) { aviso(e.message); }
   }
 
+  // Privacidade do administrador do sistema, no bolão pessoal (só ele participa; quem decide é o servidor): os prêmios deste bolão
+  // entram ou não nos dois números que todos veem (Bilhetes ganhadores e Prêmios de Loterias Recebidos). Só mexe na exibição: o prêmio
+  // continua guardado, e o bolão, os avisos e os documentos não mudam.
+  _premioAreaComum() {
+    const ligada = this._ctx.premioComum;
+    if (typeof ligada !== 'boolean') return '';
+    return html`<section class="la-cartao"><div class="la-linha pf-cfg"><span class="la-icone-q"><m3e-icon name="trophy"></m3e-icon></span>
+      <span class="la-linha-txt"><span class="la-linha-tit">${t('v7.pc.titulo')}</span><span class="la-linha-sub">${t(ligada ? 'v7.pc.ligado' : 'v7.pc.desligado')}</span></span>
+      <m3e-switch ?checked=${ligada} aria-label=${t('v7.pc.titulo')} @change=${e => this._mudarPremioComum(e.target)}></m3e-switch></div></section>`;
+  }
+  async _mudarPremioComum(chave) {
+    const mostrar = chave.checked, id = this.bolaoId;
+    chave.disabled = true;
+    try {
+      const r = await rpc('rpc_premio_area_comum_definir', { p_bolao_id: id, p_mostrar: mostrar });
+      if (this._ctx && this.bolaoId === id) this._ctx = { ...this._ctx, premioComum: r === true };
+    } catch (e) { chave.checked = !mostrar; aviso(t('v7.pc.erro')); }
+    chave.disabled = false;
+  }
+
   _informacoes() {
     const { souOrg, ativado, palpAtivo, nPalpitesPend, confirmados } = this._ctx;
     const id = this.bolaoId;
     const acoes = [];
     if (souOrg) {
-      acoes.push(['campaign', t('boloes.enviar_msg_participantes'), '/bolao/' + id + '/mensagem']);
+      if (!bolaoEncerrou(this._ctx.info.semana_fim)) acoes.push(['campaign', t('boloes.enviar_msg_participantes'), '/bolao/' + id + '/mensagem']);
       if (!ativado) acoes.push(['person_add', t('organizador.adicionar_participante_titulo'), '/bolao/' + id + '/adicionar-participante']);
       acoes.push(['casino', t('organizador.adicionar_jogos'), '/bolao/' + id + '/adicionar-jogos']);
       acoes.push(['receipt_long', semHtml(t('organizador.btn_enviar_bilhete')), '/bolao/' + id + '/bilhete']);
@@ -372,7 +395,7 @@ class LaBolao extends LitElement {
     ];
     return html`
       <div class="la-duas bl-duas">
-        <div class="bl-col">${this._geral()}${this._suaCota()}</div>
+        <div class="bl-col">${this._geral()}${this._suaCota()}${this._premioAreaComum()}</div>
         <div class="bl-col">${this._pagamento()}<la-mensagens-bolao bp=${this._ctx.info.bolao_participante_id}></la-mensagens-bolao></div>
       </div>
       ${confirmados.length ? html`

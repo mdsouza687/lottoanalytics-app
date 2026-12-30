@@ -8,6 +8,7 @@ import { puro } from '../lib/texto.js';
 import { iconeBolao, nomeLoteria, ordemVolante } from '../lib/loterias.js';
 import { regras, R } from '../lib/jogos.js';
 import { meusBoloesOrganizador, contarPalpitesPendentes } from './organizador.js';
+import { separar } from '../componentes/abas-boloes.js';
 
 // Palpites recebidos — igual nos dois apps ativos (renderPalpitesRecebidos do celular = _palpRender do Desktop):
 // uso do limite por seção, total aguardando + por pessoa, "Vincular todos" (só os completos), cada palpite pendente
@@ -129,17 +130,18 @@ class LaPalpitesRecebidos extends LitElement {
   }
 
   _geral() {
-    const d = this._d;
+    const d = this._d, { ativos, inativos } = separar(d.geral);
     return html`<div class="tela" style="max-width:720px">
       ${this._cabeca(sem(t('palpite.recebidos_titulo')), sem(t('palpite.recebidos_geral_desc')), '/organizador')}
       ${!d.geral.length ? html`<section class="painel"><div class="vazio"><m3e-icon name="info"></m3e-icon><span>${t('organizador.nenhum_bolao_proprio')}</span></div></section>` : html`
-        <m3e-action-list class="painel">${d.geral.map(b => { const n = d.cont[b.id] || 0; return html`
+        ${[['boloes.ativos_n', ativos], ['boloes.inativos_n', inativos]].filter(([, l]) => l.length).map(([k, l]) => html`${inativos.length ? html`<div class="la-secao-cab"><h2>${t(k, { n: l.length })}</h2></div>` : ''}
+        <m3e-action-list class="painel">${l.map(b => { const n = d.cont[b.id] || 0; return html`
           <m3e-list-action @click=${() => ir('/organizador/bolao/' + b.id + '/palpites')}>
             <span slot="leading" class="selo-icone"><m3e-icon name=${iconeBolao(b.icone)}></m3e-icon></span>
             <span class="nm">${b.nome}</span>
             <span slot="supporting-text" class=${n > 0 ? 'warn' : ''}>${sem(n > 0 ? t('palpite.n_aguardando', { n }) : t('palpite.nenhum_pendente'))}</span>
             <m3e-icon slot="trailing" name="chevron_right"></m3e-icon>
-          </m3e-list-action>`; })}</m3e-action-list>`}
+          </m3e-list-action>`; })}</m3e-action-list>`)}`}
     </div>`;
   }
 
