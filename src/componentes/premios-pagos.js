@@ -1,5 +1,5 @@
 import { LitElement, html } from 'lit';
-import { t, idiomaAtual } from '../lib/i18n.js';
+import { t, idiomaAtual, moeda } from '../lib/i18n.js';
 import { rpc } from '../lib/supabase.js';
 
 // "Prêmios de Loterias Recebidos": total geral do app e bilhetes ganhadores (rpc pública, só números agregados).
@@ -35,7 +35,7 @@ class LaPremiosPagos extends LitElement {
   render() {
     if (!(this._total > 0)) return html``;
     const loc = idiomaAtual();
-    const valor = (this._mostrado ?? 0).toLocaleString(loc, { style: 'currency', currency: 'BRL', minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    const valor = moeda(this._mostrado ?? 0);
     // Versão da Página Inicial (atributo "rico"): o total em destaque e, embaixo, os dois números do app lado a lado
     // (bilhetes ganhadores e bolões ativos de todos os organizadores), cada um com seu ícone.
     if (this.rico) {

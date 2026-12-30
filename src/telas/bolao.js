@@ -2,7 +2,7 @@ import { resumoDinheiro } from '../componentes/resumo-dinheiro.js';
 import { LitElement, html } from 'lit';
 import { SITE, noIdioma } from '../lib/site.js';
 import { unsafeHTML } from 'lit/directives/unsafe-html.js';
-import { t, moeda, idiomaAtual } from '../lib/i18n.js';
+import { t, moeda, decimal, idiomaAtual } from '../lib/i18n.js';
 import { dataTela } from '../lib/datas.js';
 import { sb, rpc } from '../lib/supabase.js';
 import { ir } from '../lib/rotas.js';
@@ -127,7 +127,7 @@ class LaBolao extends LitElement {
           <div>${this._linha(t('boloes.th_cotas'), info.cotas)}</div>
           <div>${this._linha(t('boloes.th_valor_barra_cota'), moeda(info.valor_cota))}</div>
           ${info.valor_ganho > 0 ? html`<div>${this._linha(t('boloes.valor_ganho'), moeda(info.valor_ganho), 'ok')}</div>` : ''}
-          ${info.pct_cota != null ? html`<div><dt title=${t('boloes.title_pct_bolao')}>${t('boloes.pct_bolao')}</dt><dd title=${t('boloes.title_pct_bolao')}><b>${info.pct_cota}%</b></dd></div>` : ''}
+          ${info.pct_cota != null ? html`<div><dt title=${t('boloes.title_pct_bolao')}>${t('boloes.pct_bolao')}</dt><dd title=${t('boloes.title_pct_bolao')}><b>${decimal(info.pct_cota)}%</b></dd></div>` : ''}
         </dl>
       </section>`;
   }

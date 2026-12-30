@@ -13,7 +13,7 @@ import { nomesCurtos } from '../lib/sem-app.js';
 import { esquecerBoloesOrganizador, meusBoloesOrganizador } from './organizador.js';
 import { base } from './agenda.js';
 import { nomeLoteria } from '../lib/loterias.js';
-import { moeda } from '../lib/i18n.js';
+import { moeda, decimal } from '../lib/i18n.js';
 import { SORTEIOS_ESPECIAIS, LOTERIA_DO_SORTEIO, CONCURSOS_ESPECIAIS_DATA, CONCURSOS_ESPECIAIS_PREMIO, proximoEspecialConhecido } from '../lib/especiais.js';
 
 // Criar bolão (renderCriarBolaoOrganizador + _cbTrocarTipoOrg + _cbCriarBolao do app ativo): nome, ícone, modalidade,
@@ -321,7 +321,7 @@ class LaCriarBolao extends LitElement {
             ${this._campo(semParenteses(t('boloes.mensagem_aviso_prompt')), html`<textarea class="cresce" rows="3" maxlength="300" .value=${live(f.avisoCorpo)} @input=${ins('avisoCorpo')}></textarea>`)}
           </details>
           ${this._campo(t('organizador.valor_cota_base'),
-            html`<input inputmode="decimal" placeholder="0,00" ?disabled=${this.editando && this.ativado} .value=${live(f.preco)} @input=${ins('preco')} @change=${arr('preco')}>`, this.editando && this.ativado ? 'somente-leitura' : '', this.editando && this.ativado ? maiuscula(t('organizador.travado_pos_ativacao')) : '')}
+            html`<input inputmode="decimal" placeholder=${decimal(0, 2)} ?disabled=${this.editando && this.ativado} .value=${live(f.preco)} @input=${ins('preco')} @change=${arr('preco')}>`, this.editando && this.ativado ? 'somente-leitura' : '', this.editando && this.ativado ? maiuscula(t('organizador.travado_pos_ativacao')) : '')}
         </section>
 
         <section class="la-cartao">
@@ -330,7 +330,7 @@ class LaCriarBolao extends LitElement {
             ${['nenhuma', 'cotas', 'percentual', 'fixo'].map(v => html`<option value=${v} ?selected=${f.tipoOrg === v}>${t('organizador.tipo_org_' + v)}</option>`)}</select>`)}
           ${f.tipoOrg === 'cotas' ? this._campo(t('organizador.quantas_cotas_admin'), html`<input type="number" min="1" .value=${live(f.adminCotas)} @input=${ins('adminCotas')}>`) : ''}
           ${f.tipoOrg === 'percentual' ? this._campo(t('organizador.percentual_do_premio'), html`<input type="number" min="0" max="100" .value=${live(f.percentual)} @input=${ins('percentual')}>`) : ''}
-          ${f.tipoOrg === 'fixo' ? this._campo(t('organizador.valor_fixo_reais'), html`<input inputmode="decimal" placeholder="0,00" .value=${live(f.valorFixo)} @input=${ins('valorFixo')} @change=${arr('valorFixo')}>`) : ''}
+          ${f.tipoOrg === 'fixo' ? this._campo(t('organizador.valor_fixo_reais'), html`<input inputmode="decimal" placeholder=${decimal(0, 2)} .value=${live(f.valorFixo)} @input=${ins('valorFixo')} @change=${arr('valorFixo')}>`) : ''}
         </section>
         </div><div class="cb-col">
         <section class="la-cartao">

@@ -205,6 +205,10 @@ const CORRECOES = [
   ["' + Math.max.apply(null, vs) + '</span></div>'", "' + (Math.max.apply(null, vs) === 100 ? '00' : Math.max.apply(null, vs)) + '</span></div>'", 'analises'],
   ["{ min: uni[0], max: uni[uni.length - 1], step: 15, id: 'an-i3',", "{ min: uni[0], max: uni[uni.length - 1], topo: cfg.u === 100 ? '00' : '', step: 15, id: 'an-i3',", 'analises'],
   ["' + Math.round(mx - (mx - mn) * f) + '</text>'; });\r\n  series.forEach(", "' + (o.topo && !f ? o.topo : Math.round(mx - (mx - mn) * f)) + '</text>'; });\r\n  series.forEach(", 'analises'],
+  // Análises: no inglês dos Estados Unidos a data vem com o mês antes do dia, como no resto do app (30/12/2026).
+  ["? p[2] + '/' + p[1] + '/' + p[0] : (iso || '')", "? (_idiomaAtual() === 'en-US' ? p[1] + '/' + p[2] : p[2] + '/' + p[1]) + '/' + p[0] : (iso || '')", 'analises'],
+  ["? p[2] + '/' + p[1] : (iso || '')", "? (_idiomaAtual() === 'en-US' ? p[1] + '/' + p[2] : p[2] + '/' + p[1]) : (iso || '')", 'analises'],
+  ['d: esc(px.d) })', "d: esc(_idiomaAtual() === 'en-US' ? String(px.d).replace(/^(\\d+)\\/(\\d+)\\//, '$2/$1/') : px.d) })", 'analises'],
 ];
 function corrigir(s) {
   for (const [de, para, so] of CORRECOES) {

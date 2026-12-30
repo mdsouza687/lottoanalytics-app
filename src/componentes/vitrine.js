@@ -171,7 +171,7 @@ class LaVitrine extends LitElement {
             <div class="land-numeros">
               ${est && est.boloes > 0 ? html`<article><span class="ln-ico"><m3e-icon name="groups"></m3e-icon></span><div><small>${t('v7.land.stat_boloes')}</small><b>${est.boloes.toLocaleString(idiomaAtual())}</b></div></article>` : ''}
               ${est && est.bilhetes > 0 ? html`<article><span class="ln-ico"><m3e-icon name="confirmation_number"></m3e-icon></span><div><small>${t('v7.land.stat_bilhetes')}</small><b>${est.bilhetes.toLocaleString(idiomaAtual())}</b></div></article>` : ''}
-              ${est && est.premios > 0 ? html`<article><span class="ln-ico"><m3e-icon name="trophy"></m3e-icon></span><div><small>${t('v7.land.stat_premios')}</small><b>${est.premios.toLocaleString(idiomaAtual(), { style: 'currency', currency: 'BRL' })}</b></div></article>` : ''}
+              ${est && est.premios > 0 ? html`<article><span class="ln-ico"><m3e-icon name="trophy"></m3e-icon></span><div><small>${t('v7.land.stat_premios')}</small><b>${moeda(est.premios)}</b></div></article>` : ''}
             </div>
           </div>`}
         </div>

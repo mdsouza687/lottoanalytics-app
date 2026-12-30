@@ -1,6 +1,6 @@
 import { LitElement, html } from 'lit';
 import { dividir } from '../lib/premio-regra.js';
-import { t, idiomaAtual, traduzirValor } from '../lib/i18n.js';
+import { t, idiomaAtual, traduzirValor, decimal } from '../lib/i18n.js';
 import { sb } from '../lib/supabase.js';
 import { ir } from '../lib/rotas.js';
 import { aviso, confirmar } from '../lib/avisos.js';
@@ -258,7 +258,7 @@ class LaPremioSaldo extends LitElement {
               ${c.rodadas.map((r, i) => html`<option value=${String(i)}>${this._rotuloRodada(r)}</option>`)}</select></m3e-form-field>
           <div class="ps-valor">
             <m3e-form-field variant="outlined"><label slot="label">${sem(t('boloes.valor_a_creditar'))}</label><span slot="prefix">R$</span>
-              <input type="text" inputmode="decimal" placeholder="0,00" .value=${this.valor} @input=${ev => { this.valor = ev.target.value; this._att(); }}></m3e-form-field>
+              <input type="text" inputmode="decimal" placeholder=${decimal(0, 2)} .value=${this.valor} @input=${ev => { this.valor = ev.target.value; this._att(); }}></m3e-form-field>
             <button type="button" class="la-btn" ?disabled=${!(c.disponivel > 0)} @click=${() => { this.valor = fmt2(c.disponivel); this._att(); }}>${sem(t('boloes.usar_tudo'))}</button>
           </div>
           ${this._previa()}
@@ -270,7 +270,7 @@ class LaPremioSaldo extends LitElement {
           <h2><m3e-icon name="savings"></m3e-icon>${sem(t('boloes.deposito_titulo'))}</h2>
           <p class="meta">${sem(t('boloes.deposito_ajuda'))}</p>
           <m3e-form-field variant="outlined"><label slot="label">${sem(t('boloes.deposito_valor'))}</label><span slot="prefix">R$</span>
-            <input type="text" inputmode="decimal" placeholder="0,00" .value=${this.depValor} @input=${ev => { this.depValor = ev.target.value; }}></m3e-form-field>
+            <input type="text" inputmode="decimal" placeholder=${decimal(0, 2)} .value=${this.depValor} @input=${ev => { this.depValor = ev.target.value; }}></m3e-form-field>
           <m3e-form-field variant="outlined"><label slot="label">${sem(t('boloes.deposito_descricao'))}</label>
             <input type="text" maxlength="120" .value=${this.depDesc} @input=${ev => { this.depDesc = ev.target.value; }}></m3e-form-field>
           ${this.depErro ? html`<div class="erro" role="alert"><span>${this.depErro}</span></div>` : ''}

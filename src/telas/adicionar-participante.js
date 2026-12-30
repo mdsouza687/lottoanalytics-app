@@ -1,7 +1,7 @@
 import { LitElement, html } from 'lit';
 import { SITE } from '../lib/site.js';
 import { live } from 'lit/directives/live.js';
-import { t } from '../lib/i18n.js';
+import { t, decimal } from '../lib/i18n.js';
 import { sb } from '../lib/supabase.js';
 import { ir } from '../lib/rotas.js';
 import { aviso, confirmar, alertar, pedirTexto } from '../lib/avisos.js';
@@ -212,7 +212,7 @@ class LaAdicionarParticipante extends LitElement {
           ${botaoPorqueCpf()}` : ''}
         <div class="ij-linha">
           ${this._campo(t('boloes.th_cotas'), html`<input type="number" min="1" .value=${live(v.cotas)} @input=${set('cotas')}>`)}
-          ${this._campo(t('boloes.th_valor_barra_cota'), html`<input inputmode="decimal" placeholder="0,00" .value=${live(v.valor)} @input=${set('valor')} @change=${e => { v.valor = arrumarValor(e.target.value); this._att(); }}>`)}
+          ${this._campo(t('boloes.th_valor_barra_cota'), html`<input inputmode="decimal" placeholder=${decimal(0, 2)} .value=${live(v.valor)} @input=${set('valor')} @change=${e => { v.valor = arrumarValor(e.target.value); this._att(); }}>`)}
         </div>
         <p class="meta">${t('v7.as.adicionar')}</p>
         <div class="botoes-linha">

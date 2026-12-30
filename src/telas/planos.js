@@ -1,5 +1,5 @@
 import { LitElement, html, render, nothing } from 'lit';
-import { t, idiomaAtual } from '../lib/i18n.js';
+import { t, idiomaAtual, moeda as moedaTela } from '../lib/i18n.js';
 import { conta, aoMudarConta, carregarConta } from '../lib/conta.js';
 import { sb, rpc } from '../lib/supabase.js';
 import { EMAIL_SUPORTE } from '../lib/site.js';
@@ -15,7 +15,7 @@ const DIA = 864e5;
 const ehWindows = () => /Electron/.test(navigator.userAgent);
 const dataLonga = iso => new Date(iso).toLocaleDateString(idiomaAtual(), { day: '2-digit', month: 'long', year: 'numeric' });
 const dataCurta = d => new Date(d).toLocaleDateString(idiomaAtual(), { day: '2-digit', month: '2-digit', year: 'numeric' });
-const moeda = centavos => (centavos / 100).toLocaleString(idiomaAtual(), { style: 'currency', currency: 'BRL' });
+const moeda = centavos => moedaTela(centavos / 100);
 const CLASSE_STATUS = { aprovado: 'ok', pendente: 'alerta', divergente: 'alerta', recusado: 'erro', cancelado: '', reembolsado: '' };
 const ESPERA_RETORNO_MS = 3000, TENTATIVAS_RETORNO = 20, PENDENTE_RECENTE_MS = 30 * 60 * 1000;
 // O pedido de pagamento (PIX ou checkout) vale 15 minutos; passado o prazo sem pagar, ele some da tela (o banco também o esconde e o cancela no Mercado Pago).

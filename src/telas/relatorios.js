@@ -1,5 +1,5 @@
 import { LitElement, html } from 'lit';
-import { t, moeda, idiomaAtual, traduzirMemoria } from '../lib/i18n.js';
+import { t, moeda, decimal, idiomaAtual, traduzirMemoria } from '../lib/i18n.js';
 import { dataTela, diaMes } from '../lib/datas.js';
 import { rpc } from '../lib/supabase.js';
 import { aviso } from '../lib/avisos.js';
@@ -45,7 +45,7 @@ class LaRelatorios extends LitElement {
   _premiado(r) {
     const c = r.conteudo || {};
     const cota = c.cotaInicio != null && c.cotaFim != null ? (c.cotaInicio === c.cotaFim ? t('boloes.no_n', { n: c.cotaInicio }) : t('boloes.no_a', { ini: c.cotaInicio, fim: c.cotaFim })) : '';
-    const info = [cota && t('boloes.sua_cota') + ' ' + cota, c.pct_cota != null && c.pct_cota + '%', c.valor_cota != null && t('boloes.th_valor_barra_cota') + ' ' + moeda(c.valor_cota),
+    const info = [cota && t('boloes.sua_cota') + ' ' + cota, c.pct_cota != null && decimal(c.pct_cota) + '%', c.valor_cota != null && t('boloes.th_valor_barra_cota') + ' ' + moeda(c.valor_cota),
       c.taxa_admin_valor > 0 && t('relatorios.taxa_administracao') + ' ' + moeda(c.taxa_admin_valor)].filter(Boolean);
     return html`
       <details class="rel-item premiado"><summary><m3e-icon name="trophy"></m3e-icon><b>${nomeLoteria(c.loteria)} · ${c.concurso || ''}</b>

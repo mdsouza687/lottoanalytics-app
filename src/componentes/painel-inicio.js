@@ -1,5 +1,5 @@
 import { LitElement, html } from 'lit';
-import { t, idiomaAtual, moeda, traduzirValor } from '../lib/i18n.js';
+import { t, idiomaAtual, moeda, decimal, traduzirValor } from '../lib/i18n.js';
 import { ir } from '../lib/rotas.js';
 import { nomeLoteria, ordemVolante } from '../lib/loterias.js';
 import { rico, puro } from '../lib/texto.js';
@@ -132,8 +132,8 @@ class LaPainelInicio extends LitElement {
       <h2 class="p-cab"><span class="p-ponto r"></span>${t('dash.desvio_pausas')}</h2>
       ${this._hist == null ? this._carregando() : !d ? this._semHist() : html`
         <p class="meta">${t('v7.dash.desvio_sub')}</p>
-        <div class="p-desvio-top">${d.top.map(it => html`<div class="p-desvio-item" title="${t('v7.dash.atraso')}: ${it.atraso} · ${t('v7.dash.media')}: ${it.media.toFixed(1)}">
-          <span class="bola lot">${l === 'supersete' ? it.v % 10 : rotuloNumero(l, it.v)}</span><b>${it.mult.toFixed(1)}×</b>
+        <div class="p-desvio-top">${d.top.map(it => html`<div class="p-desvio-item" title="${t('v7.dash.atraso')}: ${it.atraso} · ${t('v7.dash.media')}: ${decimal(it.media, 1)}">
+          <span class="bola lot">${l === 'supersete' ? it.v % 10 : rotuloNumero(l, it.v)}</span><b>${decimal(it.mult, 1)}×</b>
           ${l === 'supersete' ? html`<small class="meta">${t('v7.dash.coluna', { n: Math.floor(it.v / 10) + 1 })}</small>` : ''}</div>`)}</div>
 `}
     </section>`;

@@ -67,8 +67,16 @@ export function aoMudarIdioma(f) { ouvintes.add(f); return () => ouvintes.delete
 export function iniciarIdioma() { definirIdioma(detectar()); }
 
 /** Valor em moeda conforme o idioma (BRL por padrão). */
+// O navegador, em espanhol e italiano, escreveria "117,00 BRL"; o app, os documentos e os manuais usam sempre "R$ 117,00".
 export function moeda(v, codigoMoeda = 'BRL') {
-  return new Intl.NumberFormat(atual === 'en-GB' ? 'en-GB' : atual, { style: 'currency', currency: codigoMoeda }).format(v || 0);
+  return new Intl.NumberFormat(codigoMoeda === 'BRL' && (atual === 'es-ES' || atual === 'it-IT') ? 'pt-BR' : atual, { style: 'currency', currency: codigoMoeda }).format(v || 0);
+}
+
+/** Número com a vírgula ou o ponto do idioma: decimal(12.5) → "12,5" ou "12.5"; com casas fixas: decimal(3, 2) → "3,00". */
+export function decimal(v, casas) {
+  const n = Number(v);
+  if (v == null || v === '' || !Number.isFinite(n)) return String(v ?? '');
+  return n.toLocaleString(atual, casas == null ? { maximumFractionDigits: 2 } : { minimumFractionDigits: casas, maximumFractionDigits: casas });
 }
 
 // Faixas de prêmio vêm da Caixa em português ("6 acertos", "5 acertos + 1 ou nenhum trevo", "Time do Coração"…):
@@ -99,7 +107,9 @@ const MEM_TR = {
 export function traduzirMemoria(s) {
   const tr = MEM_TR[String(idiomaAtual()).slice(0, 2)];
   const m = tr && /^(\d+) cotas? de (\d+) pagas · ([\d.,]+)% do prêmio \((automático|manual)\)(?: · taxa administrativa de ([\d.,]+)% já descontada do prêmio bruto)?$/.exec(String(s || '').trim());
-  return m ? tr(m[1], m[2], m[3], m[4], m[5]) : s;
+  if (!m) return idiomaAtual() === 'pt-BR' ? String(s || '').replace(/(\d)\.(\d+)%/g, '$1,$2%') : s;
+  const n = x => x && (idiomaAtual().startsWith('en') ? x.replace(',', '.') : x.replace('.', ','));
+  return tr(m[1], m[2], n(m[3]), m[4], n(m[5]));
 }
 
 // Valores que chegam prontos em português ("US$ 20,9 Milhões", "R$ 16.000.000,00"): traduz a palavra e, em inglês, troca os

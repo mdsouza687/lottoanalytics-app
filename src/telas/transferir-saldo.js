@@ -1,5 +1,5 @@
 import { LitElement, html } from 'lit';
-import { t, traduzirValor } from '../lib/i18n.js';
+import { t, traduzirValor, decimal } from '../lib/i18n.js';
 import { sb } from '../lib/supabase.js';
 import { ir } from '../lib/rotas.js';
 import { aviso, confirmar } from '../lib/avisos.js';
@@ -83,10 +83,10 @@ class LaTransferirSaldo extends LitElement {
             <select .value=${this.destino} @change=${e => { this.destino = e.target.value; this._limpar(); }}>
               ${this.lista.length ? this.lista.map(b => html`<option value=${b.id} ?selected=${b.id === this.destino}>${b.nome}</option>`) : html`<option value="">${sem(t('boloes.ts_sem_destino'))}</option>`}</select></m3e-form-field>
           <m3e-form-field variant="outlined"><label slot="label">${sem(t('boloes.ts_valor'))}</label><span slot="prefix">R$</span>
-            <input type="text" inputmode="decimal" placeholder="0,00" .value=${this.valor} @input=${e => { this.valor = e.target.value; this._limpar(); }}></m3e-form-field>
+            <input type="text" inputmode="decimal" placeholder=${decimal(0, 2)} .value=${this.valor} @input=${e => { this.valor = e.target.value; this._limpar(); }}></m3e-form-field>
           <button type="button" class="la-btn" ?disabled=${this.ocupado} @click=${() => this._simular()}><m3e-icon name="calculate"></m3e-icon>${sem(t('boloes.ts_simular'))}</button>
           ${s ? html`<ul class="ts-divisao">${(s.divisao || []).map(d => html`<li>
-            <span>${d.nome} · ${d.cotas} ${sem(t('boloes.ts_col_cotas'))} (${Number(d.percentual).toFixed(2)}%)</span>
+            <span>${d.nome} · ${d.cotas} ${sem(t('boloes.ts_col_cotas'))} (${decimal(d.percentual, 2)}%)</span>
             <span class="ts-valores">${sem(t('boloes.ts_recebe'))} <b class="ok">${m(d.valor)}</b><br>${sem(t('boloes.ts_paga'))} <b class=${d.a_pagar_destino > 0 ? 'warn' : 'fraco'}>${d.a_pagar_destino == null ? '—' : m(d.a_pagar_destino)}</b>
               ${d.cotas_destino_depois != null ? html`<br><small class="meta">${sem(t(d.ja_pago_destino ? 'boloes.ts_fica_com_pago' : 'boloes.ts_fica_com', { n: d.cotas_destino_depois }))}</small>` : ''}</span></li>`)}</ul>
             ${(s.erros || []).length ? html`<div class="erro" role="alert"><span>${s.erros.map(e => html`• ${e}<br>`)}

@@ -1,7 +1,7 @@
 import { logoLoteria } from '../lib/jogos.js';
 import { puro } from '../lib/texto.js';
 import { LitElement, html } from 'lit';
-import { t, idiomaAtual, traduzirValor } from '../lib/i18n.js';
+import { t, idiomaAtual, traduzirValor, moeda, decimal } from '../lib/i18n.js';
 import { dataTela } from '../lib/datas.js';
 import { sb, rpc } from '../lib/supabase.js';
 import { aviso, confirmar, pedirMotivo } from '../lib/avisos.js';
@@ -68,7 +68,7 @@ function rotuloJogos(lista, f, bilheteDe) {
   return t(bilhetes.size === 1 ? 'v7.cota.q_bolao' : 'v7.cota.q_boloes', { n: num(bilhetes.size), cota });
 }
 
-const brl = v => Number(v || 0).toLocaleString(idiomaAtual(), { style: 'currency', currency: 'BRL' });
+const brl = v => moeda(Number(v || 0));
 
 function bola(n, acertou, extra) { return html`<span class="la-bola ${acertou ? 'acerto' : ''} ${extra || ''}">${String(n).padStart(2, '0')}</span>`; }
 
@@ -268,7 +268,7 @@ class LaJogosBolao extends LitElement {
         ${partes.map(p => html`
           <div class="parte-estimada"><m3e-icon name="trophy" aria-hidden="true"></m3e-icon><span class="pe2-rot">${rotuloSeGanhar(l, this._prox && this._prox[l] ? this._prox[l].proxData : null)}</span>
             <b class="num">${brl(p.valor)}</b>${p.jogos ? html`<span class="pe2-jogos">${p.jogos}</span>` : ''}
-            <span class="pe2-txt">${p.f ? t('v7.cota.parte_estimada', { pct: this.info.pct_cota, estimativa: traduzirValor(est), minhas: p.f.minhas, total: p.f.total }) : t('boloes.sua_parte_estimada', { pct: this.info.pct_cota, estimativa: traduzirValor(est) })}</span></div>`)}
+            <span class="pe2-txt">${p.f ? t('v7.cota.parte_estimada', { pct: decimal(this.info.pct_cota), estimativa: traduzirValor(est), minhas: p.f.minhas, total: p.f.total }) : t('boloes.sua_parte_estimada', { pct: decimal(this.info.pct_cota), estimativa: traduzirValor(est) })}</span></div>`)}
         <div class="bloco-cab"><h2>${logoLoteria(l) ? html`<span class="la-chip-lot g"><img src=${logoLoteria(l)} alt=${nomeLoteria(l)}></span>` : html`<m3e-icon name="casino"></m3e-icon>${nomeLoteria(l)}`}</h2><span class="bloco-qtd" title=${t('organizador.jogos_vinculados_agora_titulo')} aria-label=${jogos.length + ' · ' + t('organizador.jogos_vinculados_agora_titulo')}>${jogos.length}</span>
           <div class="la-abas" role="tablist">
             <button type="button" role="tab" aria-selected=${filtro === 'todos'} class=${filtro === 'todos' ? 'on' : ''} @click=${() => { this._filtro = { ...this._filtro, [l]: 'todos' }; }}>${t('geral.todos')}</button>

@@ -1,5 +1,5 @@
 import { LitElement, html } from 'lit';
-import { t } from '../lib/i18n.js';
+import { t, decimal } from '../lib/i18n.js';
 import { ir } from '../lib/rotas.js';
 import { puro } from '../lib/texto.js';
 import { regras, R, estiloLot, historicoDaBase } from '../lib/jogos.js';
@@ -137,7 +137,7 @@ class LaQualidade extends LitElement {
       <section class="painel"><div class="res-tit"><m3e-icon name="verified"></m3e-icon><h2>${sem(t('v7.fx.painel_qualidade'))}</h2></div>
         ${this._painel(cfg)}
         <h3>${sem(t('v7.fx.teste_aleatoriedade'))}</h3>
-        <p class="qd-chi">${!this.hist ? '…' : chi ? (chi.significativo ? sem(t('v7.fx.chi_desvio', { chi2: chi.chi2, n: chi.n })) : sem(t('v7.fx.chi_ok', { chi2: chi.chi2, n: chi.n }))) : sem(t('v7.fx.historico_insuficiente'))}</p>
+        <p class="qd-chi">${!this.hist ? '…' : chi ? (chi.significativo ? sem(t('v7.fx.chi_desvio', { chi2: decimal(chi.chi2), n: chi.n })) : sem(t('v7.fx.chi_ok', { chi2: decimal(chi.chi2), n: chi.n }))) : sem(t('v7.fx.historico_insuficiente'))}</p>
         <p class="meta qd-nota">${sem(t('v7.fx.disclaimer_score'))}</p>
       </section>
 
@@ -160,8 +160,8 @@ class LaQualidade extends LitElement {
           : html`<p class="meta">${sem(t('v7.fx.motor_testado'))} <b>${sem(t(b.motor === 'm2' ? 'v7.fx.motor_ia' : 'v7.fx.motor_estatistico'))}</b> · ${sem(t('v7.fx.n_concursos_testados', { n: b.testes }))} · ${sem(t('v7.fx.n_jogos_gerados_total', { n: b.total }))}</p>
             <table class="fx-tabela"><thead><tr><th></th><th>${sem(t('v7.fx.observado_dois_pontos')).replace(/:$/, '')}</th><th>${sem(t('v7.fx.esperado_dois_pontos')).replace(/:$/, '')}</th></tr></thead>
               <tbody>${b.comparativo.map(x => html`<tr><td><b>${sem(t('v7.fx.n_pontos', { n: x.pontos }))}</b></td>
-                <td class=${x.taxaObs > x.taxaTeo ? 'qd-alto' : x.taxaObs < x.taxaTeo * 0.7 ? 'qd-baixo' : ''}><b>${x.taxaObs.toFixed(2)}%</b> <span class="meta">(${sem(t('v7.fx.n_jogos_parenteses', { n: x.observado }))})</span></td>
-                <td>${x.taxaTeo.toFixed(2)}%</td></tr>`)}</tbody></table>
+                <td class=${x.taxaObs > x.taxaTeo ? 'qd-alto' : x.taxaObs < x.taxaTeo * 0.7 ? 'qd-baixo' : ''}><b>${decimal(x.taxaObs, 2)}%</b> <span class="meta">(${sem(t('v7.fx.n_jogos_parenteses', { n: x.observado }))})</span></td>
+                <td>${decimal(x.taxaTeo, 2)}%</td></tr>`)}</tbody></table>
             <m3e-button variant="text" @click=${() => this._validar()}><m3e-icon slot="icon" name="refresh"></m3e-icon>${sem(t('v7.fx.validar_historico'))}</m3e-button>`}
         <p class="meta qd-nota">${sem(t('v7.fx.explicacao_backtest'))}</p>
       </section>`}
