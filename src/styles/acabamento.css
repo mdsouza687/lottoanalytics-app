@@ -405,7 +405,7 @@ m3e-form-field:has(:disabled) > label { color: var(--la-texto-secundario) !impor
 :root[data-s='dark'] .cor-lot select { color: color-mix(in srgb, var(--cor-lot) 35%, #fff); }
 
 /* "Enviar em nome de": quem organiza escolhe de quem é o comprovante (28/12/2026) */
-.em-nome { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 0 12px; margin-top: 16px; }
+.em-nome { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 10px 12px; margin-top: 16px; }
 .em-nome m3e-form-field { flex: 1 1 220px; min-width: 0; }
 .em-nome .pf-arquivo { align-self: flex-start; margin-top: 5px; } /* centralizado com o campo (56 px) */
 .em-nome .desligado { opacity: .5; pointer-events: none; }

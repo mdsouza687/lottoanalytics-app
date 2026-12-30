@@ -626,6 +626,55 @@ m3e-theme { --card: var(--la-fundo-superficie); --bg2: var(--la-fundo-superficie
 /* ---- Bolão: abas em duas colunas (Figma) ---- */
 .bl-col { display: flex; flex-direction: column; gap: 18px; min-width: 0; }
 .bl-duas { align-items: start; }
+/* Aba Informações do bolão (30/12/2026). Numa coluna só, os cartões das duas colunas se juntam na ordem de quem paga: cota, pagamento, comprovante, mensagens */
+@media (max-width: 1023px) {
+  .bl .bl-confirmados .linhas > div { display: contents; } .bl .bl-confirmados .linhas > div + div > * { border-top: 1px solid var(--la-borda-padrao); }
+  .bl-info { gap: 18px; } .bl-info > .bl-col { display: contents; }
+  .bl-info .bl-chave { order: 1; } .bl-info .bl-pagamento { order: 2; } .bl-info .bl-comprovante { order: 3; } .bl-info la-mensagens-bolao { order: 4; } .bl-info .bl-confirmados { order: 5; }
+  .bl-info .bl-palpite { order: 6; gap: 10px; padding: 0; border: 0; background: none; box-shadow: none; }
+  .bl-palpite .la-btn { width: 100%; } .bl-palpite .meta { margin: 0; }
+  .bl-fin { display: flex; flex-direction: column; gap: 18px; } .bl-fin > .bl-duas, .bl-fin > .bl-duas > .bl-col { display: contents; }
+  .bl-fin .bl-semanas { order: 1; } .bl-fin .bl-pendencias > * { order: 2; } .bl-fin .botoes-acao { order: 3; }
+}
+/* Em tela larga não sobra espaço vazio: as colunas terminam na mesma linha (a conversa cresce; se for a esquerda a menor, os três cartões dividem a diferença),
+   os confirmados e os documentos viram blocos que preenchem a largura e os botões ocupam a linha inteira */
+@media (min-width: 1024px) {
+  .bl-info { gap: 18px 24px; align-items: stretch; }
+  .bl-info > .bl-col:first-child > * { flex: 1 1 auto; }
+  .bl-info la-mensagens-bolao { flex: 1 1 auto; display: flex; flex-direction: column; }
+  .bl-info la-mensagens-bolao > .painel { flex: 1 1 auto; display: flex; flex-direction: column; }
+  .bl-info .msg-lista { flex: 1 1 0px; min-height: 40px; max-height: none; } .bl-info .msg-lista:has(.balao) { min-height: 160px; }
+  .bl-info .msg-lista:not(:has(.balao)) { justify-content: center; }
+  .bl-palpite { text-align: center; padding: 18px 24px; gap: 8px; } .bl-palpite .la-btn { width: 100%; } .bl-palpite .meta { margin: 0; }
+  .bl-info > .bl-confirmados { grid-column: 1 / -1; height: auto; }
+  .bl .bl-confirmados .linhas { display: flex; flex-wrap: wrap; gap: 10px; }
+  .bl .bl-confirmados .linhas > div { flex: 1 1 calc((100% - (var(--col) - 1) * 10px) / var(--col) - 1px); display: flex; flex-direction: column; min-width: 0; box-sizing: border-box; padding: 10px 14px; border-radius: 12px; background: var(--la-fundo-superficie-2); }
+  .bl .bl-confirmados .linhas > div > * { padding: 0; border: 0; text-align: left; } .bl .bl-confirmados .linhas dt { font-weight: 600; color: var(--la-texto-principal); overflow-wrap: anywhere; }
+  .bl .botoes-acao > .la-btn { flex: 1 1 auto; } .bl-fin .botoes-acao > .la-btn { flex-basis: 0; }
+  .bl-fin { display: flex; flex-direction: column; gap: 18px; } .bl-fin > .la-duas { align-items: stretch; } .bl-fin > .la-duas > .bl-col > * { flex: 1 1 auto; }
+  .bl-semanas > section.painel { display: flex; flex-flow: row wrap; gap: 10px; } .bl-semanas > section.painel > h2 { flex: 1 0 100%; }
+  .bl-semanas > section.painel > .semana-linha { flex: 1 1 210px; flex-direction: column; align-items: flex-start; justify-content: center; gap: 8px; min-width: 0; margin: 0; padding: 12px 14px; border: 0; border-radius: 12px; background: var(--la-fundo-superficie-2); }
+  .bl-semanas > section.painel > .semana-linha > span { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; } .bl-semanas > section.painel > .semana-linha .tag.neutra { background: var(--la-fundo-superficie); }
+  .bl .bl-cotas .linhas { grid-template-columns: none; grid-template-rows: auto auto; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); column-gap: 24px; align-items: center; }
+  .bl .bl-cotas .regua { display: none; } .bl .bl-cotas .linhas > * { padding: 0; border: 0; text-align: left; } .bl .bl-cotas .linhas dd { font-size: 17px; line-height: 40px; }
+  .bl .docs-lista { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 10px; }
+  .bl .doc-linha { grid-column: span 2; border: 0; padding-right: 10px; border-radius: 12px; background: var(--la-fundo-superficie-2); } .bl .doc-linha:nth-child(n + 4) { grid-column: span 3; }
+  .bl .doc-video { background: var(--la-fundo-superficie); }
+}
+@media (min-width: 1024px) and (max-width: 1179px) {
+  .bl-info { grid-template-columns: minmax(0, 1fr) 330px; }
+  .bl .bl-confirmados .linhas > div { flex-basis: calc((100% - (var(--col-m) - 1) * 10px) / var(--col-m) - 1px); }
+  .bl .doc-linha, .bl .doc-linha:nth-child(n + 4) { grid-column: span 3; } .bl .doc-linha:last-child:nth-child(odd) { grid-column: 1 / -1; }
+}
+/* Monitor grande (30/12/2026): a página do bolão usa a largura da tela, com o mesmo desenho e a mesma proporção entre as colunas */
+@media (min-width: 1440px) { .bl { max-width: 1960px; } }
+@media (min-width: 1700px) {
+  .bl .la-duas { grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr); }
+}
+@media (min-width: 2000px) {
+  .bl .docs-lista { grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); }
+  .bl .doc-linha, .bl .doc-linha:nth-child(n + 4) { grid-column: auto; }
+}
 .bl-saldo { font: 800 32px/40px var(--la-fonte); color: var(--la-texto-principal); }
 .bl-saldo.ok { color: var(--la-estado-sucesso); } .bl-saldo.perigo { color: var(--la-estado-erro); }
 

@@ -5,6 +5,33 @@ import { t, idiomaAtual } from './i18n.js';
 import { aviso } from './avisos.js';
 
 const NOVIDADES = {
+  '7.0.3': {
+    'pt-BR': [
+      "No computador, a página do bolão usa a largura da tela e ficou mais curta: o comprovante fica embaixo de Sua cota, e as mensagens, embaixo de Pagamento.",
+      "Na área do Organizador, os bolões ativos e os inativos ficam separados.",
+      "As mensagens do organizador são só para os bolões ativos.",
+    ],
+    'en-US': [
+      "On the computer, the pool page uses the full width of the screen and is shorter: the receipt is below Your share, and the messages are below Payment.",
+      "In the Organizer area, active and inactive pools are now separate.",
+      "The organizer’s messages are only for active pools.",
+    ],
+    'en-GB': [
+      "On the computer, the syndicate page uses the full width of the screen and is shorter: the receipt is below Your share, and the messages are below Payment.",
+      "In the Organiser area, active and inactive syndicates are now separate.",
+      "The organiser’s messages are only for active syndicates.",
+    ],
+    'es-ES': [
+      "En el ordenador, la página del grupo usa todo el ancho de la pantalla y es más corta: el comprobante queda debajo de Tu cuota, y los mensajes, debajo de Pago.",
+      "En el área del Organizador, los grupos activos y los inactivos quedan separados.",
+      "Los mensajes del organizador son solo para los grupos activos.",
+    ],
+    'it-IT': [
+      "Al computer, la pagina del gruppo usa tutta la larghezza dello schermo ed è più corta: la ricevuta è sotto La tua quota e i messaggi sono sotto Pagamento.",
+      "Nell’area dell’Organizzatore, i gruppi attivi e quelli inattivi sono separati.",
+      "I messaggi dell’organizzatore sono solo per i gruppi attivi.",
+    ],
+  },
   '7.0.2': {
     'pt-BR': [
       "Na área do Organizador, os bolões ativos e os inativos ficam separados.",

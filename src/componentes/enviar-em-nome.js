@@ -26,7 +26,7 @@ class LaEnviarEmNome extends LitElement {
     const podem = l.filter(p => p.termos_aceitos_em), p = podem.find(x => x.id === (this._sel == null ? this.eu : this._sel)), livre = p && !this._ocupado;
     return html`<p class="meta">${t('v7.org.em_nome_desc')}${podem.length < l.length ? ' ' + t('v7.as.so_assinou') : ''}</p>
       <div class="em-nome">
-        <m3e-form-field variant="outlined"><label slot="label">${t('v7.org.em_nome_de')}</label>
+        <m3e-form-field variant="outlined" hide-subscript="always"><label slot="label">${t('v7.org.em_nome_de')}</label>
           <select @change=${e => { this._sel = e.target.value; }}>
             <option value="" ?selected=${!p}>${t('boloes.escolha_participante').replace(/\.$/, '')}</option>
             ${l.map(x => html`<option value=${x.id} ?selected=${p === x} ?disabled=${!x.termos_aceitos_em}>${x.termos_aceitos_em ? x.nome : t('v7.as.nome_falta', { nome: x.nome })}</option>`)}</select></m3e-form-field>

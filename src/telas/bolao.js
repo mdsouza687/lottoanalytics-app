@@ -34,6 +34,9 @@ const URL_ITCMD = SITE + '/itcmd-rateio-de-premios.html';
 const semHtml = s => String(s || '').replace(/<[^>]+>/g, '').trim();
 const opcional = p => p.then(d => d, () => null); // RPC que pode não existir no banco (ex.: teste atrasado)
 
+/** Quantos blocos por linha, no máximo `max`, para as linhas saírem parelhas (7 = 4 + 3, e não 5 + 2). */
+const porLinha = (n, max) => Math.ceil(n / Math.ceil(n / max));
+
 class LaBolao extends LitElement {
   static properties = { bolaoId: { attribute: 'bolao-id' }, _ctx: { state: true }, _erro: { state: true }, _aba: { state: true }, _docTipoGate: { state: true } };
   createRenderRoot() { return this; }
@@ -68,8 +71,8 @@ class LaBolao extends LitElement {
         listarComprovantes(info.bolao_participante_id).catch(() => []),
         souOrg ? sb.from('bolao_participantes').select('id,nome,participante_user_id,status,termos_aceitos_em').eq('bolao_id', id).is('deleted_at', null).order('nome').then(r => r.data || [], () => []) : [],
         info.termos_aceitos_em || souOrg ? 'aceito' : opcional(rpc('rpc_participante_meus_boloes')).then(l => ((l || []).find(b => b.bolao_id === id) || {}).convite_status),
-        // Só o administrador do sistema, no bolão em que é o único participante, recebe resposta aqui (true/false); nos outros casos vem vazio
-        souOrg && (!conta().carregado || conta().superAdmin) ? opcional(rpc('rpc_premio_area_comum_ver', { p_bolao_id: id })) : null
+        // Só o administrador do sistema recebe resposta aqui: no bolão em que é o único participante, ou se há prêmio dele guardado; nos outros casos vem vazio
+        souOrg && (!conta().carregado || conta().superAdmin) ? opcional(rpc('rpc_premio_area_comum_estado', { p_bolao_id: id })) : null
       ]);
       // CPF pendente (10/12): a lista entra sem CPF, mas a pessoa só participa depois de informar o CPF
       const precisaCpf = !souOrg && info.bolao_participante_id ? await rpc('rpc_participante_precisa_cpf', { p_bolao_participante_id: info.bolao_participante_id }).catch(() => false) : false;
@@ -119,7 +122,8 @@ class LaBolao extends LitElement {
   // valor em dinheiro fica inteiro na mesma linha (o rótulo é que quebra)
   _linha(k, v, cls = '') { return html`<dt>${k}</dt><dd class="${cls} ${typeof v === 'string' && /^[−\-\s]*(\p{Sc}|[A-Z]{1,3}\p{Sc})|\p{Sc}$/u.test(v) ? 'valor' : ''}">${v}</dd>`; }
 
-  // Aba Informações (Figma): informações gerais e sua cota à esquerda; pagamento e mensagens à direita.
+  // Aba Informações em tela larga (30/12/2026): informações gerais, sua cota e o comprovante à esquerda; pagamento e mensagens à direita.
+  // No celular é uma coluna só, na ordem do pagamento: cota, pagamento, comprovante, mensagens (a ordem está em .bl-info, no CSS).
   _geral() {
     const { info } = this._ctx, saldo = Number(info.saldo_disponivel || 0);
     return html`
@@ -144,17 +148,17 @@ class LaBolao extends LitElement {
   _pagamento() {
     const { info } = this._ctx, pago = info.status_pag === 'pago';
     return html`
-      <section class="la-cartao"><h2>${t('v7.bl.pagamento')}</h2>
+      <section class="la-cartao bl-pagamento"><h2>${t('v7.bl.pagamento')}</h2>
         <dl class="linhas num">
           ${this._linha(t('boloes.th_pagamento'), html`<span class="la-selo ${pago ? 'ok' : 'alerta'}">${pago ? semHtml(t('boloes.check_pago')).replace(/^✓\s*/, '') : t('geral.pendente')}</span>`)}
           ${info.admin_nome ? this._linha(t('boloes.organizador'), info.admin_nome) : ''}
           ${info.admin_pix ? this._linha('PIX (' + (info.admin_pix_tipo || t('boloes.chave')) + ')', html`<span class="copiavel">${info.admin_pix}</span>`) : ''}
         </dl>
-      </section>
-      ${this._comprovantes()}`;
+      </section>`;
   }
 
-  // Aba Financeiro (Figma): meu saldo e detalhes; à direita, o que o organizador precisa acompanhar.
+  // Aba Financeiro: meu saldo e, ao lado, o que o organizador precisa acompanhar; embaixo, na largura toda, os botões e as semanas (30/12/2026).
+  // No celular a ordem continua: saldo, semanas, pendências, botões (.bl-fin, no CSS).
   _saldoPessoal() {
     const { info } = this._ctx;
     return html`
@@ -182,21 +186,22 @@ class LaBolao extends LitElement {
             <div class="devolver"><div><b>${p.nome}</b>${p.pix ? html`<span class="sub">PIX (${p.pix_tipo || t('boloes.chave')}): ${p.pix}</span>` : ''}</div>
               <div class="devolver-acao"><span class="warn num">${moeda(p.valor)}</span>
                 <button type="button" class="la-btn" @click=${() => this._devolvido(p)}>${t('boloes.dev_marcar')}</button></div></div>`)}
-        </section>` : '',
-      souOrg ? html`
+        </section>` : ''
+    ].filter(x => x !== '');
+    const semanas = [premiosDaSemana(this._ctx.rodadas, this._ctx.jogos, info.modalidade, info.semana_inicio, info.semana_fim),
+      gastosDiarios(this._ctx.rodadas, info.modalidade, info.semana_inicio)].filter(x => x !== '');
+    return html`
+      <div class="bl-fin">
+        <div class="${direita.length ? 'la-duas' : ''} bl-duas">
+          <div class="bl-col">${this._saldoPessoal()}</div>
+          ${direita.length ? html`<div class="bl-col bl-pendencias">${direita}</div>` : ''}
+        </div>
+        ${souOrg ? html`
         <div class="botoes-acao">
           <button type="button" class="la-btn" @click=${() => ir('/bolao/' + this.bolaoId + '/premio-saldo')}><m3e-icon name="trophy"></m3e-icon>${t('boloes.premio_saldo_titulo')}</button>
           <button type="button" class="la-btn" @click=${() => ir('/bolao/' + this.bolaoId + '/transferir')}><m3e-icon name="sync_alt"></m3e-icon>${t('boloes.ts_botao')}</button>
-        </div>` : ''
-    ].filter(x => x !== '');
-    return html`
-      <div class="${direita.length ? 'la-duas' : ''} bl-duas">
-        <div class="bl-col">
-          ${this._saldoPessoal()}
-          ${premiosDaSemana(this._ctx.rodadas, this._ctx.jogos, info.modalidade, info.semana_inicio, info.semana_fim)}
-          ${gastosDiarios(this._ctx.rodadas, info.modalidade, info.semana_inicio)}
-        </div>
-        ${direita.length ? html`<div class="bl-col">${direita}</div>` : ''}
+        </div>` : ''}
+        ${semanas.length ? html`<div class="bl-col bl-semanas">${semanas}</div>` : ''}
       </div>`;
   }
 
@@ -208,7 +213,7 @@ class LaBolao extends LitElement {
     const motivo = emNome ? '' : ativado ? t('boloes.bolao_ja_ativado_sem_comprovante') : !prazoOk ? t('boloes.prazo_pagamento_encerrado') : '';
     if (!comprovantes.length && !pode && !motivo && !emNome) return '';
     return html`
-      <section class="la-cartao"><h2><m3e-icon name="receipt_long"></m3e-icon>${t('boloes.comprovante_pagamento')}</h2>
+      <section class="la-cartao bl-comprovante"><h2><m3e-icon name="receipt_long"></m3e-icon>${t('boloes.comprovante_pagamento')}</h2>
         ${emNome ? html`<la-enviar-em-nome bolao-id=${this.bolaoId} .pessoas=${pessoas} eu=${info.bolao_participante_id || ''} ?ativado=${ativado} @enviado=${() => this._carregar()}></la-enviar-em-nome>`
           : pode ? html`
           <label class="la-btn pf-arquivo"><m3e-icon name="attach_file"></m3e-icon>${semHtml(t('boloes.enviar_comprovante_pix'))}
@@ -238,7 +243,7 @@ class LaBolao extends LitElement {
       const max = preco > 0 ? Math.floor((Number(info.valor_cota || 0) + 0.005) / preco) : 0;
       const podeSubir = max > atual;
       return html`
-        <section class="la-cartao"><h2><m3e-icon name="casino"></m3e-icon>${t('boloes.th_cotas')}</h2>
+        <section class="la-cartao bl-cotas"><h2><m3e-icon name="casino"></m3e-icon>${t('boloes.th_cotas')}</h2>
           <dl class="linhas num">${this._linha(t('boloes.th_valor_barra_cota'), precoTxt)}
             ${this._linha(t('boloes.th_cotas'), podeSubir ? html`<input class="entrada-cotas" type="number" min=${atual} max=${max} .value=${String(atual)} id="cotas-edit">` : atual)}</dl>
           <div class="faixa ok"><span>${unsafeHTML(podeSubir ? t('boloes.cotas_ja_pagas_saldo', { n: atual, max }) : transf > 0 ? t('boloes.cotas_ja_pagas_org', { n: atual }) : t('boloes.cotas_ja_pagas', { n: atual }))}</span></div>
@@ -250,7 +255,7 @@ class LaBolao extends LitElement {
     const total = n => Math.max(0, Math.max(n, minimo) * preco - credito);
     const n = this._cotasDigitadas || atual;
     return html`
-      <section class="la-cartao"><h2><m3e-icon name="casino"></m3e-icon>${t('boloes.escolher_cotas')}</h2>
+      <section class="la-cartao bl-cotas"><h2><m3e-icon name="casino"></m3e-icon>${t('boloes.escolher_cotas')}</h2>
         <div class="faixa warn"><m3e-icon name="warning"></m3e-icon><span>${t('boloes.aviso_cotas_travam_na_ativacao')}</span></div>
         <dl class="linhas num">
           ${this._linha(t('boloes.th_valor_barra_cota'), precoTxt)}
@@ -354,24 +359,33 @@ class LaBolao extends LitElement {
     catch (e) { aviso(e.message); }
   }
 
-  // Privacidade do administrador do sistema, no bolão pessoal (só ele participa; quem decide é o servidor): os prêmios deste bolão
-  // entram ou não nos dois números que todos veem (Bilhetes ganhadores e Prêmios de Loterias Recebidos). Só mexe na exibição: o prêmio
-  // continua guardado, e o bolão, os avisos e os documentos não mudam.
+  // Privacidade do administrador do sistema, no bolão pessoal (só ele participa; quem decide é o servidor): prêmio novo chega guardado, fora
+  // dos dois números que todos veem (Bilhetes ganhadores e Prêmios de Loterias Recebidos). Ligar exibe o que estava guardado, e o que já foi
+  // exibido não volta a ser escondido. Prêmio acima de R$ 10.000.000 chega guardado em qualquer bolão dele. Bolão, avisos e documentos não mudam.
   _premioAreaComum() {
-    const ligada = this._ctx.premioComum;
-    if (typeof ligada !== 'boolean') return '';
-    return html`<section class="la-cartao"><div class="la-linha pf-cfg"><span class="la-icone-q"><m3e-icon name="trophy"></m3e-icon></span>
-      <span class="la-linha-txt"><span class="la-linha-tit">${t('v7.pc.titulo')}</span><span class="la-linha-sub">${t(ligada ? 'v7.pc.ligado' : 'v7.pc.desligado')}</span></span>
-      <m3e-switch ?checked=${ligada} aria-label=${t('v7.pc.titulo')} @change=${e => this._mudarPremioComum(e.target)}></m3e-switch></div></section>`;
+    const c = this._ctx.premioComum;
+    if (!c) return '';
+    const situacao = c.ligada ? t('v7.pc.ligado')
+      : c.premios ? t(Number(c.bilhetes) === 1 ? 'v7.pc.um' : 'v7.pc.varios', { n: c.bilhetes, valor: moeda(c.valor) }) : t('v7.pc.desligado');
+    return html`<section class="la-cartao bl-chave"><div class="la-linha pf-cfg"><span class="la-icone-q"><m3e-icon name="trophy"></m3e-icon></span>
+      <span class="la-linha-txt"><span class="la-linha-tit">${t('v7.pc.titulo')}</span><span class="la-linha-sub">${situacao}</span></span>
+      <m3e-switch ?checked=${c.ligada} aria-label=${t('v7.pc.titulo')} @change=${e => this._mudarPremioComum(e.target)}></m3e-switch></div></section>`;
   }
   async _mudarPremioComum(chave) {
-    const mostrar = chave.checked, id = this.bolaoId;
+    const ligar = chave.checked, id = this.bolaoId;
+    const mostra = c => { if (this._ctx && this.bolaoId === id) this._ctx = { ...this._ctx, premioComum: c && !c.acabou ? c : null }; chave.checked = !!(c && c.ligada); };
     chave.disabled = true;
     try {
-      const r = await rpc('rpc_premio_area_comum_definir', { p_bolao_id: id, p_mostrar: mostrar });
-      if (this._ctx && this.bolaoId === id) this._ctx = { ...this._ctx, premioComum: r === true };
-    } catch (e) { chave.checked = !mostrar; aviso(t('v7.pc.erro')); }
-    chave.disabled = false;
+      let ate = null;
+      if (ligar) {
+        // Números de agora: pode ter chegado prêmio depois que a tela abriu. Só é exibido o que a pergunta mostrou.
+        const c = await rpc('rpc_premio_area_comum_estado', { p_bolao_id: id });
+        if (c && c.premios && !await confirmar(t('v7.pc.exibir', { valor: moeda(c.valor) }), t('v7.pc.exibir_ok'), false, { titulo: t('v7.pc.exibir_tit') })) { mostra(c); return; }
+        ate = c ? c.ate : null;
+      }
+      mostra(await rpc('rpc_premio_area_comum_ligar', { p_bolao_id: id, p_ligar: ligar, p_ate: ate }));
+    } catch (e) { chave.checked = !ligar; aviso(t('v7.pc.erro')); }
+    finally { chave.disabled = false; }
   }
 
   _informacoes() {
@@ -394,20 +408,20 @@ class LaBolao extends LitElement {
       ['description', t('boloes.isencao_itcmd'), URL_ITCMD, 'doc-itcmd']
     ];
     return html`
-      <div class="la-duas bl-duas">
-        <div class="bl-col">${this._geral()}${this._suaCota()}${this._premioAreaComum()}</div>
-        <div class="bl-col">${this._pagamento()}<la-mensagens-bolao bp=${this._ctx.info.bolao_participante_id}></la-mensagens-bolao></div>
-      </div>
-      ${confirmados.length ? html`
-        <section class="la-cartao"><h2 class="ok-titulo"><m3e-icon name="verified"></m3e-icon>${t('boloes.confirmado_participacao')}</h2>
-          <dl class="linhas">${confirmados.map(r => this._linha(r.nome, t(Number(r.cotas) === 1 ? 'boloes.cota_confirmada' : 'boloes.cotas_confirmadas', { n: r.cotas }), 'ok'))}</dl>
+      <div class="la-duas bl-duas bl-info">
+        <div class="bl-col">${this._geral()}${this._suaCota()}${this._comprovantes()}</div>
+        <div class="bl-col">${this._pagamento()}<la-mensagens-bolao bp=${this._ctx.info.bolao_participante_id}></la-mensagens-bolao>${palpAtivo && !souOrg ? html`
+          <section class="la-cartao bl-palpite">
+            <button type="button" class="la-btn ouro" @click=${() => ir('/bolao/' + id + '/palpite')}><m3e-icon name="mail"></m3e-icon>${semHtml(t('palpite.enviar_palpite_btn'))}</button>
+            <p class="meta">${t('palpite.enviar_palpite_desc')}</p></section>` : ''}${this._premioAreaComum()}</div>
+        ${confirmados.length ? html`
+        <section class="la-cartao bl-confirmados" style="--col:${porLinha(confirmados.length, 5)};--col-m:${porLinha(confirmados.length, 3)}"><h2 class="ok-titulo"><m3e-icon name="verified"></m3e-icon>${t('boloes.confirmado_participacao')}</h2>
+          <dl class="linhas">${confirmados.map(r => html`<div>${this._linha(r.nome, t(Number(r.cotas) === 1 ? 'boloes.cota_confirmada' : 'boloes.cotas_confirmadas', { n: r.cotas }), 'ok')}</div>`)}</dl>
         </section>` : ''}
-      ${acoes.length || (palpAtivo && !souOrg) ? html`
+      </div>
+      ${acoes.length ? html`
         <div class="botoes-acao">
           ${acoes.map(([ic, txt, rota]) => html`<button type="button" class="la-btn" @click=${() => ir(rota)}><m3e-icon name=${ic}></m3e-icon>${txt}</button>`)}
-          ${palpAtivo && !souOrg ? html`
-            <button type="button" class="la-btn ouro" @click=${() => ir('/bolao/' + id + '/palpite')}><m3e-icon name="mail"></m3e-icon>${semHtml(t('palpite.enviar_palpite_btn'))}</button>
-            <p class="meta">${t('palpite.enviar_palpite_desc')}</p>` : ''}
         </div>` : ''}
       <section class="la-cartao"><h2>${t('boloes.documentos')}</h2>
         <div class="docs-lista">
