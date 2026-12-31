@@ -11,6 +11,8 @@ import { abrirDocumentoOrganizador } from '../lib/documentos.js';
 import { meusBoloesOrganizador } from './organizador.js';
 import { nomeNaTrilha } from '../lib/trilha.js';
 import { faixasAssinatura } from '../lib/falta-assinar.js';
+import { iconeCab } from '../lib/cabecalho.js';
+import { colunas } from '../lib/colunas.js';
 
 // Painel do bolão do organizador (renderDashboardBolao do app ativo): resumo — arrecadação, custo das apostas (dólar
 // convertido), saldo ou déficit, participantes e quantos pagaram — e os mesmos 15 atalhos, na mesma ordem. Atualiza
@@ -88,7 +90,7 @@ class LaPainelBolao extends LitElement {
   }
 
   render() {
-    if (this._erro) return html`<div class="org"><header class="la-cab"><div><h1>${t('perfil.organizador')}</h1></div></header>
+    if (this._erro) return html`<div class="org"><header class="la-cab">${iconeCab('campaign')}<div><h1>${t('perfil.organizador')}</h1></div></header>
       <div class="la-cartao la-vazio" role="alert"><m3e-icon name="cloud_off"></m3e-icon><span>${this._erro}</span></div></div>`;
     if (!this._d) return html`<div class="org"><div class="la-esqueleto" style="height:116px"></div><div class="la-esqueleto" style="height:90px"></div></div>`;
     const d = this._d, b = d.bolao, id = this.bolaoId;
@@ -138,7 +140,7 @@ class LaPainelBolao extends LitElement {
             ${ic === 'mail' && d.palpites > 0 ? html`<span class="la-selo alerta">${t('v7.org.novos', { n: d.palpites })}</span>` : ''}
             <m3e-icon name="chevron_right" class="pn-seta" aria-hidden="true"></m3e-icon></button>`)}</section>`)}</div>
         <section class="la-cartao"><div class="la-secao-cab"><h2>${t('v7.org.documentos')}</h2></div>
-          <div>${docs.map(([ic, txt, acao]) => html`<button type="button" class="la-linha" @click=${acao}><span class="la-icone-q"><m3e-icon name=${ic}></m3e-icon></span>
+          <div class="em-colunas em-linhas" style=${colunas(docs.length, 5, 3)}>${docs.map(([ic, txt, acao]) => html`<button type="button" class="la-linha" @click=${acao}><span class="la-icone-q"><m3e-icon name=${ic}></m3e-icon></span>
             <span class="la-linha-txt"><span class="la-linha-tit">${puro(txt)}</span></span><m3e-icon name="chevron_right" aria-hidden="true"></m3e-icon></button>`)}</div></section>
       </div>`;
   }

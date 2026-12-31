@@ -15,6 +15,8 @@ import { temVideoGeral, comoFazerLigado, alternarComoFazer } from '../lib/videos
 import { exportarBackup, importarBackup } from '../lib/backup.js';
 import { biometriaDisponivel, biometriaAtiva, ativarBiometria, desativarBiometria } from '../lib/biometria.js';
 import { pushSuportado, iosSemInstalar, pushAtivo, ativarPush, desativarPush } from '../lib/push.js';
+import { iconeCab } from '../lib/cabecalho.js';
+import { colunas } from '../lib/colunas.js';
 
 // Perfil, com o conteúdo do app ativo (renderPerfil): Dados Pessoais, status PRO (já é PRO · teste até <data> ·
 // "Quero ser PRO"), biometria e notificações (base ainda em construção), comprovantes de PIX de todos os bolões
@@ -81,7 +83,7 @@ class LaPerfil extends LitElement {
     // sem a assinatura dos termos, o comprovante daquele bolão não entra (29/12/2026)
     const abertos = boloes.filter(b => !b.ativado_em && b.convite_status !== 'pendente' && b.termos_aceitos_em), falta = boloes.filter(faltaAssinar), lista = this._comps || [];
     return html`
-      <section class="la-cartao">
+      <section class="la-cartao pf-o6 pf-comps">
         <div class="la-secao-cab"><h2>${t('boloes.comprovantes_pix')}${lista.length ? ` (${lista.length})` : ''}</h2></div>
         <p class="la-linha-sub" style="white-space:normal">${t('boloes.envie_comprovante_qualquer_bolao')}</p>
         ${falta.map(b => html`<div class="faixa warn"><m3e-icon name="edit"></m3e-icon><span>${b.nome}: ${t('v7.as.falta_curto')}</span>
@@ -91,7 +93,7 @@ class LaPerfil extends LitElement {
             <select id="perfil-comp-bolao">${abertos.map(b => html`<option value="${b.participante_id}|${b.bolao_id}">${b.nome}</option>`)}</select></m3e-form-field>
           <label class="la-btn pf-arquivo"><m3e-icon name="attach_file"></m3e-icon>${t('boloes.enviar_comprovante')}<input type="file" accept="image/*,application/pdf" hidden @change=${e => this._enviarComp(e)}></label>`
           : falta.length ? '' : html`<p class="la-linha-sub" style="white-space:normal">${t('boloes.nenhum_bolao_aceita_comprovante')}</p>`}
-        ${lista.length ? html`<div>${lista.map(c => html`
+        ${lista.length ? html`<div class="em-colunas em-linhas" style=${colunas(lista.length, 3)}>${lista.map(c => html`
             <button type="button" class="la-linha" @click=${() => window.open(c.foto_url, '_blank', 'noopener')}>
               ${/\.pdf(\?|$)/i.test(c.foto_url) ? html`<span class="la-icone-q"><m3e-icon name="description"></m3e-icon></span>` : html`<img class="mini-comp" src=${c.foto_url} alt="">`}
               <span class="la-linha-txt"><span class="la-linha-tit">${c.bolao_nome}</span><span class="la-linha-sub">${dataHora(c.created_at)}</span></span>
@@ -121,7 +123,7 @@ class LaPerfil extends LitElement {
     const cotas = ativos.reduce((a, b) => a + (b.cota_inicio != null && b.cota_fim != null ? b.cota_fim - b.cota_inicio + 1 : 0), 0);
     return html`
       <div class="pf">
-        <header class="la-cab"><div><h1>${t('geral.perfil')}</h1><p>${t('v7.pf.sub')}</p></div></header>
+        <header class="la-cab">${iconeCab('person')}<div><h1>${t('geral.perfil')}</h1><p>${t('v7.pf.sub')}</p></div></header>
         <div class="pf-colunas">
           <div class="pf-col pf-esq">
             <section class="la-cartao pf-quem">
@@ -131,15 +133,26 @@ class LaPerfil extends LitElement {
               ${p && p.tipo === 'pro' ? html`<span class="la-selo ouro"><m3e-icon name="verified"></m3e-icon>PRO</span>`
                 : p && p.tipo === 'teste' ? html`<span class="la-selo ouro">${t('perfil.pro_badge_titulo_teste')}</span>` : ''}
             </section>
-            <section class="la-cartao pf-atalhos">
+            <section class="la-cartao pf-o4">
+              <div class="la-secao-cab"><h2>${t('perfil.pro_titulo')}</h2></div>
+              ${!p ? html`<div class="la-esqueleto" style="height:28px"></div>` : p.tipo === 'pro' ? html`<span class="la-selo ok"><m3e-icon name="verified"></m3e-icon>PRO</span>`
+                : p.tipo === 'teste' ? html`<p class="la-linha-sub" style="white-space:normal">${t('perfil.pro_teste_ativo_ate', { data: dataHora(p.ate) })}</p>`
+                : html`<div><button type="button" class="la-btn ouro" @click=${() => this._pedirPro()}><m3e-icon name="star"></m3e-icon>${t('perfil.pro_quero_ser')}</button></div>`}
+            </section>
+            <section class="la-cartao pf-atalhos pf-o2">
               ${this._atalho('badge', t('perfil.dados_pessoais'), t('perfil.sub_dados_pessoais'), () => ir('/perfil/dados'))}
               ${this._inst && !rodandoInstalado() ? this._atalho('install_mobile', t('v7.pwa.instalar'), '', instalar) : ''}
               ${this._atalho('mail', t('v7.perfil.suporte'), EMAIL_SUPORTE, () => { location.href = 'mailto:' + EMAIL_SUPORTE; })}
               ${this._atalho('logout', t('geral.sair'), t('perfil.sub_sair'), sair)}
             </section>
+            <section class="la-cartao pf-atalhos pf-o7">
+              ${this._atalho('download', t('v7.fx.exportar_backup'), t('v7.fx.exportar_backup_sub'), () => exportarBackup())}
+              ${this._atalho('upload', t('v7.fx.importar_backup'), t('v7.fx.importar_backup_sub'), () => this.querySelector('#backup-arquivo').click())}
+              <input type="file" id="backup-arquivo" accept=".json,application/json" hidden @change=${e => { importarBackup(e.target.files[0]); e.target.value = ''; }}>
+            </section>
           </div>
           <div class="pf-col pf-dir">
-            <section class="la-cartao">
+            <section class="la-cartao pf-o3">
               <div class="la-secao-cab"><h2>${t('v7.pf.visao')}</h2></div>
               <div class="pf-visao">
                 <div><b>${this._boloes ? ativos.length : '…'}</b><small>${t('v7.pf.boloes_ativos')}</small></div>
@@ -147,13 +160,7 @@ class LaPerfil extends LitElement {
                 <div><b class="pf-ouro">${this._ganho == null ? '…' : moeda(this._ganho)}</b><small>${t('v7.pf.premios')}</small></div>
               </div>
             </section>
-            <section class="la-cartao">
-              <div class="la-secao-cab"><h2>${t('perfil.pro_titulo')}</h2></div>
-              ${!p ? html`<div class="la-esqueleto" style="height:28px"></div>` : p.tipo === 'pro' ? html`<span class="la-selo ok"><m3e-icon name="verified"></m3e-icon>PRO</span>`
-                : p.tipo === 'teste' ? html`<p class="la-linha-sub" style="white-space:normal">${t('perfil.pro_teste_ativo_ate', { data: dataHora(p.ate) })}</p>`
-                : html`<div><button type="button" class="la-btn ouro" @click=${() => this._pedirPro()}><m3e-icon name="star"></m3e-icon>${t('perfil.pro_quero_ser')}</button></div>`}
-            </section>
-            <section class="la-cartao pf-pref">
+            <section class="la-cartao pf-pref pf-o5">
               <div class="la-secao-cab"><h2>${t('v7.pf.preferencias')}</h2></div>
               ${this._cfg('contrast', t('v7.tema'), t('v7.pf.tema_sub'), html`<la-seletor-tema></la-seletor-tema>`)}
               ${this._cfg('language', t('v7.idioma'), t('v7.pf.idioma_sub'), html`<select class="pf-idioma" aria-label=${t('v7.idioma')} @change=${e => definirIdioma(e.target.value)}>
@@ -164,13 +171,8 @@ class LaPerfil extends LitElement {
                 this._bio === undefined ? html`<span class="la-linha-sub">…</span>` : !this._bio ? '' : toggle(biometriaAtiva(), () => this._ativarBio(), () => { desativarBiometria(); aviso(t('perfil.biometria_desativada_toast')); this.requestUpdate(); }))}
               ${temVideoGeral() ? this._cfg('smart_display', t('cf.perfil_titulo'), '', toggle(comoFazerLigado(), () => { alternarComoFazer(); this.requestUpdate(); }, () => { alternarComoFazer(); this.requestUpdate(); })) : ''}
             </section>
-            ${this._comprovantes()}
-            <section class="la-cartao pf-atalhos">
-              ${this._atalho('download', t('v7.fx.exportar_backup'), t('v7.fx.exportar_backup_sub'), () => exportarBackup())}
-              ${this._atalho('upload', t('v7.fx.importar_backup'), t('v7.fx.importar_backup_sub'), () => this.querySelector('#backup-arquivo').click())}
-              <input type="file" id="backup-arquivo" accept=".json,application/json" hidden @change=${e => { importarBackup(e.target.files[0]); e.target.value = ''; }}>
-            </section>
           </div>
+          ${this._comprovantes()}
         </div>
       </div>`;
   }

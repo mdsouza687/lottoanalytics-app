@@ -17,6 +17,8 @@ import { semAssinar, faixasAssinatura } from '../lib/falta-assinar.js';
 import '../componentes/enviar-em-nome.js';
 import { regras } from '../lib/jogos.js';
 import { fracaoCotas } from '../lib/premio-jogo.js';
+import { iconeCab } from '../lib/cabecalho.js';
+import { colunas } from '../lib/colunas.js';
 
 // Participantes e Financeiro (renderParticipantesBolaoOrganizador do app ativo, com _pg*, _orgEnviarComprovantePix e os
 // botões de listas _plImportar / _plSalvarLista / _plCarregarLista): adicionar participante; importar planilha, salvar como
@@ -365,7 +367,7 @@ class LaParticipantesBolao extends LitElement {
 
   render() {
     if (!this._pronto) return html`<div class="pb"><div class="la-esqueleto" style="height:90px"></div><div class="la-esqueleto" style="height:300px"></div></div>`;
-    const cab = html`<header class="la-cab"><div><h1>${puro(t('organizador.participantes_financeiro_titulo'))}</h1><p>${this.nome || ''}</p></div></header>`;
+    const cab = html`<header class="la-cab">${iconeCab('groups')}<div><h1>${puro(t('organizador.participantes_financeiro_titulo'))}</h1><p>${this.nome || ''}</p></div></header>`;
     if (this._erro) return html`<div class="pb">${cab}<div class="la-cartao la-vazio" role="alert"><m3e-icon name="cloud_off"></m3e-icon><span>${this._erro}</span></div></div>`;
     const nomes = {}; this.parts.forEach(p => { nomes[p.id] = p.nome; });
     const dh = iso => new Date(iso).toLocaleString(idiomaAtual(), { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' });
@@ -398,7 +400,7 @@ class LaParticipantesBolao extends LitElement {
         ${this.comps.length || this.parts.some(p => p.participante_user_id) ? html`<section class="la-cartao">
           <div class="la-secao-cab"><h2>${t('boloes.comprovantes_pix')}</h2></div>
           <la-enviar-em-nome bolao-id=${this.bolaoId} .pessoas=${this.parts} ?ativado=${this.ativado} @enviado=${() => this._carregar()}></la-enviar-em-nome>
-          <ul class="ij-lista comp-lista">${this.comps.map(c => html`<li>
+          <ul class="ij-lista comp-lista em-colunas em-linhas" style=${colunas(this.comps.length, 3)}>${this.comps.map(c => html`<li>
             ${/\.pdf(\?|$)/i.test(c.foto_url) ? html`<button type="button" class="comp-mini pdf" @click=${() => window.open(c.foto_url, '_blank', 'noopener')}><m3e-icon name="description"></m3e-icon></button>`
               : html`<img class="comp-mini" src=${c.foto_url} alt="" @click=${() => window.open(c.foto_url, '_blank', 'noopener')}>`}
             <span><b>${nomes[c.bolao_participante_id] || '—'}</b><small class="la-linha-sub">${dh(c.created_at)}${c.enviado_pelo_organizador ? ' · ' + t('organizador.enviado_pelo_organizador') : ''}</small></span>

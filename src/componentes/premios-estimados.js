@@ -9,6 +9,7 @@ import { regras, R, estiloLot, logoLoteria } from '../lib/jogos.js';
 import { base, esperaResultado } from '../telas/agenda.js';
 import { atualizarResultados, textoSemNovidade } from '../lib/resultados.js';
 import { SORTEIOS_ESPECIAIS, CONCURSOS_ESPECIAIS_DATA, CONCURSOS_ESPECIAIS_INICIO_VENDAS, CONCURSOS_ESPECIAIS_PREMIO } from '../lib/especiais.js';
+import { colunas } from '../lib/colunas.js';
 
 // Prêmios estimados (_secaoPremiosEstimadosHtml do app ativo, embaixo de Meus Bolões): um cartão por loteria com o
 // prêmio estimado (Cash nas americanas) que abre o resultado; o botão Atualizar em largura total no topo da grade (as 12 loterias ficam alinhadas, sem sobra) (portal da Caixa
@@ -190,7 +191,7 @@ class LaPremiosEstimados extends LitElement {
     const inicio = this.modo === 'inicio';
     return html`<section class="premios-est ${inicio ? 'pe-inicio' : ''}">
       ${inicio ? '' : html`<h2>${sem(t('v7.pe.titulo'))}</h2>`}
-      <div class="pe-grade">
+      <div class="pe-grade em-colunas" style=${colunas(this._itens.length + (this._esp || []).length + (inicio ? 0 : 1), 6, 4)}>
         ${inicio ? '' : html`<button type="button" class="pe-card pe-atualizar" ?disabled=${this._atualizando} @click=${() => this._atualizar()}>
           <m3e-icon name="sync" class=${this._atualizando ? 'girando' : ''}></m3e-icon><b>${sem(t('v7.pe.atualizar'))}</b><small class="meta">${sem(t('v7.pe.atualizar_sub'))}</small>
         </button>`}

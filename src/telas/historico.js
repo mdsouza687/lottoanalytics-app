@@ -4,6 +4,8 @@ import { rpc } from '../lib/supabase.js';
 import { ir } from '../lib/rotas.js';
 import { iconeBolao } from '../lib/loterias.js';
 import { tr } from '../lib/texto.js';
+import { iconeCab } from '../lib/cabecalho.js';
+import { colunas } from '../lib/colunas.js';
 
 // Histórico, igual ao app ativo (renderHistorico): filtro Ativos (n) | Inativos (n), total ganho no topo,
 // uma linha por participação (ícone do bolão, nome, cotas, Pago/Pendente, valor ganho) que abre o bolão,
@@ -39,7 +41,7 @@ class LaHistorico extends LitElement {
         </div>
         ${!lista.length ? html`<div class="la-cartao la-vazio"><m3e-icon name="history"></m3e-icon><span>${filtro === 'inativos' ? tr('historico.nenhuma_part_inativa') : tr('historico.nenhuma_part_ativa')}</span></div>` : html`
           ${total > 0 ? html`<div class="hi-total"><m3e-icon name="trophy"></m3e-icon><span>${t('v7.hi.total_ganho')}</span><b class="num">${moeda(total)}</b></div>` : ''}
-          <section class="la-cartao hi-lista">${lista.map(p => {
+          <section class="la-cartao hi-lista"><div class="solto em-colunas em-linhas" style=${colunas(lista.length, 3)}>${lista.map(p => {
             const pago = p.status_pag === 'pago', ganho = Number(p.valor_ganho || 0);
             return html`<button type="button" class="la-linha" @click=${() => ir('/bolao/' + p.bolao_id)}>
               <span class="la-icone-q"><m3e-icon name=${iconeBolao(p._icone)}></m3e-icon></span>
@@ -47,10 +49,10 @@ class LaHistorico extends LitElement {
               <span class="la-selo ${pago ? 'ok' : 'alerta'}">${pago ? t('boloes.check_pago').replace(/^✓\s*/, '') : t('geral.pendente')}</span>
               ${ganho > 0 ? html`<b class="hi-ganho num"><m3e-icon name="trophy"></m3e-icon>${moeda(ganho)}</b>` : html`<span class="hi-ganho vazio">—</span>`}
             </button>`;
-          })}</section>
+          })}</div></section>
           <div><button type="button" class="la-btn" @click=${() => ir('/relatorios')}><m3e-icon name="description"></m3e-icon>${t('nav.relatorios')}</button></div>`}`;
     }
-    return html`<div class="hi"><header class="la-cab"><div><h1>${t('nav.historico')}</h1><p>${t('v7.hi.sub')}</p></div></header>${corpo}</div>`;
+    return html`<div class="hi"><header class="la-cab">${iconeCab('history')}<div><h1>${t('nav.historico')}</h1><p>${t('v7.hi.sub')}</p></div></header>${corpo}</div>`;
   }
 }
 customElements.define('la-historico', LaHistorico);

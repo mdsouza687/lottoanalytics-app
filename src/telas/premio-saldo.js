@@ -7,6 +7,8 @@ import { aviso, confirmar } from '../lib/avisos.js';
 import { puro } from '../lib/texto.js';
 import { regras, R } from '../lib/jogos.js';
 import { parseMoedaBRL, valorCampo } from './criar-bolao.js';
+import { iconeCab } from '../lib/cabecalho.js';
+import { colunas } from '../lib/colunas.js';
 
 // Prêmio → Saldo (renderPremioSaldo do app ativo). Quem grava é sempre o servidor (rpc_creditar_premio_saldo,
 // rpc_creditar_deposito_avulso, rpc_aplicar_reservas_pendentes_bolao); a tela mostra o mesmo resumo, a prévia do rateio
@@ -236,15 +238,16 @@ class LaPremioSaldo extends LitElement {
   render() {
     const cab = html`<header class="cabeca">
       <m3e-icon-button aria-label=${t('geral.voltar')} @click=${() => (history.length > 1 ? history.back() : ir('/organizador/bolao/' + this.bolaoId))}><m3e-icon name="arrow_back"></m3e-icon></m3e-icon-button>
-      <div class="cabeca-txt"><h1>${sem(t('boloes.premio_saldo_titulo'))}</h1>${this.c ? html`<p class="meta">${this.c.nome}</p>` : ''}</div></header>`;
-    if (this.falha) return html`<div class="tela" style="max-width:720px">${cab}<div class="erro" role="alert"><span>${this.falha}</span></div>
+      ${iconeCab('trophy')}<div class="cabeca-txt"><h1>${sem(t('boloes.premio_saldo_titulo'))}</h1>${this.c ? html`<p class="meta">${this.c.nome}</p>` : ''}</div></header>`;
+    if (this.falha) return html`<div class="tela">${cab}<div class="erro" role="alert"><span>${this.falha}</span></div>
       <button type="button" class="la-btn ouro" @click=${() => this._carregar()}>${sem(t('geral.tentar_de_novo'))}</button></div>`;
     if (!this.c) return html`<div class="centro"><m3e-loading-indicator aria-label=${t('geral.carregando_pontos')}></m3e-loading-indicator></div>`;
     const L = R(), c = this.c, m = L._bMoney;
     const reserva = c.todos.reduce((a, p) => a + Number(p.valor_reservado_proximo_bolao || 0), 0), pix = c.todos.reduce((a, p) => a + Number(p.valor_pix_premio || 0), 0);
     return html`
-      <div class="tela premio-saldo" style="max-width:720px">
+      <div class="tela premio-saldo">
         ${cab}
+        <div class="solto em-colunas ps-colunas" style=${colunas(c.todos.length ? 5 : 4, 3)}>
         <section class="painel">
           <dl class="linhas">
             <dt>${sem(t('boloes.apurado'))}</dt><dd>${m(c.apurado)}</dd>
@@ -298,7 +301,7 @@ class LaPremioSaldo extends LitElement {
           <h2><m3e-icon name="history"></m3e-icon>${sem(t('boloes.historico_creditos'))}</h2>
           ${c.historico.length ? html`<dl class="linhas">${c.historico.map(h => html`<dt>${dataHora(h.criado_em)}${h.rodada ? ' · ' + h.rodada : ''} · ${h.participantes_pagos} pago(s)</dt><dd class="ok">${m(h.valor)}</dd>`)}</dl>`
             : html`<div class="vazio"><m3e-icon name="info"></m3e-icon><span>${sem(t('boloes.nenhum_credito_registrado'))}</span></div>`}
-        </section>
+        </section></div>
       </div>`;
   }
 }

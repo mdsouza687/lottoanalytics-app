@@ -7,6 +7,8 @@ import { puro } from '../lib/texto.js';
 import { nomeLoteria, ordemVolante } from '../lib/loterias.js';
 import { regras } from '../lib/jogos.js';
 import { abrirGrupoWhatsapp } from '../lib/whatsapp.js';
+import { iconeCab } from '../lib/cabecalho.js';
+import { colunas } from '../lib/colunas.js';
 
 // Avisar participantes (renderAvisarParticipantesOrganizador do app ativo): junta o que ainda não foi avisado —
 // jogos novos (avisado_em vazio), bilhetes novos (notificado_em vazio) e quem enviou os jogos vindos de
@@ -178,12 +180,13 @@ class LaAvisarParticipantes extends LitElement {
     const d = this.d, comGrupo = this.waModo === 'bolao';
     const cab = html`<header class="cabeca">
       <m3e-icon-button aria-label=${t('geral.voltar')} @click=${() => ir('/organizador/bolao/' + this.bolaoId)}><m3e-icon name="arrow_back"></m3e-icon></m3e-icon-button>
-      <div class="cabeca-txt"><h1>${sem(t('organizador.avisar_participantes_titulo'))}</h1>${this.nome ? html`<p class="meta">${this.nome}</p>` : ''}</div></header>`;
+      ${iconeCab('notifications_active')}<div class="cabeca-txt"><h1>${sem(t('organizador.avisar_participantes_titulo'))}</h1>${this.nome ? html`<p class="meta">${this.nome}</p>` : ''}</div></header>`;
     if (!d) return html`<div class="centro"><m3e-loading-indicator aria-label=${t('geral.carregando_pontos')}></m3e-loading-indicator></div>`;
-    if (d.falha) return html`<div class="tela" style="max-width:720px">${cab}<div class="erro" role="alert"><span>${d.falha}</span></div></div>`;
+    if (d.falha) return html`<div class="tela">${cab}<div class="erro" role="alert"><span>${d.falha}</span></div></div>`;
     return html`
-      <div class="tela avisar" style="max-width:720px">
+      <div class="tela avisar">
         ${cab}
+        <div class="solto em-colunas" style=${colunas(2, 2)}>
         <section class="painel">
           <p class="meta">${sem(t('organizador.avisar_participantes_desc'))}</p>
           ${d.nada ? html`<div class="vazio"><m3e-icon name="info"></m3e-icon><span>${sem(t('organizador.nada_novo_para_avisar'))}</span></div>` : html`
@@ -211,7 +214,7 @@ class LaAvisarParticipantes extends LitElement {
           ${this.waDest ? html`<p class="rotulo-campo">${sem(t('whats.um_por_um', { n: this.waDest.length }))}</p>
             <ul class="lista-whats">${this.waDest.map(p => html`<li><span>${p.nome || p.whatsapp}</span>
               <button type="button" class="la-btn" @click=${() => abrirWhats(p.whatsapp, this.waMsg)}><m3e-icon name="chat"></m3e-icon>${sem(t('whats.abrir_conversa'))}</button></li>`)}</ul>` : ''}
-        </section>
+        </section></div>
       </div>`;
   }
 }

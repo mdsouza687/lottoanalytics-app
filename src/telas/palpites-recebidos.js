@@ -9,6 +9,8 @@ import { iconeBolao, nomeLoteria, ordemVolante } from '../lib/loterias.js';
 import { regras, R } from '../lib/jogos.js';
 import { meusBoloesOrganizador, contarPalpitesPendentes } from './organizador.js';
 import { separar } from '../componentes/abas-boloes.js';
+import { iconeCab } from '../lib/cabecalho.js';
+import { colunas } from '../lib/colunas.js';
 
 // Palpites recebidos — igual nos dois apps ativos (renderPalpitesRecebidos do celular = _palpRender do Desktop):
 // uso do limite por seção, total aguardando + por pessoa, "Vincular todos" (só os completos), cada palpite pendente
@@ -126,16 +128,16 @@ class LaPalpitesRecebidos extends LitElement {
   _cabeca(titulo, sub, voltar) {
     return html`<header class="cabeca">
       <m3e-icon-button aria-label=${t('geral.voltar')} @click=${() => ir(voltar)}><m3e-icon name="arrow_back"></m3e-icon></m3e-icon-button>
-      <div class="cabeca-txt"><h1>${titulo}</h1>${sub ? html`<p class="meta">${sub}</p>` : ''}</div></header>`;
+      ${iconeCab('mail')}<div class="cabeca-txt"><h1>${titulo}</h1>${sub ? html`<p class="meta">${sub}</p>` : ''}</div></header>`;
   }
 
   _geral() {
     const d = this._d, { ativos, inativos } = separar(d.geral);
-    return html`<div class="tela" style="max-width:720px">
+    return html`<div class="tela">
       ${this._cabeca(sem(t('palpite.recebidos_titulo')), sem(t('palpite.recebidos_geral_desc')), '/organizador')}
       ${!d.geral.length ? html`<section class="painel"><div class="vazio"><m3e-icon name="info"></m3e-icon><span>${t('organizador.nenhum_bolao_proprio')}</span></div></section>` : html`
         ${[['boloes.ativos_n', ativos], ['boloes.inativos_n', inativos]].filter(([, l]) => l.length).map(([k, l]) => html`${inativos.length ? html`<div class="la-secao-cab"><h2>${t(k, { n: l.length })}</h2></div>` : ''}
-        <m3e-action-list class="painel">${l.map(b => { const n = d.cont[b.id] || 0; return html`
+        <m3e-action-list class="painel em-colunas" style=${colunas(l.length, 3)}>${l.map(b => { const n = d.cont[b.id] || 0; return html`
           <m3e-list-action @click=${() => ir('/organizador/bolao/' + b.id + '/palpites')}>
             <span slot="leading" class="selo-icone"><m3e-icon name=${iconeBolao(b.icone)}></m3e-icon></span>
             <span class="nm">${b.nome}</span>
@@ -157,15 +159,15 @@ class LaPalpitesRecebidos extends LitElement {
     const secoes = uso && uso.limite != null ? (uso.secoes || []).filter(x => Number(x.usado) > 0) : [];
     const quando = s => new Date(s).toLocaleString(idiomaAtual(), { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' });
     return html`
-      <div class="tela palpites-rec" style="max-width:880px">
+      <div class="tela palpites-rec">
         ${this._cabeca(sem(t('palpite.recebidos_titulo')), this._d.nome, '/organizador/bolao/' + this.bolaoId)}
         <p class="meta">${sem(t('palpite.recebidos_desc'))}</p>
 
-        ${secoes.length ? html`<section class="painel"><h2>${sem(t('palpite.limite_titulo'))} · ${moeda(uso.limite)}</h2>
+        ${secoes.length ? html`<section class="painel pr-lado"><h2>${sem(t('palpite.limite_titulo'))} · ${moeda(uso.limite)}</h2>
           <dl class="linhas">${secoes.map(x => html`<dt>${this._secaoRotulo(x)}</dt>
             <dd class=${Number(x.usado) > Number(uso.limite) ? 'perigo' : ''}>${moeda(x.usado)} / ${moeda(uso.limite)}</dd>`)}</dl></section>` : ''}
 
-        ${pend.length ? html`<section class="painel"><h2>${sem(t('palpite.total_aguardando'))}</h2>
+        ${pend.length ? html`<section class="painel pr-lado"><h2>${sem(t('palpite.total_aguardando'))}</h2>
           <dl class="linhas"><dt>${sem(t('palpite.n_palpites', { n: pend.length }))}</dt><dd class="destaque">${moeda(total)}</dd></dl>
           <h2>${sem(t('palpite.por_pessoa'))}</h2>
           <dl class="linhas">${nomes.map(nm => html`<dt>${nm} · ${sem(t('palpite.n_palpites', { n: por[nm].n }))}</dt><dd>${moeda(por[nm].v)}</dd>`)}</dl>
@@ -173,7 +175,7 @@ class LaPalpitesRecebidos extends LitElement {
           ${pend.length > completos ? html`<p class="meta warn">${sem(t('palpite.n_precisam_complemento', { n: pend.length - completos }))}</p>` : ''}
         </section>` : ''}
 
-        <section class="painel"><h2>${sem(t('palpite.pendentes_titulo'))} (${pend.length})</h2>
+        <section class="painel pr-pend"><h2>${sem(t('palpite.pendentes_titulo'))} (${pend.length})</h2>
           ${!pend.length ? html`<div class="vazio"><m3e-icon name="info"></m3e-icon><span>${sem(t('palpite.nenhum_pendente'))}</span></div>` : pend.map(p => {
             const f = falta(p);
             return html`<article class="palpite">
@@ -197,7 +199,7 @@ class LaPalpitesRecebidos extends LitElement {
           })}
         </section>
 
-        ${hist.length ? html`<section class="painel"><h2>${sem(t('palpite.historico_titulo'))}</h2>
+        ${hist.length ? html`<section class="painel pr-lado"><h2>${sem(t('palpite.historico_titulo'))}</h2>
           <dl class="linhas">${hist.map(p => html`<dt>${p.autor_nome || '?'} · ${nomeLoteria(p.loteria)} ${conc(p)} · ${moeda(valor(p))}</dt>
             <dd class=${COR_STATUS[p.status] || ''}>${sem(t('palpite.status_' + p.status))}</dd>`)}</dl></section>` : ''}
       </div>`;

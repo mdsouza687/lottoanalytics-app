@@ -5,6 +5,33 @@ import { t, idiomaAtual } from './i18n.js';
 import { aviso } from './avisos.js';
 
 const NOVIDADES = {
+  '7.0.4': {
+    'pt-BR': [
+      "No computador, todas as páginas têm a barra azul no alto e usam a largura toda da tela.",
+      "As listas (bolões, avisos, participantes e jogos) ficam em colunas, com menos rolagem.",
+      "No celular, nada muda.",
+    ],
+    'en-US': [
+      "On the computer, every page has the blue bar at the top and uses the full width of the screen.",
+      "Lists (pools, alerts, participants, and games) are shown in columns, with less scrolling.",
+      "On the phone, nothing changes.",
+    ],
+    'en-GB': [
+      "On the computer, every page has the blue bar at the top and uses the full width of the screen.",
+      "Lists (syndicates, alerts, participants and games) are shown in columns, with less scrolling.",
+      "On the phone, nothing changes.",
+    ],
+    'es-ES': [
+      "En el ordenador, todas las páginas tienen la barra azul en la parte superior y usan todo el ancho de la pantalla.",
+      "Las listas (grupos, avisos, participantes y juegos) se ven en columnas, con menos desplazamiento.",
+      "En el móvil no cambia nada.",
+    ],
+    'it-IT': [
+      "Al computer, tutte le pagine hanno la barra blu in alto e usano tutta la larghezza dello schermo.",
+      "Gli elenchi (gruppi, avvisi, partecipanti e giocate) sono in colonne, con meno scorrimento.",
+      "Sul telefono non cambia nulla.",
+    ],
+  },
   '7.0.3': {
     'pt-BR': [
       "No computador, a página do bolão usa a largura da tela e ficou mais curta: o comprovante fica embaixo de Sua cota, e as mensagens, embaixo de Pagamento.",

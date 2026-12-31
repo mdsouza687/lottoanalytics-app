@@ -15,6 +15,7 @@ import { base } from './agenda.js';
 import { nomeLoteria } from '../lib/loterias.js';
 import { moeda, decimal } from '../lib/i18n.js';
 import { SORTEIOS_ESPECIAIS, LOTERIA_DO_SORTEIO, CONCURSOS_ESPECIAIS_DATA, CONCURSOS_ESPECIAIS_PREMIO, proximoEspecialConhecido } from '../lib/especiais.js';
+import { iconeCab } from '../lib/cabecalho.js';
 
 // Criar bolão (renderCriarBolaoOrganizador + _cbTrocarTipoOrg + _cbCriarBolao do app ativo): nome, ícone, modalidade,
 // período do bolão — data de início e de fim, como no Desktop —, prazo de pagamento (data e hora, 21:00 por padrão), dados do administrador (nome, WhatsApp, PIX com tipo, CPF
@@ -274,9 +275,17 @@ class LaCriarBolao extends LitElement {
     if (this._erroCarga) return html`<div class="tela"><div class="erro" role="alert"><span>${this._erroCarga}</span></div></div>`;
     const f = this.f, ins = k => e => this._set(k, e.target.value), arr = k => e => this._set(k, arrumarValor(e.target.value));
     const pixTipos = { cpf: 'CPF', cnpj: 'CNPJ', telefone: t('geral.telefone'), email: t('geral.email'), aleatoria: t('geral.aleatoria') };
+    const cobranca = html`<section class="la-cartao cb-cobranca">
+          <div class="la-secao-cab"><h2>${t('organizador.cobranca_organizacao')}</h2></div>
+          ${this._campo('', html`<select aria-label=${t('organizador.cobranca_organizacao')} @change=${ins('tipoOrg')}>
+            ${['nenhuma', 'cotas', 'percentual', 'fixo'].map(v => html`<option value=${v} ?selected=${f.tipoOrg === v}>${t('organizador.tipo_org_' + v)}</option>`)}</select>`)}
+          ${f.tipoOrg === 'cotas' ? this._campo(t('organizador.quantas_cotas_admin'), html`<input type="number" min="1" .value=${live(f.adminCotas)} @input=${ins('adminCotas')}>`) : ''}
+          ${f.tipoOrg === 'percentual' ? this._campo(t('organizador.percentual_do_premio'), html`<input type="number" min="0" max="100" .value=${live(f.percentual)} @input=${ins('percentual')}>`) : ''}
+          ${f.tipoOrg === 'fixo' ? this._campo(t('organizador.valor_fixo_reais'), html`<input inputmode="decimal" placeholder=${decimal(0, 2)} .value=${live(f.valorFixo)} @input=${ins('valorFixo')} @change=${arr('valorFixo')}>`) : ''}
+        </section>`;
     return html`
       <div class="cb form-bolao">
-        <header class="la-cab"><div><h1>${puro(t(this.editando ? 'organizador.editar_bolao_titulo' : 'organizador.criar_bolao_titulo'))}</h1><p>${this.editando ? f.nome : t('organizador.criar_bolao_desc')}</p></div></header>
+        <header class="la-cab">${iconeCab(this.editando ? 'edit' : 'add')}<div><h1>${puro(t(this.editando ? 'organizador.editar_bolao_titulo' : 'organizador.criar_bolao_titulo'))}</h1><p>${this.editando ? f.nome : t('organizador.criar_bolao_desc')}</p></div></header>
 
         <div class="cb-colunas"><div class="cb-col">
         <section class="la-cartao">
@@ -310,6 +319,7 @@ class LaCriarBolao extends LitElement {
             <button type="button" class="cb-recalc" title=${t('boloes.title_recalcular')} @click=${() => this._mudarInicio(inicioSemanaAtual())}><m3e-icon name="restart_alt"></m3e-icon><span>${t('boloes.title_recalcular').split(' — ')[0]}</span></button>
           </div>
           <h3 class="cb-tit">${t('boloes.th_pagamento')}</h3>
+          <div class="solto cb-pag">
           <div class="ij-linha">
             ${this._campo(t('boloes.data_limite_pagamento'), html`<input type="date" .value=${live(f.data)} @input=${ins('data')}>`)}
             ${this._campo(t('boloes.hora_limite_pagamento'), html`<input type="time" .value=${live(f.hora)} @input=${ins('hora')}>`)}
@@ -322,17 +332,12 @@ class LaCriarBolao extends LitElement {
           </details>
           ${this._campo(t('organizador.valor_cota_base'),
             html`<input inputmode="decimal" placeholder=${decimal(0, 2)} ?disabled=${this.editando && this.ativado} .value=${live(f.preco)} @input=${ins('preco')} @change=${arr('preco')}>`, this.editando && this.ativado ? 'somente-leitura' : '', this.editando && this.ativado ? maiuscula(t('organizador.travado_pos_ativacao')) : '')}
+          </div>
         </section>
 
-        <section class="la-cartao">
-          <div class="la-secao-cab"><h2>${t('organizador.cobranca_organizacao')}</h2></div>
-          ${this._campo('', html`<select aria-label=${t('organizador.cobranca_organizacao')} @change=${ins('tipoOrg')}>
-            ${['nenhuma', 'cotas', 'percentual', 'fixo'].map(v => html`<option value=${v} ?selected=${f.tipoOrg === v}>${t('organizador.tipo_org_' + v)}</option>`)}</select>`)}
-          ${f.tipoOrg === 'cotas' ? this._campo(t('organizador.quantas_cotas_admin'), html`<input type="number" min="1" .value=${live(f.adminCotas)} @input=${ins('adminCotas')}>`) : ''}
-          ${f.tipoOrg === 'percentual' ? this._campo(t('organizador.percentual_do_premio'), html`<input type="number" min="0" max="100" .value=${live(f.percentual)} @input=${ins('percentual')}>`) : ''}
-          ${f.tipoOrg === 'fixo' ? this._campo(t('organizador.valor_fixo_reais'), html`<input inputmode="decimal" placeholder=${decimal(0, 2)} .value=${live(f.valorFixo)} @input=${ins('valorFixo')} @change=${arr('valorFixo')}>`) : ''}
-        </section>
+        ${this.editando ? cobranca : ''}
         </div><div class="cb-col">
+        ${this.editando ? '' : cobranca}
         <section class="la-cartao">
           <div class="la-secao-cab"><h2>${t('organizador.dados_admin')}</h2></div>
           ${this._campo(t('boloes.nome'), html`<input list="adm-nomes" .value=${live(f.admNome)} @change=${e => this._nomeAdminMudou(e.target.value)} @input=${ins('admNome')} autocomplete="name">`)}
@@ -364,9 +369,9 @@ class LaCriarBolao extends LitElement {
           <p class="meta">${t('boloes.title_avisar_premio')}</p>
         </section>` : ''}
 
-        </div></div>
-        <button type="button" class="la-btn ouro" ?disabled=${this._enviando} @click=${() => this._criar()}><m3e-icon name=${this.editando ? 'save' : 'add'}></m3e-icon>${puro(t(this.editando ? 'geral.salvar' : 'organizador.criar_bolao_titulo'))}</button>
+        <button type="button" class="la-btn ouro cb-salvar" ?disabled=${this._enviando} @click=${() => this._criar()}><m3e-icon name=${this.editando ? 'save' : 'add'}></m3e-icon>${puro(t(this.editando ? 'geral.salvar' : 'organizador.criar_bolao_titulo'))}</button>
         ${this._erro ? html`<div class="erro" role="alert"><span>${this._erro}</span></div>` : ''}
+        </div></div>
 
         ${this.editando ? html`<section class="la-cartao eb-acoes">
           ${this.ativado ? html`<p class="meta">${t('organizador.bolao_ja_ativado')}</p>`

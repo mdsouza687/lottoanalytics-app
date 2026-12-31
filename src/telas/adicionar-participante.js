@@ -14,6 +14,8 @@ import { umaVez } from '../lib/uma-vez.js';
 import { avisoSemApp } from '../lib/sem-app.js';
 import { semAssinar, assinarMinhaParte } from '../lib/falta-assinar.js';
 import { usuarioAtual } from '../lib/sessao.js';
+import { iconeCab } from '../lib/cabecalho.js';
+import { colunas } from '../lib/colunas.js';
 
 // Adicionar participante a um bolão (renderVincularParticipanteBolao do app ativo, com _vpb*, _apbConvidar e
 // "Carregar lista" (_plCarregarLista/_plEscolheLista/_plConfirmaCarregar)): busca no cadastro geral do organizador,
@@ -238,12 +240,13 @@ class LaAdicionarParticipante extends LitElement {
   render() {
     if (!this._pronto) return html`<div class="centro"><m3e-loading-indicator aria-label=${t('geral.carregando_pontos')}></m3e-loading-indicator></div>`;
     return html`
-      <div class="tela form-bolao" style="max-width:720px">
+      <div class="tela form-bolao">
         <header class="cabeca">
           <m3e-icon-button aria-label=${t('geral.voltar')} @click=${() => ir('/bolao/' + this.bolaoId)}><m3e-icon name="arrow_back"></m3e-icon></m3e-icon-button>
-          <div class="cabeca-txt"><h1>${puro(t('organizador.vincular_participante_titulo'))}</h1><p class="meta">${this.nome}</p></div>
+          ${iconeCab('person_add')}<div class="cabeca-txt"><h1>${puro(t('organizador.vincular_participante_titulo'))}</h1><p class="meta">${this.nome}</p></div>
         </header>
         <p class="meta">${t('organizador.vincular_participante_desc')}</p>
+        <div class="solto em-colunas" style=${colunas(2, 2)}>
         ${this._cartaoTopo()}
         ${this._erro ? html`<div class="erro" role="alert"><span>${this._erro}</span></div>` : ''}
 
@@ -259,7 +262,7 @@ class LaAdicionarParticipante extends LitElement {
                 : p.participante_user_id ? html`<span class="tag neutra"><m3e-icon name="mail"></m3e-icon>${t('v7.org.convite_enviado')}</span>`
                 : html`<button type="button" class="la-btn" @click=${() => this._convidar(p)}><m3e-icon name="mail"></m3e-icon>${t('v7.org.convidar')}</button>`}
             </li>`)}</ul>`}
-        </section>
+        </section></div>
 
         ${this.listasModal ? html`<m3e-dialog open @closed=${() => { this.listasModal = null; this._att(); }}>
           <span slot="header">${t('listas.carregar_titulo')}</span>

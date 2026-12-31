@@ -8,6 +8,7 @@ import { meusBoloesOrganizador } from './organizador.js';
 import { separar } from '../componentes/abas-boloes.js';
 import { abrirGrupoWhatsapp } from '../lib/whatsapp.js';
 import { nomesCurtos } from '../lib/sem-app.js';
+import { iconeCab } from '../lib/cabecalho.js';
 
 // Enviar mensagem (renderEnviarMensagem do app ativo, igual ao Desktop): para um bolão, só os pendentes de pagamento de
 // um bolão (texto de cobrança com o prazo), um participante ou todos. Bolão escolhido → título "{bolão} informa"; senão
@@ -139,12 +140,12 @@ class LaEnviarMensagem extends LitElement {
     if (!this.pronto) return html`<div class="centro"><m3e-loading-indicator aria-label=${t('geral.carregando_pontos')}></m3e-loading-indicator></div>`;
     const comBolao = this.modo === 'bolao' || this.modo === 'bolao_pendentes', comGrupo = this.modo === 'bolao' || this.modo === 'todos';
     return html`
-      <div class="tela mensagem" style="max-width:720px">
+      <div class="tela mensagem">
         <header class="cabeca">
           <m3e-icon-button aria-label=${t('geral.voltar')} @click=${() => this._voltar()}><m3e-icon name="arrow_back"></m3e-icon></m3e-icon-button>
-          <div class="cabeca-txt"><h1>${sem(t('boloes.enviar_mensagem'))}</h1><p class="meta">${t('v7.msg.sub')}</p></div>
+          ${iconeCab('campaign')}<div class="cabeca-txt"><h1>${sem(t('boloes.enviar_mensagem'))}</h1><p class="meta">${t('v7.msg.sub')}</p></div>
         </header>
-        <section class="painel">
+        <section class="painel em-grupos"><div class="junto">
           <m3e-form-field variant="outlined"><label slot="label">${sem(t('boloes.enviar_para'))}</label>
             <select .value=${this.modo} @change=${e => this._trocarModo(e.target.value)}>
               <option value="bolao">${sem(t('boloes.um_bolao_especifico'))}</option>
@@ -158,10 +159,10 @@ class LaEnviarMensagem extends LitElement {
             <select .value=${this.part} @change=${e => { this.part = e.target.value; this._alcance(); }}>
               ${(this.participantes || []).length ? this.participantes.map(p => html`<option value=${p.participante_user_id}>${p.nome}</option>`) : html`<option value="">${sem(t('boloes.nenhum_participante_vinculado_curto'))}</option>`}</select></m3e-form-field>` : ''}
           <m3e-form-field variant="outlined"><label slot="label">${sem(t('boloes.titulo'))}</label>
-            <input .value=${this.titulo} @input=${e => { this.titulo = e.target.value; }}></m3e-form-field>
-          <m3e-form-field variant="outlined"><label slot="label">${sem(t('boloes.mensagem'))}</label>
-            <textarea class="cresce" rows="8" .value=${this.corpo} @input=${e => { this.corpo = e.target.value; }}></textarea></m3e-form-field>
-          ${this._foraHtml()}
+            <input .value=${this.titulo} @input=${e => { this.titulo = e.target.value; }}></m3e-form-field></div>
+          <div class="junto g-texto"><m3e-form-field variant="outlined"><label slot="label">${sem(t('boloes.mensagem'))}</label>
+            <textarea class="cresce" rows="8" .value=${this.corpo} @input=${e => { this.corpo = e.target.value; }}></textarea></m3e-form-field></div>
+          <div class="junto g-acoes">${this._foraHtml()}
           ${this.msg ? html`<div class=${this.msg[0] === 'ok' ? 'entrar-aviso ok' : 'erro'} role="alert"><span>${this.msg[1]}</span></div>` : ''}
           <button type="button" class="la-btn ouro" ?disabled=${this.ocupado} @click=${() => this._enviar()}><m3e-icon name="send"></m3e-icon>${sem(t('geral.enviar'))}</button>
           <div class="par-whats">
@@ -171,7 +172,7 @@ class LaEnviarMensagem extends LitElement {
           <p class="meta">${sem(t(comGrupo ? 'v7.whats.desc' : 'whats.desc'))}</p>
           ${this.waDest ? html`<p class="rotulo-campo">${sem(t('whats.um_por_um', { n: this.waDest.length }))}</p>
             <ul class="lista-whats">${this.waDest.map(p => html`<li><span>${p.nome || p.whatsapp}</span>
-              <button type="button" class="la-btn" @click=${() => abrirWhats(p.whatsapp, this.waMsg)}><m3e-icon name="chat"></m3e-icon>${sem(t('whats.abrir_conversa'))}</button></li>`)}</ul>` : ''}
+              <button type="button" class="la-btn" @click=${() => abrirWhats(p.whatsapp, this.waMsg)}><m3e-icon name="chat"></m3e-icon>${sem(t('whats.abrir_conversa'))}</button></li>`)}</ul>` : ''}</div>
         </section>
       </div>`;
   }

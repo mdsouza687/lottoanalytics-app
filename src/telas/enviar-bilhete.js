@@ -12,6 +12,7 @@ import { simbolosJogo, legendaSimbolos } from '../lib/simbolos.js';
 import { meusBoloesOrganizador } from './organizador.js';
 import { opcoesBoloes } from '../componentes/abas-boloes.js';
 import { enviarComProgresso } from '../lib/upload.js';
+import { iconeCab } from '../lib/cabecalho.js';
 
 // Enviar bilhete (organizador) e Testar bilhete (sem bolão) — renderEnviarBilheteOrganizador + renderRevisaoBilheteOcrPWA
 // do app ativo. Fotos/PDFs (vários de uma vez) ou câmera → cada arquivo sobe para o Storage, é lido pela função
@@ -308,13 +309,13 @@ class LaEnviarBilhete extends LitElement {
   _cabeca(titulo, sub) {
     return html`<header class="cabeca">
       <m3e-icon-button aria-label=${t('geral.voltar')} @click=${() => this._voltar()}><m3e-icon name="arrow_back"></m3e-icon></m3e-icon-button>
-      <div class="cabeca-txt"><h1>${titulo}</h1>${sub ? html`<p class="meta">${sub}</p>` : ''}</div></header>`;
+      ${iconeCab('receipt_long')}<div class="cabeca-txt"><h1>${titulo}</h1>${sub ? html`<p class="meta">${sub}</p>` : ''}</div></header>`;
   }
 
   _envio() {
     const teste = !this.bolaoId, data = s => new Date(s).toLocaleDateString(idiomaAtual(), { day: '2-digit', month: '2-digit', year: '2-digit' });
     return html`
-      <div class="tela bilhete" style="max-width:720px">
+      <div class="tela bilhete">
         ${this._cabeca(sem(t(teste ? 'organizador.testar_bilhete_titulo' : 'organizador.enviar_bilhete_titulo')))}
         <section class="painel">
           <p class="meta">${sem(t(teste ? 'organizador.testar_bilhete_desc' : 'organizador.enviar_bilhete_desc'))}</p>
@@ -391,7 +392,7 @@ class LaEnviarBilhete extends LitElement {
 
   _revisao() {
     return html`
-      <div class="tela bilhete" style="max-width:720px">
+      <div class="tela bilhete">
         ${this._cabeca(sem(t('organizador.revisao_bilhete_titulo')), sem(t('organizador.revisao_bilhete_desc')))}
         ${carrinho.grupos.map((g, gi) => this._grupo(g, gi))}
         <button type="button" class="la-btn texto" ?disabled=${this.ocupado} @click=${() => { this.revisao = false; this._carregarBilhetes(); }}><m3e-icon name="attach_file"></m3e-icon>${sem(t('organizador.enviar_outro_bilhete'))}</button>

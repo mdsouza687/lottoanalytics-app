@@ -6,6 +6,8 @@ import { confirmar } from '../lib/avisos.js';
 import { carregarConta } from '../lib/conta.js';
 import { rico, puro } from '../lib/texto.js';
 import { nomeLoteria } from '../lib/loterias.js';
+import { iconeCab } from '../lib/cabecalho.js';
+import { colunas } from '../lib/colunas.js';
 
 // Avisos, igual ao app ativo (renderNotificacoes / _tituloNotificacao / _abrirNotificacao):
 // lista com ícone por tipo, título montado pelo tipo e pelos dados, data e hora, não lidos em destaque;
@@ -153,11 +155,11 @@ class LaAvisos extends LitElement {
         <button type="button" class="la-btn" @click=${() => this._carregar()}>${t('geral.tentar_de_novo')}</button></div>`;
     else if (!l.length) corpo = html`<div class="la-cartao la-vazio"><m3e-icon name="notifications"></m3e-icon><span>${rico(t('notif.nenhum_aviso'))}</span></div>`;
     else {
-      let dia = '';
-      corpo = html`<div class="la-cartao av-lista">${l.map(n => { const d = this._dia(n.enviado_em); const cab = d !== dia ? (dia = d, html`<div class="av-dia">${d}</div>`) : ''; return html`${cab}${this._linha(n)}`; })}</div>`;
+      const dias = []; l.forEach(n => { const d = this._dia(n.enviado_em), u = dias[dias.length - 1]; if (u && u.d === d) u.l.push(n); else dias.push({ d, l: [n] }); });
+      corpo = html`<div class="la-cartao av-lista">${dias.map(x => html`<div class="av-dia">${x.d}</div><div class="av-grupo em-colunas em-linhas" style=${colunas(x.l.length, 2)}>${x.l.map(n => this._linha(n))}</div>`)}</div>`;
     }
     return html`<div class="av">
-      <header class="la-cab"><div><h1>${t('nav.avisos')}</h1><p>${t('v7.av.sub')}</p></div>
+      <header class="la-cab">${iconeCab('notifications')}<div><h1>${t('nav.avisos')}</h1><p>${t('v7.av.sub')}</p></div>
         ${l && l.length ? html`<div class="la-cab-acoes"><button type="button" class="la-btn perigo" @click=${() => this._limpar()}><m3e-icon name="delete"></m3e-icon>${t('notif.limpar_tudo')}</button></div>` : ''}</header>
       ${corpo}
       ${this._mensagem()}

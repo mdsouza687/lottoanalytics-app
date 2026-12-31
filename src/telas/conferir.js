@@ -9,6 +9,8 @@ import { ordemVolante } from '../lib/loterias.js';
 import { ultimosGerados } from '../lib/jogos-gerados.js';
 import { imprimirConferencia } from '../lib/folha-jogos.js';
 import { calcPremioJogo } from '../lib/premio-jogo.js';
+import { iconeCab } from '../lib/cabecalho.js';
+import { colunas } from '../lib/colunas.js';
 
 // Conferir Bilhetes (conferirTodos do Desktop 6.2.1): os jogos gerados nesta sessão + os jogos salvos e inseridos da
 // loteria, conferidos contra o resultado mais recente. Resumo (total ganho · premiados · conferidos), o resultado
@@ -79,7 +81,7 @@ class LaConferir extends LitElement {
 
   render() {
     const L = R(), l = this.loteria;
-    const cab = html`<header class="la-cab"><div><h1>${sem(t('v7.conf.titulo'))}</h1><p>${sem(t('v7.conf.sub'))}</p></div>
+    const cab = html`<header class="la-cab">${iconeCab('fact_check')}<div><h1>${sem(t('v7.conf.titulo'))}</h1><p>${sem(t('v7.conf.sub'))}</p></div>
       ${L ? html`<label class="conf-lot"><small>${sem(t('v7.conf.loteria')).toUpperCase()}</small>
         <select .value=${l} aria-label=${sem(t('organizador.selecione_loteria'))} @change=${e => ir('/conferir/' + e.target.value)}>${L.LOTERIAS_HOME.map(x => html`<option value=${x} ?selected=${x === l}>${L.loterianome(x)}</option>`)}</select></label>` : ''}</header>`;
     if (this.erro) return html`<div class="conf" style=${estiloLot(l)}>${cab}<div class="la-cartao la-vazio" role="alert"><m3e-icon name="cloud_off"></m3e-icon><span>${this.erro}</span></div></div>`;
@@ -113,9 +115,9 @@ class LaConferir extends LitElement {
       </div>
       <section class="la-cartao">
         <div class="la-secao-cab"><h2>${sem(t('v7.conf.premiados_n', { n: premiados.length }))}</h2></div>
-        ${premiados.length ? premiados.map(linha) : html`<div class="la-vazio"><m3e-icon name="info"></m3e-icon><span>${sem(t('v7.conf.nenhum_premiado'))}</span></div>`}
+        ${premiados.length ? html`<div class="solto em-colunas em-linhas" style=${colunas(premiados.length, 2, 1)}>${premiados.map(linha)}</div>` : html`<div class="la-vazio"><m3e-icon name="info"></m3e-icon><span>${sem(t('v7.conf.nenhum_premiado'))}</span></div>`}
       </section>
-      ${outros.length ? html`<details class="la-cartao conf-demais"><summary>${sem(t('v7.conf.demais_jogos', { n: outros.length }))}</summary>${outros.map(linha)}</details>` : ''}
+      ${outros.length ? html`<details class="la-cartao conf-demais"><summary>${sem(t('v7.conf.demais_jogos', { n: outros.length }))}</summary><div class="solto em-colunas em-linhas" style=${colunas(outros.length, 2, 1)}>${outros.map(linha)}</div></details>` : ''}
       <div class="res-acoes conf-imprimir">
         <button type="button" class="la-btn" @click=${() => this._imprimir(false)}><m3e-icon name="print"></m3e-icon>${sem(t('v7.fx.todos_os_jogos'))}</button>
         <button type="button" class="la-btn" @click=${() => this._imprimir(true)}><m3e-icon name="emoji_events"></m3e-icon>${sem(t('v7.fx.so_premiados'))}</button>

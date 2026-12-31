@@ -5,6 +5,7 @@ import { sb, rpc } from '../lib/supabase.js';
 import { EMAIL_SUPORTE } from '../lib/site.js';
 import { aviso } from '../lib/avisos.js';
 import { ir } from '../lib/rotas.js';
+import { iconeCab } from '../lib/cabecalho.js';
 
 // Planos (desenho do Figma "Planos"/"Pagamento"): o plano atual (PRO ativo, pago até uma data, teste gratuito, teste
 // encerrado ou país não atendido), a escolha do período (mensal por assinatura no cartão; trimestral, semestral e anual
@@ -433,7 +434,7 @@ class LaPlanos extends LitElement {
     const est = this._painelAberto ? this._estadoPainel() : null;
     return html`
       <div class="pl">
-        <header class="la-cab"><div><h1>${t('v7.planos.titulo')}</h1><p>${t(est ? 'v7.planos.sub_status' : 'v7.planos.sub')}</p></div></header>
+        <header class="la-cab">${iconeCab('workspace_premium')}<div><h1>${t('v7.planos.titulo')}</h1><p>${t(est ? 'v7.planos.sub_status' : 'v7.planos.sub')}</p></div></header>
         ${est ? this._painel(est) : html`
           ${this._cartaoMeuPlano(this._c)}
           ${this._escolha()}

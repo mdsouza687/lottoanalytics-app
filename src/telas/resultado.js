@@ -7,6 +7,7 @@ import { puro } from '../lib/texto.js';
 import { regras, R, estiloLot, logoLoteria } from '../lib/jogos.js';
 import { ordemVolante } from '../lib/loterias.js';
 import { calcPremioJogo, resultadoParaPremio } from '../lib/premio-jogo.js';
+import { iconeCab } from '../lib/cabecalho.js';
 
 // Resultado de uma loteria (_abrirResultadoLoteria / _resultadoLoteriaHtml / _resNavegar do app ativo): último concurso
 // (ou o pedido na rota), setas para o concurso anterior/seguinte que existam no histórico, dezenas (Dupla Sena com os 2
@@ -97,7 +98,7 @@ class LaResultado extends LitElement {
 
   render() {
     const L = R(), l = this.loteria;
-    const cab = html`<header class="la-cab"><div><h1>${L ? L.loterianome(l) : ''}</h1><p>${sem(t('geral.ver_resultado_ultimo'))}</p></div></header>`;
+    const cab = html`<header class="la-cab">${iconeCab('trophy')}<div><h1>${L ? L.loterianome(l) : ''}</h1><p>${sem(t('geral.ver_resultado_ultimo'))}</p></div></header>`;
     if (this.erro) return html`<div class="res">${cab}<div class="la-cartao la-vazio" role="alert"><m3e-icon name="cloud_off"></m3e-icon><span>${this.erro}</span>
       <button type="button" class="la-btn" @click=${() => this._carregar()}>${t('geral.tentar_de_novo')}</button></div></div>`;
     if (!this.d || !L) return html`<div class="res"><div class="la-esqueleto" style="height:48px;width:60%"></div><div class="la-esqueleto" style="height:200px"></div></div>`;

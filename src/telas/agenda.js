@@ -8,6 +8,8 @@ import { rico } from '../lib/texto.js';
 import { ultimoDeResultados } from '../lib/ultimo-resultado.js';
 import { estiloLot, logoLoteria } from '../lib/jogos.js';
 import { aguardandoResultado } from '../lib/aguardando.js';
+import { iconeCab } from '../lib/cabecalho.js';
+import { colunas } from '../lib/colunas.js';
 
 // Agenda de sorteios, com as regras do app ativo (renderAgenda / _agSorteios / _agFeriado / _agPremio):
 // a partir do último e do próximo concurso de cada loteria, projeta os sorteios da semana (as da Caixa pulam
@@ -118,7 +120,7 @@ class LaAgenda extends LitElement {
     const abrev = d => d.data.toLocaleDateString(loc, { weekday: 'short' }).replace(/\./g, '').toUpperCase();
     return html`
       <div class="ag">
-        <header class="la-cab"><div><h1>${t('agenda.titulo')}</h1><p>${S.seg.toLocaleDateString(loc, { day: 'numeric', month: 'short' })} — ${S.dom.toLocaleDateString(loc, { day: 'numeric', month: 'short', year: 'numeric' })}</p></div>
+        <header class="la-cab">${iconeCab('calendar_month')}<div><h1>${t('agenda.titulo')}</h1><p>${S.seg.toLocaleDateString(loc, { day: 'numeric', month: 'short' })} — ${S.dom.toLocaleDateString(loc, { day: 'numeric', month: 'short', year: 'numeric' })}</p></div>
           <div class="la-cab-acoes">
             <button type="button" class="la-btn" ?disabled=${sem <= 0} @click=${() => { this._semana--; this._montar(); }}><m3e-icon name="chevron_left"></m3e-icon>${t('agenda.semana_anterior')}</button>
             <button type="button" class="la-btn" ?disabled=${sem >= 3} @click=${() => { this._semana++; this._montar(); }}>${t('agenda.proxima_semana')}<m3e-icon name="chevron_right"></m3e-icon></button>
@@ -131,7 +133,7 @@ class LaAgenda extends LitElement {
                 <span>${abrev(d)}</span><b>${d.data.getDate()}</b></button>`)}</div>
             <div class="la-secao-cab ag-titulo"><h2>${sel.data.toLocaleDateString(loc, { weekday: 'long', day: 'numeric', month: 'long' })}</h2></div>
             ${sel.feriado ? html`<div class="ac-nota"><m3e-icon name="warning" aria-hidden="true"></m3e-icon><span>${t('agenda.feriado')}</span></div>` : ''}
-            <div class="ag-grade" role="tabpanel">${sel.itens.map(it => { const p = premioCurto(it.est, it.k); const logo = logoLoteria(it.k); return html`
+            <div class="ag-grade em-colunas" style=${colunas(sel.itens.length, 6, 4)} role="tabpanel">${sel.itens.map(it => { const p = premioCurto(it.est, it.k); const logo = logoLoteria(it.k); return html`
               <button type="button" class="ag-sorteio" style=${estiloLot(it.k)} title=${t('geral.ver_resultado_ultimo')} @click=${() => ir('/resultado/' + it.k)}>
                 <span class="ag-l1">${logo ? html`<span class="la-chip-lot"><img src=${logo} alt=${nomeLoteria(it.k)} height="20"></span>` : html`<span class="la-selo">${nomeLoteria(it.k)}</span>`}
                   <span class="ag-conc">${t('resultado.concurso_n', { n: it.num })}</span></span>

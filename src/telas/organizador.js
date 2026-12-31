@@ -8,6 +8,8 @@ import { estiloLot, logoLoteria } from '../lib/jogos.js';
 import { puro } from '../lib/texto.js';
 import { bolaoEncerrou } from '../lib/datas.js';
 import { abasBoloes, abaVazia, separar } from '../componentes/abas-boloes.js';
+import { iconeCab } from '../lib/cabecalho.js';
+import { colunas } from '../lib/colunas.js';
 
 // Área do organizador. Painel (renderOrganizadorHub do app ativo): os mesmos 8 atalhos, na mesma ordem, e o painel de
 // administração para admins. "Meus bolões" do organizador (renderMeusBoloesOrganizador): Criar bolão + a lista.
@@ -91,7 +93,7 @@ class LaOrganizador extends LitElement {
     ];
     return html`
       <div class="org">
-        <header class="la-cab"><div><h1>${t('perfil.organizador')}</h1><p>${puro(t('perfil.voce_organiza_n', { n, palavra: palavraBoloes(n) }))}</p></div>
+        <header class="la-cab">${iconeCab('campaign')}<div><h1>${t('perfil.organizador')}</h1><p>${puro(t('perfil.voce_organiza_n', { n, palavra: palavraBoloes(n) }))}</p></div>
           <div class="la-cab-acoes">
             ${c.admin ? html`<button type="button" class="la-btn" @click=${() => ir('/admin')}><m3e-icon name="settings"></m3e-icon>${c.superAdmin ? t('v7.fx.painel_admin').replace(/<[^>]+>/g, '') : t('v7.fx.painel_gestor').replace(/<[^>]+>/g, '')}</button>` : ''}
             <button type="button" class="la-btn ouro" @click=${() => ir('/organizador/criar-bolao')}><m3e-icon name="add"></m3e-icon>${puro(t('organizador.criar_bolao_titulo'))}</button></div></header>
@@ -99,7 +101,7 @@ class LaOrganizador extends LitElement {
           <div class="la-secao-cab"><h2>${puro(t('organizador.meus_boloes_titulo'))}</h2></div>
           ${!n ? html`<div class="la-vazio"><m3e-icon name="info"></m3e-icon><span>${t('organizador.nenhum_bolao_proprio')}</span></div>`
             : html`${abasBoloes(this._lista, aberta, id => { aberta = id; this.requestUpdate(); })}
-            ${!separar(this._lista)[aberta].length ? abaVazia(aberta) : html`<div>${separar(this._lista)[aberta].map(b => { const d = (this._det || {})[b.id]; const logo = d && d.modalidade !== 'multi' && d.loteria ? logoLoteria(d.loteria) : '';
+            ${!separar(this._lista)[aberta].length ? abaVazia(aberta) : html`<div class="em-colunas em-linhas" style=${colunas(separar(this._lista)[aberta].length, 3, 1)}>${separar(this._lista)[aberta].map(b => { const d = (this._det || {})[b.id]; const logo = d && d.modalidade !== 'multi' && d.loteria ? logoLoteria(d.loteria) : '';
               return html`<div class="org-bolao">
                 <div class="org-bolao-txt">
                   <b>${b.nome}</b>
@@ -138,14 +140,14 @@ class LaOrganizadorBoloes extends LitElement {
     if (!this._lista) return html`<div class="org"><div class="la-esqueleto" style="height:200px"></div></div>`;
     return html`
       <div class="org">
-        <header class="la-cab"><div><h1>${puro(t('organizador.meus_boloes_titulo'))}</h1></div>
+        <header class="la-cab">${iconeCab('groups')}<div><h1>${puro(t('organizador.meus_boloes_titulo'))}</h1></div>
           <div class="la-cab-acoes"><button type="button" class="la-btn ouro" @click=${() => ir('/organizador/criar-bolao')}><m3e-icon name="add"></m3e-icon>${puro(t('organizador.criar_bolao_titulo'))}</button></div></header>
         ${!this._lista.length ? html`<section class="la-cartao la-vazio"><m3e-icon name="info"></m3e-icon><span>${t('organizador.nenhum_bolao_proprio')}</span></section>` : html`
           ${abasBoloes(this._lista, aberta, id => { aberta = id; this.requestUpdate(); })}
-          <section class="la-cartao">${!separar(this._lista)[aberta].length ? abaVazia(aberta) : separar(this._lista)[aberta].map(b => html`<button type="button" class="la-linha" @click=${() => ir('/organizador/bolao/' + b.id)}>
+          <section class="la-cartao">${!separar(this._lista)[aberta].length ? abaVazia(aberta) : html`<div class="solto em-colunas em-linhas" style=${colunas(separar(this._lista)[aberta].length, 3)}>${separar(this._lista)[aberta].map(b => html`<button type="button" class="la-linha" @click=${() => ir('/organizador/bolao/' + b.id)}>
             <span class="la-icone-q"><m3e-icon name=${iconeBolao(b.icone)}></m3e-icon></span>
             <span class="la-linha-txt"><span class="la-linha-tit">${b.nome}</span></span>
-            <m3e-icon name="chevron_right" aria-hidden="true"></m3e-icon></button>`)}</section>`}
+            <m3e-icon name="chevron_right" aria-hidden="true"></m3e-icon></button>`)}</div>`}</section>`}
       </div>`;
   }
 }

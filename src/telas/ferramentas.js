@@ -4,6 +4,7 @@ import { ir } from '../lib/rotas.js';
 import { puro } from '../lib/texto.js';
 import { regras, R, estiloLot, historicoDaBase } from '../lib/jogos.js';
 import { CONCURSOS_ESPECIAIS, SORTEIOS_ESPECIAIS } from '../lib/especiais.js';
+import { iconeCab } from '../lib/cabecalho.js';
 
 // Ferramentas do Desktop 6.2.1 sobre o histórico (painel "Ferramentas" do gerador): Estatísticas (abrirEstatisticas),
 // Mais Sorteados (abrirNumsSorteados) e Padrões (abrirPadroes), com a mesma conta (calcEstatisticas) e o mesmo
@@ -63,7 +64,7 @@ class LaFerramentas extends LitElement {
     this.hist.slice(0, ultN).forEach(({ dezenas }) => dezenas.forEach(n => { freqUlt[n] = (freqUlt[n] || 0) + 1; }));
     return html`
       ${this._cards([['balance', est.avgPares, sem(t('v7.fx.pares_jogo_media'))], ['tag', est.avgImpares, sem(t('v7.fx.impares_jogo_media'))], ['functions', est.avgSoma, sem(t('v7.fx.soma_media_jogo'))]])}
-      <div class="fx-tabela-wrap"><table class="fx-tabela fx-estat"><thead><tr><th>${sem(t('v7.fx.th_no'))}</th><th>${sem(t('v7.fx.th_freq'))}</th><th>${sem(t('v7.fx.th_pct_hist'))}</th><th>${sem(t('v7.fx.th_situacao'))}</th><th>${sem(t('v7.fx.th_rank'))}</th><th>${sem(t('v7.fx.th_ult_n', { n: ultN }))}</th><th>${sem(t('v7.fx.th_dist'))}</th></tr></thead>
+      <div class="fx-tabela-wrap"><table class="fx-tabela fx-estat fx-dupla" style="--metade:${Math.ceil(sorted.length / 2)}"><thead><tr><th>${sem(t('v7.fx.th_no'))}</th><th>${sem(t('v7.fx.th_freq'))}</th><th>${sem(t('v7.fx.th_pct_hist'))}</th><th>${sem(t('v7.fx.th_situacao'))}</th><th>${sem(t('v7.fx.th_rank'))}</th><th>${sem(t('v7.fx.th_ult_n', { n: ultN }))}</th><th>${sem(t('v7.fx.th_dist'))}</th></tr><tr class="fx-cab2" aria-hidden="true"><th>${sem(t('v7.fx.th_no'))}</th><th>${sem(t('v7.fx.th_freq'))}</th><th>${sem(t('v7.fx.th_pct_hist'))}</th><th>${sem(t('v7.fx.th_situacao'))}</th><th>${sem(t('v7.fx.th_rank'))}</th><th>${sem(t('v7.fx.th_ult_n', { n: ultN }))}</th><th>${sem(t('v7.fx.th_dist'))}</th></tr></thead>
         <tbody>${sorted.map(([num, f], i) => { const q = f >= media; return html`<tr>
           <td><span class="bola lot-cheia">${pad2(parseInt(num, 10))}</span></td><td><b>${f}</b></td><td class="fx-cor">${decimal((f / est.n) * 100, 2)}%</td>
           <td class=${q ? 'fx-quente' : 'fx-frio'}>${sem(t(q ? 'v7.fx.quente' : 'v7.fx.frio'))}</td><td class=${i < 3 ? 'fx-cor' : ''}><b>${i + 1}°</b></td><td>${freqUlt[parseInt(num, 10)] || 0}</td>
@@ -74,7 +75,7 @@ class LaFerramentas extends LitElement {
   _maisSorteados(est) {
     const sorted = Object.entries(est.freq).sort((a, b) => b[1] - a[1]);
     const media = Object.values(est.freq).reduce((a, b) => a + b, 0) / Object.keys(est.freq).length || 0;
-    return html`<div class="fx-tabela-wrap"><table class="fx-tabela"><thead><tr><th>#</th><th>${sem(t('v7.fx.th_dezena'))}</th><th>${sem(t('v7.fx.th_saidas'))}</th><th>${sem(t('v7.fx.th_pct_freq'))}</th><th>${sem(t('v7.fx.th_situacao'))}</th><th id="fx-th-atraso">${sem(t('v7.fx.th_atraso'))}</th></tr></thead>
+    return html`<div class="fx-tabela-wrap"><table class="fx-tabela fx-mais fx-dupla" style="--metade:${Math.ceil(sorted.length / 2)}"><thead><tr><th>#</th><th>${sem(t('v7.fx.th_dezena'))}</th><th>${sem(t('v7.fx.th_saidas'))}</th><th>${sem(t('v7.fx.th_pct_freq'))}</th><th>${sem(t('v7.fx.th_situacao'))}</th><th id="fx-th-atraso">${sem(t('v7.fx.th_atraso'))}</th></tr><tr class="fx-cab2" aria-hidden="true"><th>#</th><th>${sem(t('v7.fx.th_dezena'))}</th><th>${sem(t('v7.fx.th_saidas'))}</th><th>${sem(t('v7.fx.th_pct_freq'))}</th><th>${sem(t('v7.fx.th_situacao'))}</th><th>${sem(t('v7.fx.th_atraso'))}</th></tr></thead>
       <tbody>${sorted.map(([num, f], i) => { const q = f >= media, top = i < 5, bot = i >= sorted.length - 5; return html`<tr class=${top ? 'fx-top' : bot ? 'fx-baixo' : ''}>
         <td>${i + 1}</td><td><span class="bola lot-cheia">${pad2(parseInt(num, 10))}</span></td><td><b>${f}</b></td><td>${decimal((f / est.n) * 100, 2)}%</td>
         <td class=${q ? 'fx-quente' : 'fx-frio'}>${sem(t(q ? 'v7.fx.quente' : 'v7.fx.frio'))}</td><td>${est.atraso[parseInt(num, 10)] ?? '—'}</td></tr>`; })}</tbody></table></div>
@@ -121,10 +122,10 @@ class LaFerramentas extends LitElement {
     const L = R(), l = this.loteria, aba = this.aba || 'estatisticas';
     const titulo = { estatisticas: 'v7.fx.estatisticas', 'mais-sorteados': 'v7.fx.mais_sorteados', padroes: 'v7.fx.padroes' };
     const est = this.hist && this.hist.length ? calcEstatisticas(this.hist) : null;
-    return html`<div class="tela ferramentas" style=${'max-width:880px;' + estiloLot(l)}>
+    return html`<div class="tela ferramentas" style=${estiloLot(l)}>
       <header class="cabeca">
         <m3e-icon-button aria-label=${t('geral.voltar')} @click=${() => history.length > 1 ? history.back() : ir('/gerar')}><m3e-icon name="arrow_back"></m3e-icon></m3e-icon-button>
-        <div class="cabeca-txt"><h1>${sem(t(titulo[aba]))}</h1><p class="meta">${L ? L.loterianome(l) : ''}</p></div>
+        ${iconeCab({ estatisticas: 'query_stats', 'mais-sorteados': 'format_list_numbered', padroes: 'pie_chart' }[aba])}<div class="cabeca-txt"><h1>${sem(t(titulo[aba]))}</h1><p class="meta">${L ? L.loterianome(l) : ''}</p></div>
       </header>
       <div class="fx-abas">${ABAS.map(([a, ic]) => html`<m3e-filter-chip ?selected=${a === aba} @click=${() => ir('/ferramentas/' + a + '/' + l)}><m3e-icon slot="icon" name=${ic}></m3e-icon>${sem(t(titulo[a]))}</m3e-filter-chip>`)}</div>
       ${L ? html`<div class="ij-linha">

@@ -8,6 +8,8 @@ import { regras, R } from '../lib/jogos.js';
 import { parseMoedaBRL } from './criar-bolao.js';
 import { bolaoEncerrou } from '../lib/datas.js';
 import { opcoesBoloes, separar } from '../componentes/abas-boloes.js';
+import { iconeCab } from '../lib/cabecalho.js';
+import { colunas } from '../lib/colunas.js';
 
 // Transferir saldo para outro bolão (renderTransferirSaldoBolao do app ativo): destino = bolões do organizador ainda não
 // ativados; o servidor simula (rpc_simular_transferencia_saldo: divisão proporcional às cotas, quanto cada um recebe e
@@ -74,10 +76,10 @@ class LaTransferirSaldo extends LitElement {
     if (!this.pronto) return html`<div class="centro"><m3e-loading-indicator aria-label=${t('geral.carregando_pontos')}></m3e-loading-indicator></div>`;
     const m = R()._bMoney, s = this.sim;
     return html`
-      <div class="tela transferir" style="max-width:720px">
+      <div class="tela transferir">
         <header class="cabeca">
           <m3e-icon-button aria-label=${t('geral.voltar')} @click=${() => (history.length > 1 ? history.back() : ir('/organizador/bolao/' + this.bolaoId))}><m3e-icon name="arrow_back"></m3e-icon></m3e-icon-button>
-          <div class="cabeca-txt"><h1>${sem(t('boloes.ts_botao'))}</h1>${this.nome ? html`<p class="meta">${this.nome}</p>` : ''}</div>
+          ${iconeCab('sync_alt')}<div class="cabeca-txt"><h1>${sem(t('boloes.ts_botao'))}</h1>${this.nome ? html`<p class="meta">${this.nome}</p>` : ''}</div>
         </header>
         <section class="painel">
           <p class="meta">${sem(t('boloes.ts_regra'))}</p>
@@ -88,7 +90,7 @@ class LaTransferirSaldo extends LitElement {
           <m3e-form-field variant="outlined"><label slot="label">${sem(t('boloes.ts_valor'))}</label><span slot="prefix">R$</span>
             <input type="text" inputmode="decimal" placeholder=${decimal(0, 2)} .value=${this.valor} @input=${e => { this.valor = e.target.value; this._limpar(); }}></m3e-form-field>
           <button type="button" class="la-btn" ?disabled=${this.ocupado} @click=${() => this._simular()}><m3e-icon name="calculate"></m3e-icon>${sem(t('boloes.ts_simular'))}</button>
-          ${s ? html`<ul class="ts-divisao">${(s.divisao || []).map(d => html`<li>
+          ${s ? html`<ul class="ts-divisao em-colunas em-linhas" style=${colunas((s.divisao || []).length, 3)}>${(s.divisao || []).map(d => html`<li>
             <span>${d.nome} · ${d.cotas} ${sem(t('boloes.ts_col_cotas'))} (${decimal(d.percentual, 2)}%)</span>
             <span class="ts-valores">${sem(t('boloes.ts_recebe'))} <b class="ok">${m(d.valor)}</b><br>${sem(t('boloes.ts_paga'))} <b class=${d.a_pagar_destino > 0 ? 'warn' : 'fraco'}>${d.a_pagar_destino == null ? '—' : m(d.a_pagar_destino)}</b>
               ${d.cotas_destino_depois != null ? html`<br><small class="meta">${sem(t(d.ja_pago_destino ? 'boloes.ts_fica_com_pago' : 'boloes.ts_fica_com', { n: d.cotas_destino_depois }))}</small>` : ''}</span></li>`)}</ul>

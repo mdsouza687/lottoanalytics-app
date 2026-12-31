@@ -4,6 +4,8 @@ import { ir } from '../lib/rotas.js';
 import { puro } from '../lib/texto.js';
 import { regras, R, estiloLot, historicoDaBase } from '../lib/jogos.js';
 import { ultimosGerados } from '../lib/jogos-gerados.js';
+import { iconeCab } from '../lib/cabecalho.js';
+import { colunas } from '../lib/colunas.js';
 
 // Ferramentas de qualidade do Desktop 6.2.1, numa tela só (#/qualidade/<loteria>):
 //  • Painel de Qualidade (abrirPainelQualidade): score dos jogos gerados (mín./médio/máx., faixas baixo/médio/alto)
@@ -126,15 +128,15 @@ class LaQualidade extends LitElement {
     const L = R(), l = this.loteria;
     if (!L) return html`<div class="centro"><m3e-loading-indicator></m3e-loading-indicator></div>`;
     const cfg = L.LOTERIA_CFG_PWA[l], chi = this.hist ? chiQuadrado(this.hist, cfg) : null, c = this.comp, b = this.bt;
-    return html`<div class="tela qualidade" style=${'max-width:880px;' + estiloLot(l)}>
+    return html`<div class="tela qualidade" style=${estiloLot(l)}>
       <header class="cabeca">
         <m3e-icon-button aria-label=${t('geral.voltar')} @click=${() => history.length > 1 ? history.back() : ir('/gerar')}><m3e-icon name="arrow_back"></m3e-icon></m3e-icon-button>
-        <div class="cabeca-txt"><h1>${sem(t('v7.fx.painel_qualidade'))}</h1><p class="meta">${L.loterianome(l)}</p></div>
+        ${iconeCab('verified')}<div class="cabeca-txt"><h1>${sem(t('v7.fx.painel_qualidade'))}</h1><p class="meta">${L.loterianome(l)}</p></div>
       </header>
       <m3e-form-field variant="outlined"><label slot="label">${sem(t('organizador.selecione_loteria'))}</label>
         <select .value=${l} @change=${e => ir('/qualidade/' + e.target.value)}>${L.LOTERIAS_HOME.map(x => html`<option value=${x} ?selected=${x === l}>${L.loterianome(x)}</option>`)}</select></m3e-form-field>
 
-      <section class="painel"><div class="res-tit"><m3e-icon name="verified"></m3e-icon><h2>${sem(t('v7.fx.painel_qualidade'))}</h2></div>
+      <div class="solto em-colunas" style=${colunas(cfg.superSete ? 2 : 3, 3)}><section class="painel"><div class="res-tit"><m3e-icon name="verified"></m3e-icon><h2>${sem(t('v7.fx.painel_qualidade'))}</h2></div>
         ${this._painel(cfg)}
         <h3>${sem(t('v7.fx.teste_aleatoriedade'))}</h3>
         <p class="qd-chi">${!this.hist ? '…' : chi ? (chi.significativo ? sem(t('v7.fx.chi_desvio', { chi2: decimal(chi.chi2), n: chi.n })) : sem(t('v7.fx.chi_ok', { chi2: decimal(chi.chi2), n: chi.n }))) : sem(t('v7.fx.historico_insuficiente'))}</p>
@@ -164,7 +166,7 @@ class LaQualidade extends LitElement {
                 <td>${decimal(x.taxaTeo, 2)}%</td></tr>`)}</tbody></table>
             <m3e-button variant="text" @click=${() => this._validar()}><m3e-icon slot="icon" name="refresh"></m3e-icon>${sem(t('v7.fx.validar_historico'))}</m3e-button>`}
         <p class="meta qd-nota">${sem(t('v7.fx.explicacao_backtest'))}</p>
-      </section>`}
+      </section>`}</div>
     </div>`;
   }
 }

@@ -5,6 +5,8 @@ import { jogosAoVivo, marcarPremiadosVistos } from '../lib/premiados.js';
 import { jogoHtml } from '../componentes/jogos-bolao.js';
 import { regras, estiloLot } from '../lib/jogos.js';
 import { tr, puro, rico } from '../lib/texto.js';
+import { iconeCab } from '../lib/cabecalho.js';
+import { colunas } from '../lib/colunas.js';
 
 // Jogos Premiados, igual ao app ativo (renderJogosPremiados): busca os jogos dos bolões ativados, marca os
 // premiados como vistos (apaga o brilho do botão da Página Inicial), filtro Ativos (n) | Inativos (n),
@@ -47,14 +49,14 @@ class LaPremiados extends LitElement {
             <button type="button" role="tab" aria-selected=${filtro === 'ativos'} class=${filtro === 'ativos' ? 'on' : ''} @click=${() => { filtro = 'ativos'; this.requestUpdate(); }}>${t('boloes.ativos_n', { n: ativos.length })}</button>
             <button type="button" role="tab" aria-selected=${filtro === 'inativos'} class=${filtro === 'inativos' ? 'on' : ''} @click=${() => { filtro = 'inativos'; this.requestUpdate(); }}>${t('boloes.inativos_n', { n: inativos.length })}</button>
           </div>
-          ${atual.length ? atual.map(x => {
+          ${atual.length ? html`<div class="solto em-colunas" style=${colunas(atual.length, 3)}>${atual.map(x => {
             const total = x.premiados.reduce((a, j) => a + Number(j.valor || 0), 0);
             return html`<section class="la-cartao"><div class="la-secao-cab"><h2>${x.bolao.nome}</h2></div><p class="la-linha-sub" style="white-space:normal">${rico(t('boloes.somatorio_premios_total_x', { valor: moeda(total), n: x.premiados.length, s: x.premiados.length !== 1 ? 's' : '' }))}</p></section>`;
-          }) : html`<div class="la-cartao la-vazio"><span>${tr('boloes.nenhum_jogo_premiado_em_nenhum_bolao')}</span></div>`}
-          ${todos.length ? html`<div class="la-secao-cab"><h2>${titulo}</h2></div>${todos.map((x, i) => html`<div class="la-cartao premiado-item" style=${estiloLot(x.jogo.loteria)}><span class="meta">${x.bolao.nome}</span>${jogoHtml(x.jogo, i)}</div>`)}` : ''}`;
+          })}</div>` : html`<div class="la-cartao la-vazio"><span>${tr('boloes.nenhum_jogo_premiado_em_nenhum_bolao')}</span></div>`}
+          ${todos.length ? html`<div class="la-secao-cab"><h2>${titulo}</h2></div><div class="solto em-colunas" style=${colunas(todos.length, 2, 1)}>${todos.map((x, i) => html`<div class="la-cartao premiado-item" style=${estiloLot(x.jogo.loteria)}><span class="meta">${x.bolao.nome}</span>${jogoHtml(x.jogo, i)}</div>`)}</div>` : ''}`;
       }
     }
-    return html`<div class="pr"><header class="la-cab"><div><h1>${titulo}</h1><p>${t('v7.pr.sub')}</p></div></header>${corpo}</div>`;
+    return html`<div class="pr"><header class="la-cab">${iconeCab('trophy')}<div><h1>${titulo}</h1><p>${t('v7.pr.sub')}</p></div></header>${corpo}</div>`;
   }
 }
 customElements.define('la-premiados', LaPremiados);

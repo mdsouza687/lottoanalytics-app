@@ -10,6 +10,8 @@ import { faltaAssinar } from '../lib/falta-assinar.js';
 import { bolaoEncerrou } from '../lib/datas.js';
 import { abasBoloes, separar } from '../componentes/abas-boloes.js';
 import '../componentes/premios-estimados.js';
+import { iconeCab } from '../lib/cabecalho.js';
+import { colunas } from '../lib/colunas.js';
 
 // Meus Bolões, com tudo o que a tela do app ativo tem (renderMeusBoloes / _bolaoCardHtml):
 // aviso dos convites que estão na Página Inicial · filtro Ativos (n) | Inativos (n) · cartão por bolão com
@@ -101,11 +103,11 @@ class LaBoloes extends LitElement {
             <button type="button" class="la-btn escuro" @click=${() => ir('/inicio')}>${t('v7.bol.ver')}</button></div>` : ''}
         ${!lista.length ? html`<div class="la-cartao la-vazio"><m3e-icon name="groups"></m3e-icon><span>${unsafeHTML(t('boloes.nenhum_bolao_ainda'))}</span></div>` : html`
           ${abasBoloes(lista, filtro, id => { filtro = id; this.requestUpdate(); })}
-          ${mostrar.length ? html`<div class="bol-lista">${mostrar.map(b => this._cartao(b))}</div>`
+          ${mostrar.length ? html`<div class="bol-lista em-colunas" style=${colunas(mostrar.length, 4)}>${mostrar.map(b => this._cartao(b))}</div>`
             : html`<div class="la-cartao la-vazio"><m3e-icon name="groups"></m3e-icon><span>${filtro === 'inativos' ? t('boloes.nenhum_inativo') : t('boloes.nenhum_ativo')}</span></div>`}`}`;
     }
     return html`<div class="bol">
-      <header class="la-cab"><div><h1>${t('boloes.meus_boloes')}</h1><p>${t(c.organizador ? 'v7.bol.sub_org' : 'v7.bol.sub')}</p></div>
+      <header class="la-cab">${iconeCab('groups')}<div><h1>${t('boloes.meus_boloes')}</h1><p>${t(c.organizador ? 'v7.bol.sub_org' : 'v7.bol.sub')}</p></div>
         ${c.organizador ? html`<div class="la-cab-acoes"><button type="button" class="la-btn ouro" @click=${() => ir('/organizador/criar-bolao')}><m3e-icon name="add"></m3e-icon>${t('v7.bol.criar')}</button></div>` : ''}</header>
       ${corpo}
       <la-premios-estimados></la-premios-estimados>

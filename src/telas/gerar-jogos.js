@@ -13,6 +13,8 @@ import { meusBoloesOrganizador } from './organizador.js';
 import { opcoesBoloes } from '../componentes/abas-boloes.js';
 import { opcoesIa, selecionarNumerosIA } from '../lib/ia-numeros.js';
 import { guardarGerados } from '../lib/jogos-gerados.js';
+import { iconeCab } from '../lib/cabecalho.js';
+import { colunas } from '../lib/colunas.js';
 
 // Gerar Jogos — a união dos dois apps ativos. Do celular (renderGerarJogosOrganizador + _gjGerar): loteria, concurso
 // vigente calculado sozinho, quantidade (limite do gestor), base histórica, os 7 modos (Normal/Filtrado, Aleatório
@@ -394,7 +396,7 @@ class LaGerarJogos extends LitElement {
     const teimOps = cfg.teimosinha && cfg.teimosinha.length ? L._teimosinhaOpcoes(this.loteria, this.teimTipo) : [];
     return html`
       <div class="gj gerar-jogos" style=${estiloLot(this.loteria)}>
-        <header class="la-cab"><div><h1>${sem(t('organizador.gerar_jogos_titulo'))}</h1><p>${sem(t('v7.gj.desc', { n: this.limite }))}</p></div></header>
+        <header class="la-cab">${iconeCab('casino')}<div><h1>${sem(t('organizador.gerar_jogos_titulo'))}</h1><p>${sem(t('v7.gj.desc', { n: this.limite }))}</p></div></header>
         <div class="gj-colunas"><div class="gj-col">
         <section class="la-cartao">
           <div class="la-secao-cab"><h2>${t('v7.gj.configuracao')}</h2></div>
@@ -411,7 +413,7 @@ class LaGerarJogos extends LitElement {
               ${dez.map(n => html`<option value=${String(n)} ?selected=${String(n) === this.numDez}>${sem(t('ij.n_numeros', { n }))}${cfg.superSete || cfg.fixo ? '' : ' · ' + L._bMoneyLot(this.loteria, L._custoApostaPWA(this.loteria, n, cfg.hasTrevo ? cfg.trevosMin : 0, null))}</option>`)}</select>`) : ''}
           </div>
           <p class="rotulo-campo">${sem(t('organizador.modo_geracao'))}</p>
-          <div class="gj-modos">${MODOS.map(m => html`<button type="button" id=${'gj-modo-' + m} class="gj-modo ${m === this.modo ? 'on' : ''}" aria-pressed=${m === this.modo} @click=${() => { this.modo = m; this._att(); }}>
+          <div class="gj-modos em-colunas" style=${colunas(MODOS.length, 4, 3)}>${MODOS.map(m => html`<button type="button" id=${'gj-modo-' + m} class="gj-modo ${m === this.modo ? 'on' : ''}" aria-pressed=${m === this.modo} @click=${() => { this.modo = m; this._att(); }}>
             <m3e-icon name=${ICONE_MODO[m]}></m3e-icon><span>${sem(t('organizador.modo_' + m))}</span></button>`)}</div>
           ${MODOS.map(m => html`<m3e-tooltip for=${'gj-modo-' + m}>${sem(t('v7.fx.tt_' + (m === 'normal' ? 'filtrado' : m)))}</m3e-tooltip>`)}
           <p class="meta gj-modo-desc"><m3e-icon name="info"></m3e-icon>${sem(t('v7.fx.tt_' + (this.modo === 'normal' ? 'filtrado' : this.modo))).replace(/\s*\n\s*/g, ' ')}</p>

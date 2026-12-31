@@ -11,7 +11,8 @@ import { videoComoFazer, abrirVideo, aoMudarComoFazer } from './lib/videos.js';
 import './styles/telas.css';
 import './styles/shell.css'; // menu lateral, trilho, barras (Figma, 16/12/2026)
 import './styles/componentes.css'; // componentes do Figma (spec seção 4)
-import './styles/acabamento.css'; // visual aprovado em 26/12/2026; sempre o último, porque completa os anteriores
+import './styles/acabamento.css'; // visual aprovado em 26/12/2026; completa os anteriores
+import './styles/paginas.css'; // barra azul e largura das páginas no computador (30/12/2026); sempre o último
 import './componentes/seletor-idioma.js';
 // As demais telas são baixadas quando aparecem (lib/telas-sob-demanda.js — auditoria de 15/12/2026).
 import { precarregar } from './lib/telas-sob-demanda.js';

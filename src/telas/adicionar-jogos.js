@@ -8,6 +8,7 @@ import { aviso, confirmar } from '../lib/avisos.js';
 import { nomeLoteria, ordemVolante } from '../lib/loterias.js';
 import { puro } from '../lib/texto.js';
 import { regras, R, gerarSurpresinha, concursoVigente, estiloLot, MOTORES, QTDS_SURPRESINHA, garantirAguardaBilhete, concursoDoBolao } from '../lib/jogos.js';
+import { iconeCab } from '../lib/cabecalho.js';
 
 // Enviar palpite (participante) e Inserir jogos (organizador) — a mesma tela do app ativo
 // (_renderInserirJogoOrganizadorBase + _ij*), com o mesmo volante de cada loteria, Surpresinha (6 motores), Teimosinha
@@ -422,11 +423,12 @@ class LaAdicionarJogos extends LitElement {
       <div class="tela ij" style=${estiloLot(this.loteria)}>
         <header class="cabeca">
           <m3e-icon-button aria-label=${t('geral.voltar')} @click=${() => this._voltar()}><m3e-icon name="arrow_back"></m3e-icon></m3e-icon-button>
-          <div class="cabeca-txt"><h1>${sem(t(p ? 'palpite.titulo' : 'organizador.inserir_jogos_titulo'))}</h1><p class="meta">${this.nome || ''}</p>
+          ${iconeCab(p ? 'mail' : 'edit_note')}<div class="cabeca-txt"><h1>${sem(t(p ? 'palpite.titulo' : 'organizador.inserir_jogos_titulo'))}</h1><p class="meta">${this.nome || ''}</p>
             ${this.saldo != null ? html`<p class="meta">${sem(t('organizador.aj_saldo'))} <b class=${this.saldo > 0 ? 'ok' : 'warn'}>${R()._bMoney(Math.max(0, this.saldo))}</b></p>` : ''}</div>
         </header>
 
-        ${!p ? html`<section class="painel"><p class="meta">${t('organizador.foto_bilhete_atalho_desc')}</p>
+        <div class="solto ij-colunas"><div class="solto ij-col">
+        ${!p ? html`<section class="painel ij-foto"><p class="meta">${t('organizador.foto_bilhete_atalho_desc')}</p>
           <button type="button" class="la-btn" @click=${() => ir('/bolao/' + this.bolaoId + '/bilhete')}><m3e-icon name="photo_camera"></m3e-icon>${sem(t('organizador.foto_bilhete_atalho_btn'))}</button></section>` : ''}
 
         <section class="painel ij-form">
@@ -446,7 +448,8 @@ class LaAdicionarJogos extends LitElement {
           ${this._custoPrevia()}
           <button type="button" class="la-btn ouro" ?disabled=${this.lote} @click=${() => this._adicionar()}><m3e-icon name="add"></m3e-icon>${sem(t('organizador.adicionar_jogo'))}</button>
           ${this.erro ? html`<div class="erro" role="alert"><span>${sem(this.erro)}</span></div>` : ''}
-        </section>
+        </section></div>
+        <div class="solto ij-col ij-listas">
 
         <section class="painel">
           <h2>${sem(t(p ? 'palpite.lista_pendentes_titulo' : 'organizador.jogos_para_vincular_titulo'))}</h2>
@@ -483,7 +486,7 @@ class LaAdicionarJogos extends LitElement {
             <ul class="ij-lista">${this.meus.map(x => html`<li><span>${nomeLoteria(x.loteria)} · ${rotuloConc(x.concursos)}
                 ${x.status === 'recusado' && x.motivo_recusa ? html`<small class="meta">${x.motivo_recusa}</small>` : ''}</span>
               <span class="tag ${x.status === 'vinculado' ? 'ok' : x.status === 'recusado' ? 'erro' : 'warn'}">${t('palpite.status_' + x.status)}</span></li>`)}</ul>`}
-        </section>` : ''}
+        </section>` : ''}</div></div>
       </div>`;
   }
 }

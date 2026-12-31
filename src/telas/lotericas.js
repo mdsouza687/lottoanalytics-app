@@ -2,6 +2,7 @@ import { LitElement, html } from 'lit';
 import { t, idiomaAtual } from '../lib/i18n.js';
 import { rico } from '../lib/texto.js';
 import { rpc } from '../lib/supabase.js';
+import { iconeCab } from '../lib/cabecalho.js';
 
 // Lotéricas próximas, no modo do app ativo (chave do Google vazia por custo → "mapa simples"):
 // pede a posição do aparelho; mostra o mapa do Google embutido com "lotérica" perto dali (ou da cidade/bairro
@@ -90,7 +91,7 @@ class LaLotericas extends LitElement {
       <section class="la-cartao lo-mapa-cartao">${this._estado === 'localizando' ? html`<div class="mp-mapa"><div class="la-esqueleto" style="height:100%" role="status" aria-label=${t('mapa.localizando')}></div></div>`
         : html`<div class="mp-mapa ${dia ? 'dia' : 'noite'}"><iframe src=${urlMapa(this._lat, this._lng, this._lugar)} title=${t('mapa.titulo')} loading="lazy" referrerpolicy="no-referrer-when-downgrade" allowfullscreen></iframe></div>`}</section>
       <p class="la-linha-sub" style="white-space:normal">${rico(t('mapa.fonte'))}</p>`;
-    return html`<div class="lo"><header class="la-cab"><div><h1>${t('mapa.titulo')}</h1><p>${rico(t('mapa.privacidade'))}</p></div></header>${corpo}</div>`;
+    return html`<div class="lo"><header class="la-cab">${iconeCab('location_on')}<div><h1>${t('mapa.titulo')}</h1><p>${rico(t('mapa.privacidade'))}</p></div></header>${corpo}</div>`;
   }
 }
 customElements.define('la-lotericas', LaLotericas);

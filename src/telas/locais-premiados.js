@@ -4,6 +4,8 @@ import { sb } from '../lib/supabase.js';
 import { ir } from '../lib/rotas.js';
 import { puro } from '../lib/texto.js';
 import { regras, R, estiloLot } from '../lib/jogos.js';
+import { iconeCab } from '../lib/cabecalho.js';
+import { colunas } from '../lib/colunas.js';
 
 // Locais premiados (_abrirLocaisPremiados + _locaisPremRender do app ativo, mesmo menu no celular e no Desktop): busca
 // por lotérica, cidade ou UF; Todos | Físico | Digital; Filtros avançados (cidade ou UF, faixa de premiação, nome da
@@ -94,7 +96,7 @@ class LaLocaisPremiados extends LitElement {
 
   render() {
     const L = R(), F = this.F;
-    const cab = html`<header class="la-cab"><div><h1>${sem(t('resultado.locais_titulo'))}</h1><p>${L ? L.loterianome(this.loteria) : ''} ${this.concurso}</p></div>
+    const cab = html`<header class="la-cab">${iconeCab('location_on')}<div><h1>${sem(t('resultado.locais_titulo'))}</h1><p>${L ? L.loterianome(this.loteria) : ''} ${this.concurso}</p></div>
       <div class="la-cab-acoes"><button type="button" class="la-btn" @click=${() => ir('/resultado/' + this.loteria + '/' + this.concurso)}><m3e-icon name="arrow_back"></m3e-icon>${sem(t('resultado.concurso_n', { n: this.concurso }))}</button></div></header>`;
     const corpo = () => {
       if (this.falha) return html`<div class="la-cartao la-vazio" role="alert"><m3e-icon name="cloud_off"></m3e-icon><span>${this.falha}</span></div>`;
@@ -120,11 +122,11 @@ class LaLocaisPremiados extends LitElement {
         ${!vis.length ? html`<section class="la-cartao"><div class="la-vazio"><m3e-icon name="search_off"></m3e-icon><span>${sem(t('locais.nenhum'))}</span></div></section>`
           : this._secoes(vis).map(sec => html`<section class="la-cartao loc-secao">
             <h2>${this._faixa(sec.f)}${sec.s ? ' · ' + sem(t(sec.s === 2 ? 'resultado.segundo_sorteio' : 'resultado.primeiro_sorteio')) : ''} <span class="meta">(${sec.n})</span></h2>
-            ${sec.ufs.map(g => { const k = sec.chave + '|' + g.uf, aberto = !this.fechados[k]; return html`
-              <details ?open=${aberto} @toggle=${e => { if (this.fechados[k] !== !e.target.open) { this.fechados[k] = !e.target.open; this._att(); } }}>
+            <div class="solto loc-ufs">${sec.ufs.map(g => { const k = sec.chave + '|' + g.uf, aberto = !this.fechados[k]; return html`
+              <details style="--n:${Math.min(4, g.itens.length)};--m:${Math.min(3, g.itens.length)}" ?open=${aberto} @toggle=${e => { if (this.fechados[k] !== !e.target.open) { this.fechados[k] = !e.target.open; this._att(); } }}>
                 <summary>${g.uf} <span class="meta">(${g.itens.length})</span></summary>
-                ${aberto ? html`<div class="loc-lista">${g.itens.map(x => this._card(x))}</div>` : ''}
-              </details>`; })}
+                ${aberto ? html`<div class="loc-lista em-colunas em-linhas" style=${colunas(g.itens.length, 4, 3)}>${g.itens.map(x => this._card(x))}</div>` : ''}
+              </details>`; })}</div>
           </section>`)}
         <p class="meta loc-nota">${sem(t('resultado.locais_nota'))}</p>`;
     };

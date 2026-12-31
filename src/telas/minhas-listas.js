@@ -5,6 +5,8 @@ import { ir } from '../lib/rotas.js';
 import { aviso, confirmar } from '../lib/avisos.js';
 import { puro } from '../lib/texto.js';
 import { carregarListas } from './adicionar-participante.js';
+import { iconeCab } from '../lib/cabecalho.js';
+import { colunas } from '../lib/colunas.js';
 
 // Minhas listas (renderListasOrganizador + renderEditarLista do app ativo): as listas do organizador com quantas pessoas
 // cada uma tem; Nova lista / editar: nome + marcar pessoas do cadastro geral (busca, marcar todos / limpar, cotas
@@ -57,15 +59,15 @@ class LaMinhasListas extends LitElement {
     aviso(sem(t('listas.excluida_ok'))); ir('/organizador/listas');
   }
 
-  _cab(titulo, sub, voltar) {
+  _cab(titulo, sub, voltar, acao = '') {
     return html`<header class="cabeca">
       <m3e-icon-button aria-label=${t('geral.voltar')} @click=${() => ir(voltar)}><m3e-icon name="arrow_back"></m3e-icon></m3e-icon-button>
-      <div class="cabeca-txt"><h1>${titulo}</h1>${sub ? html`<p class="meta">${sub}</p>` : ''}</div></header>`;
+      ${iconeCab('folder')}<div class="cabeca-txt"><h1>${titulo}</h1>${sub ? html`<p class="meta">${sub}</p>` : ''}</div>${acao ? html`<div class="la-cab-acoes so-pc">${acao}</div>` : ''}</header>`;
   }
 
   _editor() {
     const ed = this.ed, itens = this._filtrados();
-    return html`<div class="tela listas" style="max-width:720px">
+    return html`<div class="tela listas">
       ${this._cab(sem(t(ed.id ? 'listas.editar_titulo' : 'listas.nova_titulo')), '', '/organizador/listas')}
       <section class="painel">
         <m3e-form-field variant="outlined"><label slot="label">${sem(t('listas.nome'))}</label>
@@ -80,7 +82,7 @@ class LaMinhasListas extends LitElement {
           <button type="button" class="la-btn" @click=${() => this._marcarTodos(false)}>${sem(t('listas.limpar'))}</button>
         </div>
         ${!this.d.avulsos.length ? html`<div class="vazio"><m3e-icon name="info"></m3e-icon><span>${sem(t('listas.sem_cadastro'))}</span></div>` : html`
-          <ul class="lst-pessoas">${itens.map(a => { const on = ed.sel[a.id] != null; return html`<li>
+          <ul class="lst-pessoas em-colunas em-linhas" style=${colunas(itens.length, 3)}>${itens.map(a => { const on = ed.sel[a.id] != null; return html`<li>
             <m3e-checkbox ?checked=${on} @change=${e => this._marcar(a.id, e.target.checked)}></m3e-checkbox>
             <div class="lst-nome"><b>${a.nome}</b><small class="meta">${a.whatsapp || a.email || '—'}</small></div>
             ${on ? html`<label class="lst-cotas">${sem(t('listas.cotas'))}<input type="number" min="1" max="999" .value=${String(ed.sel[a.id])}
@@ -95,14 +97,15 @@ class LaMinhasListas extends LitElement {
   }
 
   render() {
-    if (this.falha) return html`<div class="tela" style="max-width:720px">${this._cab(sem(t('listas.titulo')), '', '/organizador')}<div class="erro" role="alert"><span>${this.falha}</span></div></div>`;
+    if (this.falha) return html`<div class="tela">${this._cab(sem(t('listas.titulo')), '', '/organizador')}<div class="erro" role="alert"><span>${this.falha}</span></div></div>`;
     if (!this.d) return html`<div class="centro"><m3e-loading-indicator aria-label=${t('geral.carregando_pontos')}></m3e-loading-indicator></div>`;
     if (this.ed) return this._editor();
-    return html`<div class="tela listas" style="max-width:720px">
-      ${this._cab(sem(t('listas.titulo')), sem(t('listas.desc')), '/organizador')}
-      <button type="button" class="la-btn ouro" @click=${() => ir('/organizador/listas/nova')}><m3e-icon name="add"></m3e-icon>${sem(t('listas.nova'))}</button>
+    const nova = cls => html`<button type="button" class="la-btn ouro ${cls}" @click=${() => ir('/organizador/listas/nova')}><m3e-icon name="add"></m3e-icon>${sem(t('listas.nova'))}</button>`;
+    return html`<div class="tela listas">
+      ${this._cab(sem(t('listas.titulo')), sem(t('listas.desc')), '/organizador', nova(''))}
+      ${nova('so-cel')}
       ${!this.d.listas.length ? html`<section class="painel"><div class="vazio"><m3e-icon name="info"></m3e-icon><span>${sem(t('listas.nenhuma'))}</span></div></section>` : html`
-        <m3e-action-list class="painel">${this.d.listas.map(l => html`
+        <m3e-action-list class="painel em-colunas" style=${colunas(this.d.listas.length, 3)}>${this.d.listas.map(l => html`
           <m3e-list-action @click=${() => ir('/organizador/listas/' + l.id)}>
             <m3e-icon slot="leading" name="folder"></m3e-icon><span class="nm">${l.nome}</span>
             <span slot="supporting-text">${qtd(l.membros.length)}</span>

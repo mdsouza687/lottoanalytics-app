@@ -6,6 +6,7 @@ import { mascaraCpf, mascaraPix, mascaraTelefone, whatsappValido } from '../lib/
 import { carregarConta, conta } from '../lib/conta.js';
 import { PAISES, documentoValido, ultimosDoDocumento } from '../lib/paises.js';
 import { recortarRosto } from '../lib/foto.js';
+import { iconeCab } from '../lib/cabecalho.js';
 
 // Dados Pessoais, igual ao app ativo (_dadosPessoaisCardHtml / _salvarDadosPessoais): foto (reduzida a 400 px,
 // "avatars/<id>/avatar.jpg"), nome, e-mail (só leitura), WhatsApp, telefone, CPF, tipo e chave PIX, CEP com busca
@@ -119,7 +120,7 @@ class LaDadosPessoais extends LitElement {
     const ini = (d.nome_completo || '?').trim().split(/\s+/).slice(0, 2).map(p => p[0]).join('').toUpperCase();
     return html`
       <div class="dp">
-        <header class="la-cab"><div><h1>${t('perfil.dados_pessoais')}</h1><p>${t('perfil.sub_dados_pessoais')}</p></div></header>
+        <header class="la-cab">${iconeCab('badge')}<div><h1>${t('perfil.dados_pessoais')}</h1><p>${t('perfil.sub_dados_pessoais')}</p></div></header>
         <div class="dp-colunas">
           <div class="dp-col dp-esq">
             <section class="la-cartao dp-foto">

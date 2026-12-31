@@ -6,6 +6,8 @@ import { puro } from '../lib/texto.js';
 import { meusBoloesOrganizador } from './organizador.js';
 import { abasBoloes, abaVazia, separar } from '../componentes/abas-boloes.js';
 import '../componentes/mensagens-bolao.js';
+import { iconeCab } from '../lib/cabecalho.js';
+import { colunas } from '../lib/colunas.js';
 
 // Mensagens com os participantes (renderMensagensOrganizador + renderConversaOrganizador do app ativo): uma conversa por
 // participante de cada bolão do organizador, com a última mensagem, a hora e as não lidas; primeiro as que têm não
@@ -51,21 +53,21 @@ class LaMensagensOrganizador extends LitElement {
   _cab(titulo, sub, voltar) {
     return html`<header class="cabeca">
       <m3e-icon-button aria-label=${t('geral.voltar')} @click=${() => ir(voltar)}><m3e-icon name="arrow_back"></m3e-icon></m3e-icon-button>
-      <div class="cabeca-txt"><h1>${titulo}</h1>${sub ? html`<p class="meta">${sub}</p>` : ''}</div></header>`;
+      ${iconeCab('forum')}<div class="cabeca-txt"><h1>${titulo}</h1>${sub ? html`<p class="meta">${sub}</p>` : ''}</div></header>`;
   }
 
   render() {
-    if (this.bp) return html`<div class="tela" style="max-width:720px">
+    if (this.bp) return html`<div class="tela">
       ${this._cab(this.nome || sem(t('perfil.mensagens_participantes')), '', '/organizador/mensagens')}
       ${this.falha ? html`<div class="erro" role="alert"><span>${this.falha}</span></div>` : this.nome ? html`<la-mensagens-bolao bp=${this.bp} lado="organizador" titulo=${this.nome}></la-mensagens-bolao>` : ''}
     </div>`;
     if (!this.conversas) return html`<div class="centro"><m3e-loading-indicator aria-label=${t('geral.carregando_pontos')}></m3e-loading-indicator></div>`;
     const { ativos, inativos } = separar(this.conversas), lista = inativos.length && this.aberta === 'inativos' ? inativos : ativos;
-    return html`<div class="tela" style="max-width:720px">
+    return html`<div class="tela">
       ${this._cab(sem(t('perfil.mensagens_participantes')), sem(t('organizador.converse_com_participantes')), '/organizador')}
       ${inativos.length ? abasBoloes(this.conversas, this.aberta, id => { this.aberta = id; this._v++; }, l => l.reduce((n, c) => n + c.naoLidas, 0)) : ''}
       ${!this.conversas.length ? html`<section class="painel"><div class="vazio"><m3e-icon name="info"></m3e-icon><span>${sem(t('organizador.nenhum_participante_vinculado'))}</span></div></section>` : !lista.length ? html`<section class="painel">${abaVazia('ativos')}</section>` : html`
-        <m3e-action-list class="painel">${lista.map(c => html`
+        <m3e-action-list class="painel em-colunas" style=${colunas(lista.length, 3)}>${lista.map(c => html`
           <m3e-list-action @click=${() => ir('/organizador/mensagens/' + c.id)}>
             <m3e-icon slot="leading" name=${c.naoLidas ? 'mark_chat_unread' : 'chat'}></m3e-icon>
             <span class="nm">${c.nome}${c.naoLidas ? html` <span class="tag perigo-tag">${c.naoLidas}</span>` : ''}</span>

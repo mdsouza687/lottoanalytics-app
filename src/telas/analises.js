@@ -7,6 +7,8 @@ import { regras, estiloLot, logoLoteria } from '../lib/jogos.js';
 import { historico } from '../lib/painel.js';
 import { nomeLoteria } from '../lib/loterias.js';
 import { ultimosGerados } from '../lib/jogos-gerados.js';
+import { iconeCab } from '../lib/cabecalho.js';
+import { colunas } from '../lib/colunas.js';
 
 // Análises gráficas — o módulo inteiro do app ativo (motor de cálculo + as 8 telas em SVG: Frequências, Freq. por bola,
 // Ondas, Resultados, Pausas, Desvios, Matriz e Previsão), copiado por scripts/extrair-legado.mjs analises para
@@ -131,13 +133,13 @@ class LaAnalises extends LitElement {
         <div><small>${t('v7.an.sorteios')}</small><b>${v.sorteios.toLocaleString(idiomaAtual())}</b></div>
         <div><small>${t('v7.an.media')}</small><b>${v.media.toLocaleString(idiomaAtual(), { maximumFractionDigits: 1 })}</b></div>
       </div></section>` : '';
-    return html`<div class="tela analises" style="max-width:1128px">${visao}<div class="an-host"></div>
+    return html`<div class="tela analises"><header class="la-cab so-pc">${iconeCab('insights')}<div><h1>${t('an.titulo')}</h1><p>${t('an.sub')}</p></div></header>${visao}<div class="an-host"></div>
       ${podeEscolher ? html`<div class="an-escolher ${this._escolher ? 'on' : ''}">${this._escolher
         ? html`<span class="meta">${t('v7.fx.escolher_gerador_dica')}</span><div class="acoes"><m3e-button variant="text" @click=${() => { this._escolher = false; this._sel = new Set(); this._pintar(); }}>${t('geral.cancelar')}</m3e-button>
           <m3e-button variant="filled" @click=${() => this._enviar()}><m3e-icon slot="icon" name="send"></m3e-icon>${t('v7.fx.enviar_gerador')} (${(this._sel || new Set()).size})</m3e-button></div>`
         : html`<m3e-button variant="tonal" @click=${() => { this._escolher = true; this._sel = new Set(); }}><m3e-icon slot="icon" name="touch_app"></m3e-icon>${t('v7.fx.escolher_gerador')}</m3e-button>`}</div>` : ''}
       ${!this.ferr ? html`<section class="painel an-mais"><h2>${t('v7.fx.mais_ferramentas')}</h2>
-        <m3e-action-list>${extras.map(([ic, tit, sub, rota]) => html`<m3e-list-action @click=${() => ir(rota)}><m3e-icon slot="leading" name=${ic}></m3e-icon>
+        <m3e-action-list class="em-colunas" style=${colunas(extras.length, 5)}>${extras.map(([ic, tit, sub, rota]) => html`<m3e-list-action @click=${() => ir(rota)}><m3e-icon slot="leading" name=${ic}></m3e-icon>
           <span class="nm">${t(tit)}</span><span slot="supporting-text" class="sub">${t(sub)}</span><m3e-icon slot="trailing" name="chevron_right"></m3e-icon></m3e-list-action>`)}</m3e-action-list>
       </section>` : ''}</div>`;
   }

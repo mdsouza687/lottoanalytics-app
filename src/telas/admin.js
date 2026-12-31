@@ -6,6 +6,7 @@ import { ir } from '../lib/rotas.js';
 import { puro } from '../lib/texto.js';
 import { aviso, confirmar, pedirTexto, alertar } from '../lib/avisos.js';
 import { regras } from '../lib/jogos.js';
+import { iconeCab } from '../lib/cabecalho.js';
 
 // Painel de Administração / Painel do Gestor — junção do celular (renderPainelAdminPWA) com o Desktop (renderPainelAdmin),
 // para a v7 ter o que cada um tem:
@@ -167,7 +168,7 @@ class LaAdmin extends LitElement {
   render() {
     const d = this.d;
     const titulo = d && d.sup === false ? sem(t('v7.fx.painel_gestor')) : sem(t('v7.fx.painel_admin'));
-    const cab = html`<header class="la-cab"><div><h1>${titulo}</h1><p>${t('v7.ad.sub')}</p></div></header>`;
+    const cab = html`<header class="la-cab">${iconeCab('settings')}<div><h1>${titulo}</h1><p>${t('v7.ad.sub')}</p></div></header>`;
     if (!d) return html`<div class="adm"><div class="la-esqueleto" style="height:90px"></div><div class="la-esqueleto" style="height:240px"></div></div>`;
     if (d.erro) return html`<div class="adm">${cab}<div class="la-cartao la-vazio" role="alert"><m3e-icon name="cloud_off"></m3e-icon><span>${d.erro}</span></div></div>`;
     const ult = d.cron[0], mins = ult ? Math.round((Date.now() - new Date(ult.executado_em)) / 60000) : null, atrasado = mins != null && mins > 90;
@@ -187,21 +188,21 @@ class LaAdmin extends LitElement {
     return html`<div class="adm">${cab}
       <div class="conf-indic adm-kpis">${kpi(sem(t('v7.ad.kpi_usuarios')), d.perfis.length)}${kpi(sem(t('v7.ad.kpi_pro')), d.perfis.filter(p => !p.bloqueio_organizador && (p.permanente || (p.acesso_expira_em && new Date(p.acesso_expira_em) > new Date()))).length)}${kpi(sem(t('v7.ad.kpi_senhas')), pend.length)}${kpi(sem(t('v7.ad.kpi_gestores')), contagem.gestor)}</div>
 
-      <section class="la-cartao"><div class="la-secao-cab"><h2>${sem(t('v7.fx.saude_sistema'))}</h2>
+      <section class="la-cartao adm-a"><div class="la-secao-cab"><h2>${sem(t('v7.fx.saude_sistema'))}</h2>
           ${ult ? html`<span class="la-selo ${atrasado ? 'erro' : 'ok'}">${mins < 2 ? sem(t('v7.fx.agora_mesmo')) : sem(t('v7.fx.ha_n_min', { n: mins }))}</span>` : ''}</div>
         <p class="la-linha-sub" style="white-space:normal">${sem(t('v7.fx.roda_sozinho_desc'))} ${ult ? '' : sem(t('v7.fx.nenhuma_execucao'))}</p>
         ${d.cron.length ? html`<table class="res-tabela"><thead><tr><th>${sem(t('v7.fx.quando'))}</th><th>${sem(t('v7.fx.status'))}</th><th>${sem(t('v7.fx.resumo'))}</th></tr></thead>
           <tbody>${d.cron.map(e => html`<tr><td>${new Date(e.executado_em).toLocaleString(idiomaAtual())}</td><td><span class="la-selo ${e.sucesso ? 'ok' : 'erro'}">${sem(t(e.sucesso ? 'v7.fx.cron_ok' : 'v7.fx.cron_falhou'))}</span></td><td>${sem(t('v7.fx.concursos_verificados', { n: e.pendentes_processados }))}</td></tr>`)}</tbody></table>` : ''}
       </section>
 
-      <section class="la-cartao"><div class="la-secao-cab"><h2>${sem(t('v7.fx.limite_geracao_jogos'))}</h2></div>
+      <section class="la-cartao adm-b"><div class="la-secao-cab"><h2>${sem(t('v7.fx.limite_geracao_jogos'))}</h2></div>
         <p class="la-linha-sub" style="white-space:normal">${d.sup ? sem(t('v7.fx.limite_geracao_desc')) : sem(t('v7.fx.limite_gestor_desc', { teto: d.teto.toLocaleString() }))}</p>
         <div class="adm-linha"><m3e-form-field variant="outlined"><label slot="label">${sem(t('v7.fx.limite_geracao_jogos'))}</label>
           <input type="number" min=${TETO_MIN} max=${d.sup ? TETO_MAX : d.teto} .value=${this.limite} @input=${e => { this.limite = e.target.value; }}></m3e-form-field>
           <button type="button" class="la-btn ouro" ?disabled=${this.ocupado} @click=${() => this._salvarLimite()}>${sem(t('v7.fx.salvar'))}</button></div>
       </section>
 
-      <section class="la-cartao"><div class="la-secao-cab"><h2>${sem(t('v7.fx.solicitacoes_nova_senha', { n: pend.length }))}</h2></div>
+      <section class="la-cartao adm-b"><div class="la-secao-cab"><h2>${sem(t('v7.fx.solicitacoes_nova_senha', { n: pend.length }))}</h2></div>
         <p class="la-linha-sub" style="white-space:normal">${sem(t('v7.fx.smtp_bloqueado_desc'))}</p>
         ${recentes.length ? recentes.map(s => html`<div class="adm-solic"><div class="adm-solic-txt"><b>${s.email}</b><small class="la-linha-sub">${s.whatsapp || '—'} · ${new Date(s.criado_em).toLocaleString(idiomaAtual())}</small>${stSolic(s)}</div>
           <div class="adm-botoes">${s.token_usado_em ? '' : html`<button type="button" class="la-btn ouro" ?disabled=${this.ocupado} @click=${() => this._gerarLink(s)}><m3e-icon name="link"></m3e-icon>${sem(t(s.atendido_em ? 'v7.fx.gerar_novo_link' : 'v7.fx.gerar_link_troca'))}</button>`}

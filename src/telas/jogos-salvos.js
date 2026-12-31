@@ -8,6 +8,8 @@ import { regras, R, concursoVigente, estiloLot, concursoDoBolao } from '../lib/j
 import { ordemVolante } from '../lib/loterias.js';
 import { meusBoloesOrganizador } from './organizador.js';
 import { opcoesBoloes } from '../componentes/abas-boloes.js';
+import { iconeCab } from '../lib/cabecalho.js';
+import { colunas } from '../lib/colunas.js';
 
 // Jogos salvos (renderJogosSalvosPWA do app ativo, igual ao Desktop): jogos guardados sem bolão (destino 'salvo'),
 // agrupados por conjunto (lote_id), com nome, loteria, quantidade e data; renomear, excluir e vincular a um bolão
@@ -94,14 +96,14 @@ class LaJogosSalvos extends LitElement {
   render() {
     if (!this.grupos) return html`<div class="centro"><m3e-loading-indicator aria-label=${t('geral.carregando_pontos')}></m3e-loading-indicator></div>`;
     const L = R();
-    return html`<div class="tela jogos-salvos" style="max-width:720px">
+    return html`<div class="tela jogos-salvos">
       <header class="cabeca">
         <m3e-icon-button aria-label=${t('geral.voltar')} @click=${() => ir('/organizador')}><m3e-icon name="arrow_back"></m3e-icon></m3e-icon-button>
-        <div class="cabeca-txt"><h1>${sem(t('organizador.jogos_salvos_titulo'))}</h1><p class="meta">${sem(t('organizador.jogos_salvos_desc'))}</p></div>
+        ${iconeCab('bookmark')}<div class="cabeca-txt"><h1>${sem(t('organizador.jogos_salvos_titulo'))}</h1><p class="meta">${sem(t('organizador.jogos_salvos_desc'))}</p></div>
       </header>
       ${this.falha ? html`<div class="erro" role="alert"><span>${this.falha}</span></div>`
         : !this.grupos.length ? html`<section class="painel"><div class="vazio"><m3e-icon name="info"></m3e-icon><span>${sem(t('organizador.nenhum_jogo_salvo'))}</span></div></section>`
-        : this.grupos.map(g => { const st = this.vinc[g.chave]; return html`<section class="painel js-grupo" style=${estiloLot(g.loteria)}>
+        : html`<div class="solto em-colunas" style=${colunas(this.grupos.length, 3)}>${this.grupos.map(g => { const st = this.vinc[g.chave]; return html`<section class="painel js-grupo" style=${estiloLot(g.loteria)}>
           <div class="js-cab"><div><b>${g.nome}</b><p class="meta">${L.loterianome(g.loteria)} · ${sem(t('organizador.n_jogos', { n: g.jogos.length }))} · ${new Date(g.criado).toLocaleDateString(idiomaAtual())}</p></div>
             <span><m3e-icon-button aria-label=${sem(t('v7.cg.editar'))} @click=${() => this._renomear(g)}><m3e-icon name="edit"></m3e-icon></m3e-icon-button>
               <m3e-icon-button aria-label=${sem(t('geral.remover'))} @click=${() => this._excluir(g)}><m3e-icon name="delete"></m3e-icon></m3e-icon-button></span></div>
@@ -115,7 +117,7 @@ class LaJogosSalvos extends LitElement {
             <button type="button" class="la-btn ouro" @click=${() => this._vincular(g)}><m3e-icon name="link"></m3e-icon>${sem(t('organizador.confirmar_vinculo'))}</button>
             <button type="button" class="la-btn texto" @click=${() => { delete this.vinc[g.chave]; this._att(); }}>${sem(t('geral.cancelar'))}</button></div>`
             : html`<button type="button" class="la-btn texto" @click=${() => this._abrirVinculo(g)}><m3e-icon name="link"></m3e-icon>${sem(t('organizador.vincular_a_um_bolao'))}</button>`}
-        </section>`; })}
+        </section>`; })}</div>`}
     </div>`;
   }
 }

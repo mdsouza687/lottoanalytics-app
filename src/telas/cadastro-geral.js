@@ -10,6 +10,8 @@ import { botaoPorqueCpf, explicarCpf } from '../lib/cpf.js';
 import { whatsappPais } from './adicionar-participante.js';
 import { prepararWhatsapp } from '../lib/whatsapp.js';
 import { umaVez } from '../lib/uma-vez.js';
+import { iconeCab } from '../lib/cabecalho.js';
+import { colunas } from '../lib/colunas.js';
 
 // Cadastro geral de participantes (renderParticipantesAvulsosOrganizador do app ativo): adicionar ou editar (nome,
 // WhatsApp com país, e-mail, CPF, endereço com busca por CEP, chave PIX) e a lista em ordem alfabética com editar e
@@ -126,10 +128,10 @@ class LaCadastroGeral extends LitElement {
       <input id=${extra.id || ''} type="text" inputmode=${extra.modo || 'text'} maxlength=${extra.max || 200} .value=${valor} @input=${e => aoMudar(e.target.value)}></m3e-form-field>`;
     const pixNomes = { cpf: 'CPF', cnpj: 'CNPJ', telefone: t('geral.telefone'), email: t('geral.email'), aleatoria: t('geral.aleatoria') };
     return html`
-      <div class="tela cadastro-geral" style="max-width:720px">
+      <div class="tela cadastro-geral">
         <header class="cabeca">
           <m3e-icon-button aria-label=${t('geral.voltar')} @click=${() => ir('/organizador')}><m3e-icon name="arrow_back"></m3e-icon></m3e-icon-button>
-          <div class="cabeca-txt"><h1>${sem(t('organizador.cadastro_geral_titulo'))}</h1><p class="meta">${sem(t('organizador.cadastro_geral_desc'))}</p></div>
+          ${iconeCab('groups')}<div class="cabeca-txt"><h1>${sem(t('organizador.cadastro_geral_titulo'))}</h1><p class="meta">${sem(t('organizador.cadastro_geral_desc'))}</p></div>
         </header>
         <section class="painel">
           ${ed ? html`<h2><m3e-icon name="edit"></m3e-icon>${sem(t('organizador.editando_participante', { nome: ed.nome }))}</h2>` : ''}
@@ -171,7 +173,7 @@ class LaCadastroGeral extends LitElement {
           ${ed ? html`<button type="button" class="la-btn texto" @click=${() => this._cancelar()}>${sem(t('geral.cancelar'))}</button>` : ''}
         </section>
         ${!this.lista.length ? html`<section class="painel"><div class="vazio"><m3e-icon name="info"></m3e-icon><span>${sem(t('boloes.nenhum_avulso'))}</span></div></section>` : html`
-          <m3e-action-list class="painel">${this.lista.map(p => { const aceito = p.convite_status === 'aceito'; return html`
+          <m3e-action-list class="painel em-colunas" style=${colunas(this.lista.length, this.lista.length > 12 ? 2 : 1, 1)}>${this.lista.map(p => { const aceito = p.convite_status === 'aceito'; return html`
             <m3e-list-item>
               <span class="nm">${p.nome}${p.cpf ? '' : html` <span class="tag aviso">${sem(t(/^\+/.test(p.whatsapp || '') && !/^\+55/.test(p.whatsapp) ? 'v7.cg.sem_doc' : 'v7.cg.sem_cpf'))}</span>`}</span>
               <span slot="supporting-text">${p.whatsapp || p.email || '—'} · ${sem(t(aceito ? 'boloes.status_aceito' : 'boloes.status_pendente'))}</span>

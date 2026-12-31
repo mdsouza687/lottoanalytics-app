@@ -7,6 +7,8 @@ import { nomeLoteria } from '../lib/loterias.js';
 import { pedirAssinatura } from '../componentes/assinatura.js';
 import '../componentes/jogos-bolao.js';
 import { tr } from '../lib/texto.js';
+import { iconeCab } from '../lib/cabecalho.js';
+import { colunas } from '../lib/colunas.js';
 
 // Relatórios, igual ao app ativo (renderRelatorios / _relGrupoHtml / _relPremiadoHtml):
 // filtro Ativos (n) | Inativos (n); um cartão por bolão com o total ganho; prêmios (loteria · concurso, valor,
@@ -70,11 +72,11 @@ class LaRelatorios extends LitElement {
     const ganho = prem.reduce((a, r) => a + Number((r.conteudo || {}).valor_liquido_participante || 0), 0);
     return html`
       <section class="la-cartao"><div class="la-secao-cab"><h2>${g.nome}</h2>${ganho > 0 ? html`<span class="la-selo ok"><m3e-icon name="trophy"></m3e-icon>${moeda(ganho)}</span>` : ''}</div>
-        ${prem.map(r => this._premiado(r))}
+        <div class="solto em-colunas em-linhas rel-itens" style=${colunas(prem.length + pagos.length + (sem.length ? 1 : 0), 3)}>${prem.map(r => this._premiado(r))}
         ${pagos.map(r => html`<div class="rel-item"><m3e-icon name="verified" class="ok"></m3e-icon><span>${t('relatorios.pagamento_confirmado')}</span>
           <span class="num">${moeda((r.conteudo || {}).valor_pago)}</span><span class="meta">${dataCurta(r.gerado_em)}</span></div>`)}
         ${sem.length ? html`<details class="rel-item"><summary><m3e-icon name="description"></m3e-icon><span>${t('relatorios.sem_premio_n', { n: sem.length })}</span></summary>
-          ${sem.map(r => html`<div class="rel-sub meta"><span>${nomeLoteria((r.conteudo || {}).loteria)} · ${(r.conteudo || {}).concurso || ''}</span><span>${dataCurta(r.gerado_em)}</span></div>`)}</details>` : ''}
+          ${sem.map(r => html`<div class="rel-sub meta"><span>${nomeLoteria((r.conteudo || {}).loteria)} · ${(r.conteudo || {}).concurso || ''}</span><span>${dataCurta(r.gerado_em)}</span></div>`)}</details>` : ''}</div>
       </section>`;
   }
 
@@ -93,7 +95,7 @@ class LaRelatorios extends LitElement {
         </div>
         ${mostrar.length ? mostrar.map(x => this._grupo(x)) : html`<div class="la-cartao la-vazio"><span>${filtro === 'inativos' ? t('relatorios.nenhum_bolao_inativo') : t('relatorios.nenhum_bolao_ativo')}</span></div>`}`;
     }
-    return html`<div class="rl"><header class="la-cab"><div><h1>${t('nav.relatorios')}</h1><p>${t('v7.rl.sub')}</p></div></header>${corpo}</div>`;
+    return html`<div class="rl"><header class="la-cab">${iconeCab('description')}<div><h1>${t('nav.relatorios')}</h1><p>${t('v7.rl.sub')}</p></div></header>${corpo}</div>`;
   }
 }
 customElements.define('la-relatorios', LaRelatorios);
