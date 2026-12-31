@@ -32,6 +32,8 @@ const MANUAL = SITE + '/manual/';
 const NA_BARRA = ['inicio', 'boloes', 'analises', 'avisos'];
 // Telas principais (as da barra de baixo e as listas de nível raiz): o celular mostra o logo; as de detalhe mostram a seta de voltar (Figma)
 const RAIZ = ['inicio', 'boloes', 'avisos', 'perfil', 'relatorios', 'historico', 'analises', 'organizador', 'admin', 'planos'];
+// nome no canto do menu: o primeiro nome e o sobrenome, sem parar na partícula ("Mario de" virava o nome inteiro)
+const nomeCurto = n => { const p = (n || '').trim().split(/\s+/); let k = 1; while (k < p.length - 1 && /^(d[aeo]s?|e|y|di|del|dell[aeo]|la|las|los|van|von)$/i.test(p[k])) k++; return p.slice(0, k + 1).join(' '); };
 const iniciais = n => (n || '').trim().split(/\s+/).filter(Boolean).map(p => p[0]).slice(0, 2).join('').toUpperCase() || '?';
 function destinos(c) {
   return [
@@ -171,7 +173,7 @@ class LaApp extends LitElement {
     const ativo = secao === 'perfil';
     return html`<a class="ml-usuario ${ativo ? 'ativo' : ''}" href="#/perfil" title=${t('v7.nav.perfil_ajustes')} @click=${e => { e.preventDefault(); this._mais = false; ir('/perfil'); }}>
       <span class="ml-avatar">${c.foto ? html`<img src=${c.foto} alt="">` : iniciais(c.nome)}</span>
-      <span class="ml-usuario-txt"><b>${(c.nome || '').split(' ').slice(0, 2).join(' ')}</b><small>${t('v7.nav.perfil_ajustes')}</small></span>
+      <span class="ml-usuario-txt"><b>${nomeCurto(c.nome)}</b><small>${t('v7.nav.perfil_ajustes')}</small></span>
     </a>`;
   }
 

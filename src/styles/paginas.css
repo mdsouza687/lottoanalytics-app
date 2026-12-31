@@ -165,3 +165,9 @@
   .fx-dupla tr, .fx-dupla .fx-cab2 { display: grid; grid-template-columns: var(--cols); } .fx-dupla :is(td, th) { display: flex; align-items: center; min-width: 0; } .fx-dupla td > .fx-barra { flex: 1; }
   .ferramentas:has(> .painel + .painel) { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px 24px; align-items: stretch; } .ferramentas:has(> .painel + .painel) > :not(.painel) { grid-column: 1 / -1; }
 }
+
+/* Frases soltas na página, fora dos cartões: um tamanho só e no centro (pedido de 30/12/2026) */
+@media (min-width: 768px) {
+  .principal > :not(.trilha-cel) > div > p:is(.aviso-garantia, .meta, .la-linha-sub), .principal .an-area .an-aviso {
+    grid-column: 1 / -1; width: auto; max-width: none; margin: 12px 0 4px; font: 500 17px/26px var(--la-fonte); color: var(--la-texto-secundario); text-align: center; text-wrap: balance; }
+}

@@ -181,14 +181,14 @@ html.land-sem-rolagem, html.land-sem-rolagem body { overflow: hidden !important;
 .land-ou { display: flex; align-items: center; gap: 11px; font: 400 14px/20px var(--la-fonte); color: var(--la-texto-suave); }
 .land-ou::before, .land-ou::after { content: ''; flex: 1; height: 1px; background: var(--la-borda-padrao); }
 .land-form .entrar-aviso { margin: 0; }
-.land-versao { margin: 0; padding: 6px var(--lp) 14px; text-align: center; font: 400 11.5px/16px var(--la-fonte); color: var(--la-texto-suave); }
+.land-versao { margin: 0; padding: 4px var(--lp) 14px; text-align: center; font: 400 14px/20px var(--la-fonte); color: var(--la-texto-suave); }
 
 /* os quatro recursos e o aviso */
 .land-recursos { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 24px; padding: 27px var(--lp); border-top: 1px solid var(--la-borda-padrao); }
 .land-recursos article { display: flex; align-items: flex-start; gap: 12px; }
 .land-recursos h2 { margin: 0 0 4px; font: 600 16px/24px var(--la-fonte); color: var(--la-texto-principal); }
 .land-recursos p { margin: 0; font: 400 14px/20px var(--la-fonte); color: var(--la-texto-secundario); }
-.land-aviso { margin: 0; padding: 15px var(--lp) 18px; text-align: center; font: 500 12px/16px var(--la-fonte); color: var(--la-texto-suave); }
+.land-aviso { margin: 0; padding: 15px var(--lp) 14px; text-align: center; text-wrap: balance; font: 500 16px/24px var(--la-fonte); color: var(--la-texto-secundario); }
 
 /* Popups dos botões da barra (Como funciona, Loterias, Baixar): a página inicial fica intacta por baixo (22/12/2026) */
 .land-nav a.on { color: var(--la-marca-dourado); border-bottom-color: var(--la-marca-dourado-vivo); }
@@ -271,7 +271,7 @@ html.land-sem-rolagem, html.land-sem-rolagem body { overflow: hidden !important;
 .entrada-estreita .land-recursos { grid-template-columns: minmax(0, 1fr); gap: 18px; padding: 26px 16px 8px; border-top: 0; }
 .entrada-estreita .lr-ico { width: 48px; height: 48px; border-radius: 12px; } .entrada-estreita .lr-ico m3e-icon { font-size: 24px; --m3e-icon-size: 24px; }
 .entrada-estreita .land-recursos article { gap: 14px; }
-.entrada-estreita .land-aviso { padding: 14px 16px 6px; text-align: left; }
+.entrada-estreita .land-aviso { padding: 14px 16px 6px; text-align: left; text-wrap: wrap; font: 500 12px/16px var(--la-fonte); color: var(--la-texto-suave); }
 /* popups no celular */
 .entrada-estreita .land-pop { padding: 10px; } .entrada-estreita .land-painel { padding: 20px 16px 24px; border-radius: 20px; max-height: calc(100vh - 20px); max-height: calc(100dvh - 20px); }
 .entrada-estreita .lpn-cab { margin-bottom: 18px; } .entrada-estreita .lpn-cab h2 { font-size: 25px; line-height: 32px; } .entrada-estreita .lpn-cab p { font-size: 16px; line-height: 24px; }
@@ -284,7 +284,7 @@ html.land-sem-rolagem, html.land-sem-rolagem body { overflow: hidden !important;
 .entrada-estreita .lpn-baixar article { padding: 20px; gap: 14px; } .entrada-estreita .lb-corpo h3 { font-size: 20px; line-height: 28px; }
 .entrada-estreita .lb-btn { align-self: stretch; }
 
-.entrada-estreita .land-versao { padding-bottom: 24px; }
+.entrada-estreita .land-versao { padding: 6px var(--lp) 24px; font: 400 11.5px/16px var(--la-fonte); }
 .ac-nota-doc { display: flex; align-items: flex-start; gap: 8px; margin: 0; font: 400 13px/18px var(--la-fonte); color: var(--la-texto-suave); }
 .ac-nota-doc m3e-icon { font-size: 18px; --m3e-icon-size: 18px; flex: none; }
 m3e-form-field select { width: 100%; border: 0; outline: 0; background: transparent; color: inherit; font: inherit; padding: 0; }
